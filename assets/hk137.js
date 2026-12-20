@@ -2,6 +2,22 @@
 const HK137 = (()=>{
   const towers=[[-2.55,-3,2.9,2],[-3.1,-.4,1.8,3.2],[-.85,2.6,6.3,2.8],[2.55,-2.55,2.9,2.9]]
   const cache=new Map()
+  // 8 m per grid cell. Keep the first park when upgrading a dense save.
+  const migrated=new WeakSet()
+  function near(parks,i,j){
+    return parks.some(([x,z])=>(i-x)**2+(j-z)**2<100)
+  }
+  function space(state){
+    if(migrated.has(state))return
+    const parks=[]
+    for(const [key,type] of Object.entries(state.hk137||{})){
+      if(type!==17)continue
+      const [x,z]=key.split(',').map(Number)
+      if(near(parks,x,z))delete state.hk137[key]
+      else parks.push([x,z])
+    }
+    migrated.add(state)
+  }
   function plan(state,i,j,key,mood,rand,desk,profile){
     if(![1,2,3].includes(mood)||rand(i,j,13701)>=.09||desk(i,j)||state.clos[key]||
       state.polars.includes(key)||state.readShelves.includes(key)||state.tapes.includes(key)||
@@ -9,6 +25,11 @@ const HK137 = (()=>{
     if(mood===3&&state.moods[key]!==3)return
     const p=profile(i,j)
     if(p.type||p.wide)return
+    if(mood===1){
+      for(let x=i-9;x<=i+9;x++)for(let z=j-9;z<=j+9;z++){
+        if((i-x)**2+(j-z)**2<100&&state.hk137?.[x+','+z]===17)return
+      }
+    }
     state.moods[key]=mood
     ;(state.hk137??={})[key]=mood===1?17:16
   }
@@ -66,11 +87,10 @@ const HK137 = (()=>{
     const rnd=()=> (seed=seed*16807%2147483647)/2147483647
     function rect(color,...args){ctx.fillStyle=color;ctx.fillRect(...args)}
     if(key==='park'){
-      rect('#777874',0,0,w,h)
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w,h*.85);ctx.lineTo(0,h*.49);ctx.fillStyle='#507329';ctx.fill()
+      rect('#507329',0,0,w,h)
       for(let i=0;i<205000;i++){
-        const x=rnd()*w,y=rnd()*h,grass=y<h*.49+x*.36
-        rect(grass?(rnd()<.5?'#bfcf585a':'#12391c88'):'#24221b35',x,y,1+rnd()*2,grass?rnd()*6:1)
+        const x=rnd()*w,y=rnd()*h
+        rect(rnd()<.5?'#bfcf585a':'#12391c88',x,y,1+rnd()*2,rnd()*6)
       }
       ctx.translate(448,256);ctx.scale(1,.35)
       const shade=ctx.createRadialGradient(0,0,5,0,0,175)
@@ -124,10 +144,15 @@ const HK137 = (()=>{
       const m=new Mesh(geometry,material(key))
       m.position.set(X+x,y,Z+z);m.rotation.x=angle;parent.add(m)
     }
-    layout(p.type,(x,z,w,d)=>solids.push([X+x-w/2,X+x+w/2,Z+z-d/2,Z+z+d/2]))
+    layout(p.type,(x,z,w,d)=>{if(p.type!==17||w<8)solids.push([X+x-w/2,X+x+w/2,Z+z-d/2,Z+z+d/2])})
     if(p.type===17){
-      mesh(new Plane(8,8),'park',0,.011,0,-Math.PI/2)
-      mesh(new Box(8,p.h,.12),'stone',0,p.h/2,-3.94)
+      // The original carpet remains exposed beyond the diagonal lawn.
+      const lawn=new Plane(8,8)
+      for(const [k,f] of [[2,.49],[3,.85]]){
+        lawn.attributes.position.setY(k,4-8*f)
+        lawn.attributes.uv.setY(k,1-f)
+      }
+      mesh(lawn,'park',0,.011,0,-Math.PI/2)
       mesh(new Plane(7.96,2.65),'harbour',0,1.86,-3.869)
       return
     }
@@ -141,5 +166,5 @@ const HK137 = (()=>{
       mesh(g,i%3,x,p.h/2,z)
     })
   }
-  return {plan,profile,layout,details,draw,tick}
+  return {space,plan,profile,layout,details,draw,tick}
 })()
