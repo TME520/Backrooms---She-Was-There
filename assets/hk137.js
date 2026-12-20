@@ -171,6 +171,40 @@ const HK137 = (()=>{
     if(index===waveIndex)return
     waveIndex=index;waveMap.image=waveFrames[index];waveMap.needsUpdate=true
   }
+  // One shared sequence for all streamed tunnels. Each GIF frame is opaque
+  // and full size, so the same decoder as the crossroads can be used.
+  let pedestrians=[],streetIndex=-1
+  async function loadStreet(){
+    const response=await fetch('assets/pietons.gif')
+    const blobs=splitWave(new Uint8Array(await response.arrayBuffer()))
+    const decoded=[]
+    for(const blob of blobs){
+      const img=new Image(),url=URL.createObjectURL(blob)
+      try{img.src=url;await img.decode();decoded.push(img)}
+      finally{URL.revokeObjectURL(url)}
+    }
+    pedestrians=decoded
+  }
+  function streetMaterial(Material,Texture){
+    if(!cache.has('street')){
+      const mat=new Material({color:0x08090b})
+      cache.set('street',mat)
+      loadStreet().then(()=>{
+        const tex=new Texture(pedestrians[0])
+        tex.colorSpace='srgb'
+        mat.map=tex;mat.color.setHex(0xeeeeff);mat.needsUpdate=true
+      }).catch(err=>console.warn('Tunnel GIF',err))
+    }
+    return cache.get('street')
+  }
+  function advanceStreet(){
+    if(!pedestrians.length)return
+    const frame=Math.floor(performance.now()/80)%pedestrians.length
+    const tex=cache.get('street').map
+    if(!tex||frame===streetIndex)return
+    streetIndex=frame
+    tex.image=pedestrians[frame];tex.needsUpdate=true
+  }
   function tick(ms){
     updateWave(ms)
     if(!sky)return
@@ -201,6 +235,7 @@ const HK137 = (()=>{
     const towers=footprints[p.type]
     parent.name=p.hk
     function material(key){
+      if(key==='street')return streetMaterial(Material,Texture)
       if(key==='steel'){if(!cache.has(key))cache.set(key,new Material({vertexColors:true}));return cache.get(key)}
       if(cache.has(key))return cache.get(key)
       if(key==='black'){
@@ -303,6 +338,11 @@ const HK137 = (()=>{
     }
     metal.finish()
     if(p.type===20){
+      // The visible shaft spans 4 x 7.84 metres between the black walls.
+      mesh(new Plane(4,7.84),'street',0,-p.depth+.008,0,-Math.PI/2)
+      const street=parent.children.at(-1)
+      street.name='pedestrians'
+      street.onBeforeRender=advanceStreet
       for(const [x,z,w,d] of towers)mesh(new Box(w,30,d),'black',x,0,z)
       for(const end of [-1,1]){
         mesh(new Box(4,12.2,.08),'black',0,8.9,end*3.96)
