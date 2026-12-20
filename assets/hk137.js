@@ -122,7 +122,7 @@ const HK137 = (()=>{
   }
   // The GIF uses full opaque frames. Split their image descriptors so WebGL
   // can advance them even on browsers that freeze animated texture uploads.
-  let waveMap,waveFrames=[],waveIndex=-1
+  let waveMap,waveIndex=-1
   function splitWave(data){
     const table=flags=>flags&128?3*(2<<(flags&7)):0
     const header=13+table(data[10]),frames=[]
@@ -141,35 +141,65 @@ const HK137 = (()=>{
     }
     return frames
   }
-  async function loadWave(){
-    const url='assets/coucou.gif'
-    const data=new Uint8Array(await (await fetch(url)).arrayBuffer())
-    waveFrames=await Promise.all(splitWave(data).map(async blob=>{
-      const image=new Image(),url=URL.createObjectURL(blob)
-      try{image.src=url;await image.decode();return image}
-      finally{URL.revokeObjectURL(url)}
-    }))
-  }
+  // Four rows of four frames, top left first. Upload once and move only the UVs.
   function ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture}){
     if(p.type!==15||p.lighting!==1)return
     if(!waveMap){
-      const c=document.createElement('canvas')
-      c.width=c.height=2
-      waveMap=new Texture(c);waveMap.colorSpace='srgb'
-      cache.set('wave',new Material({map:waveMap,color:0xe2e4eb}))
-      loadWave().catch(err=>console.warn('Cathy GIF',err))
+      const image=new Image()
+      waveMap=new Texture(image)
+      waveMap.colorSpace='srgb'
+      waveMap.repeat.set(359/1440,359/1440)
+      updateWave(0)
+      image.onload=()=>{waveMap.needsUpdate=true}
+      image.onerror=()=>console.warn('Cathy atlas unavailable')
+      image.src='assets/wave.jpg'
+      cache.set('wave',new Material({map:waveMap,color:0xffffff,toneMapped:false,fog:false}))
     }
     const panel=new Mesh(new Plane(7.98,7.98),cache.get('wave'))
     panel.name='Cathy • coucou'
-    panel.position.set(X,p.h-.018,Z)
+    panel.position.set(X,p.h-.035,Z)
     panel.rotation.x=Math.PI/2
     parent.add(panel)
   }
   function updateWave(ms){
-    if(!waveFrames.length)return
-    const index=Math.floor(ms/50)%waveFrames.length
+    if(!waveMap)return
+    const index=Math.floor(ms/50)%16
     if(index===waveIndex)return
-    waveIndex=index;waveMap.image=waveFrames[index];waveMap.needsUpdate=true
+    waveIndex=index
+    waveMap.offset.set((index%4*360+.5)/1440,((3-(index>>2))*360+.5)/1440)
+    waveMap.updateMatrix()
+  }
+  let pedestrians=[],streetIndex=-1
+  async function loadStreet(){
+    const response=await fetch('assets/pietons.gif')
+    const blobs=splitWave(new Uint8Array(await response.arrayBuffer()))
+    const decoded=[]
+    for(const blob of blobs){
+      const img=new Image(),url=URL.createObjectURL(blob)
+      try{img.src=url;await img.decode();decoded.push(img)}
+      finally{URL.revokeObjectURL(url)}
+    }
+    pedestrians=decoded
+  }
+  function streetMaterial(Material,Texture){
+    if(!cache.has('street')){
+      const mat=new Material({color:0x08090b})
+      cache.set('street',mat)
+      loadStreet().then(()=>{
+        const tex=new Texture(pedestrians[0])
+        tex.colorSpace='srgb'
+        mat.map=tex;mat.color.setHex(0xeeeeff);mat.needsUpdate=true
+      }).catch(err=>console.warn('Tunnel GIF',err))
+    }
+    return cache.get('street')
+  }
+  function advanceStreet(){
+    if(!pedestrians.length)return
+    const frame=Math.floor(performance.now()/80)%pedestrians.length
+    const tex=cache.get('street').map
+    if(!tex||frame===streetIndex)return
+    streetIndex=frame
+    tex.image=pedestrians[frame];tex.needsUpdate=true
   }
   function tick(ms){
     updateWave(ms)
@@ -201,6 +231,7 @@ const HK137 = (()=>{
     const towers=footprints[p.type]
     parent.name=p.hk
     function material(key){
+      if(key==='street')return streetMaterial(Material,Texture)
       if(key==='steel'){if(!cache.has(key))cache.set(key,new Material({vertexColors:true}));return cache.get(key)}
       if(cache.has(key))return cache.get(key)
       if(key==='black'){
@@ -303,6 +334,11 @@ const HK137 = (()=>{
     }
     metal.finish()
     if(p.type===20){
+      // The visible shaft spans 4 x 7.84 metres between the black walls.
+      mesh(new Plane(4,7.84),'street',0,-p.depth+.008,0,-Math.PI/2)
+      const street=parent.children.at(-1)
+      street.name='pedestrians'
+      street.onBeforeRender=advanceStreet
       for(const [x,z,w,d] of towers)mesh(new Box(w,30,d),'black',x,0,z)
       for(const end of [-1,1]){
         mesh(new Box(4,12.2,.08),'black',0,8.9,end*3.96)
