@@ -220,7 +220,7 @@ const HK137 = (()=>{
       cache.set(key,mat);return mat
     }
     function mesh(geometry,key,x,y,z,angle=0){
-      const m=new Mesh(geometry,material(key))
+      const m=new Mesh(geometry,Array.isArray(key)?key.map(material):material(key))
       const [a,b]=rect(p,x,z)
       m.position.set(X+a,y,Z+b);m.rotation.set(angle,p.turn*Math.PI/2,0,'YXZ');parent.add(m)
     }
@@ -311,10 +311,15 @@ const HK137 = (()=>{
         shades.push(c,c,c)
       }
       shell.setAttribute('color',new position.constructor(new Float32Array(shades),3))
-      mesh(shell,key,x,(p.h-below)/2,z)
+      // BoxGeometry groups: +X, -X, +Y, -Y, +Z, -Z. Select before cell rotation.
+      const outside=p.type===16
+        ? [x+w/2>=3.999,x-w/2<=-3.999,false,false,z+d/2>=3.999,z-d/2<=-3.999]
+        : null
+      mesh(shell,outside?outside.map(edge=>edge?3:key):key,x,(p.h-below)/2,z)
       if(p.type===18)return
       const ac=batch(key,'window AC'),[rows,cols]=centers[key]
       for(const face of [0,1,4,5]){
+        if(outside?.[face])continue
         const alongX=face>=4,sign=face===0||face===4?1:-1
         const count=bays(alongX?w:d),width=(alongX?w:d)/count
         for(let b=0;b<count;b++)for(let level=-Math.ceil(below/pitch);level<floors;level++){
