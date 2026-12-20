@@ -2,21 +2,24 @@
 const HK137 = (()=>{
   const towers=[[-2.55,-3,2.9,2],[-3.1,-.4,1.8,3.2],[-.85,2.6,6.3,2.8],[2.55,-2.55,2.9,2.9]]
   const cache=new Map()
-  // 8 m per grid cell. Keep the first park when upgrading a dense save.
+  const facades=['assets/ivory.webp','assets/jade.webp','assets/rose.webp']
+  // Centres are 8 m apart per grid unit. Sprint is the longest stride.
   const migrated=new WeakSet()
-  function near(parks,i,j){
-    return parks.some(([x,z])=>(i-x)**2+(j-z)**2<100)
-  }
+  const radius=type=>(type===17?180:200)*.91/.81/8
   function space(state){
     if(migrated.has(state))return
-    const parks=[]
+    const kept={16:[],17:[]}
     for(const [key,type] of Object.entries(state.hk137||{})){
-      if(type!==17)continue
+      if(!kept[type])continue
       const [x,z]=key.split(',').map(Number)
-      if(near(parks,x,z))delete state.hk137[key]
-      else parks.push([x,z])
+      if(kept[type].some(([i,j])=>(i-x)**2+(j-z)**2<radius(type)**2))delete state.hk137[key]
+      else kept[type].push([x,z])
     }
     migrated.add(state)
+  }
+  function rect(p,x,z,w=0,d=0){
+    for(let k=0;k<p.turn;k++) [x,z,w,d]=[z,-x,d,w]
+    return [x,z,w,d]
   }
   function plan(state,i,j,key,mood,rand,desk,profile){
     if(![1,2,3].includes(mood)||rand(i,j,13701)>=.09||desk(i,j)||state.clos[key]||
@@ -25,23 +28,29 @@ const HK137 = (()=>{
     if(mood===3&&state.moods[key]!==3)return
     const p=profile(i,j)
     if(p.type||p.wide)return
-    if(mood===1){
-      for(let x=i-9;x<=i+9;x++)for(let z=j-9;z<=j+9;z++){
-        if((i-x)**2+(j-z)**2<100&&state.hk137?.[x+','+z]===17)return
-      }
+    const type=mood===1?17:16
+    const limit=radius(type)
+    for(const [other,kind] of Object.entries(state.hk137||{})){
+      if(kind!==type)continue
+      const [x,z]=other.split(',').map(Number)
+      if((i-x)**2+(j-z)**2<limit**2)return
     }
     state.moods[key]=mood
     ;(state.hk137??={})[key]=mood===1?17:16
   }
   function profile(type,i,j,rand){
     const park=type===17
-    return {type,hk:park?'hk_park1':'hk_block1',bx:i,bz:j,size:1,
+    return {type,turn:Math.floor(rand(i,j,13801)*4),hk:park?'hk_park1':'hk_block1',bx:i,bz:j,size:1,
       h:(park?4:8)*(1+4*rand(i,j,13702))}
   }
-  function layout(type,emit){
-    for(const b of type===16?towers:[[0,-3.94,8,.12],[-.5,-2,2.1,.62]])emit(...b)
+  function layout(p,emit){
+    for(const b of p.type===16?towers:[[0,-3.94,8,.12],[-.5,-2,2.1,.62]])emit(...rect(p,...b))
   }
-  function details(p,box){
+  function details(p,add){
+    function box(x,y,z,w,h,d,...rest){
+      const [a,b,c,e]=rect(p,x,z,w,d)
+      add(a,y,b,c,h,e,...rest)
+    }
     if(p.type!==17)return
     // Enamelled slats, pale worn edges, cast iron uprights and armrests
     for(let k=0;k<5;k++){
@@ -97,26 +106,6 @@ const HK137 = (()=>{
       shade.addColorStop(0,'#071908b0');shade.addColorStop(1,'#08150600');rect(shade,-180,-180,360,360)
       return
     }
-    rect(['#bfb4a2','#acc2be','#c6b1a9'][key],0,0,w,h)
-    for(let i=0;i<5000;i++)rect('#463b3009',rnd()*w,rnd()*h,1+rnd()*4,12+rnd()*110)
-    for(let y=0;y<h;y+=192){
-      rect('#43392f60',0,y,w,13);rect('#ede3cd',0,y,w,4)
-      for(let x=12;x<w;x+=128){
-        rect('#443f37',x,y+34,104,105)
-        for(let a=0;a<3;a++){
-          const lit=rnd()<.29
-          rect(lit?(rnd()<.5?'#ffe4a3':'#ffc675'):(rnd()<.5?'#31414a':'#526164'),x+5+a*32,y+40,29,91)
-          rect('#12192555',x+5+a*32,y+40,29,9)
-        }
-        rect('#a59f92',x,y+64,104,4);rect('#38353177',x-4,y+139,112,9)
-        rect('#e1ded3',x-4,y+135,112,5)
-        if(rnd()<.65){
-          rect('#423e38aa',x+42,y+149,58,37);rect('#dfddd4',x+39,y+144,56,35)
-          for(let a=0;a<8;a++)rect('#636867',x+43,y+148+3.5*a,33,2)
-        }
-      }
-    }
-    for(let x of [1,247,254]){rect('#605448',x,0,6,h);rect('#dfd8c4',x,0,3,h)}
   }
   function draw(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture}){
     parent.name=p.hk
@@ -124,11 +113,12 @@ const HK137 = (()=>{
       if(key==='stone'){if(!cache.has(key))cache.set(key,new Material({color:0x989182}));return cache.get(key)}
       if(cache.has(key))return cache.get(key)
       let map
-      if(key==='sky'||key==='harbour'){
+      if(key!=='park'){
         const img=new Image()
         map=new Texture(img)
         img.onload=()=>{map.needsUpdate=true;if(key==='sky')animate(img)}
-        img.src='assets/'+(key==='sky'?'sky.gif':'harbour.webp')
+        img.src=typeof key==='number'?facades[key]:'assets/'+(key==='sky'?'sky.gif':'harbour.webp')
+        if(typeof key==='number')map.wrapS=map.wrapT=1000
         if(key==='sky'){sky=map;map.wrapS=1000}
       }else{
         const c=document.createElement('canvas')
@@ -142,9 +132,10 @@ const HK137 = (()=>{
     }
     function mesh(geometry,key,x,y,z,angle=0){
       const m=new Mesh(geometry,material(key))
-      m.position.set(X+x,y,Z+z);m.rotation.x=angle;parent.add(m)
+      const [a,b]=rect(p,x,z)
+      m.position.set(X+a,y,Z+b);m.rotation.set(angle,p.turn*Math.PI/2,0,'YXZ');parent.add(m)
     }
-    layout(p.type,(x,z,w,d)=>{if(p.type!==17||w<8)solids.push([X+x-w/2,X+x+w/2,Z+z-d/2,Z+z+d/2])})
+    layout(p,(x,z,w,d)=>{if(p.type!==17||Math.max(w,d)<8)solids.push([X+x-w/2,X+x+w/2,Z+z-d/2,Z+z+d/2])})
     if(p.type===17){
       // The original carpet remains exposed beyond the diagonal lawn.
       const lawn=new Plane(8,8)
@@ -161,10 +152,10 @@ const HK137 = (()=>{
     towers.forEach(([x,z,w,d],i)=>{
       const g=new Box(w,p.h,d),uv=g.attributes.uv
       for(let j=0;j<uv.count;j++){
-        uv.setXY(j,uv.getX(j)*(j<8?d:w)/6,uv.getY(j)*Math.round(p.h/2.7)/4)
+        uv.setXY(j,(uv.getX(j)*Math.max(1,Math.round((j<8?d:w)/2.5))+(i+p.turn+Math.floor(j/4))%4)/4,uv.getY(j)*Math.round(p.h/2.7)/4)
       }
       mesh(g,i%3,x,p.h/2,z)
     })
   }
-  return {space,plan,profile,layout,details,draw,tick}
+  return {rect,space,plan,profile,layout,details,draw,tick}
 })()
