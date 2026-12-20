@@ -40,10 +40,10 @@ const HK137 = (()=>{
     return null
   }
   function plan(state,i,j,key,mood,rand,desk,lookup){
-    if(![1,2,3].includes(mood)||desk(i,j)||state.clos[key]||
+    if(![1,2,3,4].includes(mood)||desk(i,j)||state.clos[key]||
       state.polars.includes(key)||state.readShelves.includes(key)||state.tapes.includes(key)||
       Object.hasOwn(state.open,key)||state.relics?.[key]||state.camp===key)return
-    if(mood===3&&state.moods[key]!==3)return
+    if(mood>=3&&state.moods[key]!==mood)return
     const adj=[]
     if(mood!==1)for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){
       const id=(i+dx)+','+(j+dz),kind=state.hk137?.[id]
@@ -80,8 +80,15 @@ const HK137 = (()=>{
     return {type,hk,depth:depthRange?5+depthRange*rand(i,j,13812):0,
       turn:forced??Math.floor(rand(i,j,13801)*4),bx:i,bz:j,size:1,h:min+range*rand(i,j,13702)}
   }
+  // Only town modules use these openings. Render and collision share one footprint.
+  const crossroads=[]
+  for(const side of [-1,1])for(const hand of [-1,1]){
+    crossroads.push([hand*2.65,side*3.7,2.7,.6],[side*3.7,hand*2.35,.6,2.1])
+  }
+  const townGate=[...block2.slice(0,4),[1.7,2.55,1,2.9]]
+  function parts(p){return p.gate?townGate:p.town&&p.type===18?crossroads:footprints[p.type]}
   function layout(p,emit){
-    for(const b of footprints[p.type])emit(...rect(p,...b))
+    for(const b of parts(p))emit(...rect(p,...b))
   }
   function details(p,add){
     function box(x,y,z,w,h,d,...rest){
@@ -228,7 +235,7 @@ const HK137 = (()=>{
   }
   function draw(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture}){
     if(p.type===15)return ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture})
-    const towers=footprints[p.type]
+    const towers=parts(p)
     parent.name=p.hk
     function material(key){
       if(key==='street')return streetMaterial(Material,Texture)
@@ -364,7 +371,7 @@ const HK137 = (()=>{
     // Centres in a 400 x 400 reference grid, top to bottom. Zero means no unit.
     if(p.type===18){
       // Flush mounted enamel signs, facing the centre of the shaft.
-      const positions=[[.25,3.35,-3.37,0],[-3.37,6.4,-.35,1],[3.37,4.8,1.25,-1],[-.4,9.5,3.37,2]]
+      const positions=p.town?[[2.5,3.35,-3.37,0],[-3.37,6.4,-2.35,1],[3.37,4.8,2.35,-1],[-2.5,9.5,3.37,2]]:[[.25,3.35,-3.37,0],[-3.37,6.4,-.35,1],[3.37,4.8,1.25,-1],[-.4,9.5,3.37,2]]
       positions.forEach(([x,y,z,side],k)=>{
         mesh(new Plane(1.65,.83),'sign'+k,x,y,z)
         const sign=parent.children.at(-1)
