@@ -118,7 +118,59 @@ const HK137 = (()=>{
       decoder.close();frames=decoded
     }catch{/* Local file or unsupported decoder: scroll the seamless first frame. */}
   }
+  // The GIF uses full opaque frames. Split their image descriptors so WebGL
+  // can advance them even on browsers that freeze animated texture uploads.
+  let waveMap,waveFrames=[],waveIndex=-1
+  function splitWave(data){
+    const table=flags=>flags&128?3*(2<<(flags&7)):0
+    const header=13+table(data[10]),frames=[]
+    let pos=header
+    function blocks(){
+      while(pos<data.length&&data[pos])pos+=data[pos]+1
+      pos++
+    }
+    while(pos<data.length&&data[pos]!==59){
+      if(data[pos]===33){pos+=2;blocks();continue}
+      if(data[pos]!==44)throw Error('Invalid GIF descriptor')
+      const start=pos
+      pos+=11+table(data[pos+9])
+      blocks()
+      frames.push(new Blob([data.subarray(0,header),data.subarray(start,pos),new Uint8Array([59])],{type:'image/gif'}))
+    }
+    return frames
+  }
+  async function loadWave(){
+    const url='assets/coucou.gif'
+    const data=new Uint8Array(await (await fetch(url)).arrayBuffer())
+    waveFrames=await Promise.all(splitWave(data).map(async blob=>{
+      const image=new Image(),url=URL.createObjectURL(blob)
+      try{image.src=url;await image.decode();return image}
+      finally{URL.revokeObjectURL(url)}
+    }))
+  }
+  function ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture}){
+    if(p.type!==15||p.lighting!==1)return
+    if(!waveMap){
+      const c=document.createElement('canvas')
+      c.width=c.height=2
+      waveMap=new Texture(c);waveMap.colorSpace='srgb'
+      cache.set('wave',new Material({map:waveMap,color:0xe2e4eb}))
+      loadWave().catch(err=>console.warn('Cathy GIF',err))
+    }
+    const panel=new Mesh(new Plane(7.98,7.98),cache.get('wave'))
+    panel.name='Cathy • coucou'
+    panel.position.set(X,p.h-.018,Z)
+    panel.rotation.x=Math.PI/2
+    parent.add(panel)
+  }
+  function updateWave(ms){
+    if(!waveFrames.length)return
+    const index=Math.floor(ms/50)%waveFrames.length
+    if(index===waveIndex)return
+    waveIndex=index;waveMap.image=waveFrames[index];waveMap.needsUpdate=true
+  }
   function tick(ms){
+    updateWave(ms)
     if(!sky)return
     const phase=(ms%9600)/9600
     if(!frames.length){sky.offset.x=phase;return}
@@ -143,6 +195,7 @@ const HK137 = (()=>{
     }
   }
   function draw(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture}){
+    if(p.type===15)return ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture})
     const towers=footprints[p.type]
     parent.name=p.hk
     function material(key){
