@@ -393,6 +393,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  function aircon(key,fx,fz,a,b,span,bays,base,height,floors){
   if(!housings.has(key))housings.set(key,batch(key,'window AC',unit))
+  const bare=new Set()
   const ac=housings.get(key),[rows,cols]=centers[key]
   const width=span/bays,pitch=height/floors,front=a>0?0:a<0?1:b>0?4:5
   for(let level=0;level<floors;level++)for(let bay=0;bay<bays;bay++){
@@ -402,10 +403,39 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const y=base+(level+1-cy%100/100)*pitch
    const x=fx+b*offset+a*.146,z=fz-a*offset+b*.146
    const w=a?.3:.232*width,h=.186*pitch,depth=a?.232*width:.3
-   if(blocksAC(x,y,z,w,h,depth))continue
+   if(blocksAC(x,y,z,w,h,depth)){
+    bare.add((floors-1-level)*bays+bay)
+    continue
+   }
    ac.add(x,y,z,w,h,depth,1,front,
     [(cx-11.6)/400,1-(cy+9.3)/400,23.2/400,18.6/400])
   }
+  return bare
+ }
+ // Keep a single plane. Group the window triangles by texture, without overlays.
+ function facade216(key,x,z,nx,nz,width,bays,base,height,floors,low,high){
+  const bare=aircon(key,x,z,nx,nz,width,bays,base,height,floors)
+  const all=bare.size===bays*floors,mixed=bare.size>0&&!all
+  const geo=mixed?new Plane(width,height,bays,floors):new Plane(width,height)
+  const uv=geo.attributes.uv,colors=[]
+  for(let k=0;k<uv.count;k++){
+   const v=uv.getY(k),shade=low+(high-low)*v
+   uv.setXY(k,uv.getX(k)*bays/4,v*floors/4)
+   colors.push(shade,shade,shade)
+  }
+  geo.setAttribute('color',new position.constructor(new Float32Array(colors),3))
+  if(!mixed)return new Mesh(geo,material(all?3:key))
+  // Three.js plane indices run from the top left, six per window.
+  const regular=[],plain=[]
+  for(let i=0;i<geo.index.count;i++){
+   const target=bare.has(Math.floor(i/6))?plain:regular
+   target.push(geo.index.getX(i))
+  }
+  geo.setIndex(regular.concat(plain))
+  geo.clearGroups()
+  geo.addGroup(0,regular.length,0)
+  geo.addGroup(regular.length,plain.length,1)
+  return new Mesh(geo,[material(key),material(3)])
  }
  const tile=1+p.style%4
  const lining=[],market=[]
@@ -559,15 +589,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     if(Math.abs(fx)>4||Math.abs(fz)>4)continue
     const bays=Math.max(1,Math.round(width/2.5))
-    aircon(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1)
-    const wall=new Mesh(new Plane(width,H-3.18),material(style))
-    const {uv}=wall.geometry.attributes,colors=[]
-    for(let k=0;k<4;k++){
-     const v=uv.getY(k),shade=v?.94:.44
-     uv.setXY(k,uv.getX(k)*bays/4,v*(levels-1)/4)
-     colors.push(shade,shade,shade)
-    }
-    wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
+    const wall=facade216(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1,.44,.94)
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
     width=a?d:w;fx=x+a*(w/2-.04);fz=z+b*(d/2-.04)
     function panel(y,depth,h,span,col,id){
@@ -600,14 +622,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   // The rear and both side returns share the same floor lines and photographic bays.
   function elevation(x,z,nx,nz,width,bays){
    const key=p.style%3,height=top+3.1
-   const face=new Mesh(new Plane(width,height),material(key))
-   const geo=face.geometry,uvs=geo.attributes.uv,shades=[]
-   for(let j=0;j<4;j++){
-    uvs.setXY(j,uvs.getX(j)*bays/4,uvs.getY(j)*(p.floors+1)/4)
-    shades.push(.8,.8,.8)
-   }
-   geo.setAttribute('color',new position.constructor(new Float32Array(shades),3))
-   aircon(key,x,z,nx,nz,width,bays,0,height,p.floors+1)
+   const face=facade216(key,x,z,nx,nz,width,bays,0,height,p.floors+1,.8,.8)
    const [dx,dz]=rect(p,x,z)
    face.position.set(X+dx,height/2,Z+dz)
    face.rotation.y=Math.atan2(nx,nz)+p.turn*Math.PI/2
