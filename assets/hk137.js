@@ -411,7 +411,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   if(sign&&!plate)throw Error('Missing sign layout '+id+' / '+aspect)
   const photo=id===64?3:id===62?0:id>=24&&id<32?1+id%2:-1
   const offset=xyz.length/3
-  for(const k of unit.index.array)(photo>=0?market:inside.includes(k>>2)?lining:ix).push(offset+k)
+  // Continuous walls meet the building above. Never draw a brick cap through the pavement.
+  const openTop=id===64&&y+h/2===0
+  for(const k of unit.index.array){
+   if(openTop&&(k>>2)===2)continue
+   const target=photo>=0?market:inside.includes(k>>2)?lining:ix
+   target.push(offset+k)
+  }
   const r=(col>>16)/255,g=((col>>8)&255)/255,b=(col&255)/255
   for(let k=0;k<24;k++){
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
@@ -437,14 +443,16 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   solids.push([X+a-c/2,X+a+c/2,Z+b-e/2,Z+b+e/2])
  }
  // Five switchbacks share the footprint and centre partition of the flights above.
- const masonry=(x,z,w,d)=>{
-  for(let n=0;n<5;n++)box(x,-1.5-3*n,z,w,3,d,0xffffff,64)
+ const masonry=(x,z,w,d,recess=0)=>{
+  box(x,-1.5-recess/2,z,w,3-recess,d,0xffffff,64)
+  for(let n=1;n<5;n++)box(x,-1.5-3*n,z,w,3,d,0xffffff,64)
  }
  box(0,-15.09,0,8,.18,8,0xafa897,5)
  if(p.type===22){
-  if(!(p.i%2||p.j%2)&&Math.abs(p.i)<4&&Math.abs(p.j)<4)box(3.44,-7.5,3.44,.2,15,.2,0x445554)
-  if(Math.abs(p.i)===4)masonry(Math.sign(p.i)*3.96,0,.08,8)
-  if(Math.abs(p.j)===4)masonry(0,Math.sign(p.j)*3.96,8,.08)
+  if(!(p.i%2||p.j%2)&&Math.abs(p.i)<4&&Math.abs(p.j)<4)box(3.44,-7.565,3.44,.2,14.87,.2,0x445554)
+  const rim=(p.i%2||p.j%2) ? .048 : .13
+  if(Math.abs(p.i)===4)masonry(Math.sign(p.i)*3.96,0,.08,8,rim)
+  if(Math.abs(p.j)===4)masonry(0,Math.sign(p.j)*3.96,8,.08,rim)
  }else{
   box(0,-.08,-3.955,3.3,.16,.09,0x817867,5)
   masonry(0,-3.77,7.8,.24)
@@ -457,8 +465,9 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const floor=-3*level
    if(level<5){
     box(0,floor-.09,2.35,3.2,.18,2.5,0x989285,5)
-    box(0,floor+1.5,3.65,3.2,3,.1,0xffffff,64)
-    for(const side of [-1,1])box(1.65*side,floor+1.5,2.4,.1,3,2.4,0xffffff,64)
+    const height=level===1?2.84:3
+    box(0,floor+height/2,3.65,3.2,height,.1,0xffffff,64)
+    for(const side of [-1,1])box(1.65*side,floor+height/2,2.4,.1,height,2.4,0xffffff,64)
    }
    box(0,floor+1.41,-2.76,3.2,.18,1.78,0x989285,5)
    box(0,floor+3.95,-2.85,1.03,.05,.16,0xffebb4)
