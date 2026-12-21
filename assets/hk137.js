@@ -352,7 +352,12 @@ function cityAtlas216(){
  }
  return canvas
 }
-function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material){
+    const centers=[
+      [[28,128,227,326],[[29,178,274,377],[30,0,231,0],[30,0,271,0],[30,0,274,0]]],
+      [[32,128,228,326],[[22,179,223,378],[81,179,223,379],[22,179,223,378],[22,177,223,378]]],
+      [[31,127,224,321],[[77,177,278,377],[79,178,278,377],[77,179,280,378],[77,178,278,378]]]
+    ]
+function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
  if(!cache.has('streetAtlas216')){
   const tex=new Texture(cityAtlas216());tex.colorSpace='srgb';tex.anisotropy=4
   cache.set('streetAtlas216',new Material({map:tex,vertexColors:true}))
@@ -363,6 +368,22 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  skyPanel.rotation.x=Math.PI/2;skyPanel.position.set(X,p.h-.01,Z);parent.add(skyPanel)
  const unit=new Box(),{position,uv}=unit.attributes
  const xyz=[],rgb=[],st=[],ix=[]
+ // Match the four-by-four photographic grid used by hk_block1.
+ const housings=new Map()
+ function aircon(key,fx,fz,a,b,span,bays,base,height,floors){
+  if(!housings.has(key))housings.set(key,batch(key,'window AC',unit))
+  const ac=housings.get(key),[rows,cols]=centers[key]
+  const width=span/bays,pitch=height/floors,front=a>0?0:a<0?1:b>0?4:5
+  for(let level=0;level<floors;level++)for(let bay=0;bay<bays;bay++){
+   const row=3-level%4,cx=cols[row][bay%4],cy=rows[row]
+   if(!cx)continue
+   const offset=(bay+cx%100/100-bays/2)*width
+   const y=base+(level+1-cy%100/100)*pitch
+   ac.add(fx+b*offset+a*.146,y,fz-a*offset+b*.146,
+    a?.3:.232*width,.186*pitch,a?.232*width:.3,1,front,
+    [(cx-11.6)/400,1-(cy+9.3)/400,23.2/400,18.6/400])
+  }
+ }
  const tile=1+p.style%4
  function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4){
   const sign=(id>=16&&id<24)||id>=52&&id<=61||id===63
@@ -392,7 +413,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(const [ix,iz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    if(p.i*ix!==4&&p.j*iz!==4)continue
    const height=28+(p.style%3)*2
-   const face=new Mesh(new Plane(8,height),material((p.style+1)%3))
+   const face=new Mesh(new Plane(8,height),material(3))
    const att=face.geometry.attributes,sh=[]
    for(let k=0;k<4;k++){
     const v=att.uv.getY(k),c=v?.89:.39
@@ -415,18 +436,29 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    box(x,H+.44,z,w-.15,.56,d-.15,0xffffff,1+style)
    box(x,H+.77,z,w-.05,.1,d-.05,steel)
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const width=a?d:w
-    const fx=x+a*(w/2+.02),fz=z+b*(d/2+.02)
+    let width=a?d:w
+    let fx=x+a*(w/2+.02),fz=z+b*(d/2+.02)
+    // Trim the photographic elevation at the district rim, including its ACs.
+    const center=a?8*p.j+fz:8*p.i+fx
+    const excess=Math.max(0,Math.abs(center)+width/2-35.95)
+    if(excess){
+     width-=excess
+     if(a)fz-=Math.sign(center)*excess/2
+     else fx-=Math.sign(center)*excess/2
+    }
     if(Math.abs(fx)>4||Math.abs(fz)>4)continue
+    const bays=Math.max(1,Math.round(width/2.5))
+    aircon(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1)
     const wall=new Mesh(new Plane(width,H-3.18),material(style))
     const {uv}=wall.geometry.attributes,colors=[]
     for(let k=0;k<4;k++){
      const v=uv.getY(k),shade=v?.94:.44
-     uv.setXY(k,uv.getX(k)*width/10,v*(levels-1)/4)
+     uv.setXY(k,uv.getX(k)*bays/4,v*(levels-1)/4)
      colors.push(shade,shade,shade)
     }
     wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
+    width=a?d:w;fx=x+a*(w/2+.02);fz=z+b*(d/2+.02)
     function panel(y,depth,h,span,col,id){
      box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id,a>0?0:a<0?1:b>0?4:5)
     }
@@ -467,10 +499,11 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const face=new Mesh(new Plane(5.1,top+3.1),material(p.style%3))
    const geo=face.geometry,uvs=geo.attributes.uv,shades=[]
    for(let j=0;j<4;j++){
-    uvs.setXY(j,uvs.getX(j)*.55,uvs.getY(j)*(p.floors+1)/4)
+    uvs.setXY(j,uvs.getX(j)*.5,uvs.getY(j)*(p.floors+1)/4)
     shades.push(.8,.8,.8)
    }
    geo.setAttribute('color',new position.constructor(new Float32Array(shades),3))
+   aircon(p.style%3,side*3.906,-1.35,side,0,5.1,2,0,top+3.1,p.floors+1)
    face.position.set(side*3.906,(top+3.1)/2,-1.35);face.rotation.y=side*Math.PI/2
    for(let n=0;n<p.turn;n++){let x=face.position.x;face.position.x=face.position.z;face.position.z=-x;face.rotation.y+=Math.PI/2}
    face.position.x+=X;face.position.z+=Z;parent.add(face)
@@ -568,11 +601,12 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  g.setIndex(ix)
  const model=new Mesh(g,cache.get('streetAtlas216'))
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
+ for(const ac of housings.values())ac.finish()
  unit.dispose()
 }
   function draw(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture}){
     if(p.type===15)return ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture})
-    if(p.city)return cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material)
+    if(p.city)return cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch)
     const towers=parts(p)
     parent.name=p.hk
     function material(key){
@@ -631,11 +665,12 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     mesh(new Plane(8,8),p.type===20?'black':'sky',0,p.h-.012,0,Math.PI/2)
     // Combine the bars and housings into one indexed mesh per material.
     const unit=new Box(1,1,1),{position,normal,uv}=unit.attributes
-    function batch(key,name){
+    function batch(key,name,source=unit){
+      const {position,uv}=source.attributes
       const xyz=[],rgb=[],st=[],indices=[]
       function add(x,y,z,w,h,d,tone,front=-1,patch=null){
         const start=xyz.length/3
-        for(const k of unit.index.array)indices.push(start+k)
+        for(const k of source.index.array)indices.push(start+k)
         for(let k=0;k<24;k++){
           const yy=y+h*position.getY(k),side=k>>2
           xyz.push(x+w*position.getX(k),yy,z+d*position.getZ(k))
@@ -717,11 +752,6 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
         sign.name='shop sign'
       })
     }
-    const centers=[
-      [[28,128,227,326],[[29,178,274,377],[30,0,231,0],[30,0,271,0],[30,0,274,0]]],
-      [[32,128,228,326],[[22,179,223,378],[81,179,223,379],[22,179,223,378],[22,177,223,378]]],
-      [[31,127,224,321],[[77,177,278,377],[79,178,278,377],[77,179,280,378],[77,178,278,378]]]
-    ]
     towers.forEach(([x,z,w,d],i)=>{
       const key=p.type===18?3:i%3
       const floors=Math.round(p.h/2.7),pitch=p.h/floors
