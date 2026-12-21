@@ -370,6 +370,27 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  const xyz=[],rgb=[],st=[],ix=[]
  // Match the four-by-four photographic grid used by hk_block1.
  const housings=new Map()
+ // Use the same footprints for rendering and clearance, even before adjacent cells load.
+ function streetLots(i,j,emit){
+  if(!(i%2||j%2))return emit(0,0,3.82,3.82,2,true)
+  for(const side of [-1,1]){
+   const a=2.45*side,b=-.75*side
+   if(j%2)emit(b,a,6.38,1.78,side+1,false)
+   else emit(a,b,1.78,6.38,side+1,false)
+  }
+ }
+ const neighbors=[]
+ for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const i=p.i+di,j=p.j+dj
+  if(Math.abs(i)>4||Math.abs(j)>4)continue
+  if(i%2&&j%2)neighbors.push([di*8,dj*8,4,4,38])
+  else streetLots(i,j,(x,z,w,d)=>neighbors.push([di*8+x,dj*8+z,w/2+.06,d/2+.06,6*3.2+.82]))
+ }
+ function blocksAC(x,y,z,w,h,d){
+  const [u,v,s,t]=rect(p,x,z,w,d)
+  return neighbors.some(([cx,cz,hw,hd,top])=>y-h/2<top+.03&&
+   Math.abs(u-cx)<hw+s/2+.03&&Math.abs(v-cz)<hd+t/2+.03)
+ }
  function aircon(key,fx,fz,a,b,span,bays,base,height,floors){
   if(!housings.has(key))housings.set(key,batch(key,'window AC',unit))
   const ac=housings.get(key),[rows,cols]=centers[key]
@@ -379,8 +400,10 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    if(!cx)continue
    const offset=(bay+cx%100/100-bays/2)*width
    const y=base+(level+1-cy%100/100)*pitch
-   ac.add(fx+b*offset+a*.146,y,fz-a*offset+b*.146,
-    a?.3:.232*width,.186*pitch,a?.232*width:.3,1,front,
+   const x=fx+b*offset+a*.146,z=fz-a*offset+b*.146
+   const w=a?.3:.232*width,h=.186*pitch,depth=a?.232*width:.3
+   if(blocksAC(x,y,z,w,h,depth))continue
+   ac.add(x,y,z,w,h,depth,1,front,
     [(cx-11.6)/400,1-(cy+9.3)/400,23.2/400,18.6/400])
   }
  }
@@ -556,11 +579,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     panel(.14,.035,.26,width-.08,steel,0)
    }
   }
-  if(road)wing(0,0,3.82,3.82,3+p.style%3,2)
-  else for(const side of [-1,1]){
-   const a=2.45*side,b=-.75*side
-   wing(axis?b:a,axis?a:b,axis?6.38:1.78,axis?1.78:6.38,3+(p.style+side+1)%4,side+1)
-  }
+  streetLots(p.i,p.j,(x,z,w,d,seed,center)=>
+   wing(x,z,w,d,3+(center?p.style%3:(p.style+seed)%4),seed))
   function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
   if(!road){
    const metal=batch('steel','grating',unit)
