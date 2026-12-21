@@ -583,14 +583,15 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   // Open stairwell and a U-shaped deck. The last two flights stay unobstructed.
   box(0,roof-.09,2.53,7.94,.18,2.86,0xffffff,5)
   for(const side of [-1,1]){
-   box(side*2.785,roof-.09,-1.43,2.37,.18,5.06,0xffffff,5)
-   box(side*1.61,roof+1.18,-1.36,.14,2.54,4.92,0xffffff,tile)
+   // Keep the deck edge 4 cm behind the stair wall. Meet the lower wall at roof - 10 cm.
+   box(side*2.805,roof-.09,-1.43,2.33,.18,5.06,0xffffff,5)
+   box(side*1.67,roof+1.175,-1.36,.14,2.55,4.92,0xffffff,tile)
    box(side*3.83,roof+.45,0,.16,1.06,7.8,0xffffff,tile)
    box(0,roof+.45,side*3.83,7.8,1.06,.16,0xffffff,tile)
    box(side*3.83,roof+1,0,.22,.09,7.44,steel)
    box(0,roof+1,side*3.83,7.9,.09,.22,steel)
   }
-  box(0,roof+1.18,-3.77,3.2,2.54,.16,0xffffff,tile)
+  box(0,roof+1.175,-3.73,3.2,2.55,.16,0xffffff,tile)
   box(-.8,roof+1.16,1.07,1.61,2.55,.14,0xffffff,tile)
   box(0,roof+2.49,-1.36,3.62,.16,5.32,paint)
   box(.79,roof+2.32,1.1,1.5,.28,.14,0xffffff,63)
