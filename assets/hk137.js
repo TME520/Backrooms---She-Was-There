@@ -621,7 +621,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(let n=0;n<=p.floors;n++){
    const y=n*3.2
    box(0,y+2.97,1.98,1.06,.045,.16,0xfff1c3)
-   box(1.55,y+1.6,1.23,.22,.36,.08,0xffffff,52+n)
+   // Mount on the tiled return (x=1.60), facing into the stairwell before the shop and doors.
+   box(1.58,y+1.6,.82,.04,.36,.22,0xffffff,52+n,1)
    if(n){
     box(0,y-.09,2.5,7.6,.18,2.8,0xffffff,5)
     for(const side of [-1,1]){
