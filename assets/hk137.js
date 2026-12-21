@@ -427,12 +427,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
    rgb.push(r*r*light,g*g*light,b*b*light)
-   if((shopFace||id===62)&&side!==front&&!(shopFace&&side===(front^1))){
-    // Sample the plain metal swatch from the shutter quadrant.
+   // Full-height shop returns use the same masonry quadrant as the basement.
+   const brickSide=shopFace&&side!==front&&side!==(front^1)&&side!==2&&side!==3
+   if(!brickSide&&(shopFace||id===62)&&side!==front&&!(shopFace&&side===(front^1))){
     st.push(.23,.78)
     rgb.splice(rgb.length-3,3,.52*light,.56*light,.54*light)
    }else if(photo>=0){
-    const image=shopFace&&side!==front?0:photo
+    const image=brickSide?3:shopFace&&side!==front?0:photo
     const span=side<2?d:w
     const u=.5+(uv.getX(k)-.5)*Math.min(1,span/h)
     const v=.5+(uv.getY(k)-.5)*(image===0?1:Math.min(1,h/span))
