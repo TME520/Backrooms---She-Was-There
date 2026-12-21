@@ -208,7 +208,9 @@ const HK137 = (()=>{
     streetIndex=frame
     tex.image=pedestrians[frame];tex.needsUpdate=true
   }
-  function tick(ms){
+  const cityTorch217={value:0}
+  function tick(ms,torch=0){
+    cityTorch217.value=torch
     updateWave(ms)
     if(!sky)return
     const phase=(ms%9600)/9600
@@ -357,6 +359,20 @@ function cityAtlas216(){
       [[32,128,228,326],[[22,179,223,378],[81,179,223,379],[22,179,223,378],[22,177,223,378]]],
       [[31,127,224,321],[[77,177,278,377],[79,178,278,377],[77,179,280,378],[77,178,278,378]]]
     ]
+// Only the handheld beam varies at runtime. Share its switch across all city batches.
+function beam217(shader){
+ shader.uniforms.cityTorch217=cityTorch217
+ shader.vertexShader='varying vec3 cityEye217;\n'+shader.vertexShader.replace('#include <project_vertex>',
+  '#include <project_vertex>\ncityEye217=mvPosition.xyz;')
+ shader.fragmentShader='varying vec3 cityEye217; uniform float cityTorch217;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  vec3 albedo217=diffuseColor.rgb;
+  #include <color_fragment>
+  if(cityTorch217>.5){
+   float radius217=length(cityEye217.xy)/max(.01,-cityEye217.z);
+   float beam217=(1.-smoothstep(.16,.39,radius217))/(1.+.065*dot(cityEye217,cityEye217));
+   diffuseColor.rgb+=(albedo217+.018)*vec3(1.18,1.08,.88)*beam217;
+  }`)
+}
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
  if(!cache.has('streetAtlas216')){
   const tex=new Texture(cityAtlas216());tex.colorSpace='srgb';tex.anisotropy=4
@@ -421,7 +437,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(let k=0;k<uv.count;k++){
    const v=uv.getY(k),shade=low+(high-low)*v
    uv.setXY(k,uv.getX(k)*bays/4,v*floors/4)
-   colors.push(shade,shade,shade)
+   const c=shade*daylight(base+v*height)
+   colors.push(c,c,c)
   }
   geo.setAttribute('color',new position.constructor(new Float32Array(colors),3))
   if(!mixed)return new Mesh(geo,material(all?3:key))
@@ -457,6 +474,38 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
   return cache.get('stair216')
  }
+ const tower=p.type===21,grated=!tower&&!!(p.i%2||p.j%2)
+ const stops=[.85,.55,.35,.20,.10,.05]
+ function daylight(y){
+  if(y>=0)return Math.min(1,.85+.008*y)
+  const t=Math.min(5,-y/3),i=Math.min(4,Math.floor(t))
+  return stops[i]+(stops[i+1]-stops[i])*(t-i)
+ }
+ // Distance to the nearest shop wall. The same lot coordinates drive AC clearance.
+ const lots=[]
+ if(!tower)streetLots(p.i,p.j,(x,z,w,d)=>lots.push([x,z,w/2,d/2]))
+ function pool(x,z){
+  const edge=Math.max(0,1-Math.max(Math.abs(x),Math.abs(z))/4)
+  let gap=2
+  for(const [cx,cz,w,d] of lots)gap=Math.min(gap,Math.max(0,Math.abs(x-cx)-w,Math.abs(z-cz)-d))
+  return .11+(grated?1.85:.18)*Math.min(1,edge*3)*Math.min(1,gap)
+ }
+ function floor217(){
+  // Shared edge intensity prevents seams between grates, slabs and towers.
+  const start=xyz.length/3
+  for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
+   const x=i-4,z=j-4
+   const spill=tower?.09*Math.max(0,1-Math.abs(x)/1.6)*Math.max(0,1-Math.abs(z-2)/2):0
+   const c=.05*pool(x,z)+spill
+   xyz.push(x,-15,z)
+   rgb.push(c*.48,c*.46,c*.43)
+   st.push((1282+252*i/8)/2048,1-(2+252*j/8)/3072)
+   if(i&&j){
+    const k=start+j*9+i
+    ix.push(k-10,k-1,k-9,k-9,k-1,k)
+   }
+  }
+ }
  function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4,inside=[]){
   // Exposed masonry, including parapets, uses the weathered 10 cm ceramic grid.
   if(id>=1&&id<=4)inside=[0,1,4,5]
@@ -481,7 +530,33 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(let k=0;k<24;k++){
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
-   rgb.push(r*r*light,g*g*light,b*b*light)
+   const px=xyz.at(-3),py=xyz.at(-2),pz=xyz.at(-1)
+   const lamp=col===0xffebb4||col===0xffe6ad||col===0xfff1c3||col===0xfff2b7||col===0xffefac
+   const neon=id>=16&&id<24&&side===front
+   let ambient=daylight(py),warm=0
+   if(y<-.2){
+    ambient*=grated?.68:tower?.20:.24
+    if(tower&&Math.abs(px)<1.78){
+     // Two fluorescent fixtures per switchback, placed at opposite landings.
+     const dz=pz<0?pz+2.85:pz-2.37
+     const dy=py-(pz<0?.95:-.37)
+     const delta=dy-3*Math.round(dy/3)
+     warm=.33/(1+.8*px*px+dz*dz+delta*delta)
+    }
+    if(id===64)ambient*=.69
+   }else if(tower&&py<(p.floors+1)*3.2){
+    if(Math.abs(px)<1.68&&pz<1.2)ambient*=.54
+    if(pz>1.15&&pz<3.6)ambient*=.69
+    if(pz>1.1&&py<3.2)warm=.19*Math.max(0,1-Math.abs(pz-3.4)/2)
+    if(id===7&&side===3)ambient*=.38
+   }else if(!tower&&py<3.2&&py>=0){
+    warm=.23*Math.max(0,1-Math.abs(py-2.75)/2.9)
+   }
+   if(id>=8&&id<11&&side===front)warm+=.55
+   if(inside.includes(side)&&position.getY(k)<0)ambient*=.72
+   if(side===3)ambient*=.58
+   const shade=lamp?1.65:neon?1.36:ambient*light
+   rgb.push(r*r*(shade+warm),g*g*(shade+.84*warm),b*b*(shade+.60*warm))
    // Full-height shop returns use the same masonry quadrant as the basement.
    const brickSide=shopFace&&side!==front&&side!==(front^1)&&side!==2&&side!==3
    if(!brickSide&&(shopFace||id===62)&&side!==front&&!(shopFace&&side===(front^1))){
@@ -512,7 +587,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   box(x,-1.5-recess/2,z,w,3-recess,d,0xffffff,64)
   for(let n=1;n<5;n++)box(x,-1.5-3*n,z,w,3,d,0xffffff,64)
  }
- box(0,-15.09,0,8,.18,8,0xafa897,5)
+ floor217()
  if(p.type===22){
   if(!(p.i%2||p.j%2)&&Math.abs(p.i)<4&&Math.abs(p.j)<4)box(3.44,-7.565,3.44,.2,14.87,.2,0x445554)
   const rim=(p.i%2||p.j%2) ? .048 : .13
@@ -728,6 +803,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  g.addGroup(ix.length+lining.length,market.length,materials.length)
  materials.push(cache.get('market216'))
+ for(const mat of materials)mat.onBeforeCompile=beam217
  g.setIndex(ix.concat(lining,market))
  const model=new Mesh(g,materials)
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
