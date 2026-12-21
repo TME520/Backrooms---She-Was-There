@@ -513,7 +513,9 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const H=levels*3.2,style=(seed+p.style)%3
    solid(x,z,w,d)
    masonry(x,z,w,d)
-   box(x,H/2,z,w,H,d,0xffffff,1+style)
+   // Recess the ground-floor core so even the trim stays inside the footprint.
+   box(x,1.59,z,w-.08,3.18,d-.08,0xffffff,1+style)
+   box(x,(H+3.18)/2,z,w,H-3.18,d,0xffffff,1+style)
    box(x,H+.08,z,w+.12,.16,d+.12,paint)
    // Masonry spans the slab top (+.16) to the underside of the steel cap (+.72).
    box(x,H+.44,z,w-.15,.56,d-.15,0xffffff,1+style)
@@ -541,19 +543,19 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
-    width=a?d:w;fx=x+a*(w/2+.02);fz=z+b*(d/2+.02)
+    width=a?d:w;fx=x+a*(w/2-.04);fz=z+b*(d/2-.04)
     function panel(y,depth,h,span,col,id){
      box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id,a>0?0:a<0?1:b>0?4:5)
     }
-    panel(1.3,.044,2.55,width-.13,0xffffff,62)
-    panel(2.78,.085,.65,width-.09,0xffffff,16+(seed+p.style)%8)
-    panel(3.12,.17,.08,width,steel,0)
-    panel(.14,.08,.26,width,steel,0)
+    panel(1.3,.02,2.55,width-.13,0xffffff,62)
+    panel(2.78,.03,.65,width-.09,0xffffff,16+(seed+p.style)%8)
+    panel(3.12,.04,.08,width-.08,steel,0)
+    panel(.14,.035,.26,width-.08,steel,0)
    }
   }
   if(road)wing(0,0,3.82,3.82,3+p.style%3,2)
   else for(const side of [-1,1]){
-   const a=2.45*side,b=-1.01*side
+   const a=2.45*side,b=-.75*side
    wing(axis?b:a,axis?a:b,axis?6.38:1.78,axis?1.78:6.38,3+(p.style+side+1)%4,side+1)
   }
   function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
@@ -595,34 +597,21 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    face.position.set(side*3.906,(top+3.1)/2,-1.35);face.rotation.y=side*Math.PI/2
    for(let n=0;n<p.turn;n++){let x=face.position.x;face.position.x=face.position.z;face.position.z=-x;face.rotation.y+=Math.PI/2}
    face.position.x+=X;face.position.z+=Z;parent.add(face)
-   // Close the recessed shop fronts at the kerb, leaving the central stair entry open.
-   solid(side*2.65,3.77,2.38,.28);solids.at(-1).push(false,true)
-   box(side*2.65,1.12,3.77,2.38,2.24,.28,0xffffff,24+(p.style+(side<0?0:3))%8)
-   for(const d of [-1,1])box(side*2.65+d*1.13,1.12,3.928,.055,2.24,.04,steel)
-   const shop=(p.style+(side<0?0:3))%8
-   const sx=side*2.66
-   solid(sx,1.9,2.1,1.4);solids.at(-1).push(false,true)
-   box(sx,1.22,1.91,2.1,2.44,1.38,0xffffff,24+shop)
-   box(sx,2.66,3.85,2.17,.68,.17,0xffffff,16+shop)
-   for(const k of [-1,1])box(sx+.98*k,1.13,2.63,.05,2.25,.08,steel)
-   box(sx,.22,2.62,2.08,.44,.09,steel)
+   // One continuous shop per bay between the stair opening and side wall.
+   // Back at z=1.20, glazing at 3.44, canopy stops at the slab edge (3.90).
+   const sx=side*2.635,shop=(p.style+(side<0?0:3))%8
+   solid(sx,2.32,2.17,2.24);solids.at(-1).push(false,true)
+   box(sx,1.12,2.32,2.17,2.24,2.24,0xffffff,24+shop)
+   box(sx,2.63,2.32,2.17,.78,2.24,steel)
+   box(sx,2.65,3.48,2.17,.68,.08,0xffffff,16+shop)
+   for(const k of [-1,1])box(sx+1.05*k,1.12,3.45,.06,2.24,.02,steel)
    for(let k=0;k<10;k++){
     const c=k%2?0xf7e4b2:[0x964732,0x207463,0x315e80][shop%3]
-    box(sx-.972+.216*k,2.32,4.29,.217,.075,1.08,c)
-    box(sx-.972+.216*k,2.21,4.82,.217,.2,.05,c)
+    const x=sx+(k-4.5)*.216
+    box(x,2.275,3.65,.216,.07,.42,c)
+    box(x,2.21,3.88,.216,.2,.04,c)
    }
-   box(side*1.58,1.55,2.53,.09,3.1,.12,steel)
-   box(side*3.61,(top+3)/2,3.75,.085,top+3,.085,0x65736a)
-  }
-  // Projecting light boxes and steel brackets above the pedestrian clearance.
-  const bladeSide=p.style%2?1:-1
-  for(const y of [3.31,4.46])box(bladeSide*3.53,y,4.87,.085,.09,2.24,steel)
-  box(bladeSide*3.53,3.89,4.99,.22,1.09,2.08,0xffe5ab)
-  for(const face of [-1,1]){
-   const panel=new Mesh(new Plane(1.98,.99),material('sign'+(p.style%10)))
-   const [sx,sz]=rect(p,bladeSide*3.53+face*.117,4.99)
-   panel.position.set(X+sx,3.89,Z+sz);panel.rotation.y=(p.turn+face)*Math.PI/2
-   parent.add(panel)
+   box(side*3.61,(top+6.02)/2,3.75,.085,top-.02,.085,0x65736a)
   }
   // Keep the descending flight open at street level.
 

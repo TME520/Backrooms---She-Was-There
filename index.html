@@ -4478,7 +4478,7 @@ function drawPlan216(c,w,hgt,seen){
     c.fillStyle=seen.has(key)?'#35545a':'#69868a'
     c.fillRect(-3.9,-3.9,7.8,5.1)
     c.fillStyle=shop
-    if(!(h.rise216<0))for(const side of [-1,1])c.fillRect(side*2.65-1.19,1.2,2.38,2.71)
+    if(!(h.rise216<0))for(const side of [-1,1])c.fillRect(side*2.635-1.085,1.2,2.17,2.24)
     c.fillStyle='#fff3cd'
     c.fillRect(-1.45,-2.85,2.9,4.1)
     c.fillStyle='#334d52'
@@ -4488,7 +4488,7 @@ function drawPlan216(c,w,hgt,seen){
     if(Math.abs(i)<4&&Math.abs(j)<4)c.fillRect(3.34,3.34,.2,.2)
    }else{
     for(const side of [-1,1]){
-     const x=2.45*side-.89,z=-1.01*side-3.19
+     const x=2.45*side-.89,z=-.75*side-3.19
      if(j%2)c.fillRect(z,x,6.38,1.78)
      else c.fillRect(x,z,1.78,6.38)
     }
