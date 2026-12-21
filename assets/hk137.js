@@ -357,19 +357,46 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
   const road=!(p.i%2)&&!(p.j%2)
   const axis=!!(p.j%2)
-  function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
-  street(0,-.065,0,8,.13,8,0xffffff,6)
-  if(!road){
-   for(const side of [-1,1]){
-    street(0,.007,side*3.29,8,.014,1.42,0xffffff,5)
-    street(0,.012,side*2.58,8,.022,.12,paint)
-    for(let k=0;k<2;k++)street(0,.005,side*(2.29+k*.14),8,.01,.066,0xe6b547)
-    street(-2,.012,side*2,.76,.022,.36,0xffffff,62)
+  // Interlocking street frontages. Keep 1.82 m free at each bend.
+  function wing(x,z,w,d,levels,seed){
+   const H=levels*3.2,style=(seed+p.style)%3
+   solid(x,z,w,d)
+   box(x,H/2,z,w,H,d,0xffffff,1+style)
+   box(x,H+.08,z,w+.12,.16,d+.12,paint)
+   box(x,H+.46,z,w-.15,.72,d-.15,0xffffff,1+style)
+   box(x,H+.77,z,w-.05,.1,d-.05,steel)
+   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const width=a?d:w
+    const fx=x+a*(w/2+.02),fz=z+b*(d/2+.02)
+    if(Math.abs(fx)>4||Math.abs(fz)>4)continue
+    const wall=new Mesh(new Plane(width,H-3.18),material(style))
+    const {uv}=wall.geometry.attributes,colors=[]
+    for(let k=0;k<4;k++){
+     const v=uv.getY(k),shade=v?.94:.44
+     uv.setXY(k,uv.getX(k)*width/10,v*(levels-1)/4)
+     colors.push(shade,shade,shade)
+    }
+    wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
+    wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
+    function panel(y,depth,h,span,col,id){
+     box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id)
+    }
+    panel(1.3,.044,2.55,width-.13,0xd3c3ab,62)
+    panel(2.78,.085,.65,width-.09,0xffffff,16+(seed+p.style)%8)
+    panel(3.12,.17,.08,width,steel,0)
+    panel(.14,.08,.26,width,steel,0)
    }
-   for(const x of [-3,1])street(x,.004,0,1.82,.008,.094,paint)
+  }
+  if(road)wing(0,0,3.82,3.82,3+p.style%3,2)
+  else for(const side of [-1,1]){
+   const a=2.45*side,b=-1.01*side
+   wing(axis?b:a,axis?a:b,axis?6.38:1.78,axis?1.78:6.38,3+(p.style+side+1)%4,side+1)
+  }
+  function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
+  street(0,-.065,0,8,.13,8,0xffffff,5)
+  if(!road){
+   street(0,.009,0,1.85,.018,1.85,0xffffff,62)
   }else{
-   for(let k=-3;k<=3;k++)street(k*.65,.006,3.15,.34,.012,1.32,0xddcf96)
-   for(const a of [-1,1])for(const b of [-1,1])street(a*3.34,.012,b*3.34,1.32,.024,1.32,0xffffff,5)
    if(Math.abs(p.i)<4&&Math.abs(p.j)<4){
     box(3.44,2.34,3.44,.105,4.68,.105,steel);solid(3.44,3.44,.2,.2)
     box(3,4.65,3.44,1,.1,.1,steel);box(2.51,4.56,3.44,.75,.15,.37,0xffe6ad)
@@ -380,7 +407,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   // The core and shafts have the same footprint across storeys.
   solid(0,-3.77,7.8,.24);solid(0,-.385,.12,2.97)
   box(0,(top+3.1)/2,-3.77,7.8,top+3.1,.24,0xffffff,tile)
-  box(0,top/2,-.385,.12,top,2.97,0xb8b4a8)
+  box(0,(top+3.2)/2,-.385,.12,top+3.2,2.97,0xb8b4a8)
   box(0,-.08,0,7.8,.16,7.8,0xffffff,5)
   for(const side of [-1,1]){
    solid(2.75*side,-1.35,2.3,5.1)
@@ -398,17 +425,21 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    face.position.set(side*3.906,(top+3.1)/2,-1.35);face.rotation.y=side*Math.PI/2
    for(let n=0;n<p.turn;n++){let x=face.position.x;face.position.x=face.position.z;face.position.z=-x;face.rotation.y+=Math.PI/2}
    face.position.x+=X;face.position.z+=Z;parent.add(face)
+   // Close the recessed shop fronts at the kerb, leaving the central stair entry open.
+   solid(side*2.65,3.77,2.38,.28);solids.at(-1).push(false,true)
+   box(side*2.65,1.12,3.77,2.38,2.24,.28,0xffffff,24+(p.style+(side<0?0:3))%8)
+   for(const d of [-1,0,1])box(side*2.65+d*1.13,1.12,3.928,.055,2.24,.04,steel)
    const shop=(p.style+(side<0?0:3))%8
    const sx=side*2.66
    solid(sx,1.9,2.1,1.4);solids.at(-1).push(false,true)
    box(sx,1.22,1.91,2.1,2.44,1.38,0xffffff,24+shop)
-   box(sx,2.66,2.64,2.17,.68,.17,0xffffff,16+shop)
+   box(sx,2.66,3.85,2.17,.68,.17,0xffffff,16+shop)
    for(let k=-1;k<=1;k++)box(sx+.98*k,1.13,2.63,.05,2.25,.08,steel)
    box(sx,.22,2.62,2.08,.44,.09,steel)
    for(let k=0;k<10;k++){
     const c=k%2?0xf7e4b2:[0x964732,0x207463,0x315e80][shop%3]
-    box(sx-.972+.216*k,2.32,3.16,.217,.075,1.08,c)
-    box(sx-.972+.216*k,2.21,3.69,.217,.2,.05,c)
+    box(sx-.972+.216*k,2.32,4.29,.217,.075,1.08,c)
+    box(sx-.972+.216*k,2.21,4.82,.217,.2,.05,c)
    }
    box(side*1.58,1.55,2.53,.09,3.1,.12,steel)
    box(side*3.61,(top+3)/2,3.75,.085,top+3,.085,0x65736a)
@@ -424,8 +455,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    parent.add(panel)
   }
   box(.83,1.2,1.045,1.54,2.4,.09,0xffffff,62)
-  box(-.83,top+.55,1.045,1.54,1.1,.09,steel)
-  box(0,2.68,2.62,1.58,.53,.12,0xffffff,63)
+
+  box(0,2.68,3.85,1.58,.53,.12,0xffffff,63)
   for(let n=0;n<=p.floors;n++){
    const y=n*3.2
    box(0,y+2.97,1.98,1.06,.045,.16,0xfff1c3)
@@ -449,9 +480,9 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     for(let j=-12;j<=12;j++)box(j*.301,y+.55,3.78,.035,1.09,.035,steel)
     box(0,y-.18,3.8,7.64,.32,.18,0xffffff,tile)
    }
-   if(n===p.floors)break
+
    box(0,y+1.51,-2.775,3.2,.18,1.81,0xffffff,5)
-   box(0,y+2.88,-3.62,.74,.72,.045,0xffffff,53+n);box(0,y+4.6,-2.86,.93,.05,.18,0xfff2b7)
+   box(0,y+2.88,-3.62,.74,.72,.045,0xffffff,n===p.floors?63:53+n);box(0,y+4.6,-2.86,.93,.05,.18,0xfff2b7)
    for(let j=0;j<9;j++){
     for(const side of [-1,1]){
      const rise=y+(side<0?j+1:18-j)*1.6/9
@@ -466,9 +497,22 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     box(side*2.32,y+.78,-3.94,2.34,.09,.12,paint)
    }
   }
-  box(0,top+3.16,0,7.95,.22,7.95,0xa7a28d)
-  box(1.4,top+3.98,-.9,2.14,1.54,2.84,0x82928e)
-  for(const side of [-1,1])box(3.59*side,top+3.64,0,.14,.94,7.6,0xa3a292)
+  const roof=top+3.2
+  // Open stairwell and a U-shaped deck. The last two flights stay unobstructed.
+  box(0,roof-.09,2.53,7.94,.18,2.86,0xffffff,5)
+  for(const side of [-1,1]){
+   box(side*2.785,roof-.09,-1.43,2.37,.18,5.06,0xffffff,5)
+   box(side*1.61,roof+1.18,-1.36,.14,2.54,4.92,0xffffff,tile)
+   box(side*3.83,roof+.45,0,.16,1.06,7.8,0xffffff,tile)
+   box(0,roof+.45,side*3.83,7.8,1.06,.16,0xffffff,tile)
+   box(side*3.83,roof+1,0,.22,.09,7.9,steel)
+   box(0,roof+1,side*3.83,7.9,.09,.22,steel)
+  }
+  box(0,roof+1.18,-3.77,3.2,2.54,.16,0xffffff,tile)
+  box(-.8,roof+1.16,1.07,1.61,2.55,.14,0xffffff,tile)
+  box(0,roof+2.49,-1.36,3.62,.16,5.32,paint)
+  box(.79,roof+2.32,1.1,1.5,.28,.14,0xffffff,63)
+  box(.75,roof+2.32,-.62,.88,.04,.16,0xffefac)
  }
  const g=new Box();g.deleteAttribute('normal');g.clearGroups()
  for(const [key,data,size] of [['position',xyz,3],['color',rgb,3],['uv',st,2]])g.setAttribute(key,new position.constructor(new Float32Array(data),size))
