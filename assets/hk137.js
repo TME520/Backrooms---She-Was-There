@@ -363,7 +363,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    solid(x,z,w,d)
    box(x,H/2,z,w,H,d,0xffffff,1+style)
    box(x,H+.08,z,w+.12,.16,d+.12,paint)
-   box(x,H+.46,z,w-.15,.72,d-.15,0xffffff,1+style)
+   // Masonry spans the slab top (+.16) to the underside of the steel cap (+.72).
+   box(x,H+.44,z,w-.15,.56,d-.15,0xffffff,1+style)
    box(x,H+.77,z,w-.05,.1,d-.05,steel)
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
     const width=a?d:w
@@ -505,7 +506,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    box(side*1.61,roof+1.18,-1.36,.14,2.54,4.92,0xffffff,tile)
    box(side*3.83,roof+.45,0,.16,1.06,7.8,0xffffff,tile)
    box(0,roof+.45,side*3.83,7.8,1.06,.16,0xffffff,tile)
-   box(side*3.83,roof+1,0,.22,.09,7.9,steel)
+   box(side*3.83,roof+1,0,.22,.09,7.44,steel)
    box(0,roof+1,side*3.83,7.9,.09,.22,steel)
   }
   box(0,roof+1.18,-3.77,3.2,2.54,.16,0xffffff,tile)
