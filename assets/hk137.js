@@ -405,6 +405,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   return cache.get('stair216')
  }
  function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4,inside=[]){
+  // Exposed masonry, including parapets, uses the weathered 10 cm ceramic grid.
+  if(id>=1&&id<=4)inside=[0,1,4,5]
   const sign=(id>=16&&id<24)||id>=52&&id<=61||id===63
   const aspect=(front<2?d:w)/h
   const plate=sign&&cache.get('streetAtlas216').map.image.signRows.find(row=>row.id===id&&Math.abs(row.aspect-aspect)<.001)
@@ -575,6 +577,24 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
  }else{
   const top=3.2*p.floors
+  // The rear and both side returns share the same floor lines and photographic bays.
+  function elevation(x,z,nx,nz,width,bays){
+   const key=p.style%3,height=top+3.1
+   const face=new Mesh(new Plane(width,height),material(key))
+   const geo=face.geometry,uvs=geo.attributes.uv,shades=[]
+   for(let j=0;j<4;j++){
+    uvs.setXY(j,uvs.getX(j)*bays/4,uvs.getY(j)*(p.floors+1)/4)
+    shades.push(.8,.8,.8)
+   }
+   geo.setAttribute('color',new position.constructor(new Float32Array(shades),3))
+   aircon(key,x,z,nx,nz,width,bays,0,height,p.floors+1)
+   const [dx,dz]=rect(p,x,z)
+   face.position.set(X+dx,height/2,Z+dz)
+   face.rotation.y=Math.atan2(nx,nz)+p.turn*Math.PI/2
+   face.name='tower elevation'
+   parent.add(face)
+  }
+  elevation(0,-3.91,0,-1,7.8,3)
   // The core and shafts have the same footprint across storeys.
   solid(0,-3.77,7.8,.24);solid(0,-.385,.12,2.97)
   box(0,(top+3.1)/2,-3.77,7.8,top+3.1,.24,0xffffff,tile,4,[4])
@@ -586,18 +606,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    solid(3.8*side,2.43,.16,2.9)
    box(2.75*side,(top+3.1)/2,-1.35,2.3,top+3.1,5.1,0xffffff,tile,4,[side>0?1:0,4])
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
-   // Photographic side and rear elevations use the existing Hong Kong facades.
-   const face=new Mesh(new Plane(5.1,top+3.1),material(p.style%3))
-   const geo=face.geometry,uvs=geo.attributes.uv,shades=[]
-   for(let j=0;j<4;j++){
-    uvs.setXY(j,uvs.getX(j)*.5,uvs.getY(j)*(p.floors+1)/4)
-    shades.push(.8,.8,.8)
-   }
-   geo.setAttribute('color',new position.constructor(new Float32Array(shades),3))
-   aircon(p.style%3,side*3.906,-1.35,side,0,5.1,2,0,top+3.1,p.floors+1)
-   face.position.set(side*3.906,(top+3.1)/2,-1.35);face.rotation.y=side*Math.PI/2
-   for(let n=0;n<p.turn;n++){let x=face.position.x;face.position.x=face.position.z;face.position.z=-x;face.rotation.y+=Math.PI/2}
-   face.position.x+=X;face.position.z+=Z;parent.add(face)
+   elevation(side*3.906,-1.35,side,0,5.1,2)
+   elevation(side*3.906,2.525,side,0,2.65,1)
    // One continuous shop per bay between the stair opening and side wall.
    // Back at z=1.20, glazing at 3.44, canopy stops at the slab edge (3.90).
    const sx=side*2.635,shop=(p.style+(side<0?0:3))%8
@@ -652,10 +662,6 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      box(.83*side,rise-.012,z-side*.139,1.54,.027,.043,0xe6ca7a)
      box(.128*side,rise+.87,z,.062,.072,.355,0x89482c);if(j%3===1)box(side*.09,rise+.85,z,.11,.05,.05,steel)
     }
-   }
-   for(const side of [-1,1]){
-    box(side*2.32,y+1.68,-3.91,2.26,1.72,.07,0xffffff,8+(p.style+n)%8)
-    box(side*2.32,y+.78,-3.94,2.34,.09,.12,paint)
    }
   }
   const roof=top+3.2
