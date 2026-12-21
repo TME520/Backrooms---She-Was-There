@@ -208,7 +208,9 @@ const HK137 = (()=>{
     streetIndex=frame
     tex.image=pedestrians[frame];tex.needsUpdate=true
   }
-  function tick(ms){
+  const cityTorch217={value:0}
+  function tick(ms,torch=0){
+    cityTorch217.value=torch
     updateWave(ms)
     if(!sky)return
     const phase=(ms%9600)/9600
@@ -357,6 +359,20 @@ function cityAtlas216(){
       [[32,128,228,326],[[22,179,223,378],[81,179,223,379],[22,179,223,378],[22,177,223,378]]],
       [[31,127,224,321],[[77,177,278,377],[79,178,278,377],[77,179,280,378],[77,178,278,378]]]
     ]
+// Only the handheld beam varies at runtime. Share its switch across all city batches.
+function beam217(shader){
+ shader.uniforms.cityTorch217=cityTorch217
+ shader.vertexShader='varying vec3 cityEye217;\n'+shader.vertexShader.replace('#include <project_vertex>',
+  '#include <project_vertex>\ncityEye217=mvPosition.xyz;')
+ shader.fragmentShader='varying vec3 cityEye217; uniform float cityTorch217;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  vec3 albedo217=diffuseColor.rgb;
+  #include <color_fragment>
+  if(cityTorch217>.5){
+   float radius217=length(cityEye217.xy)/max(.01,-cityEye217.z);
+   float beam217=(1.-smoothstep(.16,.39,radius217))/(1.+.065*dot(cityEye217,cityEye217));
+   diffuseColor.rgb+=(albedo217+.018)*vec3(1.18,1.08,.88)*beam217;
+  }`)
+}
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
  if(!cache.has('streetAtlas216')){
   const tex=new Texture(cityAtlas216());tex.colorSpace='srgb';tex.anisotropy=4
@@ -370,8 +386,30 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  const xyz=[],rgb=[],st=[],ix=[]
  // Match the four-by-four photographic grid used by hk_block1.
  const housings=new Map()
+ // Use the same footprints for rendering and clearance, even before adjacent cells load.
+ function streetLots(i,j,emit){
+  if(!(i%2||j%2))return emit(0,0,3.82,3.82,2,true)
+  for(const side of [-1,1]){
+   const a=2.45*side,b=-.75*side
+   if(j%2)emit(b,a,6.38,1.78,side+1,false)
+   else emit(a,b,1.78,6.38,side+1,false)
+  }
+ }
+ const neighbors=[]
+ for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const i=p.i+di,j=p.j+dj
+  if(Math.abs(i)>4||Math.abs(j)>4)continue
+  if(i%2&&j%2)neighbors.push([di*8,dj*8,4,4,38])
+  else streetLots(i,j,(x,z,w,d)=>neighbors.push([di*8+x,dj*8+z,w/2+.06,d/2+.06,6*3.2+.82]))
+ }
+ function blocksAC(x,y,z,w,h,d){
+  const [u,v,s,t]=rect(p,x,z,w,d)
+  return neighbors.some(([cx,cz,hw,hd,top])=>y-h/2<top+.03&&
+   Math.abs(u-cx)<hw+s/2+.03&&Math.abs(v-cz)<hd+t/2+.03)
+ }
  function aircon(key,fx,fz,a,b,span,bays,base,height,floors){
   if(!housings.has(key))housings.set(key,batch(key,'window AC',unit))
+  const bare=new Set()
   const ac=housings.get(key),[rows,cols]=centers[key]
   const width=span/bays,pitch=height/floors,front=a>0?0:a<0?1:b>0?4:5
   for(let level=0;level<floors;level++)for(let bay=0;bay<bays;bay++){
@@ -379,10 +417,42 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    if(!cx)continue
    const offset=(bay+cx%100/100-bays/2)*width
    const y=base+(level+1-cy%100/100)*pitch
-   ac.add(fx+b*offset+a*.146,y,fz-a*offset+b*.146,
-    a?.3:.232*width,.186*pitch,a?.232*width:.3,1,front,
+   const x=fx+b*offset+a*.146,z=fz-a*offset+b*.146
+   const w=a?.3:.232*width,h=.186*pitch,depth=a?.232*width:.3
+   if(blocksAC(x,y,z,w,h,depth)){
+    bare.add((floors-1-level)*bays+bay)
+    continue
+   }
+   ac.add(x,y,z,w,h,depth,1,front,
     [(cx-11.6)/400,1-(cy+9.3)/400,23.2/400,18.6/400])
   }
+  return bare
+ }
+ // Keep a single plane. Group the window triangles by texture, without overlays.
+ function facade216(key,x,z,nx,nz,width,bays,base,height,floors,low,high){
+  const bare=aircon(key,x,z,nx,nz,width,bays,base,height,floors)
+  const all=bare.size===bays*floors,mixed=bare.size>0&&!all
+  const geo=mixed?new Plane(width,height,bays,floors):new Plane(width,height)
+  const uv=geo.attributes.uv,colors=[]
+  for(let k=0;k<uv.count;k++){
+   const v=uv.getY(k),shade=low+(high-low)*v
+   uv.setXY(k,uv.getX(k)*bays/4,v*floors/4)
+   const c=shade*daylight(base+v*height)
+   colors.push(c,c,c)
+  }
+  geo.setAttribute('color',new position.constructor(new Float32Array(colors),3))
+  if(!mixed)return new Mesh(geo,material(all?3:key))
+  // Three.js plane indices run from the top left, six per window.
+  const regular=[],plain=[]
+  for(let i=0;i<geo.index.count;i++){
+   const target=bare.has(Math.floor(i/6))?plain:regular
+   target.push(geo.index.getX(i))
+  }
+  geo.setIndex(regular.concat(plain))
+  geo.clearGroups()
+  geo.addGroup(0,regular.length,0)
+  geo.addGroup(regular.length,plain.length,1)
+  return new Mesh(geo,[material(key),material(3)])
  }
  const tile=1+p.style%4
  const lining=[],market=[]
@@ -404,7 +474,41 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
   return cache.get('stair216')
  }
+ const tower=p.type===21,grated=!tower&&!!(p.i%2||p.j%2)
+ const stops=[.85,.55,.35,.20,.10,.05]
+ function daylight(y){
+  if(y>=0)return Math.min(1,.85+.008*y)
+  const t=Math.min(5,-y/3),i=Math.min(4,Math.floor(t))
+  return stops[i]+(stops[i+1]-stops[i])*(t-i)
+ }
+ // Distance to the nearest shop wall. The same lot coordinates drive AC clearance.
+ const lots=[]
+ if(!tower)streetLots(p.i,p.j,(x,z,w,d)=>lots.push([x,z,w/2,d/2]))
+ function pool(x,z){
+  const edge=Math.max(0,1-Math.max(Math.abs(x),Math.abs(z))/4)
+  let gap=2
+  for(const [cx,cz,w,d] of lots)gap=Math.min(gap,Math.max(0,Math.abs(x-cx)-w,Math.abs(z-cz)-d))
+  return .11+(grated?1.85:.18)*Math.min(1,edge*3)*Math.min(1,gap)
+ }
+ function floor217(){
+  // Shared edge intensity prevents seams between grates, slabs and towers.
+  const start=xyz.length/3
+  for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
+   const x=i-4,z=j-4
+   const spill=tower?.09*Math.max(0,1-Math.abs(x)/1.6)*Math.max(0,1-Math.abs(z-2)/2):0
+   const c=.05*pool(x,z)+spill
+   xyz.push(x,-15,z)
+   rgb.push(c*.48,c*.46,c*.43)
+   st.push((1282+252*i/8)/2048,1-(2+252*j/8)/3072)
+   if(i&&j){
+    const k=start+j*9+i
+    ix.push(k-10,k-1,k-9,k-9,k-1,k)
+   }
+  }
+ }
  function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4,inside=[]){
+  // Exposed masonry, including parapets, uses the weathered 10 cm ceramic grid.
+  if(id>=1&&id<=4)inside=[0,1,4,5]
   const sign=(id>=16&&id<24)||id>=52&&id<=61||id===63
   const aspect=(front<2?d:w)/h
   const plate=sign&&cache.get('streetAtlas216').map.image.signRows.find(row=>row.id===id&&Math.abs(row.aspect-aspect)<.001)
@@ -426,7 +530,33 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(let k=0;k<24;k++){
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
-   rgb.push(r*r*light,g*g*light,b*b*light)
+   const px=xyz.at(-3),py=xyz.at(-2),pz=xyz.at(-1)
+   const lamp=col===0xffebb4||col===0xffe6ad||col===0xfff1c3||col===0xfff2b7||col===0xffefac
+   const neon=id>=16&&id<24&&side===front
+   let ambient=daylight(py),warm=0
+   if(y<-.2){
+    ambient*=grated?.68:tower?.20:.24
+    if(tower&&Math.abs(px)<1.78){
+     // Two fluorescent fixtures per switchback, placed at opposite landings.
+     const dz=pz<0?pz+2.85:pz-2.37
+     const dy=py-(pz<0?.95:-.37)
+     const delta=dy-3*Math.round(dy/3)
+     warm=.33/(1+.8*px*px+dz*dz+delta*delta)
+    }
+    if(id===64)ambient*=.69
+   }else if(tower&&py<(p.floors+1)*3.2){
+    if(Math.abs(px)<1.68&&pz<1.2)ambient*=.54
+    if(pz>1.15&&pz<3.6)ambient*=.69
+    if(pz>1.1&&py<3.2)warm=.19*Math.max(0,1-Math.abs(pz-3.4)/2)
+    if(id===7&&side===3)ambient*=.38
+   }else if(!tower&&py<3.2&&py>=0){
+    warm=.23*Math.max(0,1-Math.abs(py-2.75)/2.9)
+   }
+   if(id>=8&&id<11&&side===front)warm+=.55
+   if(inside.includes(side)&&position.getY(k)<0)ambient*=.72
+   if(side===3)ambient*=.58
+   const shade=lamp?1.65:neon?1.36:ambient*light
+   rgb.push(r*r*(shade+warm),g*g*(shade+.84*warm),b*b*(shade+.60*warm))
    // Full-height shop returns use the same masonry quadrant as the basement.
    const brickSide=shopFace&&side!==front&&side!==(front^1)&&side!==2&&side!==3
    if(!brickSide&&(shopFace||id===62)&&side!==front&&!(shopFace&&side===(front^1))){
@@ -457,7 +587,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   box(x,-1.5-recess/2,z,w,3-recess,d,0xffffff,64)
   for(let n=1;n<5;n++)box(x,-1.5-3*n,z,w,3,d,0xffffff,64)
  }
- box(0,-15.09,0,8,.18,8,0xafa897,5)
+ floor217()
  if(p.type===22){
   if(!(p.i%2||p.j%2)&&Math.abs(p.i)<4&&Math.abs(p.j)<4)box(3.44,-7.565,3.44,.2,14.87,.2,0x445554)
   const rim=(p.i%2||p.j%2) ? .048 : .13
@@ -534,15 +664,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     if(Math.abs(fx)>4||Math.abs(fz)>4)continue
     const bays=Math.max(1,Math.round(width/2.5))
-    aircon(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1)
-    const wall=new Mesh(new Plane(width,H-3.18),material(style))
-    const {uv}=wall.geometry.attributes,colors=[]
-    for(let k=0;k<4;k++){
-     const v=uv.getY(k),shade=v?.94:.44
-     uv.setXY(k,uv.getX(k)*bays/4,v*(levels-1)/4)
-     colors.push(shade,shade,shade)
-    }
-    wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
+    const wall=facade216(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1,.44,.94)
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
     width=a?d:w;fx=x+a*(w/2-.04);fz=z+b*(d/2-.04)
     function panel(y,depth,h,span,col,id){
@@ -554,11 +676,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     panel(.14,.035,.26,width-.08,steel,0)
    }
   }
-  if(road)wing(0,0,3.82,3.82,3+p.style%3,2)
-  else for(const side of [-1,1]){
-   const a=2.45*side,b=-.75*side
-   wing(axis?b:a,axis?a:b,axis?6.38:1.78,axis?1.78:6.38,3+(p.style+side+1)%4,side+1)
-  }
+  streetLots(p.i,p.j,(x,z,w,d,seed,center)=>
+   wing(x,z,w,d,3+(center?p.style%3:(p.style+seed)%4),seed))
   function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
   if(!road){
    const metal=batch('steel','grating',unit)
@@ -575,6 +694,17 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
  }else{
   const top=3.2*p.floors
+  // The rear and both side returns share the same floor lines and photographic bays.
+  function elevation(x,z,nx,nz,width,bays){
+   const key=p.style%3,height=top+3.1
+   const face=facade216(key,x,z,nx,nz,width,bays,0,height,p.floors+1,.8,.8)
+   const [dx,dz]=rect(p,x,z)
+   face.position.set(X+dx,height/2,Z+dz)
+   face.rotation.y=Math.atan2(nx,nz)+p.turn*Math.PI/2
+   face.name='tower elevation'
+   parent.add(face)
+  }
+  elevation(0,-3.91,0,-1,7.8,3)
   // The core and shafts have the same footprint across storeys.
   solid(0,-3.77,7.8,.24);solid(0,-.385,.12,2.97)
   box(0,(top+3.1)/2,-3.77,7.8,top+3.1,.24,0xffffff,tile,4,[4])
@@ -586,18 +716,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    solid(3.8*side,2.43,.16,2.9)
    box(2.75*side,(top+3.1)/2,-1.35,2.3,top+3.1,5.1,0xffffff,tile,4,[side>0?1:0,4])
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
-   // Photographic side and rear elevations use the existing Hong Kong facades.
-   const face=new Mesh(new Plane(5.1,top+3.1),material(p.style%3))
-   const geo=face.geometry,uvs=geo.attributes.uv,shades=[]
-   for(let j=0;j<4;j++){
-    uvs.setXY(j,uvs.getX(j)*.5,uvs.getY(j)*(p.floors+1)/4)
-    shades.push(.8,.8,.8)
-   }
-   geo.setAttribute('color',new position.constructor(new Float32Array(shades),3))
-   aircon(p.style%3,side*3.906,-1.35,side,0,5.1,2,0,top+3.1,p.floors+1)
-   face.position.set(side*3.906,(top+3.1)/2,-1.35);face.rotation.y=side*Math.PI/2
-   for(let n=0;n<p.turn;n++){let x=face.position.x;face.position.x=face.position.z;face.position.z=-x;face.rotation.y+=Math.PI/2}
-   face.position.x+=X;face.position.z+=Z;parent.add(face)
+   elevation(side*3.906,-1.35,side,0,5.1,2)
+   elevation(side*3.906,2.525,side,0,2.65,1)
    // One continuous shop per bay between the stair opening and side wall.
    // Back at z=1.20, glazing at 3.44, canopy stops at the slab edge (3.90).
    const sx=side*2.635,shop=(p.style+(side<0?0:3))%8
@@ -653,10 +773,6 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      box(.128*side,rise+.87,z,.062,.072,.355,0x89482c);if(j%3===1)box(side*.09,rise+.85,z,.11,.05,.05,steel)
     }
    }
-   for(const side of [-1,1]){
-    box(side*2.32,y+1.68,-3.91,2.26,1.72,.07,0xffffff,8+(p.style+n)%8)
-    box(side*2.32,y+.78,-3.94,2.34,.09,.12,paint)
-   }
   }
   const roof=top+3.2
   // Open stairwell and a U-shaped deck. The last two flights stay unobstructed.
@@ -687,6 +803,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  g.addGroup(ix.length+lining.length,market.length,materials.length)
  materials.push(cache.get('market216'))
+ for(const mat of materials)mat.onBeforeCompile=beam217
  g.setIndex(ix.concat(lining,market))
  const model=new Mesh(g,materials)
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
