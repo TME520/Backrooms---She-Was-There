@@ -236,7 +236,7 @@ const HK137 = (()=>{
 // Shared texture atlas. One draw for the architectural details of each cell.
 function cityAtlas216(){
  const canvas=document.createElement('canvas')
- canvas.width=canvas.height=2048
+ canvas.width=2048;canvas.height=3072
  const c=canvas.getContext('2d')
  let seed=19890414
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
@@ -309,6 +309,47 @@ function cityAtlas216(){
   }
   c.restore()
  }
+ // Each row is composed at the physical aspect ratios of the shop fronts.
+ // Keep the same scale on both axes, including when a name needs to shrink.
+ const rows=canvas.signRows=[]
+ function plate(id,aspect,x,y,bg,cn,en){
+  const w=Math.round(88*aspect),h=88
+  rows.push({id,aspect,x,y,w,h})
+  c.save();c.translate(x,y)
+  rect(-4,-4,w+8,h+8,bg)
+  function line(text,cx,cy,size,limit,color){
+   c.font='bold '+size+'px sans-serif'
+   const measured=c.measureText(text).width
+   if(measured>limit)c.font='bold '+(size*limit/measured)+'px sans-serif'
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle=color
+   c.fillText(text,cx,cy)
+  }
+  if(id===63&&aspect>2){
+   line(cn,w*.24,45,46,w*.41,'#faf5cd')
+   line(en,w*.71,45,32,w*.51,'#faf5cd')
+  }else if(id>=52&&id<63){
+   line(cn,w/2,40,56,w-6,'#fff3ce')
+   line(en,w/2,76,12,w-4,'#d3d7ae')
+  }else{
+   rect(0,0,w,2,'#ebd290');rect(0,86,w,2,'#ebd290')
+   line(cn,w/2,32,46,w-16,'#fff6c6')
+   line(en,w/2,71,19,w-14,'#ffe9ae')
+  }
+  c.restore()
+  return x+w+12
+ }
+ for(let k=0;k<8;k++){
+  let x=6
+  for(const aspect of [1.69/.65,2.17/.68,3.73/.65,6.29/.65])
+   x=plate(16+k,aspect,x,2054+k*98,colors[k],names[k],english[k])
+ }
+ let sx=6
+ for(const ratio of [1.58/.53,1.5/.28,.74/.72])
+  sx=plate(63,ratio,sx,2838,'#15473f','樓梯','STAIRS ↑')
+ for(let n=0;n<10;n++){
+  plate(52+n,.22/.36,6+68*n,2938,'#164635',String(n||'G'),'FLOOR')
+  plate(52+n,.74/.72,700+104*n,2938,'#164635',String(n||'G'),'樓層  FLOOR')
+ }
  return canvas
 }
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material){
@@ -323,7 +364,11 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  const unit=new Box(),{position,uv}=unit.attributes
  const xyz=[],rgb=[],st=[],ix=[]
  const tile=1+p.style%4
- function box(x,y,z,w,h,d,col=0xffffff,id=0){
+ function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4){
+  const sign=(id>=16&&id<24)||id>=52&&id<=61||id===63
+  const aspect=(front<2?d:w)/h
+  const plate=sign&&cache.get('streetAtlas216').map.image.signRows.find(row=>row.id===id&&Math.abs(row.aspect-aspect)<.001)
+  if(sign&&!plate)throw Error('Missing sign layout '+id+' / '+aspect)
   const offset=xyz.length/3
   for(const k of unit.index.array)ix.push(offset+k)
   const r=(col>>16)/255,g=((col>>8)&255)/255,b=(col&255)/255
@@ -331,7 +376,10 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
    rgb.push(r*r*light,g*g*light,b*b*light)
-   st.push(((id%8)*256+2+252*uv.getX(k))/2048,1-((id>>3)*256+254-252*uv.getY(k))/2048)
+   if(plate){
+    if(side===front)st.push((plate.x+plate.w*uv.getX(k))/2048,1-(plate.y+plate.h*(1-uv.getY(k)))/3072)
+    else st.push((plate.x+2)/2048,1-(plate.y+8)/3072)
+   }else st.push(((id%8)*256+2+252*uv.getX(k))/2048,1-((id>>3)*256+254-252*uv.getY(k))/3072)
   }
  }
  function solid(x,z,w,d){
@@ -380,7 +428,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     wall.geometry.setAttribute('color',new position.constructor(new Float32Array(colors),3))
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
     function panel(y,depth,h,span,col,id){
-     box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id)
+     box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id,a>0?0:a<0?1:b>0?4:5)
     }
     panel(1.3,.044,2.55,width-.13,0xd3c3ab,62)
     panel(2.78,.085,.65,width-.09,0xffffff,16+(seed+p.style)%8)
