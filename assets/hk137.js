@@ -409,7 +409,11 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   const aspect=(front<2?d:w)/h
   const plate=sign&&cache.get('streetAtlas216').map.image.signRows.find(row=>row.id===id&&Math.abs(row.aspect-aspect)<.001)
   if(sign&&!plate)throw Error('Missing sign layout '+id+' / '+aspect)
-  const photo=id===64?3:id===62?0:id>=24&&id<32?1+id%2:-1
+  // A shop photograph belongs only on the complete street-facing elevation.
+  // Shutter the rear and undersized fronts. Use solid metal on the narrow returns.
+  const shopFace=id>=24&&id<32
+  const storefront=shopFace&&(front<2?d:w)>=2&&h>=2.1&&aspect>=.8&&aspect<=1.25
+  const photo=id===64?3:id===62?0:shopFace?(storefront?1+id%2:0):-1
   const offset=xyz.length/3
   // Continuous walls meet the building above. Never draw a brick cap through the pavement.
   const openTop=id===64&&y+h/2===0
@@ -423,11 +427,16 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const side=k>>2,light=side===2?1:side===3?.32:side===4?.93:side===5?.59:side===0?.77:.68
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
    rgb.push(r*r*light,g*g*light,b*b*light)
-   if(photo>=0){
+   if((shopFace||id===62)&&side!==front&&!(shopFace&&side===(front^1))){
+    // Sample the plain metal swatch from the shutter quadrant.
+    st.push(.23,.78)
+    rgb.splice(rgb.length-3,3,.52*light,.56*light,.54*light)
+   }else if(photo>=0){
+    const image=shopFace&&side!==front?0:photo
     const span=side<2?d:w
     const u=.5+(uv.getX(k)-.5)*Math.min(1,span/h)
-    const v=.5+(uv.getY(k)-.5)*(photo===0?1:Math.min(1,h/span))
-    st.push(.007+.5*(photo%2)+.486*u,.007+(photo<2?.5:0)+.486*v)
+    const v=.5+(uv.getY(k)-.5)*(image===0?1:Math.min(1,h/span))
+    st.push(.007+.5*(image%2)+.486*u,.007+(image<2?.5:0)+.486*v)
    }else if(inside.includes(side)){
     // Anchor the 16 x 16 ceramic grid to the tower, including the roof extension.
     const u=side<2?-xyz.at(-1):xyz.at(-3)
@@ -589,13 +598,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    // Close the recessed shop fronts at the kerb, leaving the central stair entry open.
    solid(side*2.65,3.77,2.38,.28);solids.at(-1).push(false,true)
    box(side*2.65,1.12,3.77,2.38,2.24,.28,0xffffff,24+(p.style+(side<0?0:3))%8)
-   for(const d of [-1,0,1])box(side*2.65+d*1.13,1.12,3.928,.055,2.24,.04,steel)
+   for(const d of [-1,1])box(side*2.65+d*1.13,1.12,3.928,.055,2.24,.04,steel)
    const shop=(p.style+(side<0?0:3))%8
    const sx=side*2.66
    solid(sx,1.9,2.1,1.4);solids.at(-1).push(false,true)
    box(sx,1.22,1.91,2.1,2.44,1.38,0xffffff,24+shop)
    box(sx,2.66,3.85,2.17,.68,.17,0xffffff,16+shop)
-   for(let k=-1;k<=1;k++)box(sx+.98*k,1.13,2.63,.05,2.25,.08,steel)
+   for(const k of [-1,1])box(sx+.98*k,1.13,2.63,.05,2.25,.08,steel)
    box(sx,.22,2.62,2.08,.44,.09,steel)
    for(let k=0;k<10;k++){
     const c=k%2?0xf7e4b2:[0x964732,0x207463,0x315e80][shop%3]
