@@ -4408,7 +4408,12 @@ function jumpPool319(){
  if(!b.wet&&b.ground&&!h.crouch){b.ground=false;b.v=3.65;h.jumped217=true}
  return true
 }
-function tickPool319(dt){
+function swimVector319(side,forward,pitch,exit){
+ const scale=1.85/Math.max(1,Math.hypot(side,forward))
+ const tilt=exit?0:pitch
+ return {side:side*scale,forward:forward*scale*Math.cos(tilt),vertical:forward*scale*Math.sin(tilt),moving:!!(side||forward)}
+}
+function tickPool319(dt,input){
  const b=swim319()
  if(!b)return
  const floor=ground319(...local319(h.x,h.z,b.key))
@@ -4421,11 +4426,20 @@ function tickPool319(dt){
    Ht(0,1400,140,.45,.22,true)
   }
  }else{
-  const up=Jt.has('Space')||b.air<=0,down=Jt.has('KeyC')&&!up
-  const goal=up?2.45:down?-1.95:b.y> -1.85?(-1.39-b.y)*5:.14
+  const exit=Jt.has('Space')
+  const goal=exit||b.air<=0?2.45:input?.moving?input.vertical:Math.min(.65,(-1.39-b.y)*5)
   b.v+=(goal-b.v)*(1-Math.exp(-dt*7))
   b.y=Math.min(-1.39,Math.max(floor,b.y+b.v*dt))
   if(b.y>=-1.39||b.y<=floor)b.v=0
+  // Grab the nearest lip from the surface, including the central raft.
+  if(exit&&b.y>=-1.53){
+   const [dx,dz]=local319(h.x,h.z,b.key),d=Math.hypot(dx,dz)
+   const target=d<=raft319+.42?raft319-.24:d>=radius319-.42?radius319+.24:null
+   if(target!==null&&d>0){
+    const x=h.x+dx*(target/d-1),z=h.z+dz*(target/d-1)
+    if(canPool319(x,z)&&er(x,z)){cityMove216(x,z)}
+   }
+  }
   b.air=b.y< -1.64?Math.max(0,b.air-dt):Math.min(12,b.air+5*dt)
  }
 }
@@ -4434,7 +4448,7 @@ function poolHud319(){
  const label=re('poolHud319'),shade=re('poolTint319')
  shade.hidden=!under;label.hidden=!b
  if(!b)return
- const msg=b.wet?(under?'Air  '+ '●'.repeat(Math.ceil(b.air))+'○'.repeat(12-Math.ceil(b.air))+'   ·   Espace pour remonter':'Nager · C pour plonger · Maintenir Espace et avancer pour sortir'):'Bassin · 4 m　 /　 Espace pour sauter'
+ const msg=b.wet?(under?'Air  '+ '●'.repeat(Math.ceil(b.air))+'○'.repeat(12-Math.ceil(b.air))+'   ·   Espace pour remonter':'Regarder vers le bas et avancer pour plonger · Espace près du bord pour sortir'):'Bassin · 4 m　 /　 Espace pour sauter'
  if(label.textContent!==msg)label.textContent=msg
 }
 let aquarium319
@@ -4972,7 +4986,12 @@ diffuseColor.a*=1.-smoothstep(.396,.5,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));`)
  playing=active;last=t;reset()
  }}
 })()
-function pu(n){diag214.frame();let e=Math.min(.05,(n-du)/1e3);if(du=n,zn.value=n*.001,h.outside){Xe==="play"&&bv(e),requestAnimationFrame(pu);return}let t=h.x,i=h.z;if(Xe==="play"){let s=p=>+Jt.has(p);Tu((s("ArrowRight")-s("ArrowLeft"))*e*1.75,(s("ArrowDown")-s("ArrowUp"))*e*1.3);let a=s("KeyD")-s("KeyA"),o=s("KeyW")-s("KeyS"),l=s("ShiftLeft")||s("ShiftRight"),c=(zt?0:e)*(h.poolBody319?.wet?1.85:h.crouch?1.24:l?4.44:2.22)/Math.max(1,Math.hypot(a,o)),u=Math.cos(h.yaw),d=Math.sin(h.yaw),f=h.x,m=h.z,x=f+(a*u-o*d)*c,y=m-(o*u+a*d)*c;cityMove216(x,m);cityMove216(h.x,y);let g=Math.hypot(h.x-f,h.z-m);Io+=g*(l?.81:1),Os+=g*(l?.81:1),Os>.91&&(Os-=.91,h.steps++,jump217.lift||h.poolBody319?.wet||k1()),Bs+=((g?l?.034:.021:0)-Bs)*.22,nn(),dn&&dn.gain.setTargetAtTime(.58+.105*Math.cos(h.x*1.57)*Math.cos(h.z*1.57),at.currentTime,.14)}let r=Et(Math.round(h.x/8),Math.round(h.z/8));Xe==="play"&&(r.pool1?tickPool319(e):advanceJump217(e,r),mv(r)),Fs&&Fs.gain.setTargetAtTime(r.type===12||zt?.chair||r.type===11||Ef(h.x,h.z)?0:1,at.currentTime,.055),zt?kt.position.set(zt.x,zt.y??(zt.chair?1.19:.64),zt.z):kt.position.set(h.x,(r.pool1?swim319().y:Cf(h.x,h.z,r)+jump217.lift)+(r.pool1&&swim319().wet?1.56:h.crouch?.87:1.56)+(jump217.lift?0:Bs*Math.sin(Io*6.9)),h.z),kt.rotation.set(h.pitch,h.yaw,0,"YXZ");poolHud319();mini319(n);for(let s of Tt.values())s.spinPhoto?.(zn.value);if($1(),Zr.uniforms.torch.value=h.flash&&h.lit?1:0,re("stats").hidden=re("compass").hidden=Xe!=="play",Xe==="play"){cityHint216(r);counters217();re("lampInfo").hidden=!h.flash,re("lampInfo").textContent=h.lit?"F \xB7 Lampe allum\xE9e":"F \xB7 Lampe \xE9teinte"}if(Xe==="play"){kt.updateMatrixWorld(),_1(),vv(e,t,i),X1(e),re("needle").style.transform="rotate("+-h.yaw+"rad)";try{ov(),iu=!1}catch(s){Yr.hidden=!0,iu||console.error("Interaction",s),iu=!0}}(Xe==="play"||Xe==="menu"&&(n<4e3||n-xf>450))&&(HK137.tick(n,Zr.uniforms.torch.value),Ro.render(pi,kt),xf=n),requestAnimationFrame(pu)}// Build temporary HK samples against the same material cache as streamed rooms.
+function pu(n){diag214.frame();let e=Math.min(.05,(n-du)/1e3);if(du=n,zn.value=n*.001,h.outside){Xe==="play"&&bv(e),requestAnimationFrame(pu);return}let input319=null,t=h.x,i=h.z;if(Xe==="play"){let s=p=>+Jt.has(p);Tu((s("ArrowRight")-s("ArrowLeft"))*e*1.75,(s("ArrowDown")-s("ArrowUp"))*e*1.3);let a=s("KeyD")-s("KeyA"),o=s("KeyW")-s("KeyS"),l=s("ShiftLeft")||s("ShiftRight"),c=(zt?0:e)*(h.crouch?1.24:l?4.44:2.22)/Math.max(1,Math.hypot(a,o));
+ if(h.poolBody319?.wet&&!zt){
+  input319=swimVector319(a,o,h.pitch,Jt.has("Space"))
+  a=input319.side;o=input319.forward;c=e
+ }
+ let u=Math.cos(h.yaw),d=Math.sin(h.yaw),f=h.x,m=h.z,x=f+(a*u-o*d)*c,y=m-(o*u+a*d)*c;cityMove216(x,m);cityMove216(h.x,y);let g=Math.hypot(h.x-f,h.z-m);Io+=g*(l?.81:1),Os+=g*(l?.81:1),Os>.91&&(Os-=.91,h.steps++,jump217.lift||h.poolBody319?.wet||k1()),Bs+=((g?l?.034:.021:0)-Bs)*.22,nn(),dn&&dn.gain.setTargetAtTime(.58+.105*Math.cos(h.x*1.57)*Math.cos(h.z*1.57),at.currentTime,.14)}let r=Et(Math.round(h.x/8),Math.round(h.z/8));Xe==="play"&&(r.pool1?tickPool319(e,input319):advanceJump217(e,r),mv(r)),Fs&&Fs.gain.setTargetAtTime(r.type===12||zt?.chair||r.type===11||Ef(h.x,h.z)?0:1,at.currentTime,.055),zt?kt.position.set(zt.x,zt.y??(zt.chair?1.19:.64),zt.z):kt.position.set(h.x,(r.pool1?swim319().y:Cf(h.x,h.z,r)+jump217.lift)+(r.pool1&&swim319().wet?1.56:h.crouch?.87:1.56)+(jump217.lift?0:Bs*Math.sin(Io*6.9)),h.z),kt.rotation.set(h.pitch,h.yaw,0,"YXZ");poolHud319();mini319(n);for(let s of Tt.values())s.spinPhoto?.(zn.value);if($1(),Zr.uniforms.torch.value=h.flash&&h.lit?1:0,re("stats").hidden=re("compass").hidden=Xe!=="play",Xe==="play"){cityHint216(r);counters217();re("lampInfo").hidden=!h.flash,re("lampInfo").textContent=h.lit?"F \xB7 Lampe allum\xE9e":"F \xB7 Lampe \xE9teinte"}if(Xe==="play"){kt.updateMatrixWorld(),_1(),vv(e,t,i),X1(e),re("needle").style.transform="rotate("+-h.yaw+"rad)";try{ov(),iu=!1}catch(s){Yr.hidden=!0,iu||console.error("Interaction",s),iu=!0}}(Xe==="play"||Xe==="menu"&&(n<4e3||n-xf>450))&&(HK137.tick(n,Zr.uniforms.torch.value),Ro.render(pi,kt),xf=n),requestAnimationFrame(pu)}// Build temporary HK samples against the same material cache as streamed rooms.
 async function warm214(){
  if(!Ro.compileAsync)return
  const pause=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
