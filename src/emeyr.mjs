@@ -80,14 +80,14 @@ function build(atlas){
  return [side*sin(a)*r,y,cos(a)*r*.87-.018]})
  tube(person,hem,[[side*.19,.05,.263],[side*.134,.68,.21],[side*.079,1.19,.205],[side*.03,1.54,.211],[-side*.11,1.729,.096]],.009)
  // Closed sleeves, with one forearm tucked beneath the other.
- const path=new T.CatmullRomCurve3([[.191,1.582,.008],[.266,1.423,.044],[.287,1.246,.122],[.22,1.22,.232],[.09,1.295,.302],[-.065,1.346,.298],[-.168,1.398,.09]].map(([x,y,z],i)=>V(side*x,y+(i>2?side*.048:0),z+(i>2?side*.038:0))))
+ const path=new T.CatmullRomCurve3([[.191,1.582,.008],[.252,1.464,.067],[.261,1.326,.145],[.202,1.31,.222],[.09,1.358,.271],[-.065,1.39,.273],[-.168,1.398,.09]].map(([x,y,z],i)=>V(side*x,y+(i>2?side*.039:0),z+(i>2?side*.038:0))))
  const frames=path.computeFrenetFrames(42,false)
  function sleeve(u,v){
    const k=Math.round(v*42),a=tau*u,p=path.getPointAt(v)
    const fold=.011*sin(7*a+v*8)+.006*cos(4*a-9*v)+.005*sin(35*v+3*a)
-   const r=(.101+.041*sin(v*Math.PI)+fold)*Math.min(1,(1-v)*6,v*9)
+   const r=(.076+.023*sin(v*Math.PI)+.7*fold)*Math.min(1,(1-v)*6,v*9)
    p.addScaledVector(frames.normals[k],cos(a)*r).addScaledVector(frames.binormals[k],sin(a)*r)
-   p.y-=.088*sin(v*Math.PI)*Math.max(0,(path.getPointAt(v).y-p.y)*7)**2
+   p.y-=.045*sin(v*Math.PI)*Math.max(0,(path.getPointAt(v).y-p.y)*7)**2
    return p.toArray()
  }
  surface(person,side>0?cloak:cloth,44,42,sleeve)
