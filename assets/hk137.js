@@ -390,6 +390,46 @@ function beam217(shader){
    diffuseColor.rgb+=(albedo217+.095)*vec3(1.5,1.38,1.14)*beam217;
   }`)
 }
+// Local coordinates rotate with the building. All towers share the same program.
+const towerLights04=new WeakMap()
+function stairShader04(shader){
+ beam217(shader)
+ shader.vertexShader='varying vec3 local04, face04;\n'+shader.vertexShader.replace('#include <project_vertex>',
+   'local04=position; face04=normal;\n#include <project_vertex>')
+ shader.fragmentShader=`
+ varying vec3 local04, face04;
+ float tube04(vec3 p,vec3 n,float z,float first){
+   // The first fixture above this point, bounded to the five real flights.
+   float level=clamp(floor((first-p.y)/3.),0.,4.);
+   float dy=first-3.*level-p.y;
+   float dz=z-p.z;
+   vec3 toLight=vec3(clamp(p.x,-.515,.515)-p.x,dy,dz);
+   float d2=dot(toLight,toLight);
+   float inv=inversesqrt(.09+d2);
+   float incidence=max(0.,dot(n,toLight)*inv);
+   float cone=smoothstep(.0,.64,dy*inv);
+   float falloff=(1.-smoothstep(9.,18.,d2))/(1.+.48*d2);
+   // Fade at the intervening slab and on approach to the other landing.
+   float reach=(1.-smoothstep(2.68,2.96,dy))*(1.-smoothstep(2.15,3.48,abs(dz)));
+   return cone*reach*falloff*(.13+1.62*incidence);
+ }
+ vec3 landing04(vec3 p,vec3 n){
+   if(p.y>0.||abs(p.x)>1.72||abs(p.z)>3.75||dot(n,n)<.5)return vec3(0.);
+   float glow=tube04(p,n,-2.85,.95)+tube04(p,n,2.37,-.37);
+   float edge=(1.-smoothstep(1.60,1.72,abs(p.x)))*(1.-smoothstep(3.64,3.75,abs(p.z)));
+   return vec3(1.,.86,.65)*glow*edge;
+ }
+ `+shader.fragmentShader.replace('if(cityTorch217>.5){',
+   'diffuseColor.rgb+=albedo217*landing04(local04,face04);\nif(cityTorch217>.5){')
+}
+function stairMat04(base){
+ if(!towerLights04.has(base)){
+  const lit=base.clone()
+  lit.onBeforeCompile=stairShader04
+  towerLights04.set(base,lit)
+ }
+ return towerLights04.get(base)
+}
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
  if(!cache.has('streetAtlas216')){
   const tex=new Texture(cityAtlas216());tex.colorSpace='srgb';tex.anisotropy=4
@@ -400,7 +440,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  for(let j=0;j<4;j++)skyUV.setXY(j,(p.i+4+skyUV.getX(j))/9,(p.j+4+skyUV.getY(j))/9)
  skyPanel.rotation.x=Math.PI/2;skyPanel.position.set(X,p.h-.01,Z);parent.add(skyPanel)
  const unit=new Box(),{position,uv}=unit.attributes
- const xyz=[],rgb=[],st=[],ix=[]
+ const xyz=[],rgb=[],st=[],ix=[],faces04=[]
  // Match the four-by-four photographic grid used by hk_block1.
  const housings=new Map()
  // Use the same footprints for rendering and clearance, even before adjacent cells load.
@@ -510,14 +550,16 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  function floor217(){
   // Shared edge intensity prevents seams between grates, slabs and towers.
   const start=xyz.length/3
+  const u=tower?[-4,-3,-1.6,-1,0,1,1.6,3,4]:null
+  const v=tower?[-4,-3.65,-2,-1,0,1.1,2,3,4]:null
   for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
-   const x=i-4,z=j-4
-   const spill=tower?.09*Math.max(0,1-Math.abs(x)/1.6)*Math.max(0,1-Math.abs(z-2)/2):0
-   const c=.05*pool(x,z)+spill
+   const x=tower?u[i]:i-4,z=tower?v[j]:j-4
+   const c=.05*pool(x,z)
+   if(tower)faces04.push(0,1,0)
    xyz.push(x,-15,z)
    rgb.push(c*.48,c*.46,c*.43)
-   st.push((1282+252*i/8)/2048,1-(2+252*j/8)/3072)
-   if(i&&j){
+   st.push((1282+252*(x+4)/8)/2048,1-(2+252*(z+4)/8)/3072)
+   if(i&&j&&!(tower&&i>=3&&i<=6&&j>=2&&j<=5)){
     const k=start+j*9+i
     ix.push(k-10,k-1,k-9,k-9,k-1,k)
    }
@@ -549,17 +591,15 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    xyz.push(x+w*position.getX(k),y+h*position.getY(k),z+d*position.getZ(k))
    const px=xyz.at(-3),py=xyz.at(-2),pz=xyz.at(-1)
    const lamp=col===0xffebb4||col===0xffe6ad||col===0xfff1c3||col===0xfff2b7||col===0xffefac
+   if(tower){
+    const normal=unit.attributes.normal
+    if(y<0&&!lamp)faces04.push(normal.getX(k),normal.getY(k),normal.getZ(k))
+    else faces04.push(0,0,0)
+   }
    const neon=id>=16&&id<24&&side===front
    let ambient=daylight(py),warm=0
    if(y<-.2){
     ambient*=grated?.68:tower?.20:.24
-    if(tower&&Math.abs(px)<1.78){
-     // Two fluorescent fixtures per switchback, placed at opposite landings.
-     const dz=pz<0?pz+2.85:pz-2.37
-     const dy=py-(pz<0?.95:-.37)
-     const delta=dy-3*Math.round(dy/3)
-     warm=.33/(1+.8*px*px+dz*dz+delta*delta)
-    }
     if(id===64)ambient*=.69
    }else if(tower&&py<(p.floors+1)*3.2){
     if(Math.abs(px)<1.68&&pz<1.2)ambient*=.54
@@ -617,6 +657,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(const side of [-1,1]){
    masonry(side*2.75,-1.225,2.3,4.85)
    masonry(side*3.8,2.42,.16,2.86)
+  }
+  // Include the B5-B6 flight in every tower, even outside the active cavern.
+  box(0,-16.6,-2.76,3.2,.2,1.78,0x989285,5)
+  for(let j=0;j<9;j++)for(const side of [-1,1]){
+   const z=1.1-.33*(j+.5),rise=-18+(side<0?j+1:18-j)/6
+   box(.83*side,rise-.1,z,1.54,.2,.332,0x968f82)
+   box(.83*side,rise-.012,z-side*.139,1.54,.027,.043,0xe6ca7a)
   }
   for(let level=1;level<=5;level++){
    const floor=-3*level
@@ -787,7 +834,6 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      const z=1.1-.33*(j+.5)
      box(.83*side,rise-.106,z,1.54,.212,.332,0xb3aca0)
      box(.83*side,rise-.012,z-side*.139,1.54,.027,.043,0xe6ca7a)
-     box(.128*side,rise+.87,z,.062,.072,.355,0x89482c);if(j%3===1)box(side*.09,rise+.85,z,.11,.05,.05,steel)
     }
    }
   }
@@ -822,7 +868,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  materials.push(cache.get('market216'))
  for(const mat of materials)if(mat.onBeforeCompile!==beam217){mat.onBeforeCompile=beam217;mat.needsUpdate=true}
  g.setIndex(ix.concat(lining,market))
- const model=new Mesh(g,materials)
+ if(tower)g.setAttribute('normal',new position.constructor(new Float32Array(faces04),3))
+ const model=new Mesh(g,tower?materials.map(stairMat04):materials)
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
  for(const ac of housings.values())ac.finish()
  unit.dispose()
@@ -1047,5 +1094,5 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     return null
   }
-  return {passage,table,rect,space,plan,profile,layout,details,draw,tick}
+  return {passage,table,rect,space,plan,profile,layout,details,draw,tick,setTorch04(value){cityTorch217.value=value}}
 })()
