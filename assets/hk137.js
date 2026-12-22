@@ -112,7 +112,20 @@ const HK137 = (()=>{
       box(x,.735,-2,.069,.05,.52,0x155033)
     }
   }
-  let sky,frames=[],last=-1
+  // One upload per animation. Only UVs change on subsequent frames.
+  function atlas319(tex,images){
+    const cols=Math.ceil(Math.sqrt(images.length)),rows=Math.ceil(images.length/cols)
+    const w=Math.min(images[0].width,Math.floor(4096/cols)),h=Math.min(images[0].height,Math.floor(4096/rows))
+    const canvas=document.createElement('canvas')
+    canvas.width=w*cols;canvas.height=h*rows
+    const ctx=canvas.getContext('2d')
+    images.forEach((image,i)=>ctx.drawImage(image,(i%cols)*w,Math.floor(i/cols)*h,w,h))
+    tex.image=canvas;tex.repeat.set((w-1)/canvas.width,(h-1)/canvas.height)
+    tex.generateMipmaps=false;tex.minFilter=1006;tex.anisotropy=1
+    tex.needsUpdate=true
+    return i=>{tex.offset.set(((i%cols)*w+.5)/canvas.width,((rows-1-Math.floor(i/cols))*h+.5)/canvas.height);tex.updateMatrix()}
+  }
+  let sky,frames=[],last=-1,skyFrame319,streetFrame319
   async function animate(img){
     if(!window.ImageDecoder)return
     try{
@@ -124,7 +137,11 @@ const HK137 = (()=>{
         const {image}=await decoder.decode({frameIndex:i})
         decoded.push(await createImageBitmap(image));image.close()
       }
-      decoder.close();frames=decoded
+      decoder.close()
+      if(decoded.length){
+        skyFrame319=atlas319(sky,decoded);frames=decoded
+        for(const bmp of decoded)bmp.close()
+      }
     }catch{/* Local file or unsupported decoder: scroll the seamless first frame. */}
   }
   // The GIF uses full opaque frames. Split their image descriptors so WebGL
@@ -193,7 +210,7 @@ const HK137 = (()=>{
       const mat=new Material({color:0x08090b})
       cache.set('street',mat)
       loadStreet().then(()=>{
-        const tex=new Texture(pedestrians[0])
+        const tex=new Texture(pedestrians[0]);streetFrame319=atlas319(tex,pedestrians);streetFrame319(0)
         tex.colorSpace='srgb'
         mat.map=tex;mat.color.setHex(0xeeeeff);mat.needsUpdate=true
       }).catch(err=>console.warn('Tunnel GIF',err))
@@ -206,7 +223,7 @@ const HK137 = (()=>{
     const tex=cache.get('street').map
     if(!tex||frame===streetIndex)return
     streetIndex=frame
-    tex.image=pedestrians[frame];tex.needsUpdate=true
+    streetFrame319(frame)
   }
   const cityTorch217={value:0}
   function tick(ms,torch=0){
@@ -216,7 +233,7 @@ const HK137 = (()=>{
     const phase=(ms%9600)/9600
     if(!frames.length){sky.offset.x=phase;return}
     const i=Math.floor(phase*frames.length)
-    if(last!==i){sky.offset.x=0;sky.image=frames[i];sky.needsUpdate=true;last=i}
+    if(last!==i){skyFrame319(i);last=i}
   }
   function paint(canvas,key){
     const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
@@ -370,7 +387,7 @@ function beam217(shader){
   if(cityTorch217>.5){
    float radius217=length(cityEye217.xy)/max(.01,-cityEye217.z);
    float beam217=(1.-smoothstep(.16,.39,radius217))/(1.+.065*dot(cityEye217,cityEye217));
-   diffuseColor.rgb+=(albedo217+.018)*vec3(1.18,1.08,.88)*beam217;
+   diffuseColor.rgb+=(albedo217+.095)*vec3(1.5,1.38,1.14)*beam217;
   }`)
 }
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
@@ -803,7 +820,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  g.addGroup(ix.length+lining.length,market.length,materials.length)
  materials.push(cache.get('market216'))
- for(const mat of materials)mat.onBeforeCompile=beam217
+ for(const mat of materials)if(mat.onBeforeCompile!==beam217){mat.onBeforeCompile=beam217;mat.needsUpdate=true}
  g.setIndex(ix.concat(lining,market))
  const model=new Mesh(g,materials)
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
@@ -816,6 +833,14 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     const towers=parts(p)
     parent.name=p.hk
     function material(key){
+      const mat=rawMaterial319(key)
+      if(key!=='sky'&&key!=='street'&&!String(key).startsWith('halo')&&mat.onBeforeCompile!==beam217){
+        mat.onBeforeCompile=beam217
+        mat.needsUpdate=true
+      }
+      return mat
+    }
+    function rawMaterial319(key){
       if(key==='street')return streetMaterial(Material,Texture)
       if(key==='steel'){if(!cache.has(key))cache.set(key,new Material({vertexColors:true}));return cache.get(key)}
       if(cache.has(key))return cache.get(key)
