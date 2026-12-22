@@ -550,14 +550,16 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  function floor217(){
   // Shared edge intensity prevents seams between grates, slabs and towers.
   const start=xyz.length/3
+  const u=tower?[-4,-3,-1.6,-1,0,1,1.6,3,4]:null
+  const v=tower?[-4,-3.65,-2,-1,0,1.1,2,3,4]:null
   for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){
-   const x=i-4,z=j-4
+   const x=tower?u[i]:i-4,z=tower?v[j]:j-4
    const c=.05*pool(x,z)
    if(tower)faces04.push(0,1,0)
    xyz.push(x,-15,z)
    rgb.push(c*.48,c*.46,c*.43)
-   st.push((1282+252*i/8)/2048,1-(2+252*j/8)/3072)
-   if(i&&j){
+   st.push((1282+252*(x+4)/8)/2048,1-(2+252*(z+4)/8)/3072)
+   if(i&&j&&!(tower&&i>=3&&i<=6&&j>=2&&j<=5)){
     const k=start+j*9+i
     ix.push(k-10,k-1,k-9,k-9,k-1,k)
    }
@@ -655,6 +657,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(const side of [-1,1]){
    masonry(side*2.75,-1.225,2.3,4.85)
    masonry(side*3.8,2.42,.16,2.86)
+  }
+  // Include the B5-B6 flight in every tower, even outside the active cavern.
+  box(0,-16.6,-2.76,3.2,.2,1.78,0x989285,5)
+  for(let j=0;j<9;j++)for(const side of [-1,1]){
+   const z=1.1-.33*(j+.5),rise=-18+(side<0?j+1:18-j)/6
+   box(.83*side,rise-.1,z,1.54,.2,.332,0x968f82)
+   box(.83*side,rise-.012,z-side*.139,1.54,.027,.043,0xe6ca7a)
   }
   for(let level=1;level<=5;level++){
    const floor=-3*level
@@ -1085,5 +1094,5 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     return null
   }
-  return {passage,table,rect,space,plan,profile,layout,details,draw,tick}
+  return {passage,table,rect,space,plan,profile,layout,details,draw,tick,setTorch04(value){cityTorch217.value=value}}
 })()
