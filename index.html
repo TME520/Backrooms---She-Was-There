@@ -4534,11 +4534,12 @@ function poolRoom319(i,j,key){
  mesh(new Fr(radius319,radius319,.003,96,1,true),0xffffff,0,-.08,0)
  const water=new Gt(radius319*2,radius319*2,48,48);water.rotateX(-Math.PI/2)
  mesh(water,poolWater319(),0,-.08,0)
- const storm=storm319()
- mesh(new Gt(16.02,16.02),storm,0,20,0).rotation.x=Math.PI/2
+ // Recess the sky behind the slab ends at ±8 m. Overlap only at sky corners.
+ const storm=storm319(),skyHalf=8.05,skySpan=2*skyHalf+.02
+ mesh(new Gt(skySpan,skySpan),storm,0,20,0).rotation.x=Math.PI/2
  for(let i=0;i<4;i++){
   const a=i*Math.PI/2
-  mesh(new Gt(16.02,17),storm,-8*Math.sin(a),11.5,-8*Math.cos(a)).rotation.y=a
+  mesh(new Gt(skySpan,17),storm,-skyHalf*Math.sin(a),11.5,-skyHalf*Math.cos(a)).rotation.y=a
  }
  for(const [x,z,r,y] of blocks319){
   drum(x,y/2,z,r,y,stone);drum(x,y-.09,z,r+.005,.07,0x176578)
