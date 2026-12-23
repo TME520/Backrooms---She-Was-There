@@ -1,0 +1,557 @@
+{
+  "id": "emeyr",
+  "name": "Emeyr",
+  "title": "Le Passeur",
+  "art": "art053",
+  "start": "accueil",
+  "return": "retour",
+  "nodes": {
+    "accueil": [
+      0,
+      "Tu peux t’approcher. Le bord te retiendra. Il t’a fallu beaucoup de pas pour arriver jusqu’ici. Que veux-tu savoir ?"
+    ],
+    "retour": [
+      1,
+      "Je t’écoute. Nous avons le temps.",
+      {
+        "variants": [
+          [
+            {
+              "flag": "ready"
+            },
+            "La barque est toujours là. As-tu encore des questions avant le départ ?"
+          ],
+          [
+            {
+              "rep": 2
+            },
+            "Je me souviens de ce que tu m’as confié. Je t’écoute."
+          ]
+        ]
+      }
+    ],
+    "qui": [
+      0,
+      "On m’appelle Emeyr. Je conduis ceux qui parviennent à cette rive. Pour certains, je n’ai jamais eu à faire le voyage.",
+      {
+        "learn": [
+          "jugement"
+        ]
+      }
+    ],
+    "jugement": [
+      4,
+      "Ces salles ont pesé ce que tu portais dans ton cœur. Tu voulais savoir ce qui lui était arrivé. Même si la réponse devait te briser. C’est pour cela que tu vois cette rive.",
+      {
+        "choices": [
+          [
+            "Et les hommes d’Async ?",
+            "async"
+          ],
+          [
+            "Comment ces salles connaissent-elles Hong Kong ?",
+            "hk"
+          ]
+        ]
+      }
+    ],
+    "cathy": [
+      3,
+      "Elle a attendu ici longtemps. Puis, un jour, des hommes ont retrouvé son corps. Ce jour-là, Cathy a dû quitter les Backrooms.",
+      {
+        "learn": [
+          "sheol",
+          "hades"
+        ],
+        "choices": [
+          [
+            "Mais comment était-elle arrivée ici ?",
+            "sheol"
+          ],
+          [
+            "Où est-elle maintenant ?",
+            "hades"
+          ],
+          [
+            "J’ai lu le mot sur son lit.",
+            "lit",
+            {
+              "bed": true
+            }
+          ],
+          [
+            "Elle avait gardé mon bracelet.",
+            "souvenir",
+            {
+              "photos": 24
+            }
+          ],
+          [
+            "Je préfère garder ça pour moi.",
+            "silence"
+          ]
+        ]
+      }
+    ],
+    "nom": [
+      0,
+      "Il y a tant d’amour pour elle dans ton cœur que, de cette rive, j’ai entendu son nom bien avant tes pas.",
+      {
+        "choices": [
+          [
+            "Vous l’avez rencontrée ?",
+            "cathy"
+          ]
+        ]
+      }
+    ],
+    "silence": [
+      3,
+      "Alors gardons le silence un instant."
+    ],
+    "souvenir": [
+      1,
+      "Et toi, tu as gardé tant d’images d’elle. Garde-les près de toi, sur l’autre rive.",
+      {
+        "rep": 1
+      }
+    ],
+    "sheol": [
+      2,
+      "Cathy était retenue au Shéol. Elle voulait tant que tu saches ce qui lui était arrivé que son amour a fini par lui ouvrir un passage. Jusqu’ici. Elle n’a jamais traversé le Styx.",
+      {
+        "choices": [
+          [
+            "Alors c’était bien elle qui me faisait signe ?",
+            "signes"
+          ],
+          [
+            "Où est-elle maintenant ?",
+            "hades"
+          ]
+        ]
+      }
+    ],
+    "hades": [
+      3,
+      "Elle est en transit au royaume d’Hadès. Il existe un chemin pour l’y rejoindre depuis les Deeprooms. Même parmi ceux qui le connaissent, bien peu osent l’emprunter.",
+      {
+        "learn": [
+          "danger"
+        ],
+        "choices": [
+          [
+            "Elle m’attend donc sur l’autre rive ?",
+            "route"
+          ],
+          [
+            "Que risque-t-on en traversant ?",
+            "danger"
+          ]
+        ]
+      }
+    ],
+    "styx": [
+      4,
+      "Le Styx. Ne cherche pas l’eau sous ma barque. Il n’y a rien entre ces deux rives. De l’autre côté commencent les Deeprooms.",
+      {
+        "learn": [
+          "deep"
+        ]
+      }
+    ],
+    "deep": [
+      0,
+      "Tu reconnaîtras les couloirs. Là-bas, ils sont plus sauvages. Certaines des choses que tu croiseras furent humaines. D’autres sont des anges. Tous ne sont pas restés fidèles.",
+      {
+        "learn": [
+          "danger"
+        ],
+        "choices": [
+          [
+            "Les anges aussi ?",
+            "anges"
+          ],
+          [
+            "Que devient un humain là-bas ?",
+            "danger"
+          ]
+        ]
+      }
+    ],
+    "danger": [
+      2,
+      "Dès la traversée, ton Humanité commencera à s’épuiser. Si tu la perds tout entière, tu deviendras une Ombre. Et je ne pourrai plus te ramener.",
+      {
+        "learn": [
+          "ville"
+        ],
+        "choices": [
+          [
+            "Comment éviter de devenir une Ombre ?",
+            "ville"
+          ],
+          [
+            "Si je reste sur cette rive ?",
+            "libre"
+          ]
+        ]
+      }
+    ],
+    "ville": [
+      0,
+      "Cherche une ville. Un prêtre pourra y raviver ton Humanité si tu lui apportes les ingrédients du rite. Il faudra revenir régulièrement. Les villes sont rares. Ménage ton temps.",
+      {
+        "learn": [
+          "choix"
+        ],
+        "choices": [
+          [
+            "Je voudrais préparer le départ.",
+            "choix"
+          ],
+          [
+            "Je vais retourner dans les salles.",
+            "attente"
+          ]
+        ]
+      }
+    ],
+    "attente": [
+      1,
+      "Va. Prends le temps qu’il te faut. Tu me retrouveras ici.",
+      {
+        "set": {
+          "ready": false
+        },
+        "end": true
+      }
+    ],
+    "choix": [
+      0,
+      "Veux-tu que je prépare la barque ? Tu pourras encore changer d’avis.",
+      {
+        "choices": [
+          [
+            "Oui. Préparez-la.",
+            "pret"
+          ],
+          [
+            "Je veux rester ici pour le moment.",
+            "attente"
+          ]
+        ]
+      }
+    ],
+    "pret": [
+      1,
+      "Je vais la préparer. D’ici là, tu es libre de retourner dans les salles.",
+      {
+        "set": {
+          "ready": true
+        },
+        "end": true
+      }
+    ],
+    "service": [
+      4,
+      "Tu t’inquiètes du prix de la traversée ? Elle ne te coûtera aucune pièce.",
+      {
+        "choices": [
+          [
+            "Que puis-je faire pour vous ?",
+            "aide"
+          ],
+          [
+            "Tant mieux. Faites votre travail.",
+            "sec"
+          ]
+        ]
+      }
+    ],
+    "aide": [
+      1,
+      "Sur l’autre rive, si tu rencontres quelqu’un qui s’est égaré, souviens-toi de ce que tu as ressenti en voyant ma lanterne.",
+      {
+        "rep": 1
+      }
+    ],
+    "sec": [
+      0,
+      "Comme tu voudras.",
+      {
+        "rep": -1
+      }
+    ],
+    "confidence": [
+      3,
+      "Autrefois, je comptais les pas de ceux qui approchaient. Puis j’ai commencé à reconnaître ceux qui faisaient demi-tour. C’est alors que j’ai cessé de compter."
+    ],
+    "appel": [
+      3,
+      "Avant que tu me demandes où mène cette barque… j’aimerais te parler de quelqu’un. Son nom m’est parvenu bien avant toi. Cathy.",
+      {
+        "choices": [
+          [
+            "Comment connaissez-vous son nom ?",
+            "nom"
+          ],
+          [
+            "Je vous écoute.",
+            "cathy"
+          ],
+          [
+            "Pas maintenant.",
+            "retour"
+          ]
+        ]
+      }
+    ],
+    "lit": [
+      3,
+      "Elle t’avait demandé de penser à elle en t’endormant, je crois. Et toi, en lisant ces quelques mots, tu as fait exactement ce qu’elle espérait. Tu t’es arrêté. Tu as pensé à elle.",
+      {
+        "choices": [
+          [
+            "Est-ce que je pourrai la revoir ?",
+            "hades"
+          ]
+        ]
+      }
+    ],
+    "signes": [
+      1,
+      "Oui. Il lui a fallu tant de temps pour se faire remarquer de toi. Et quand enfin tu as tourné la tête… elle t’a souri.",
+      {
+        "choices": [
+          [
+            "J’ai lu toutes ses notes.",
+            "notes",
+            {
+              "notes": 42
+            }
+          ],
+          [
+            "Je garde ses photos.",
+            "images",
+            {
+              "photos": 1
+            }
+          ],
+          [
+            "Comment la revoir ?",
+            "hades"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      1,
+      "Quarante-deux notes. Et je parie qu’en les lisant, tu entendais encore sa voix. Dis-moi… quel âge avait-elle, dans cette voix ?"
+    ],
+    "images": [
+      4,
+      "Regarde-les encore, de temps en temps. Un jour, il te faudra peut-être une photographie pour te rappeler qui tu étais derrière l’appareil."
+    ],
+    "route": [
+      2,
+      "Non. Tu peux parcourir les Deeprooms pendant des années sans la croiser. C’est de là que tu pourras chercher un accès au royaume d’Hadès. Je ne sais pas combien de temps elle y restera.",
+      {
+        "choices": [
+          [
+            "Pourquoi me laisser passer ?",
+            "jugement"
+          ],
+          [
+            "Et si je reste ici ?",
+            "libre"
+          ]
+        ]
+      }
+    ],
+    "async": [
+      4,
+      "Ils cherchent à prendre possession de ces lieux. Ils en relèvent les dimensions, marquent des portes, reviennent sur leurs pas. Pour eux, derrière le dernier couloir, il y aura toujours un autre couloir."
+    ],
+    "hk": [
+      1,
+      "Au début, elles n’avaient de Hong Kong que des morceaux. Une enseigne. Un banc. Un peu de ciel entre deux murs. À force de marcher avec toi, elles ont appris à bâtir ta ville.",
+      {
+        "choices": [
+          [
+            "Pourquoi n’y avait-il personne ?",
+            "vide"
+          ]
+        ]
+      }
+    ],
+    "vide": [
+      3,
+      "Elles ont appris où poser les fenêtres. Elles auraient même pu te rendre la lumière dans la cuisine de Cathy. Mais qui aurait répondu si tu avais frappé à sa porte ?"
+    ],
+    "libre": [
+      0,
+      "Tu peux rester sur cette rive aussi longtemps que tu le souhaites. Ici, tu garderas ton Humanité. Si un jour tu changes d’avis, reviens au bord. Je serai là.",
+      {
+        "choices": [
+          [
+            "Je reste pour le moment.",
+            "attente"
+          ]
+        ]
+      }
+    ],
+    "anges": [
+      4,
+      "Certains sont tombés. D’autres non. Aucun n’a jamais été humain. Et les Ombres que tu rencontreras, elles, ont peut-être attendu cette barque à l’endroit même où tu te tiens."
+    ]
+  },
+  "topics": [
+    [
+      "Qui êtes-vous ?",
+      "qui"
+    ],
+    [
+      "Pourquoi moi ?",
+      "jugement",
+      {
+        "topic": "jugement"
+      }
+    ],
+    [
+      "De qui vouliez-vous me parler ?",
+      "appel",
+      {
+        "unseen": "cathy"
+      }
+    ],
+    [
+      "Cathy…",
+      "cathy",
+      {
+        "seen": "cathy"
+      }
+    ],
+    [
+      "Les signes de Cathy",
+      "signes",
+      {
+        "seen": "sheol"
+      }
+    ],
+    [
+      "La ville vide",
+      "hk",
+      {
+        "seen": "jugement"
+      }
+    ],
+    [
+      "Si je reste ici ?",
+      "libre"
+    ],
+    [
+      "Le Shéol",
+      "sheol",
+      {
+        "topic": "sheol"
+      }
+    ],
+    [
+      "Où est Cathy maintenant ?",
+      "hades",
+      {
+        "topic": "hades"
+      }
+    ],
+    [
+      "Quel est ce gouffre ?",
+      "styx"
+    ],
+    [
+      "Les Deeprooms",
+      "deep",
+      {
+        "topic": "deep"
+      }
+    ],
+    [
+      "Que risque-t-on là-bas ?",
+      "danger",
+      {
+        "topic": "danger"
+      }
+    ],
+    [
+      "Comment préserver mon Humanité ?",
+      "ville",
+      {
+        "topic": "ville"
+      }
+    ],
+    [
+      "Combien coûte le passage ?",
+      "service"
+    ],
+    [
+      "Et vous, Emeyr, vous sentez-vous seul ?",
+      "confidence",
+      {
+        "rep": 2
+      }
+    ],
+    [
+      "Préparer la traversée…",
+      "choix",
+      {
+        "topic": "choix"
+      }
+    ]
+  ],
+  "facts": {
+    "jugement": [
+      "La rive",
+      "Les Backrooms ont jugé mes intentions. C’est pour cela que je peux voir le Styx."
+    ],
+    "async": [
+      "Async",
+      "Les hommes d’Async continuent de marcher sans jamais voir la frontière."
+    ],
+    "hk": [
+      "Hong Kong",
+      "Les salles ont appris à reconstruire la ville à partir de mes souvenirs."
+    ],
+    "cathy": [
+      "Le départ de Cathy",
+      "Le jour où son corps a été retrouvé, Cathy a dû quitter les Backrooms."
+    ],
+    "sheol": [
+      "Le Shéol",
+      "Son amour lui a ouvert un passage du Shéol aux Backrooms. Elle n’est jamais allée dans les Deeprooms."
+    ],
+    "hades": [
+      "La piste de Cathy",
+      "Elle est en transit au royaume d’Hadès. Un chemin périlleux y mène depuis les Deeprooms."
+    ],
+    "styx": [
+      "Le Styx",
+      "Seule la barque d’Emeyr peut franchir le vide."
+    ],
+    "deep": [
+      "Les Deeprooms",
+      "Ces lieux sauvages sont habités. Certaines entités furent humaines, d’autres ne l’ont jamais été."
+    ],
+    "danger": [
+      "Les Ombres",
+      "Après la traversée, mon Humanité déclinera. La perdre entièrement me condamnerait à rester une Ombre."
+    ],
+    "ville": [
+      "Le rite",
+      "Trouver une ville, réunir les ingrédients et demander à un prêtre de raviver mon Humanité. Recommencer régulièrement."
+    ],
+    "libre": [
+      "Rester",
+      "Je peux explorer cette rive aussi longtemps que je veux avant de prendre ma décision."
+    ]
+  }
+}
