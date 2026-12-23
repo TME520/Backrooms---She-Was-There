@@ -1,0 +1,282 @@
+{
+  "id": "emeyr",
+  "name": "Emeyr",
+  "title": "Le Passeur",
+  "art": "art053",
+  "start": "accueil",
+  "return": "retour",
+  "nodes": {
+    "accueil": [
+      0,
+      "Tu peux t’approcher. Le bord te retiendra. Il t’a fallu beaucoup de pas pour arriver jusqu’ici. Que veux-tu savoir ?"
+    ],
+    "retour": [
+      1,
+      "Te voilà de retour. Nous avons le temps.",
+      {
+        "variants": [
+          [
+            {
+              "flag": "ready"
+            },
+            "La barque est toujours là. As-tu encore des questions avant le départ ?"
+          ],
+          [
+            {
+              "rep": 2
+            },
+            "Je me souviens de ce que tu m’as confié. Je t’écoute."
+          ]
+        ]
+      }
+    ],
+    "qui": [
+      0,
+      "On m’appelle Emeyr. Je conduis ceux qui parviennent à cette rive. Pour certains, je n’ai jamais eu à faire le voyage.",
+      {
+        "learn": [
+          "jugement"
+        ]
+      }
+    ],
+    "jugement": [
+      4,
+      "Ces salles ont appris ta ville, rue après rue. Elles ont aussi appris à te connaître. Les hommes d’Async arpentent encore leurs couloirs. Aucun n’a jamais vu cette rive."
+    ],
+    "cathy": [
+      3,
+      "Il y a dans ton cœur tant d’amour pour une certaine Cathy… Quand on a retrouvé son corps, elle a dû quitter ces salles.",
+      {
+        "learn": [
+          "sheol",
+          "hades"
+        ],
+        "choices": [
+          [
+            "Comment connaissez-vous son nom ?",
+            "nom"
+          ],
+          [
+            "Elle avait gardé mon bracelet.",
+            "souvenir",
+            {
+              "photos": 24
+            }
+          ],
+          [
+            "Je préfère garder ça pour moi.",
+            "silence"
+          ]
+        ]
+      }
+    ],
+    "nom": [
+      0,
+      "J’entends ce nom chaque fois que tu hésites à faire un pas de plus."
+    ],
+    "silence": [
+      3,
+      "Alors gardons le silence un instant."
+    ],
+    "souvenir": [
+      1,
+      "Et toi, tu as gardé tant d’images d’elle. Garde-les près de toi, sur l’autre rive.",
+      {
+        "rep": 1
+      }
+    ],
+    "sheol": [
+      2,
+      "Elle était retenue au Shéol. Son amour pour toi lui a ouvert un passage jusqu’ici. Elle a réussi à attirer ton attention. Elle n’a jamais mis les pieds dans les Deeprooms."
+    ],
+    "hades": [
+      3,
+      "Elle est en transit au royaume d’Hadès. Il existe un chemin pour l’y rejoindre depuis les Deeprooms. Même parmi ceux qui le connaissent, bien peu osent l’emprunter.",
+      {
+        "learn": [
+          "danger"
+        ]
+      }
+    ],
+    "styx": [
+      4,
+      "Le Styx. Ne cherche pas l’eau sous ma barque. Il n’y a rien entre ces deux rives. De l’autre côté commencent les Deeprooms.",
+      {
+        "learn": [
+          "deep"
+        ]
+      }
+    ],
+    "deep": [
+      0,
+      "Tu reconnaîtras les couloirs. Là-bas, ils sont plus sauvages. Certaines des choses que tu croiseras furent humaines. D’autres sont des anges. Tous ne sont pas restés fidèles.",
+      {
+        "learn": [
+          "danger"
+        ]
+      }
+    ],
+    "danger": [
+      2,
+      "Dès la traversée, ton Humanité commencera à s’épuiser. Si tu la perds tout entière, tu deviendras une Ombre. Et je ne pourrai plus te ramener.",
+      {
+        "learn": [
+          "ville"
+        ]
+      }
+    ],
+    "ville": [
+      0,
+      "Cherche une ville. Un prêtre pourra y raviver ton Humanité si tu lui apportes les ingrédients du rite. Il faudra revenir régulièrement. Les villes sont rares. Ménage ton temps.",
+      {
+        "learn": [
+          "choix"
+        ]
+      }
+    ],
+    "attente": [
+      1,
+      "Va. Prends le temps qu’il te faut. Tu me retrouveras ici.",
+      {
+        "set": {
+          "ready": false
+        },
+        "end": true
+      }
+    ],
+    "choix": [
+      0,
+      "Veux-tu que je prépare la barque ? Tu pourras encore changer d’avis.",
+      {
+        "choices": [
+          [
+            "Oui. Préparez-la.",
+            "pret"
+          ],
+          [
+            "Je veux rester ici pour le moment.",
+            "attente"
+          ]
+        ]
+      }
+    ],
+    "pret": [
+      1,
+      "Je vais la préparer. D’ici là, tu es libre de retourner dans les salles.",
+      {
+        "set": {
+          "ready": true
+        },
+        "end": true
+      }
+    ],
+    "service": [
+      4,
+      "Tu t’inquiètes du prix de la traversée ? Elle ne te coûtera aucune pièce.",
+      {
+        "choices": [
+          [
+            "Que puis-je faire pour vous ?",
+            "aide"
+          ],
+          [
+            "Tant mieux. Faites votre travail.",
+            "sec"
+          ]
+        ]
+      }
+    ],
+    "aide": [
+      1,
+      "Sur l’autre rive, si tu rencontres quelqu’un qui s’est égaré, souviens-toi de ce que tu as ressenti en voyant ma lanterne.",
+      {
+        "rep": 1
+      }
+    ],
+    "sec": [
+      0,
+      "Comme tu voudras.",
+      {
+        "rep": -1
+      }
+    ],
+    "confidence": [
+      3,
+      "Autrefois, je comptais les pas de ceux qui approchaient. Puis j’ai commencé à reconnaître ceux qui faisaient demi-tour. C’est alors que j’ai cessé de compter."
+    ]
+  },
+  "topics": [
+    [
+      "Qui êtes-vous ?",
+      "qui"
+    ],
+    [
+      "Pourquoi moi ?",
+      "jugement",
+      {
+        "topic": "jugement"
+      }
+    ],
+    [
+      "Vous savez pourquoi je suis ici ?",
+      "cathy"
+    ],
+    [
+      "Le Shéol",
+      "sheol",
+      {
+        "topic": "sheol"
+      }
+    ],
+    [
+      "Où est Cathy maintenant ?",
+      "hades",
+      {
+        "topic": "hades"
+      }
+    ],
+    [
+      "Quel est ce gouffre ?",
+      "styx"
+    ],
+    [
+      "Les Deeprooms",
+      "deep",
+      {
+        "topic": "deep"
+      }
+    ],
+    [
+      "Que risque-t-on là-bas ?",
+      "danger",
+      {
+        "topic": "danger"
+      }
+    ],
+    [
+      "Comment préserver mon Humanité ?",
+      "ville",
+      {
+        "topic": "ville"
+      }
+    ],
+    [
+      "Combien coûte le passage ?",
+      "service"
+    ],
+    [
+      "Et vous, Emeyr, vous sentez-vous seul ?",
+      "confidence",
+      {
+        "rep": 2
+      }
+    ],
+    [
+      "Préparer la traversée…",
+      "choix",
+      {
+        "topic": "choix"
+      }
+    ]
+  ]
+}
