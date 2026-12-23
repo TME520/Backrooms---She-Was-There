@@ -3846,9 +3846,10 @@ void main() {
        if(styxReveal<1. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=styxReveal)discard;
        outgoingLight=mix(outgoingLight,vec3(.285,.23,.238),styxMist);
        #include <opaque_fragment>`)})});let l=document.createElement("canvas");l.width=l.height=128;let c=l.getContext("2d"),h=c.createRadialGradient(64,64,0,64,64,64);for(let[_,m]of[[0,1],[.05,.95],[.15,.35],[.4,.09],[1,0]])h.addColorStop(_,"rgba(255,255,255,"+m+")");c.fillStyle=h,c.fillRect(0,0,128,128);let d=new cr(new os({map:new as(l),color:16755792,transparent:!0,depthWrite:!1,blending:Ys}));d.position.set(0,-.33,.175),e.lamp.add(d);let f=(_,m,u)=>Di.smoothstep(u,_,m),p=e.root.children[0];function g(_,m,u,T){
- if(lastU<0||T<lastU||T-nextU>.28)nextU=T+2.75+Math.random()*4.4
- lastU=T
- const phaseU=T-nextU
+ const eyeClock06=performance.now()*.001
+ if(lastU<0||eyeClock06<lastU||eyeClock06-nextU>.28)nextU=eyeClock06+2.75+Math.random()*4.4
+ lastU=eyeClock06
+ const phaseU=eyeClock06-nextU
  blinkU.value=phaseU<0||phaseU>=.24?0:phaseU<.065||phaseU>=.165?.5:1
  let b=_.t,M=Math.atan2(-m.dx,-m.dz),N=f(5,45,b),w=1.06+56*(1-N),C=(1-N)*(3.6+1.1*ne(.14*b)),P=_.x+w*m.dx-C*m.dz,S=_.z+w*m.dz+C*m.dx,y=b+T;e.root.position.set(P,-.265+.042*ne(y*1.14),S),e.root.rotation.set(.012*we(y*.91),M+.63*(1-N),.009*ne(y*.86),"YXZ"),e.lamp.rotation.z=.055*ne(y*1.36)+.047*(1-N),e.point.intensity=5+.32*ne(y*6.3)+.18*ne(y*10);let R=(u.x-P)*-m.dz+(u.z-S)*m.dx+.14,W=(P-u.x)*m.dx+(S-u.z)*m.dz,O=f(45.3,48.6,b);e.head.rotation.y=.62*(1-O)+O*Di.clamp(Math.atan2(R,Math.max(.25,W)),-.98,.98),e.head.rotation.x=.16*(1-O)+O*Di.clamp(Math.atan2(1.65-u.y,Math.max(.25,W)),-.25,.42)+.04*Math.exp(-((b-49.4)**2)),o.value=.91*f(2,55,Math.hypot(u.x-P,u.z-S)),d.scale.setScalar(1.3+(1-N)*5.7),d.material.opacity=f(3,7,b)*(.86+.04*ne(y*7)),a.value=f(8,19,b),p.visible=e.person.visible=b>=8;for(let X of e.lamp.children)X.isMesh&&(X.visible=b>=8);e.root.visible=b>=3}return{scene:n,frame:g,deck:e.root,monk:e.person,hood:e.head}}return kc(bg);})();
 /*! Bundled license information:
