@@ -1,0 +1,110 @@
+<!doctype html><html lang=fr><meta charset=utf-8><title>Backrooms · Récupération</title>
+<style>body{background:#15120f;color:#ffebc8;max-width:600px;margin:12vh auto;font:18px/1.6 Georgia;padding:2em}button{background:#ecd6b0;color:#15120f;font:inherit;padding:.5em 1em;cursor:pointer}</style>
+<h1>Backrooms · Reprendre ma partie</h1><p id=info></p><button id=export hidden>Exporter save_0.json</button><p>Copie ce fichier dans le dossier saves vide du lanceur, avant de lancer le jeu. Ce transfert ne modifie pas les données du navigateur.</p><script>function vault062(store,key,report){
+ const keys=[0,1,2].map(i=>key+'_062_'+i)
+ const table=Uint32Array.from({length:256},(_,i)=>{
+  let x=i;for(let j=0;j<8;j++)x=(x>>>1)^((x&1)?0xedb88320:0)
+  return x>>>0
+ })
+ function crc(str){
+  let x=-1
+  for(let i=0;i<str.length;i++){
+   let c=str.charCodeAt(i)
+   x=(x>>>8)^table[(x^c)&255]
+   x=(x>>>8)^table[(x^(c>>>8))&255]
+  }
+  return ((~x)>>>0).toString(16).padStart(8,'0')
+ }
+ function valid(v){
+  if(!v||!Number.isInteger(v.seed)||v.seed<0||v.seed>2147483647||
+     ![v.x,v.z,v.yaw,v.pitch].every(Number.isFinite))return false
+  if('steps'in v&&(!Number.isSafeInteger(v.steps)||v.steps<0))return false
+  for(const p of ['intro','player','completed'])if(p in v&&typeof v[p]!=='boolean')return false
+  for(const p of ['found','prints','seen','ids'])if(!Array.isArray(v[p]))return false
+  for(const p of ['tapes','posters','readShelves','rolls','frames','takenFrames','photos04','polars','intact'])
+   if(p in v&&!Array.isArray(v[p]))return false
+  for(const p of ['open','closed','hung','moods','ink','zones','detached'])
+   if(p in v&&(!v[p]||typeof v[p]!=='object'||Array.isArray(v[p])))return false
+  if(v.camp!=null&&(typeof v.camp!=='string'||! /^-?\d+,-?\d+$/.test(v.camp)))return false
+  if(v.found.length!==v.prints.length||v.prints.length>24||!v.prints.every(i=>Number.isInteger(i)&&i>=0&&i<24))return false
+  if((v.tapes||[]).length>12||(v.readShelves||[]).length>42)return false
+  const ids=v.posters||[]
+  return ids.every(i=>Number.isInteger(i)&&i>=0&&i<=13&&i!==5)&&new Set(ids).size===ids.length
+ }
+ function decode(raw){
+  try{
+   const p=raw.indexOf('|'),data=raw.slice(p+1),q=data.indexOf('|')
+   if(p!==8||q<1||crc(data)!==raw.slice(0,p))return null
+   const seq=Number(data.slice(0,q)),body=data.slice(q+1),state=JSON.parse(body)
+   return Number.isSafeInteger(seq)&&seq>0&&valid(state)?{seq,body,state}:null
+  }catch{return null}
+ }
+ let head=-1,seq=0,last='',locked=false,failed=false,legacy=null,db,damaged=false
+ const snapshot=[]
+ function fail(msg){if(!failed)report(msg,true);failed=true;return false}
+ function load(){
+  try{
+   db=store()
+   let state=null
+   keys.forEach((k,i)=>{
+    const raw=snapshot[i]=db.getItem(k)
+    if(raw===null)return
+    const d=decode(raw)
+    if(!d){damaged=true;return}
+    if(d.seq>seq){head=i;seq=d.seq;last=d.body;state=d.state}
+   })
+   if(!state&&(legacy=db.getItem(key))!==null){
+    try{const old=JSON.parse(legacy);if(valid(old))state=old;else damaged=true}catch{damaged=true}
+   }
+   if(damaged&&!state){locked=true;fail('Sauvegardes illisibles. Écriture suspendue pour préserver les données.')}
+   else if(damaged)report('Une copie est endommagée. Dernière sauvegarde valide chargée.',false)
+   return state
+  }catch{locked=true;fail('Stockage inaccessible. La partie ne sera pas sauvegardée.');return null}
+ }
+ function save(v){
+  if(locked)return false
+  try{
+   if(!valid(v))return fail('Progression incohérente. Sauvegarde précédente conservée.')
+   const body=JSON.stringify(v)
+   if(!valid(JSON.parse(body)))return fail('Données invalides. Écriture annulée.')
+   if(body===last&&!damaged&&!failed)return true
+   for(let i=0;i<3;i++)if(db.getItem(keys[i])!==snapshot[i]){
+    locked=true;return fail('Sauvegarde modifiée ailleurs. Recharge le jeu avant de continuer.')
+   }
+   const target=(head+1)%3,data=(seq+1)+'|'+body,raw=crc(data)+'|'+data
+   db.setItem(keys[target],raw)
+   const read=db.getItem(keys[target])
+   snapshot[target]=read
+   if(read!==raw||!decode(read))return fail('Écriture non vérifiée. Sauvegarde précédente conservée.')
+   head=target;seq++;last=body;damaged=false
+   if(legacy!==null&&db.getItem(key)===legacy){db.removeItem(key);legacy=null}
+   if(failed)report('Sauvegarde locale rétablie.',false)
+   failed=false;return true
+  }catch{return fail('Échec de sauvegarde. Vérifie l’espace disponible et le stockage du navigateur.')}
+ }
+ function restart(){
+  if(!locked)return true
+  if(!db||!damaged)return true
+  if(!confirm('Aucune copie valide. Remplacer les données illisibles par une nouvelle partie ?'))return false
+  locked=false;return true
+ }
+ return {load,save,restart}
+}
+
+const note=document.querySelector('#info'),btn=document.querySelector('#export')
+const state=vault062(()=>localStorage,'swh1990_pe',m=>note.textContent=m).load()
+if(state?.intro){
+ note.textContent='Partie trouvée · '+(state.steps||0)+' pas'
+ btn.hidden=false
+ btn.onclick=()=>{
+  let file
+  const stub={getItem:()=>file??null,setItem:(k,s)=>file=s}
+  const vault=vault062(()=>stub,'transfer',alert);vault.load()
+  if(!vault.save(state))return
+  const [crc32,seq]=file.split('|')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({crc32,sequence:Number(seq),state})],{type:'application/json'}))
+  a.download='save_0.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+}else if(!note.textContent)note.textContent='Aucune partie trouvée. Utilise le même navigateur, le même profil et le même chemin que pour ton ancien jeu.'
+</script></html>
