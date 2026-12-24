@@ -46,5 +46,5 @@ const test=()=>{
  read064(room,1)
  assert.deepEqual([...tint.array],[1,2,3,4,1,1,1,0,1,1,1,2])
 }
-Function('assert',engine+';('+test.toString().replace('=>{',()=>'=>{'+code+handlers)+')()})()')(assert)
+Function('assert','addEventListener',engine+';('+test.toString().replace('=>{',()=>'=>{'+code+handlers)+')()})()')(assert,()=>{})
 console.log('OK')
