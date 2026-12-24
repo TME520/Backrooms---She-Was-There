@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Backrooms — She Was There
+Exec=AppRun
+Icon=backrooms
+Categories=Game;AdventureGame;
+Terminal=false

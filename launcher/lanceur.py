@@ -1,4 +1,4 @@
-"""Backrooms 0.6.3. Python 3.9+, standard library only."""
+"""Backrooms 0.6.4. Python 3.9+, standard library only."""
 import argparse
 import hashlib
 import json
@@ -184,7 +184,7 @@ def main():
         raise SystemExit("Extraire le ZIP complet avant de lancer le jeu.")
     with server(root.expanduser().resolve()) as svc:
         url=svc.origin+svc.prefix+"jeu"
-        print("Backrooms 0.6.3\nSauvegardes :",svc.disk.saves,"\nPhotos :",svc.disk.photos)
+        print("Backrooms 0.6.4\nSauvegardes :",svc.disk.saves,"\nPhotos :",svc.disk.photos)
         print("Garder cette fenêtre ouverte pendant la partie. Ctrl+C pour arrêter.\n",url,flush=True)
         if not args.no_browser:
             threading.Thread(target=webbrowser.open,args=(url,),daemon=True).start()

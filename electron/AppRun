@@ -1,0 +1,8 @@
+#!/bin/sh
+base="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+unset ELECTRON_RUN_AS_NODE NODE_OPTIONS
+mkdir -p "$HOME/Backrooms" || exit 1
+if [ "$1" = "--software" ]; then
+    exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron" --enable-unsafe-swiftshader
+fi
+exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron"
