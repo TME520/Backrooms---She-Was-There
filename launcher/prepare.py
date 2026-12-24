@@ -23,4 +23,8 @@ with tempfile.TemporaryFile() as bundle:
         with (here/'Backrooms.html').open('xb') as dest:
             from update064 import upgrade
             from interactions064 import patch
-            dest.write(patch(upgrade(game.read().decode())).encode())
+            from update065 import revise
+            from features065 import apply
+            from books065 import add_books
+            from bookaudio065 import adjust
+            dest.write(adjust(add_books(apply(revise(patch(upgrade(game.read().decode())))))).encode())
