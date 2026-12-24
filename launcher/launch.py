@@ -162,7 +162,7 @@ def run():
         btn.grid(row=i//2 if art.width()<700 else 0,column=i%2 if art.width()<700 else i,padx=4,pady=3,sticky='ew')
         r.columnconfigure(i%2 if art.width()<700 else i,weight=1)
         if i==0:btn.focus_set()
-    status=tk.StringVar(value='HONG KONG   /   1990      ·      VERSION  0.6.3')
+    status=tk.StringVar(value='HONG KONG   /   1990      ·      VERSION  0.6.4 HF3')
     tk.Label(root,textvariable=status,font=(FONT,-12),fg='#ceb99c',bg=BG,wraplength=art.width()-12).pack(pady=(0,14))
     root.resizable(False,False)
     root.protocol('WM_DELETE_WINDOW',close)

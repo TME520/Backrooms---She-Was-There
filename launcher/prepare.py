@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib
 import tempfile
-import shutil
+
 import zipfile
 
 here = Path(__file__).resolve().parent
@@ -21,4 +21,6 @@ with tempfile.TemporaryFile() as bundle:
         raise SystemExit('Archive Windows 0.6.3 incomplète ou corrompue')
     with zipfile.ZipFile(bundle) as z, z.open('Backrooms/app/Backrooms.html') as game:
         with (here/'Backrooms.html').open('xb') as dest:
-            shutil.copyfileobj(game, dest)
+            from update064 import upgrade
+            from interactions064 import patch
+            dest.write(patch(upgrade(game.read().decode())).encode())

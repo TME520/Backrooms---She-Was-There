@@ -1,0 +1,21 @@
+import sys
+from pathlib import Path
+s=Path(sys.argv[1]).read_bytes().decode()
+def replace(a,b,r):
+ global s
+ i=s.index(a);j=s.index(b,i)
+ s=s[:i]+r+s[j:]
+replace('const native063=', ' let revision=rev', '''const native063=true
+function disk063(){
+ const {slots,rev}=window.backrooms.initial()
+''')
+replace("   const result=await fetch('slot'",'    stopped=true','''   const next=await window.backrooms.save(i,data,revision)
+   if(next===null){
+''')
+replace("   if(!result.ok)throw Error('Échec disque')",'   if(pending.get(i)', '   revision=next\n')
+replace("  const response=await fetch(id+'.png'",'\n }\n if(!blob&&localPhotos04',"""  const bytes=await window.backrooms.photo(id,blob?await blob.arrayBuffer():null)
+  return blob?true:bytes?new Blob([bytes],{type:'image/png'}):null""")
+s=s.replace('setTimeout(mt,350)','setTimeout(mt,350)')
+s=s.replace('function scheduleSave064(){','''addEventListener('beforeunload',()=>{if(pendingSave064)mt()})
+function scheduleSave064(){''').replace('clearTimeout(pendingSave064);saves062.save(h)','clearTimeout(pendingSave064);pendingSave064=null;saves062.save(h)')
+Path(sys.argv[2]).write_bytes(s.encode())
