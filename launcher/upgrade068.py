@@ -5,13 +5,22 @@ def upgrade068(s):
         assert a in s,a
         s=s.replace(a,b,1)
     edit('if(h.moods[s]>=3&&lt(n,e,2160)<.2)', 'if(crossroads068(n,e))')
+    if 'if(m>79.5){' in s:edit('if(m>79.5){','if(m>87.5)m=n.y>.5?2.:81.;\nif(m>79.5){')
     if 'if(m<80.5){' in s:edit('if(m<80.5){', """if(m>84.5){
   vec2 face=abs(n.y)>.5?p.xz:(abs(n.x)>.5?p.zy:p.xy);
+  if(m>86.5){
+   float knots=noise(face*3.);
+   c*=.74+.32*noise(face*vec2(5.,105.)+knots*2.)+.06*grain;
+  }else if(m>85.5){
+   float edge=1.-abs(dot(normalize(cameraPosition-p),n));
+   c*=.62+.26*abs(n.y)+.35*edge+.11*grain;
+  }else{
   float cloud=noise(face*2.6)*.095+noise(face*13.)*.052;
   float pores=smoothstep(.79,.97,noise(face*92.))*(1.-smoothstep(1.,4.,d));
   float seam=1.-smoothstep(.002,.009,abs(mod(p.y+.65,1.2)-.6));
   c*=.91+cloud+.095*(grain-.5)-.17*pores-.075*seam*(1.-abs(n.y));
   lit=.72+.3*smoothstep(-2.6,0.,p.y);
+  }
  }else if(m<80.5){""")
     edit('function plan319(cx,cz){',Path(__file__).with_name('atrium068.js').read_text()+'''
 function plan319(cx,cz){
@@ -72,12 +81,12 @@ function plan319(cx,cz){
    slab(sign*6.91,-18.12,0,2.18,.24,16)
    slab(0,-18.12,sign*6.91,11.64,.24,2.18)
    slab(-6.87,-8.95,sign*.69,1.34,18.1,.09,0x968974,80)
-   slab(-7.24,-8.6,sign*.31,.065,18.8,.065,0xe2ad48,83)
+   slab(-7.24,-8.6,sign*.31,.065,18.8,.065,0xb6c3ca,86)
 
   }
   slab(-7.55,-8.6,0,.08,18.8,1.3)
   slab(-6.04,-7.44,0,.32,16.48,1.3)
-  for(let step=1;step<=60;step++)slab(-7.2,-18+step*.3,0,.055,.05,.62,0xe2ad48,83)
+  for(let step=1;step<=60;step++)slab(-7.2,-18+step*.3,0,.055,.05,.62,0xb6c3ca,86)
   slab(0,-.072,4.2,1.22,.144,3.2,0xe5eced,83)
   slab(0,.012,6.51,1.64,.024,1.4,0xc9d4d4,83)
   for(let k=0;k<4;k++)slab(0,.003,2.7+k*.12,1.2,.006,.036,0x336c72,83)
@@ -202,7 +211,7 @@ function plan319(cx,cz){
     edit('B+.16,G(I,1,B,1.44,2,.08,4464136,4,!0);for(let k of[-1,1])G(I+.69*k,1,B+.18,.07,2,.42,ze,4,!0);for(let k=0;k<6;k++)G(I,.06+k*.38,B+.18,1.4,.055,.41,ze,4,!0);','noteCase068(G,I,B);')
     edit('for(let k=0;k<7;k++)G(I-.54+k*.089,.995,B+.17,.084,.3,.26,h.readShelves.includes(i)?16777215:[8734008,4873041,13145686][k%3]);','noteRow068(G,I,B,h.readShelves.includes(i)?[16777215]:[8734008,4873041,13145686]);')
     edit('corridors068(M.ap,slab,a,leaves068)',"""corridors068(M.ap,slab,a,leaves068)
-  const shelf=(x,y,z,w,height,d,color,tex=0)=>slab(x,y-3,z,w,height,d,color,tex)
+  const shelf=(x,y,z,w,height,d,color,tex=0)=>slab(x,y-3,z,w,height,d,color,tex===4?87:tex)
   noteCase068(shelf,3.36,-11.9)
   noteRow068(shelf,3.36,-11.9,[0x225f64,0xbf7138,0x493968,0x297b8d,0x9d533b,0x384c78,0x777338])""")
     edit('uniforms:{clouds:{value:stormMap319}},side:0','uniforms:{clouds:{value:stormMap319},clock:zn},side:0')
@@ -214,4 +223,4 @@ function plan319(cx,cz){
     edit(',$c=xu.map','.concat('+json.dumps(cards)+'),$c=xu.map')
     edit('new Gt(3,5.333333333333333)','new Gt(3,G>=30?3*724/430:G>=15?3*316/246:5.333333333333333)')
     edit('*.36/.28*9/16','*.36/.28*(G>=30?430/724:G>=15?246/316:9/16)')
-    return s.replace('0.6.7','0.6.8')
+    return s.replace('0.6.7','0.6.9')

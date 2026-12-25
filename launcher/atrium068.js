@@ -47,12 +47,22 @@ function toggle068(b,id){
  slides[id]=travel068(id)
  doors[id]=!doors[id]
 }
+// Intersect the crosshair ray with the local front plane, in metres.
+function aim069(x,z,alongX,plane,centre,width,height){
+ const dx=-Math.sin(h.yaw),dz=-Math.cos(h.yaw),pitch=h.pitch||0
+ const normal=alongX?dx:dz
+ if(Math.abs(normal)<.45)return false
+ const distance=(plane-(alongX?x:z))/normal
+ const lateral=alongX?z+distance*dz:x+distance*dx
+ const hitY=(h.crouch?.87:1.56)+distance*Math.tan(pitch)
+ return distance>0&&distance<=1.85&&Math.abs(lateral-centre)<=width/2&&hitY>=0&&hitY<=height
+}
 function target068(b,x,z){
  if(!b.ground||b.wet||b.stairs)return
  if(b.y===0&&Math.abs(x+6.75)<.88&&z>.82&&z<2.1)return {hint:'Descendre'}
  if(b.y===-18&&Math.abs(z)<.6&&x< -4.8){
   if(x< -6.38&&-Math.sin(h.yaw||0)<.55)return {hint:'Monter'}
-  if(Math.abs(x+6.04)>.35)return {hint:h.doors068?.[b.key]?'Fermer':'Ouvrir',id:b.key}
+  if(Math.abs(x+6.04)>.35&&aim069(x,z,true,-6.04,0,1.13,2.15))return {hint:h.doors068?.[b.key]?'Fermer':'Ouvrir',id:b.key}
   return
  }
  if(b.y>=0)return
@@ -60,7 +70,7 @@ function target068(b,x,z){
  const t=side<2?z:x,mid=Math.floor(t/4)*4+2
  if(Math.abs(edge068(x,z)-8)>1.35||Math.abs(t-mid)>.81||Math.abs(mid)>6)return
  const door=passage068(b.key,b.y,side,mid)
- if(!door.empty&&Math.abs(edge068(x,z)-8)>.4)return {hint:door.open?'Fermer':'Ouvrir',id:door.id}
+ if(!door.empty&&Math.abs(edge068(x,z)-8)>.4&&aim069(x,z,side<2,side%2?8:-8,mid,1.08,2.14))return {hint:door.open?'Fermer':'Ouvrir',id:door.id}
 }
 function ladderHint068(b,x,z){
  if(b.climb)return upKey068+' · Monter    S · Descendre'
@@ -145,7 +155,17 @@ function tick068(b,dt,input){
  if(b.climb){
   const dir=Number(Jt.has('KeyW')||Jt.has('ArrowUp'))-Number(Jt.has('KeyS')||Jt.has('ArrowDown'))
   if(!dir)return
+  const previous=b.y
   b.y+=dir*dt*2.45
+  // One contact every other rung, only while moving.
+  const step=y=>Math.floor((y+.3)/.6)
+  if(step(previous)!==step(b.y)){
+   const f=step(b.y)%2?782:718
+   Ht(0,2450,320,.23,.085,true,.003)
+   Ht(.002,160,81,.086,.1)
+   Ht(.004,f,f*.99,.034,.21,false,.002)
+   Ht(.006,f*2.41,f*2.39,.012,.13)
+  }
   if(b.y>=0||b.y<=-18){
    const top=b.y>=0
    b.y=b.deck=top?0:-18;b.climb=0;b.ground=true
@@ -211,10 +231,10 @@ function corridors068(key,slab,vertices,leaves){
    }
    if(y>-18){
     if(side===0){
-     for(const dir of [-1,1])part(dir*3.28,-.1,6.91,5.08,.2,2.18,0xe3cf99,81)
-    }else part(0,-.1,6.91,side<2?11.64:16,.2,2.18,0xe3cf99,81)
+     for(const dir of [-1,1])part(dir*3.28,-.1,6.91,5.08,.2,2.18,12034410,88)
+    }else part(0,-.1,6.91,side<2?11.64:16,.2,2.18,12034410,88)
    }
-   part(0,-.1,9,side<2?16:20,.2,2,0xaea481,81)
+   part(0,-.1,9,side<2?16:20,.2,2,12034410,88)
    if(side!==2)part(0,1.4,10,side<2?20:20.2,2.8,.1)
    else{
     for(const dir of [-1,1]){
@@ -251,14 +271,14 @@ function corridors068(key,slab,vertices,leaves){
    }
   }
   for(const sign of [-1,1]){
-   slab(sign*3.375,y-.1,-11,1.75,.2,2)
+   slab(sign*3.375,y-.1,-11,1.75,.2,2,12034410,88)
    slab(sign*4.25,y+1.4,-11,.1,2.8,2,wall,80)
    slab(sign*3.36,y+2.76,-11,.68,.05,.32,0xffedb5,84)
   }
   slab(0,y+1.4,-12,8.5,2.8,.1,wall,80)
   if(y< -3)for(let k=0;k<18;k++){
    const x=-2.5+(k+.5)*5/18
-   slab(x,y+(k+1)/6-.11,-11,5/18,.22,1.9,0xb6a888,81)
+   slab(x,y+(k+1)/6-.11,-11,5/18,.22,1.9,12034410,88)
   }
  }
  for(const s of [-1,1]){
