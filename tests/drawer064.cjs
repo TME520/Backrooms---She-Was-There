@@ -28,7 +28,7 @@ const test=()=>{
   assert.equal(room.solid.length,0);assert.equal(ru.length,0)
   assert(Math.abs(pos.getZ(1))<.00001)
  }
- const noop=()=>{},mt=noop,cf=noop,Co=noop,Lo=noop,Wf=noop,Q1=noop,B1=noop,can055=noop,lt=()=>0,mu=()=>"silver",Yr={},kt={getWorldDirection:noop}
+ const noop=()=>{},mt=noop,cf=noop,Co=noop,Lo=noop,Wf=noop,Q1=noop,B1=noop,use068=noop,can055=noop,lt=()=>0,mu=()=>"silver",Yr={},kt={getWorldDirection:noop}
  const action={id:'a',r:room,a:d,dx:0,dz:1.5},jr=()=>action
  Object.assign(h,{prints:[],found:[],open:{},readShelves:[]})
  wo();assert.equal(room.index,0);assert(d.open)
