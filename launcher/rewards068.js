@@ -48,7 +48,7 @@ function pickPool068(b,x,z){
   return
  }
  if(!b.ground||b.y>=0)return
- if(b.y===-3&&x>2.53&&Math.hypot(x-3.36,z+11.42)<1.63)return 'read'
+ if(b.y===-3&&z> -11.51&&x>2.53&&x<4.19&&aim069(x,z,false,-11.51,3.36,1.44,2)&&Math.hypot(x-3.36,z+11.42)<1.63)return 'read'
  const door=h.poolPlans068?.[b.key]?.door
  if(door&&door.y===b.y&&Math.hypot(x-door.x,z-door.z)<1.26&&edge068(x,z)>8.4&&rewardAvailable068(h.gold068,b.key,3))return 'gold'
 }
@@ -122,7 +122,7 @@ function stairSky068(root,X,Z){
  }
  for(let y=-15;y<=0;y+=3){
   strip(-4.25,-12,8.5,0,y)
-  strip(-4.25,-10,8.5,0,y)
+  // The corridor slab already seals the front at z=-10.
   for(const s of [-1,1])strip(s*4.25,-12,0,2,y)
  }
  const g=new Ot();g.setAttribute('position',new ut(new Float32Array(points),3))

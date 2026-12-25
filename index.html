@@ -208,7 +208,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <button style="position:absolute;top:14px;right:16px;font-size:15px;z-index:3;padding:10px 16px" id="open053">Emeyr · Galerie 2D / 3D</button><div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>↵　Continuer</button>
- <div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.8</div>
+ <div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.9</div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -258,7 +258,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div hidden id="ask055">E　·　Parler à Emeyr</div>
 <dialog id="talk055" aria-label="Conversation"><main><aside></aside><article><header></header><p></p><nav></nav><footer></footer></article></main></dialog>
 <div id="say054" hidden aria-live="polite" style="position:fixed;z-index:80;bottom:13%;left:50%;transform:translateX(-50%);text-align:center;width:min(620px,75vw);padding:16px 24px;background:linear-gradient(90deg,transparent,#0c0b13eb 14%,#0c0b13eb 86%,transparent);pointer-events:none;color:#fff4d8;text-shadow:0 2px 4px #000;font:italic clamp(17px,2vw,26px)/1.3 Georgia"><div style="font:12px monospace;color:#f4c17e;letter-spacing:3px;margin-bottom:9px">EMEYR · LE PASSEUR</div>« Cela faisait longtemps que je n’avais pas eu à venir de ce côté-ci. »</div>
-<div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.8</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
+<div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.9</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
 <section id=intro hidden><div id=papers>
 <article><header><strong>The Kowloon Lantern</strong><time>Vendredi 13 avril 1990</time></header><h2>Disparue à 20 ans</h2><div>Après les cours, ses amis l’ont attendue devant l’université. Cathy, vingt ans, n’est jamais venue. Sa famille a signalé sa disparition dans la soirée.</div></article>
 <article><header><strong>Victoria Harbour Post</strong><time>Vendredi 13 avril 1990</time></header><h2>La disparue de Hong Kong</h2><div>Des portraits de la jeune fille ont été distribués ce matin aux embarcadères de la baie. Les passagers du premier ferry se sont arrêtés pour regarder la photographie.</div></article>
@@ -4310,6 +4310,7 @@ if(m>77.5&&m<78.5){
  c=mix(vec3(.055,.16,.032),vec3(.43,.69,.16),turf)*(.80+.29*light);
  gl_FragColor=vec4(mix(c,vec3(.108,.079,.047),smoothstep(5.,30.,d)),1.);return;
 }
+if(m>87.5)m=n.y>.5?2.:81.;
 if(m>79.5){
  float depth=clamp((p.y+18.)/24.,0.,1.);
  float row=mod(p.y,3.);
@@ -4317,11 +4318,19 @@ if(m>79.5){
  float baseShade=.73+.27*smoothstep(.0,.42,row);
  if(m>84.5){
   vec2 face=abs(n.y)>.5?p.xz:(abs(n.x)>.5?p.zy:p.xy);
+  if(m>86.5){
+   float knots=noise(face*3.);
+   c*=.74+.32*noise(face*vec2(5.,105.)+knots*2.)+.06*grain;
+  }else if(m>85.5){
+   float edge=1.-abs(dot(normalize(cameraPosition-p),n));
+   c*=.62+.26*abs(n.y)+.35*edge+.11*grain;
+  }else{
   float cloud=noise(face*2.6)*.095+noise(face*13.)*.052;
   float pores=smoothstep(.79,.97,noise(face*92.))*(1.-smoothstep(1.,4.,d));
   float seam=1.-smoothstep(.002,.009,abs(mod(p.y+.65,1.2)-.6));
   c*=.91+cloud+.095*(grain-.5)-.17*pores-.075*seam*(1.-abs(n.y));
   lit=.72+.3*smoothstep(-2.6,0.,p.y);
+  }
  }else if(m<80.5){
   vec2 st=vec2(w.x/.19,p.y/.24);
   vec2 pattern=fract(st)-.5;
@@ -4665,12 +4674,22 @@ function toggle068(b,id){
  slides[id]=travel068(id)
  doors[id]=!doors[id]
 }
+// Intersect the crosshair ray with the local front plane, in metres.
+function aim069(x,z,alongX,plane,centre,width,height){
+ const dx=-Math.sin(h.yaw),dz=-Math.cos(h.yaw),pitch=h.pitch||0
+ const normal=alongX?dx:dz
+ if(Math.abs(normal)<.45)return false
+ const distance=(plane-(alongX?x:z))/normal
+ const lateral=alongX?z+distance*dz:x+distance*dx
+ const hitY=(h.crouch?.87:1.56)+distance*Math.tan(pitch)
+ return distance>0&&distance<=1.85&&Math.abs(lateral-centre)<=width/2&&hitY>=0&&hitY<=height
+}
 function target068(b,x,z){
  if(!b.ground||b.wet||b.stairs)return
  if(b.y===0&&Math.abs(x+6.75)<.88&&z>.82&&z<2.1)return {hint:'Descendre'}
  if(b.y===-18&&Math.abs(z)<.6&&x< -4.8){
   if(x< -6.38&&-Math.sin(h.yaw||0)<.55)return {hint:'Monter'}
-  if(Math.abs(x+6.04)>.35)return {hint:h.doors068?.[b.key]?'Fermer':'Ouvrir',id:b.key}
+  if(Math.abs(x+6.04)>.35&&aim069(x,z,true,-6.04,0,1.13,2.15))return {hint:h.doors068?.[b.key]?'Fermer':'Ouvrir',id:b.key}
   return
  }
  if(b.y>=0)return
@@ -4678,7 +4697,7 @@ function target068(b,x,z){
  const t=side<2?z:x,mid=Math.floor(t/4)*4+2
  if(Math.abs(edge068(x,z)-8)>1.35||Math.abs(t-mid)>.81||Math.abs(mid)>6)return
  const door=passage068(b.key,b.y,side,mid)
- if(!door.empty&&Math.abs(edge068(x,z)-8)>.4)return {hint:door.open?'Fermer':'Ouvrir',id:door.id}
+ if(!door.empty&&Math.abs(edge068(x,z)-8)>.4&&aim069(x,z,side<2,side%2?8:-8,mid,1.08,2.14))return {hint:door.open?'Fermer':'Ouvrir',id:door.id}
 }
 function ladderHint068(b,x,z){
  if(b.climb)return upKey068+' · Monter    S · Descendre'
@@ -4768,7 +4787,17 @@ function tick068(b,dt,input){
  if(b.climb){
   const dir=Number(Jt.has('KeyW')||Jt.has('ArrowUp'))-Number(Jt.has('KeyS')||Jt.has('ArrowDown'))
   if(!dir)return
+  const previous=b.y
   b.y+=dir*dt*2.45
+  // One contact every other rung, only while moving.
+  const step=y=>Math.floor((y+.3)/.6)
+  if(step(previous)!==step(b.y)){
+   const f=step(b.y)%2?782:718
+   Ht(0,2450,320,.23,.085,true,.003)
+   Ht(.002,160,81,.086,.1)
+   Ht(.004,f,f*.99,.034,.21,false,.002)
+   Ht(.006,f*2.41,f*2.39,.012,.13)
+  }
   if(b.y>=0||b.y<=-18){
    const top=b.y>=0
    b.y=b.deck=top?0:-18;b.climb=0;b.ground=true
@@ -4834,10 +4863,10 @@ function corridors068(key,slab,vertices,leaves){
    }
    if(y>-18){
     if(side===0){
-     for(const dir of [-1,1])part(dir*3.28,-.1,6.91,5.08,.2,2.18,0xe3cf99,81)
-    }else part(0,-.1,6.91,side<2?11.64:16,.2,2.18,0xe3cf99,81)
+     for(const dir of [-1,1])part(dir*3.28,-.1,6.91,5.08,.2,2.18,12034410,88)
+    }else part(0,-.1,6.91,side<2?11.64:16,.2,2.18,12034410,88)
    }
-   part(0,-.1,9,side<2?16:20,.2,2,0xaea481,81)
+   part(0,-.1,9,side<2?16:20,.2,2,12034410,88)
    if(side!==2)part(0,1.4,10,side<2?20:20.2,2.8,.1)
    else{
     for(const dir of [-1,1]){
@@ -4874,14 +4903,14 @@ function corridors068(key,slab,vertices,leaves){
    }
   }
   for(const sign of [-1,1]){
-   slab(sign*3.375,y-.1,-11,1.75,.2,2)
+   slab(sign*3.375,y-.1,-11,1.75,.2,2,12034410,88)
    slab(sign*4.25,y+1.4,-11,.1,2.8,2,wall,80)
    slab(sign*3.36,y+2.76,-11,.68,.05,.32,0xffedb5,84)
   }
   slab(0,y+1.4,-12,8.5,2.8,.1,wall,80)
   if(y< -3)for(let k=0;k<18;k++){
    const x=-2.5+(k+.5)*5/18
-   slab(x,y+(k+1)/6-.11,-11,5/18,.22,1.9,0xb6a888,81)
+   slab(x,y+(k+1)/6-.11,-11,5/18,.22,1.9,12034410,88)
   }
  }
  for(const s of [-1,1]){
@@ -5534,7 +5563,7 @@ function pickPool068(b,x,z){
   return
  }
  if(!b.ground||b.y>=0)return
- if(b.y===-3&&x>2.53&&Math.hypot(x-3.36,z+11.42)<1.63)return 'read'
+ if(b.y===-3&&z> -11.51&&x>2.53&&x<4.19&&aim069(x,z,false,-11.51,3.36,1.44,2)&&Math.hypot(x-3.36,z+11.42)<1.63)return 'read'
  const door=h.poolPlans068?.[b.key]?.door
  if(door&&door.y===b.y&&Math.hypot(x-door.x,z-door.z)<1.26&&edge068(x,z)>8.4&&rewardAvailable068(h.gold068,b.key,3))return 'gold'
 }
@@ -5608,7 +5637,7 @@ function stairSky068(root,X,Z){
  }
  for(let y=-15;y<=0;y+=3){
   strip(-4.25,-12,8.5,0,y)
-  strip(-4.25,-10,8.5,0,y)
+  // The corridor slab already seals the front at z=-10.
   for(const s of [-1,1])strip(s*4.25,-12,0,2,y)
  }
  const g=new Ot();g.setAttribute('position',new ut(new Float32Array(points),3))
@@ -14249,7 +14278,7 @@ function F1(n,e){let hint064;if(styxRow051(n,e)>=-width052())return shore051(n,e
  else if(!I&&!B){
   const slab=(x,y,z,w,t,d,col=0xe3cf99,tex=81)=>v(x+4,y,z+4,w,t,d,col,tex)
   corridors068(M.ap,slab,a,leaves068)
-  const shelf=(x,y,z,w,height,d,color,tex=0)=>slab(x,y-3,z,w,height,d,color,tex)
+  const shelf=(x,y,z,w,height,d,color,tex=0)=>slab(x,y-3,z,w,height,d,color,tex===4?87:tex)
   noteCase068(shelf,3.36,-11.9)
   noteRow068(shelf,3.36,-11.9,[0x225f64,0xbf7138,0x493968,0x297b8d,0x9d533b,0x384c78,0x777338])
   slab(0,-23.18,0,9.64,.2,9.64,0x65a9aa)
@@ -14259,12 +14288,12 @@ function F1(n,e){let hint064;if(styxRow051(n,e)>=-width052())return shore051(n,e
    slab(sign*6.91,-18.12,0,2.18,.24,16)
    slab(0,-18.12,sign*6.91,11.64,.24,2.18)
    slab(-6.87,-8.95,sign*.69,1.34,18.1,.09,0x968974,80)
-   slab(-7.24,-8.6,sign*.31,.065,18.8,.065,0xe2ad48,83)
+   slab(-7.24,-8.6,sign*.31,.065,18.8,.065,0xb6c3ca,86)
 
   }
   slab(-7.55,-8.6,0,.08,18.8,1.3)
   slab(-6.04,-7.44,0,.32,16.48,1.3)
-  for(let step=1;step<=60;step++)slab(-7.2,-18+step*.3,0,.055,.05,.62,0xe2ad48,83)
+  for(let step=1;step<=60;step++)slab(-7.2,-18+step*.3,0,.055,.05,.62,0xb6c3ca,86)
   slab(0,-.072,4.2,1.22,.144,3.2,0xe5eced,83)
   slab(0,.012,6.51,1.64,.024,1.4,0xc9d4d4,83)
   for(let k=0;k<4;k++)slab(0,.003,2.7+k*.12,1.2,.006,.036,0x336c72,83)
