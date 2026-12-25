@@ -9,8 +9,8 @@ function planCanyon068(cx,cz){
  const seen=new Set(h.seen)
  next:for(const [x,z] of options.sort((a,b)=>a[2]-b[2])){
   const cells=[]
-  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-   if(Math.abs(j)>1&&i)continue
+  for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
+   if(Math.abs(i)===3?j>0:j===2&&i)continue
    const a=x+i,b=z+j,id=a+','+b,k=Math.floor(a/2)+','+Math.floor(b/2)
    if(styxRow051(a,b)>=-width052()-1||id==='0,0'||Tt.has(id)||seen.has(id)||h.moods[id]!=null||
     h.zones[k]!=null||h.pits[k]||h.clos[id]||h.camp===id||h.polars.includes(id)||Object.hasOwn(h.open,id)||
@@ -20,7 +20,13 @@ function planCanyon068(cx,cz){
   }
   h.canyon068??={}
   for(const [id,k,i,j] of cells){
-   h.canyon068[id]=[i,j];h.moods[id]=8;h.zones[k]=0;h.pits[k]=false
+   h.canyon068[id]=[i,j,1];h.moods[id]=8;h.zones[k]=0;h.pits[k]=false
+  }
+  h.crawls068??={};h.crawlCells068??={}
+  for(const side of [-1,1]){
+   const key='bridge:'+x+','+z+':'+side
+   h.crawls068[key]={key,side,hubX:x*8,hubZ:z*8,x:x*8+side*16,a:z*8-18,b:z*8-6.4,open:[false,false]}
+   for(const j of [-2,-1])h.crawlCells068[(x+2*side)+','+(z+j)]=key
   }
   h.nextCanyon068=h.steps+440
   return
@@ -69,7 +75,16 @@ function tickCanyon068(ms){
   else mat.color.setScalar((ms+index*380)%3200<2450?1:.14)
  }
 }
-function canyonFloor068([i,j],v,xe,solid,X,Z,tint){
+function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint){
+ if(access){
+  if(Math.abs(i)===3){v(0,20.1,0,8,.2,8,0xbebbb2,85);return}
+  if(i&&j===-2){
+   solid.push([X-4,X+4,Z-4,Z+4])
+   if(Math.abs(i)===2)stairs810(Math.sign(i),v)
+   return
+  }
+  if(i&&j===-1)v(0,1.5,-3.91,8,3,.12,0x827664,85)
+ }
  const pier=(x,z)=>{
   solid.push([X+x-.64,X+x+.64,Z+z-.64,Z+z+.64])
   for(const [y,height,r] of [[10,20,.65],[.22,.44,.79],[19.64,.72,.88]]){
@@ -104,7 +119,8 @@ function canyonFloor068([i,j],v,xe,solid,X,Z,tint){
   }
  }
 }
-function skyline068([i,j],root,X,Z,material){
+function skyline068([i,j,access],root,X,Z,material){
+ if(access&&(Math.abs(i)===3||i&&j===-2))return
  if(i&&j){
   if(Math.abs(i)===1){
    const idx=(i>0?2:0)+Number(j>0),angle=j>0?Math.PI:0
@@ -131,7 +147,9 @@ function skyline068([i,j],root,X,Z,material){
    colors.push(light,light*(id===2?.84:.95),light*(id===0?.73:1))
    tex.setXY(n,(clean+.01+.98*(tex.getX(n)*3-bay))/4,y*5)
   }
-  panel(fittings068(45+7*i+11*j+3*a+b,!!(a&&i)),utilityAtlas068(),a*4,0,b*4,angle)
+  // Centre bay of the row at 26–29 m.
+  if(access&&a&&Math.abs(i)===2&&!j)face.setIndex(Array.from({length:tex.count},(_,n)=>n).filter(n=>Math.floor(n/6)!==52))
+  else panel(fittings068(45+7*i+11*j+3*a+b,!!(a&&i)),utilityAtlas068(),a*4,0,b*4,angle)
   face.setAttribute('color',new ut(new Float32Array(colors),3))
   panel(face,material(4+id),a*4,50,b*4,angle)
   const bar=(u,y,r,w,h,d,color)=>panel(new vn(w,h,d),steel068(color),a*r-b*u,y,b*r+a*u,angle)
@@ -268,4 +286,57 @@ function finishLines068(root,x,z){
  const mesh=new ot(fittings068(0,false,lines),utilityAtlas068())
  mesh.position.set(x,0,z);mesh.name='HK drying racks'
  root.add(mesh)
+}
+// Local coordinates mirrored about the centre of the elevated street.
+function bridgeFoot810(x,z){
+ const p=h.bridge810,u=Math.abs(x-p.x),v=z-p.z
+ const near=y=>Math.abs(p.y-y)<.58
+ if(near(26.16)){
+  if(u<=22.65&&Math.abs(v)<.67)return 26.16
+  if(u>=20.32&&u<=22.65&&v>=-15.65&&v<=.94)return 26.16
+  if(u>=16&&u<=20.4&&v>=-15.65&&v<=-13)return 26.16
+ }
+ if(u<4.4||u>19.62||v< -19.59||v> -12.42)return null
+ if(near(0)&&u>=14.4&&v< -16.5)return safeCover068(x,z)?0:null
+ if(u>=16){
+  if(near(0)&&v< -16.5&&safeCover068(x,z))return 0
+  for(const y of [13.08,26.16])if(near(y))return y
+ }else if(u<=6){
+  for(const y of [6.54,19.62])if(near(y))return y
+ }else if(v< -16.54||v> -15.86){
+  const back=v> -16.2
+  const rise=Math.ceil((back?u-6:16-u)*3.6)*6.54/36
+  for(const y of [0,13.08]){
+   const level=!back&&!y?Math.ceil((14.4-u)*36/8.4)*6.54/36:y+(back?6.54:0)+rise
+   if(near(level))return level
+  }
+ }
+ return null
+}
+function stairs810(side,v){
+ const box=(x,y,z,w,t,d,col=0xada595,mat=85)=>v(side*(x-16),y,z+16,w,t,d,col,mat)
+ box(4.08,15,-16,.16,30,8)
+ box(12,15,-19.95,16,30,.1)
+ box(12,15,-12.02,16,30,.1)
+ box(19.94,13,-16,.12,26,8)
+ box(19.94,28,-18,.12,4,4)
+ box(19.94,28,-12.35,.12,4,.7)
+ box(11,14,-16.2,10,28,.2)
+ box(12,30,-16,16,.2,8)
+ for(let f=0;f<4;f++){
+  const back=f%2,z=back?-14.05:-18.05,y=(f+1)*6.54
+  box(back?18:5,y-.12,-16,back?4:2,.24,7.96)
+  box(back?18:5,y+2.85,-16,1.4,.09,.32,0xfff3bc,84)
+  for(let k=0;k<36;k++){
+   const tread=(f?10:8.4)/36,x=back?6+(k+.5)*tread:(f?16:14.4)-(k+.5)*tread,top=f*6.54+(k+1)*6.54/36
+   box(x,top-.19,z,tread,.38,back?4.1:3.7)
+   box(x+(back?-.11:tread/2-.025),top+.004,z,.04,.009,back?4:3.58,0xb28c4e,83)
+  }
+ }
+ box(21.5,26,-7.32,3,.32,17.36)
+ box(21.5,29.1,-7.32,3,.2,17.36)
+ box(22.98,27.5,-7.32,.12,3,17.36)
+ for(const z of [-16,1.35])box(21.5,27.5,z,3,3,.12)
+ box(20.04,27.5,-6.67,.08,3,10.66)
+ for(const z of [-14,-7,0])box(21.5,28.93,z,1.5,.1,.24,0xffefbf,84)
 }

@@ -8,8 +8,8 @@ const ease068=t=>t*t*(3-2*t)
 const {plan,aim,move,use,tick,height,offset}=eval(src+';({plan:planCrawl068,aim:crawlAction068,move:crawlMove068,use:useCrawl068,tick:crawlTick068,height:crawlHeight068,offset:coverOffset068})')
 const wait=()=>{for(let n=0;n<50;n++)tick(.025)}
 const reload=()=>{h=JSON.parse(JSON.stringify(h))}
-for(let length=6;length<=24;length++){
- seed=(length-6+.5)/19
+for(let length=10;length<=30;length++){
+ seed=(length-10+.5)/21
  h={zones:{},moods:{},open:{},pits:{},clos:{},seen:[],polars:[],steps:5000,yaw:0,pitch:0}
  mood=7;plan(0,0);assert(!h.crawls068)
  mood=8;plan(0,0)
@@ -34,8 +34,8 @@ for(let length=6;length<=24;length++){
  }
 }
 // Replay the same seed with an obstruction anywhere along the route or its apron.
-for(let length=6;length<=24;length++){
- seed=(length-5.5)/19
+for(let length=10;length<=30;length++){
+ seed=(length-9.5)/21
  const reset=()=>{h={zones:{},moods:{},open:{},pits:{},clos:{},seen:[],polars:[],steps:5000,yaw:0}}
  reset();plan(0,0);reload()
  const route=Object.keys(h.crawlCells068),buffer=Object.keys(h.crawlBuffer068)
@@ -67,3 +67,17 @@ tunnel.open[1]=true
 reload();marks(ctx,seen)
 assert.equal(rectangles.length,4)
 assert(rectangles.every(([x,z,w,d])=>w<=1.6&&d<=1.6&&[tunnel.a,tunnel.b].includes(z+d/2)))
+// Adjacent road segments must agree at their common edge even at negative Z.
+const [,speed,period,half]=src.match(/mod\(p\.z\+clock\*([\d.]+),([\d.]+)\)-([\d.]+)/).map(Number)
+assert.equal(period,2*half)
+assert(period/speed>=7&&period/speed<7.2)
+assert(src.includes('road.translate(0,bottom,mid)'))
+for(const c of [{a:-42,b:-10.4},{a:15,b:46.6}]){
+ for(let z=Math.round(c.a/8)*8;z+4<c.b;z+=8){
+  const phase=(center,side)=>{
+   const lo=Math.max(center-4,c.a-.8),hi=Math.min(center+4,c.b+.8)
+   return ((lo+hi)/2+side*(hi-lo)/2+speed*3.75)%period-half
+  }
+  assert(Math.abs(phase(z,1)-phase(z+8,-1))<1e-6)
+ }
+}
