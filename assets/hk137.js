@@ -413,6 +413,42 @@ function cityAtlas216(){
       [[32,128,228,326],[[22,179,223,378],[81,179,223,379],[22,179,223,378],[22,177,223,378]]],
       [[31,127,224,321],[[77,177,278,377],[79,178,278,377],[77,179,280,378],[77,178,278,378]]]
     ]
+// Source and clean replacement bays, numbered from the upper left.
+const washingHK=[[[3,0,2,2],[3,1,1,1],[3,3,1,3]],[[3,0,2,0],[1,2,1,1]],[[0,1,0,0],[3,2,3,0]]]
+function cleanGlassHK(img,key){
+ const patches=washingHK[key%4]
+ if(!patches)return img
+ const canvas=document.createElement('canvas')
+ canvas.width=img.width;canvas.height=img.height
+ const w=img.width/4,h=img.height/4,c=canvas.getContext('2d')
+ c.drawImage(img,0,0)
+ for(const [x,y,u,v] of patches){
+  // Preserve the upper sill and the registered AC locations.
+  const top=y===1&&key%4===0?.33:.41
+  // The blue garment in the jade atlas crosses the next floor joint.
+  const height=h*((key%4===1&&y===0?1.1:1)-top)
+  c.drawImage(img,u*w,(v+top)*h,w,height,x*w,(y+top)*h,w,height)
+ }
+ return canvas
+}
+function racksHK(parent,p,key,x,z,nx,nz,width,bays,base,pitch,levels,offset=0,blocked){
+ const cell=width/bays
+ if(cell<1.15)return
+ for(let floor=0;floor<levels;floor++){
+  const y=base+pitch*(floor+.38)
+  if(y<4.2||y>base+levels*pitch)continue
+  const row=3-(floor+baseRowHK(key))%4
+  for(let bay=0;bay<bays;bay++){
+   const col=(bay+offset)%4
+   if(!washingHK[key]?.some(([a,b])=>a===col&&b===row))continue
+   const u=(bay+.5)*cell-width/2,scale=Math.min(.89,cell*.4)
+   const px=x+nz*u,pz=z-nx*u
+   if(blocked?.(px+nx*.44*scale,y,pz+nz*.44*scale,(nx?1.5:2.25)*scale,1.3*scale,(nz?1.5:2.25)*scale))continue
+   const [a,b]=rect(p,px,pz),[c,d]=rect(p,nx,nz)
+   ;(parent.userData.lines068??=[]).push([a,y,b,c,d,scale,floor+bay+key])
+  }
+ }
+}
 // Only the handheld beam varies at runtime. Share its switch across all city batches.
 function beam217(shader){
  shader.uniforms.cityTorch217=cityTorch217
@@ -528,6 +564,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   // Determine the outward normal after applying the tower rotation.
   const [u,v]=rect(p,nx,nz)
   const exterior=p.i*u+p.j*v>=3.999
+  racksHK(parent,p,key,x,z,nx,nz,width,bays,base,height/floors,floors,0,blocksAC)
   const bare=exterior?new Set():aircon(key,x,z,nx,nz,width,bays,base,height,floors)
   const all=bare.size===bays*floors,mixed=bare.size>0&&!all
   const geo=mixed?new Plane(width,height,bays,floors):new Plane(width,height)
@@ -749,6 +786,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   for(const [ix,iz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    if(p.i*ix!==4&&p.j*iz!==4)continue
    const height=28+(p.style%3)*2
+   racksHK(parent,p,p.style%3,ix*3.95,iz*3.95,-ix,-iz,8,3,p.h-height,3,height/3)
    const face=new Mesh(new Plane(8,height),material(4+p.style%3))
    const att=face.geometry.attributes,sh=[]
    for(let k=0;k<4;k++){
@@ -942,6 +980,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  unit.dispose()
 }
   function draw(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture}){
+    if(p.canyon)return p.skyline068(p.canyon,parent,X,Z,material)
     if(p.type===15)return ceiling(p,parent,X,Z,{Mesh,Plane,Material,Texture})
     if(p.city)return cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch)
     const towers=parts(p)
@@ -976,7 +1015,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
       if(key!=='park'){
         const img=new Image()
         map=new Texture(img)
-        img.onload=()=>{map.needsUpdate=true;if(key==='sky')animate(img)}
+        img.onload=()=>{if(typeof key==='number')map.image=cleanGlassHK(img,key);map.needsUpdate=true;if(key==='sky')animate(img)}
         img.src=typeof key==='number'?(key>=4?cleanHK[key-4]:facades[key]):key.startsWith('sign')?signs[key]:(key==='sky'?'assets/sky.gif':'assets/harbour.webp')
         if(typeof key==='number')map.wrapS=map.wrapT=1000
         if(key==='sky'){sky=map;map.wrapS=1000}
@@ -1120,6 +1159,10 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
       if(p.type===18)return
       const ac=batch(key,'window AC'),[rows,cols]=centers[key]
       for(const face of [0,1,4,5]){
+        const nx=face===0?1:face===1?-1:0,nz=face===4?1:face===5?-1:0
+        const span=nx?d:w
+        racksHK(parent,p,key,x+nx*w/2,z+nz*d/2,nx,nz,span,bays(span),0,pitch,floors,offset(face),
+         (cx,cy,cz,cw,ch,cd)=>towers.some(([tx,tz,tw,td],j)=>i!==j&&Math.abs(cx-tx)<(cw+tw)/2&&Math.abs(cz-tz)<(cd+td)/2))
         if(outside?.[face])continue
         const alongX=face>=4,sign=face===0||face===4?1:-1
         const count=bays(alongX?w:d),width=(alongX?w:d)/count

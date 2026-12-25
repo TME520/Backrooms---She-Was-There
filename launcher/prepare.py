@@ -31,4 +31,5 @@ with tempfile.TemporaryFile() as bundle:
             from upgrade067 import upgrade067
             from revise067 import revise067
             from north067 import north067
-            dest.write(north067(revise067(upgrade067(upgrade066(adjust(add_books(apply(revise(patch(upgrade(game.read().decode())))))))))).encode())
+            from upgrade068 import upgrade068
+            dest.write(upgrade068(north067(revise067(upgrade067(upgrade066(adjust(add_books(apply(revise(patch(upgrade(game.read().decode()))))))))))).encode())

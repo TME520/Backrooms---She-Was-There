@@ -19,3 +19,9 @@ s=s.replace('setTimeout(mt,350)','setTimeout(mt,350)')
 s=s.replace('function scheduleSave064(){','''addEventListener('beforeunload',()=>{if(pendingSave064)mt()})
 function scheduleSave064(){''').replace('clearTimeout(pendingSave064);saves062.save(h)','clearTimeout(pendingSave064);pendingSave064=null;saves062.save(h)')
 Path(sys.argv[2]).write_bytes(s.encode())
+if 'function rewards068(' in s:
+ import shutil
+ target=Path(sys.argv[2]).parent/'assets'/'rewards068'
+ target.mkdir(parents=True,exist_ok=True)
+ for src in (Path(__file__).resolve().parents[1]/'assets'/'rewards068').iterdir():
+  if src.suffix in {'.mp3','.webp'}:shutil.copyfile(src,target/src.name)
