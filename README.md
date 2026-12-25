@@ -15,6 +15,6 @@ A first-person, procedurally generated exploration game set in the Backrooms. Un
 
 [Electron AppImage and installation instructions](releases/0.6.6/README.md)
 
-## Linux x86_64 · 0.6.7 r2
+## Linux x86_64 · 0.6.7 r5
 
 [Electron AppImage and installation instructions](releases/0.6.7/README.md)

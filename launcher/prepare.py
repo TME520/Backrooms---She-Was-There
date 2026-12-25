@@ -29,4 +29,5 @@ with tempfile.TemporaryFile() as bundle:
             from bookaudio065 import adjust
             from upgrade066 import upgrade066
             from upgrade067 import upgrade067
-            dest.write(upgrade067(upgrade066(adjust(add_books(apply(revise(patch(upgrade(game.read().decode())))))))).encode())
+            from revise067 import revise067
+            dest.write(revise067(upgrade067(upgrade066(adjust(add_books(apply(revise(patch(upgrade(game.read().decode()))))))))).encode())
