@@ -45,7 +45,13 @@ function quayDraw(v,X,Z){
   b(7.5,.009,z,1.22,.012,.27,iron)
   for(let n=0;n<9;n++)b(7+n*.125,.018,z,.03,.012,.27,stone)
  }
- for(const z of [7.1,7.78]){b(6.48,.42,z,.53,.84,.59,jade);b(6.48,.86,z,.58,.07,.64,iron)}
+ for(const z of [7.1,7.78]){
+  b(6.48,.04,z,.53,.08,.59,0x101b19)
+  for(const q of [-1,1]){
+   b(6.48+.25*q,.417,z,.03,.834,.59,0x173c32)
+   b(6.48,.417,z+.28*q,.47,.834,.03,0x173c32)
+  }
+ }
  for(const y of [2.48,2.67,3.1])b(8.39,y,6.58,.09,.095,5,0x8b3924)
  b(8.47,1.04,7.5,.06,2.08,1.15,iron);b(8.415,1,7.86,.06,.09,.18,cream)
  // C3 courtyard
@@ -75,7 +81,7 @@ function quayDraw(v,X,Z){
   b(16.68,y+2.55,6.95,.14,.7,1.61,cream)
   b(15.35,y+1.46,8.32,2.7,2.92,.14,cream)
   b(15.94,y+.38,4.63,.69,.76,.62,0x624434)
-  b(15.94,y+1.1,4.64,.61,.63,.48,iron);b(15.94,y+1.11,4.894,.49,.43,.04,0xa6bdcb,84)
+
   lamp(15.43,y+2.76,6.58,1.16);lamp(17.38,y+2.76,9.6,1.42)
   b(15.33,y+1.18,11.58,1.62,2.36,.22,iron)
   for(const side of [-1,1])b(15.33+side*.364,y+1.11,11.45,.71,2.21,.06,0x909694)
@@ -101,7 +107,84 @@ function fan623(clock,ms){
  }
  return ms-clock.start<20000?clock.which:-1
 }
-function props623(panel,levels){
+const lids624=new Map()
+function aim624(ray){
+ const p=h.bridge810
+ if(!p||Math.abs(p.y-quayY)>.3||ray.origin.x-p.x<6.2||ray.origin.x-p.x>8.5)return
+ const o=ray.origin,d=ray.direction
+ let best
+ for(let i=0;i<2;i++){
+  const id=[p.x,p.z,i].join(','),lid=lids624.get(id)
+  if(!lid)continue
+  let near=0,far=1.75
+  for(const [v,u,r] of [[o.x-p.x-6.48,d.x,.286],[o.z-p.z-7.1-i*.68,d.z,.311],[o.y-quayY-.45,d.y,.45]]){
+   if(Math.abs(u)<1e-6){if(Math.abs(v)>r)far=-1;continue}
+   const a=(-r-v)/u,b=(r-v)/u
+   near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b))
+  }
+  if(near<=far&&(!best||near<best.range))best={kind:lid.open?'close624':'open624',lid,range:near}
+ }
+ return best
+}
+function move624(lid){
+ lid.open=!lid.open
+ if(lid.open)St('Poubelle vide',1450)
+ return true
+}
+function set624(panel,texture,X,Z,levels,root){
+ const cache=props623.cache
+ if(!cache.has('entry'))cache.set('entry',texture('assets/quay623/entry.png'))
+ const mat=cache.get('entry')
+ function surface(g,k,x,y,d,angle=0){
+  const uv=g.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,(k%2)*.5+.009+.482*uv.getX(i),(k>>1)*.5+.009+.482*(1-uv.getY(i)))
+  return panel(g,mat,x-8,quayY+y,d-8,angle)
+ }
+ for(const [x,y,r] of [[9.62,.755,.328],[13.12,.49,.343]]){
+  const pos=[],uv=[]
+  for(let i=0;i<48;i++)for(const j of [-1,i,i+1]){
+   const c=j<0?0:Math.cos(j*Math.PI/24),s=j<0?0:Math.sin(j*Math.PI/24)
+   pos.push(r*c,j<0?.017:0,r*s);uv.push(.5+.49*c,.5+.49*s)
+  }
+  const g=new Ot()
+  g.setAttribute('position',new ut(new Float32Array(pos),3));g.setAttribute('uv',new ut(new Float32Array(uv),2))
+  surface(g,1,x,y,4.96)
+ }
+ for(let i=0;i<2;i++){
+  const d=7.1+i*.68,id=[X-8,Z-8,i].join(',')
+  const lid={open:false,angle:0,last:0}
+  lids624.set(id,lid)
+  const g=new vn(.568,.054,.638);g.translate(.284,0,0)
+  const obj=surface(g,0,6.209,.863,d)
+  obj.userData.lid624=id
+  obj.onBeforeRender=()=>{
+   const t=performance.now(),step=Math.min(.055,(t-lid.last)/1000)*4.5
+   lid.last=t
+   const a=Math.max(0,Math.min(1.48,lid.angle+(lid.open?step:-step)))
+   if(a!==lid.angle){lid.angle=a;obj.rotation.z=a;obj.updateMatrixWorld(true)}
+  }
+ }
+ function tile(x,z,w,angle,base=0,h=2.91){
+  for(const [dy,height,k] of [[0,Math.min(h,1.02),3],[1.02,h-1.02,2]]){
+   if(height<=0)continue
+   const cols=Math.ceil(w/1.95)
+   for(let i=0;i<cols;i++){
+    const off=w*((i+.5)/cols-.5)
+    surface(new Gt(w/cols,height),k,x+Math.cos(angle)*off,base+dy+height/2,z-Math.sin(angle)*off,angle)
+   }
+  }
+ }
+ tile(15.35,8.395,2.7,0)
+ tile(16.94,11.735,5.86,Math.PI)
+ tile(18.009,8,4.29,-Math.PI/2,0,2.84)
+ tile(19.772,7.9,7.76,-Math.PI/2)
+ tile(14.086,11.38,.83,Math.PI/2)
+ tile(14.086,6.31,4.61,Math.PI/2)
+ tile(13.914,9.79,2.34,-Math.PI/2,2.385,.61)
+ for(let k=0;k<levels;k++)root.add(haven810('Television_01',X+7.94,quayY+.762+k*3,Z-3.35))
+}
+
+function props623(panel,levels,X,Z,root){
  const cache=props623.cache??=new Map()
  function texture(url,lit=false){
   const im=new Image(),map=new ui(im)
@@ -110,6 +193,7 @@ function props623(panel,levels){
   return new Ft({map,vertexColors:lit,side:2,color:lit?0xd8cbbc:0xb8ada1})
  }
  if(!cache.has('atlas'))cache.set('atlas',texture('assets/quay623/atlas.png'))
+ set624(panel,texture,X,Z,levels,root)
  function face(x,y,d,w,h,ang,a,b){
   const g=new Gt(w,h),uv=g.attributes.uv
   for(let i=0;i<4;i++)uv.setXY(i,a*.5+.004+.492*uv.getX(i),b*.5+.004+.492*(1-uv.getY(i)))
@@ -122,7 +206,7 @@ function props623(panel,levels){
   face(6.749,.415,d,.59,.83,Math.PI/2,i,1)
   for(const s of [-1,1]){
    face(6.48,.415,d+s*.298,.53,.83,s===1?0:Math.PI,i,1)
-   panel(new vn(.16,.026,.06),steel068(0x262a28),-1.245,21.31,d-8+s*.18,0)
+
   }
  }
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
@@ -340,7 +424,7 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
  }
 }
 function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
-  props623(panel,quayLevels(X-8,Z-8))
+  props623(panel,quayLevels(X-8,Z-8),X,Z,root)
   // Three clean bays per atlas. Leave the doors and the ground-floor brickwork exposed.
   function elevation(x,z,w,base,rows,bays,angle,id){
    const g=new Gt(w,rows*3,bays,rows).toNonIndexed(),uv=g.attributes.uv,colors=[]
@@ -358,7 +442,7 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   elevation(13.904,7.95,7.55,3,3,3,-Math.PI/2,0)
   elevation(8.681,7.95,7.55,4,2,3,Math.PI/2,2)
   for(const d of [5.5,8.6,10.9]){
-   panel(fittings068(0,false,null,true),utilityAtlas068(),-1.81,23.08,d-8,Math.PI/2)
+   panel(fittings068(0,false,null,true),utilityAtlas068(d!==5.5),-1.81,23.08,d-8,Math.PI/2)
   }
   panel(fittings068(1,false,[[3.5,26.73,3.73,0,-1,.81,1],[5,29.71,3.73,0,-1,.74,2]]),utilityAtlas068(),0,0,0,0)
   panel(new Gt(5.55,8),material('sky'),3.31,32.34,-.05,0).rotation.x=Math.PI/2
@@ -430,15 +514,15 @@ function steel068(color){
 }
 
 // One atlas for the metalwork, fan grilles and three fabrics.
-let utilityMaterial068
-function utilityAtlas068(){
- if(utilityMaterial068)return utilityMaterial068
+const utilityMaterials624=new Map()
+function utilityAtlas068(rotor=false){
+ if(utilityMaterials624.has(rotor))return utilityMaterials624.get(rotor)
  const c=document.createElement('canvas');c.width=c.height=512
  const g=c.getContext('2d')
  g.fillStyle='#fff';g.fillRect(0,0,512,512)
  g.fillStyle='#262829';g.fillRect(4,4,248,248)
  g.translate(128,128)
- for(let k=0;k<6;k++){
+ if(!rotor)for(let k=0;k<6;k++){
   g.rotate(Math.PI/3);g.fillStyle='#555859'
   g.beginPath();g.ellipse(0,56,26,51,.31,0,Math.PI*2);g.fill()
  }
@@ -460,7 +544,7 @@ function utilityAtlas068(){
   g.fillRect(x,492,168,6)
  }
  const tex=new ui(c);tex.colorSpace='srgb';tex.needsUpdate=true;tex.anisotropy=4
- return utilityMaterial068=new Ft({map:tex,vertexColors:true,side:2})
+ const mat=new Ft({map:tex,vertexColors:true,side:2});utilityMaterials624.set(rotor,mat);return mat
 }
 function fittings068(seed,endWall,lines,unitOnly=false){
  const pts=[],uv=[],rgb=[]
