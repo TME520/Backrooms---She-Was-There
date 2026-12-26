@@ -33,6 +33,7 @@ function room810(x,z){
 }
 function profile810(x,z,r){
  const [kind,bx,bz]=r
+ if(r.length===6)return baseProfile812(r)
  if(typeof kind==='string'){
   if(kind==='clos')return {h:3}
   return {wide:true,h:3+Math.floor(lt(bx,bz,8104)*43),code:'M8-'+kind,room:r.join(':')}
@@ -71,8 +72,8 @@ function sector810(X,Z,seen){
   free|=1<<i
  }
  if(!free)return
- function put(ids,kind,turn){
-  const {x,z}=cells[ids[0]],r=turn===undefined?[kind,x,z]:[kind,turn]
+ function put(ids,kind,turn,extra=[]){
+  const {x,z}=cells[ids[0]],r=turn===undefined?[kind,x,z,...extra]:[kind,turn]
   for(const i of ids){
    const {k,q}=cells[i]
    free&=~(1<<i);mesh[k]=r;h.moods[k]=8;h.zones[q]??=11;h.pits[q]??=false
@@ -99,6 +100,7 @@ function sector810(X,Z,seen){
   const a=flip?1:2
   put([a],17,0);put([a+4],15);put([a+8],20,0);put([a+12],flip?16:19,0)
  }
+ reserveBase812(X,Z,free,put)
  const {plans,pieces}=tiles810()
  const start=Math.floor(lt(X,Z,8103)*plans.length)
  // Keep the largest intact cover around existing saves and reserved structures.
@@ -117,10 +119,104 @@ function sector810(X,Z,seen){
   else put([i],lt(x,z,8107)<.55?15:'clos')
  }
 }
+// Components use a local four-cell frontage. The long axis follows the
+// existing north/south shaft geometry. Mirror the approaches independently.
+function district812(X,Z,dir,mirror,hub,centre,span,seen){
+ const height=hub===5?4:2,side=centre===23?4:3
+ const start=height+1,end=start+span,front=end+2
+ const cells=new Map(),key=(x,z)=>(X+(mirror?3-x:x))+','+(Z+dir*z)
+ function add(x,z,kind,turn=0){
+  const k=key(x,z),[i,j]=k.split(',').map(Number)
+  cells.set(k,{i,j,k,q:Math.floor(i/2)+','+Math.floor(j/2),kind,turn})
+ }
+ // Leave a walkable landing on both sides of each hatch.
+ for(let z=height;z<front;z++){
+  for(let x=-1;x<=1;x++)add(x,z,x===0&&z>=start&&z<=end?'shaft':'landing')
+  add(2,z,20)
+ }
+ // The middle of the tunnel can open into a lateral passage or a crossroad.
+ const branch=lt(X,Z,8124),middle=start+Math.floor(span/2)
+ if(branch<.30){
+  // Offset the middle stretch by one bay. Both turns use open wells,
+  // so each straight tunnel ends on an actual opening, even mirrored.
+  for(const z of [start,end]){
+   add(2,z,18);add(3,z,18)
+  }
+  for(let z=start+1;z<end;z++){
+   cells.delete(key(2,z))
+   add(3,z,20)
+  }
+ }else if(branch<.80){
+  add(2,middle,branch<.55?18:15)
+  add(3,middle,20,1)
+  if(branch<.55)add(4,middle,20,1)
+ }
+ for(let x=0;x<height;x++)for(let z=0;z<height;z++)add(x+(hub===5?0:1),z,hub)
+ // An open well at each entrance keeps the two axes clear. The corner
+ // buildings are rotated to connect both adjacent edges of the square.
+ const swap=lt(X,Z,8125)<.5
+ for(let x=0;x<side;x++)for(let z=0;z<side;z++){
+  const u=x+4-side,v=front+z
+  const edgeX=x===0||x===side-1,edgeZ=z===0||z===side-1
+  if(edgeX&&edgeZ){
+   const left=mirror?x!==0:x===0,top=dir>0?z===0:z!==0
+   add(u,v,((left===top)!==swap)?16:19,top?(left?3:2):(left?0:1))
+  }else if(edgeX||edgeZ)add(u,v,18)
+  else add(u,v,centre,centre===17&&dir>0?2:0)
+ }
+ // Validate before writing anything, including legacy multi-cell atria.
+ for(const {i,j,k,q} of cells.values()){
+  if(k==='0,0'||styxRow051(i,j)>=-width052()-1||h.moods[k]!=null||h.zones[q]!=null||
+     seen.has(k)||Tt.has(k)||h.camp===k||h.polars.includes(k)||h.clos[k]||h.relics?.[k]||
+     Object.hasOwn(h.open,k)||h.hk137?.[k]||h.hk_mini_town?.[k]||h.city216?.[k]||
+     h.pool319?.[k]||besideBasin068(i,j)||h.canyon068?.[k]||h.crawlCells068?.[k]||
+     h.crawlBuffer068?.[k]||h.pits[q]||h.sanctuary068===q||h.mesh810[k])return false
+  for(let a=i-3;a<=i;a++)for(let b=j-3;b<=j;b++){
+   const size=h.atria068?.[a+','+b]
+   if(size&&i<a+size&&j<b+size)return false
+  }
+ }
+ const first=dir>0?start:end,shaft=key(0,first)
+ const pool=key(mirror?2:1,front+(dir>0?1:2))
+ const anchor=[hub,X+(hub===5?0:1),Z+(dir>0?0:1-height)]
+ for(const {i,j,k,q,kind,turn} of cells.values()){
+  h.moods[k]=8;h.zones[q]=11;h.pits[q]=false
+  if(kind==='landing')(h.crawlBuffer068??={})[k]=true
+  else if(kind==='shaft')(h.crawlCells068??={})[k]=shaft
+  else if(kind===23)(h.pool319??={})[k]=pool
+  else h.mesh810[k]=kind===hub?anchor:kind===15?[15,i,j]:[kind,turn]
+ }
+ const a=(Z+dir*first)*8
+ ;(h.crawls068??={})[shaft]={key:shaft,x:(X+(mirror?3:0))*8,a,b:a+8*span,open:[false,false]}
+ return true
+}
+function planDistrict812(x,z,seen){
+ if(h.steps<(h.nextDistrict812||0))return
+ const n=h.districtCount812||0
+ const hub=lt(n,0,8120)<.5?5:14
+ // Each group of three includes all three destinations in seeded order.
+ const group=Math.floor(n/3),offset=Math.floor(lt(group,1,8121)*3)
+ const centre=[17,23,18][(offset+n*(lt(group,2,8121)<.5?1:2))%3]
+ const span=lt(n,0,8122)<.5?2:3,mirror=lt(n,0,8123)<.5
+ const dx=-Math.sin(h.yaw),dz=-Math.cos(h.yaw)
+ const options=[]
+ for(const dir of [-1,1])for(const d of [6,9,12])for(const shift of [0,-4,4,-8,8]){
+  options.push([x-2+shift,z+dir*d,dir,dir*dz*d+dx*shift-.45*d-.55*Math.abs(shift)])
+  for(const s of [-1,1])options.push([x+s*d-2,z+shift,dir,s*dx*d+dir*dz*3-.45*d-.55*Math.abs(shift)])
+ }
+ for(const [X,Z,dir] of options.sort((a,b)=>b[3]-a[3])){
+  if(!district812(X,Z,dir,mirror,hub,centre,span,seen))continue
+  h.districtCount812=n+1
+  h.nextDistrict812=h.steps+155+Math.floor(lt(n,0,8126)*76)
+  return
+ }
+ h.nextDistrict812=h.steps+24
+}
 function meshPlan810(x,z){
  if(Vs()!==8)return
  h.mesh810??={}
  let seen
+ if(h.steps>=(h.nextDistrict812||0))planDistrict812(x,z,seen=new Set(h.seen))
  for(let X=Math.floor((x-5)/4)*4;X<=x+5;X+=4)for(let Z=Math.floor((z-5)/4)*4;Z<=z+5;Z+=4){
   const k=X+','+Z
   if(h.sectors810?.[k])continue
@@ -139,6 +235,147 @@ function walls810(x,z,f,emit){
    const length=4-gap/2-side*offset,mid=side*(4-length/2)
    if(dx)emit(-4,mid,.18,length)
    else emit(mid,-4,length,.18)
+  }
+ }
+}
+
+// Keep the perimeter clear for arbitrary door positions in adjacent cells.
+// Store the footprint and orientation in the existing saved mesh.
+function reserveBase812(X,Z,free,put){
+ const rand=k=>lt(X,Z,8130+k)
+ if(rand(0)>.52)return
+ const id=1+Math.floor(rand(1)*6),turn=Math.floor(rand(2)*4)
+ const size=id===1?3+Math.floor(rand(3)*2):id===3?2:2+Math.floor(rand(3)*3)
+ for(let n=size;n>=2;n--){
+  const w=id===1&&turn%2?1:n,d=id===1&&!(turn%2)?1:n
+  for(let j=0;j<=4-d;j++)for(let i=0;i<=4-w;i++){
+   const ids=[]
+   for(let z=j;z<j+d;z++)for(let x=i;x<i+w;x++)ids.push(x+4*z)
+   if(!ids.every(k=>free&(1<<k)))continue
+   put(ids,'B8-0'+id,undefined,[w,d,turn])
+   return
+  }
+ }
+}
+function baseProfile812(r){
+ const [code,x,z,w,d,q]=r,id=Number(code.slice(-1))
+ const h=id===1?3+Math.floor(43*lt(x,z,8150)):7+Math.floor(8*lt(x,z,8150))
+ return {room:r.join(':'),code,wide:true,h,base812:{id,q,X:x*8+4*(w-1),Z:z*8+4*(d-1),R:4*Math.max(w,d),variant:lt(x,z,8151)}}
+}
+function localBase812(b,x,z){
+ x-=b.X;z-=b.Z
+ return [[x,z],[z,-x],[-x,-z],[-z,x]][b.q]
+}
+function level812(b,x,z){
+ if(b.id===3&&Math.abs(x)<5.8)return -Math.min(2.16,Math.max(0,(6-Math.abs(z))*.54))
+ if(b.id===5&&Math.abs(x)<=1.21&&z<2&&z>=-3)return (2-z)*.6
+ if(b.id===5&&Math.abs(x)<=b.R-2&&z<=-3&&z>=2-b.R)return 3
+ return 0
+}
+function drawBase812(f,X,Z,v,solid,positions,normals){
+ const b=f.base812,{q,id,R,variant}=b,H=f.h
+ const [cx,cz]=localBase812(b,X,Z)
+ // Clip each piece to its owning chunk for streaming, shadows and collision.
+ function box(x,y,z,w,h,d,color,tex=0,block=false){
+  const l=Math.max(-4,x-cx-w/2),r=Math.min(4,x-cx+w/2)
+  const t=Math.max(-4,z-cz-d/2),u=Math.min(4,z-cz+d/2)
+  if(r-l<.0001||u-t<.0001)return
+  const a=(l+r)/2,c=(t+u)/2
+  const [i,j]=[[a,c],[-c,a],[-a,-c],[c,-a]][q]
+  v(i,y,j,q%2?u-t:r-l,h,q%2?r-l:u-t,color,tex,block)
+ }
+ const wall=(x,z,w,d,h=H)=>box(x,h/2,z,w,h,d,0xffe085,1,true)
+ const floor=(x,z,w,d,y)=>box(x,y-.06,z,w,.12,d,12034410,2)
+ const steel=0x38443f
+ if(id===1){
+  for(let z=-R+2;z<R;z+=4){
+   const depth=.5+lt(b.X,z+b.Z,8152)*1.35
+   for(const s of [-1,1])wall(s*(2.35-depth/2),z,depth,.32)
+   box(0,H-.26,z,8,.46,.36,0xdbc790,1)
+   if(lt(b.Z,z+b.X,8153)>.27)box(0,H-.54,z,2,.11,.25,0xfff6cd,8)
+  }
+ }
+ if(id===2){
+  for(let x=4-R;x<R;x+=8)for(let z=4-R;z<R;z+=8){
+   const a=lt(b.X+x,b.Z+z,8154),h=1.2+2.8*lt(b.X+x,b.Z+z,8155)
+   const across=variant<.33||variant<.66&&z<0||variant>=.66&&a<.5
+   wall(x,z,across?5:.18,across?.18:5,h)
+   if(a>.55)wall(x+(across?2.4:1.28),z+(across?1.28:2.4),across?.18:2.38,across?2.38:.18,h)
+  }
+ }
+ if(id===3){
+  for(const s of [-1,1]){
+   box(0,-.12,7*s,16,.24,2,12034410,2)
+   for(let i=0;i<12;i++){
+    const z=s*(6-(i+.5)/3),y=level812(b,0,z)
+    box(0,y-.15,z,11.6,.30,1/3,12034410,2)
+   }
+   box(s*5.8,(H-2.3)/2,0,.19,H+2.3,12,16769157,1,true)
+   floor(s*6.95,0,2.1,12,0)
+  }
+  floor(0,0,11.6,4,-2.16)
+ }
+ if(id===4){
+  // Faceted circular drum with four radial entrances and an outer aisle.
+  const radius=R-2.4,step=Math.PI/16
+  for(let i=0;i<32;i++){
+   if(i%8===0||i%8===7)continue
+   const angle=(i+.5)*step+q*Math.PI/2,C=Math.cos(angle),S=Math.sin(angle)
+   const x=b.X+C*radius-X,z=b.Z+S*radius-Z,len=2*radius*Math.tan(step/2)
+   if(x< -4||x>=4||z< -4||z>=4)continue
+   const start=positions.length
+   v(0,H/2,0,.2,H,len,16769157,1)
+   for(let k=start;k<positions.length;k+=3)for(const arr of [positions,normals]){
+    const a=arr[k],d=arr[k+2]
+    arr[k]=C*a-S*d+(arr===positions?x:0)
+    arr[k+2]=S*a+C*d+(arr===positions?z:0)
+   }
+   for(let j=0;j<=Math.ceil(len/.2);j++){
+    const off=len*(j/Math.ceil(len/.2)-.5),a=X+x-S*off,d=Z+z+C*off
+    solid.push([a-.11,a+.11,d-.11,d+.11])
+   }
+  }
+  if(variant>.5)wall(0,0,1.6,1.6)
+  for(let i=0;i<12;i++)box(Math.cos(i*Math.PI/6)*(radius-1),H-.11,Math.sin(i*Math.PI/6)*(radius-1),.65,.2,.65,0xfffada,8)
+ }
+ if(id===5){
+  const W=R-2
+  box(0,1.5,(-W-3)/2,2*W,3,W-3,12034410,2)
+  for(let i=0;i<18;i++){
+   const z=2-(i+.5)*5/18,y=level812(b,0,z)
+   box(0,y/2,z,2.4,y,5/18,12034410,2)
+  }
+  // Enclose the plinth so crossing an edge cannot teleport the player upstairs.
+  function rail(x,z,w,d){
+   box(x,1.5,z,w,3,d,16769157,1,true)
+   for(const y of [3.5,4.02])box(x,y,z,w,.065,d,steel)
+   const n=Math.ceil(Math.max(w,d)/1.5)
+   for(let i=0;i<=n;i++)box(x+(w>.1?w*(i/n-.5):0),3.5,z+(d>.1?d*(i/n-.5):0),.06,1,.06,steel)
+  }
+  rail(0,-W,2*W,.08)
+  for(const s of [-1,1]){
+   rail(s*W,(-W-3)/2,.08,W-3)
+   rail(s*(W+1.2)/2,-3,W-1.2,.08)
+   for(let i=0;i<18;i++){
+    const z=2-(i+.5)*5/18,y=level812(b,0,z)
+    box(s*1.2,(y+1)/2,z,.075,y+1,5/18,steel,0,true)
+   }
+  }
+ }
+ if(id===6){
+  for(let radius=R-2.5,i=0;radius>2;radius-=2.65,i++){
+   const flip=(i%2?1:-1)*(variant>.5?1:-1)
+   for(const s of [-1,1]){
+    const gap=flip*s*radius*.43
+    for(const side of [-1,1]){
+     const len=radius-1-side*gap
+     wall(side*(radius-len/2),s*radius,len,.18)
+     wall(s*radius,side*(radius-len/2),.18,len)
+    }
+   }
+   const height=H-(i+1)*(H-3.2)/6
+   box(0,height,0,2*radius,.13,2*radius,15785906,3)
+   box(0,height-.105,0,1.4,.08,.44,0xfff7cc,8)
   }
  }
 }

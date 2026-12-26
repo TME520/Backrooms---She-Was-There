@@ -41,6 +41,13 @@ for(const seed of [183,23455,1023]){
   })
  }
  for(const [id,cells] of rooms){
+  if(id.startsWith("B8-")){
+   const [,x,z,w,d,q]=id.split(":").map(Number)
+   assert.equal(cells.length,w*d)
+   assert(q>=0&&q<4)
+   for(const [i,j] of cells)assert(i>=x&&i<x+w&&j>=z&&j<z+d)
+   continue
+  }
   assert.equal(cells.length,4)
   const x=Math.floor(cells[0][0]/4)*4,z=Math.floor(cells[0][1]/4)*4
   const mask=cells.reduce((m,[a,b])=>m|1<<(a-x+4*(b-z)),0)
@@ -52,4 +59,86 @@ for(const seed of [183,23455,1023]){
  for(const c of Object.values(h.crawls068))assert(c.b-c.a>11.59&&c.b-c.a<31.61)
  for(const id in h.atria068)assert(!api.nearOther068(...id.split(',').map(Number),2,false))
  const before=JSON.stringify(h.mesh810);h.mesh810=JSON.parse(before);api.meshPlan810(0,-299);assert.equal(JSON.stringify(h.mesh810),before)
+}
+
+// Exercise the real HK footprints, including mirror images and both
+// directions of approach. No partial writes if the far edge is occupied.
+const HK137=eval(fs.readFileSync(__dirname+'/../assets/hk137.js','utf8')+';HK137')
+for(const hub of [5,14])for(const centre of [17,18,23])
+for(const mirror of [false,true])for(const dir of [-1,1])
+for(const span of [2,3])for(const branch of [.1,.4,.65,.95]){
+ const h={moods:{},mesh810:{},zones:{},pits:{},polars:[],clos:{},open:{}}
+ const district=Function('h','lt','Tt','styxRow051','width052','besideBasin068',source+';return district812')(
+  h,()=>branch,new Map(),()=>-100,()=>2,()=>false)
+ const height=hub===5?4:2,front=height+span+3,side=centre===23?4:3
+ const key=(x,z)=>[30+(mirror?3-x:x),20+dir*z].join(',')
+ const blocked=key(3,front+side-1)
+ const before=JSON.stringify(h)
+ assert(!district(30,20,dir,mirror,hub,centre,span,new Set([blocked])))
+ assert.equal(JSON.stringify(h),before)
+ assert(district(30,20,dir,mirror,hub,centre,span,new Set()))
+ const [crawl]=Object.values(h.crawls068)
+ assert.equal(crawl.b-crawl.a,8*span)
+ assert.equal(Object.keys(h.crawlCells068).length,span+1)
+ for(const k of Object.keys(h.crawlCells068))assert(!h.mesh810[k]&&!h.pool319?.[k])
+ assert.equal(Object.values(h.mesh810).filter(r=>r[0]===hub).length,height**2)
+ if(centre===23){
+  assert.equal(Object.keys(h.pool319).length,4)
+  for(const [id,anchor] of Object.entries(h.pool319)){
+   const [x,z]=id.split(',').map(Number),[a,b]=anchor.split(',').map(Number)
+   assert([0,1].includes(x-a)&&[0,1].includes(z-b))
+  }
+ }else assert.equal(h.mesh810[key(2,front+1)][0],centre)
+ function room(x,z){
+  const [type,turn]=h.mesh810[key(x,z)]||[]
+  return {type,turn,town:type===18}
+ }
+ function link(x,z,dx,dz){
+  const a=room(x,z),b=room(x+dx,z+dz)
+  assert.notEqual(HK137.passage(a,b,mirror?-dx:dx,dir*dz),null)
+ }
+ for(let j=0;j<side-1;j++){
+  for(const x of [4-side,3])link(x,front+j,0,1)
+  for(const z of [front,front+side-1])link(4-side+j,z,1,0)
+ }
+ link(2,front-1,0,1)
+ if(centre!==23)link(2,front,0,1)
+ if(branch<.3){
+  for(const z of [height+1,front-2])link(2,z,1,0)
+  for(let z=height+1;z<front-2;z++)link(3,z,0,1)
+ }
+}
+
+// Check the walkable routes against actual chunk collision boxes.
+const base=Function('lt',source+';return {baseProfile812,drawBase812,localBase812,level812}')(()=>.6)
+for(let id=1;id<=6;id++)for(let q=0;q<4;q++){
+ const w=id===1&&q%2?1:2,d=id===1&&!(q%2)?1:2
+ const f=base.baseProfile812(['B8-0'+id,0,0,w,d,q])
+ const b=f.base812,solid=[]
+ for(let x=0;x<w*8;x+=8)for(let z=0;z<d*8;z+=8){
+  base.drawBase812(f,x,z,(a,y,c,width,height,depth,color,tex,block)=>{
+   assert(width>0&&height>0&&depth>0)
+   if(block)solid.push([x+a-width/2,x+a+width/2,z+c-depth/2,z+c+depth/2])
+  },solid,[],[])
+ }
+ function check(i,j){
+  const [x,z]=[[i,j],[-j,i],[-i,-j],[j,-i]][q]
+  const a=x+b.X,c=z+b.Z
+  assert(!solid.some(([l,r,t,u])=>a>l-.225&&a<r+.225&&c>t-.225&&c<u+.225),[id,q,i,j].join())
+  return base.level812(b,...base.localBase812(b,a,c))
+ }
+ if(id===6){
+  for(let z=7;z>=4;z-=.1)check(-2.365,z)
+  for(let x=-2.365;x<=1.23;x+=.1)check(x,4)
+  for(let z=4;z>=0;z-=.1)check(1.23,z)
+ }else{
+  let prev=0
+  for(let k=70;k>=(id===5?-45:-70);k--){
+   const y=id===1?check(k/10,0):check(id===4&&Math.abs(k)<35?1.5:0,k/10)
+   assert(Math.abs(y-prev)<.07)
+   prev=y
+  }
+  if(id===3)assert.equal(check(0,0),-2.16)
+  if(id===5)assert.equal(prev,3)
+ }
 }
