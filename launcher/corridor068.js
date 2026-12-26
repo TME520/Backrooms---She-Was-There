@@ -33,6 +33,8 @@ function planCrawl068(cx,cz){
   const key=cells[0][0],mid=8*start+4*span
   h.crawlCells068??={};h.crawls068??={}
   h.crawls068[key]={key,x:x*8,a:mid-length/2-.8,b:mid+length/2+.8,open:[false,false]}
+  // Only the intermediate cell has no shaft or cover travel on the surface.
+  if(span>=2)h.crawls068[key].surface613={[start+1]:'ABCDEFIJ'[Math.min(7,Math.floor(lt(x,z,6132)*8))]}
   for(const [id,zone] of cells){
    h.crawlCells068[id]=key;h.moods[id]=8;h.zones[zone]=0;h.pits[zone]=false
   }
@@ -138,7 +140,7 @@ function crawlHeight068(){
 function crawlFloor068(c,Z,v,a,N,leaves,xe,tint){
  const end=Math.abs(c.a-Z)<4?0:Math.abs(c.b-Z)<4?1:-1
  const floor=(x,z,w,d)=>{
-  N.push([a.length/3,a.length/3+36]);v(x,-.035,z,w,.07,d,12034410,2)
+  N.push([a.length/3,a.length/3+36]);v(x,-.035,z,w,.07,d,12034410,c.surface613?.[Z/8]?97:2)
  }
  if(end<0)floor(0,0,8,8)
  else{

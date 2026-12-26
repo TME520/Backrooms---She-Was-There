@@ -29,3 +29,9 @@ if 'function photo611(' in s:
  import shutil
  shutil.copytree(Path(__file__).resolve().parents[1]/'launcher'/'yt611',
                  Path(sys.argv[2]).parent/'launcher'/'yt611',dirs_exist_ok=True)
+
+if 'title613.flac' in s:
+ import shutil
+ assets=Path(sys.argv[2]).parent/'assets'
+ assets.mkdir(parents=True,exist_ok=True)
+ shutil.copyfile(Path(__file__).resolve().parents[1]/'assets'/'title613.flac',assets/'title613.flac')

@@ -36,11 +36,13 @@ for(const seed of [183,23455,1023]){
   if(group.length)assert.equal(group[0][2],p.h)
   group.push([x,z,p.h])
   api.walls810(x,z,p,(a,b)=>{
+   if(p.fill613)return
    const neighbor=h.mesh810[(x-(a===-4))+','+(z-(b===-4))]
    assert(neighbor&&neighbor.join(':')!==p.room)
   })
  }
  for(const [id,cells] of rooms){
+  if(id.startsWith("R8-")){assert.equal(cells.length,1);continue}
   if(id.startsWith("B8-")){
    const [,x,z,w,d,q]=id.split(":").map(Number)
    assert.equal(cells.length,w*d)
@@ -141,4 +143,27 @@ for(let id=1;id<=6;id++)for(let q=0;q<4;q++){
   if(id===3)assert.equal(check(0,0),-2.16)
   if(id===5)assert.equal(prev,3)
  }
+}
+
+// World-space facet centres must coincide with the collision arc, even
+// thousands of metres from spawn. Simulate v() adding the chunk offset.
+for(let size=2;size<=4;size++)for(let q=0;q<4;q++){
+ const f=base.baseProfile812(['B8-04',152,-400,size,size,q])
+ let count=0
+ for(let i=0;i<size;i++)for(let j=0;j<size;j++){
+  const X=(152+i)*8,Z=(-400+j)*8,points=[],normals=[],solids=[]
+  base.drawBase812(f,X,Z,(x,y,z,w,h,d)=>{
+   if(w!==.2||h!==f.h)return
+   points.push(X+x,y,Z+z)
+   normals.push(1,0,0)
+  },solids,points,normals)
+  for(let k=0;k<points.length;k+=3){
+   const x=points[k],z=points[k+2]
+   assert(Math.abs(Math.hypot(x-f.base812.X,z-f.base812.Z)-(size*4-2.4))<1e-8)
+   assert(solids.some(([l,r,t,u])=>x>=l&&x<=r&&z>=t&&z<=u))
+   assert(Math.abs(Math.hypot(normals[k],normals[k+2])-1)<1e-8)
+   count++
+  }
+ }
+ assert.equal(count,24)
 }
