@@ -41,6 +41,13 @@ for(const seed of [183,23455,1023]){
   })
  }
  for(const [id,cells] of rooms){
+  if(id.startsWith("B8-")){
+   const [,x,z,w,d,q]=id.split(":").map(Number)
+   assert.equal(cells.length,w*d)
+   assert(q>=0&&q<4)
+   for(const [i,j] of cells)assert(i>=x&&i<x+w&&j>=z&&j<z+d)
+   continue
+  }
   assert.equal(cells.length,4)
   const x=Math.floor(cells[0][0]/4)*4,z=Math.floor(cells[0][1]/4)*4
   const mask=cells.reduce((m,[a,b])=>m|1<<(a-x+4*(b-z)),0)
@@ -99,5 +106,39 @@ for(const span of [2,3])for(const branch of [.1,.4,.65,.95]){
  if(branch<.3){
   for(const z of [height+1,front-2])link(2,z,1,0)
   for(let z=height+1;z<front-2;z++)link(3,z,0,1)
+ }
+}
+
+// Check the walkable routes against actual chunk collision boxes.
+const base=Function('lt',source+';return {baseProfile812,drawBase812,localBase812,level812}')(()=>.6)
+for(let id=1;id<=6;id++)for(let q=0;q<4;q++){
+ const w=id===1&&q%2?1:2,d=id===1&&!(q%2)?1:2
+ const f=base.baseProfile812(['B8-0'+id,0,0,w,d,q])
+ const b=f.base812,solid=[]
+ for(let x=0;x<w*8;x+=8)for(let z=0;z<d*8;z+=8){
+  base.drawBase812(f,x,z,(a,y,c,width,height,depth,color,tex,block)=>{
+   assert(width>0&&height>0&&depth>0)
+   if(block)solid.push([x+a-width/2,x+a+width/2,z+c-depth/2,z+c+depth/2])
+  },solid,[],[])
+ }
+ function check(i,j){
+  const [x,z]=[[i,j],[-j,i],[-i,-j],[j,-i]][q]
+  const a=x+b.X,c=z+b.Z
+  assert(!solid.some(([l,r,t,u])=>a>l-.225&&a<r+.225&&c>t-.225&&c<u+.225),[id,q,i,j].join())
+  return base.level812(b,...base.localBase812(b,a,c))
+ }
+ if(id===6){
+  for(let z=7;z>=4;z-=.1)check(-2.365,z)
+  for(let x=-2.365;x<=1.23;x+=.1)check(x,4)
+  for(let z=4;z>=0;z-=.1)check(1.23,z)
+ }else{
+  let prev=0
+  for(let k=70;k>=(id===5?-45:-70);k--){
+   const y=id===1?check(k/10,0):check(id===4&&Math.abs(k)<35?1.5:0,k/10)
+   assert(Math.abs(y-prev)<.07)
+   prev=y
+  }
+  if(id===3)assert.equal(check(0,0),-2.16)
+  if(id===5)assert.equal(prev,3)
  }
 }
