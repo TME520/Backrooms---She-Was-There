@@ -43,3 +43,8 @@ if 'assets/mart613/' in s:
  import shutil
  shutil.copytree(Path(__file__).resolve().parents[1]/'assets'/'mart613',
                  Path(sys.argv[2]).parent/'assets'/'mart613',dirs_exist_ok=True)
+if 'emeyr054.js' in s or 'passeur613.png' in s:
+ import shutil
+ assets=Path(sys.argv[2]).parent/'assets'
+ assets.mkdir(parents=True,exist_ok=True)
+ shutil.copyfile(Path(__file__).resolve().parents[1]/'assets'/'passeur613.png',assets/'passeur613.png')
