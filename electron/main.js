@@ -10,8 +10,9 @@ app.whenReady().then(async()=>{
  const c=win.webContents
  c.session.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_,cb)=>cb({cancel:true}))
  c.setWindowOpenHandler(()=>({action:'deny'}))
- c.on('will-navigate',e=>e.preventDefault())
+ c.on('will-navigate',(e,url)=>{if(url!==pathToFileURL(file).href)e.preventDefault()})
  c.on('before-input-event',(e,k)=>{if(k.key==='F11'&&k.type==='keyDown'&&!k.isAutoRepeat){e.preventDefault();win.setFullScreen(!win.isFullScreen())}})
+ await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(`<!doctype html><meta charset=utf-8><body style="margin:0;height:100vh;display:grid;place-content:center;background:#120f0a;color:#ffebbf;text-align:center;font:18px Georgia"><i style="font-size:56px">Backrooms</i><p role=status>Recherche des fichiers de sauvegarde…</p>`))
  const db=await require('./store')(path.join(app.getPath('home'),'Backrooms'))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  ipcMain.on('initial',e=>{e.returnValue=allowed(e)?db.initial:null})
