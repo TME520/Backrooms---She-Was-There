@@ -46,9 +46,6 @@ function quayDraw(v,X,Z){
   for(let n=0;n<9;n++)b(7+n*.125,.018,z,.03,.012,.27,stone)
  }
  for(const z of [7.1,7.78]){b(6.48,.42,z,.53,.84,.59,jade);b(6.48,.86,z,.58,.07,.64,iron)}
- for(const wheel of [9.51,10.57])for(let t=0;t<24;t++){const a=t*Math.PI/12;b(6.34,.37+.325*Math.cos(a),wheel+.325*Math.sin(a),.056,.089,.089,0x202124)}
- for(let k=0;k<16;k++){const f=k/15;b(6.34,.39+.39*f,9.51+.42*f,.045,.06,.055,0xa54527);b(6.34,.39+.39*f,10.57-.19*f,.05,.06,.05,iron)}
- b(6.34,.77,10.15,.054,.052,.55,0xa54527);b(6.34,.83,9.91,.16,.06,.23,iron);b(6.34,.91,10.4,.36,.047,.05,iron);b(6.34,.84,10.4,.045,.18,.045,iron)
  for(const y of [2.48,2.67,3.1])b(8.39,y,6.58,.09,.095,5,0x8b3924)
  b(8.47,1.04,7.5,.06,2.08,1.15,iron);b(8.415,1,7.86,.06,.09,.18,cream)
  // C3 courtyard
@@ -56,14 +53,9 @@ function quayDraw(v,X,Z){
  b(8.59,7.85,7.92,.15,8.3,7.84,stone,95)
  b(11.33,7.55,4.12,5.34,9.1,.12,stone,95)
  b(11.31,12,7.95,5.55,.14,8,0x657789,84)
- for(const x of [9.62,13.12]){
-  b(x,.28,4.96,.68,.56,.65,0x995639);b(x,1.16,4.96,.115,1.5,.12,0x583722)
-  for(let i=0;i<6;i++)b(x+.24*Math.cos(i*2),1.75+i*.14,4.96+.22*Math.sin(i*2),.72,.56,.67,i%2?0x325236:0x536c3a)
- }
  b(11.39,.75,7.31,1.12,.11,1.12,jade);b(11.39,.35,7.31,.35,.7,.35)
  for(let k=0;k<4;k++){
   const a=k*Math.PI/2,u=Math.cos(a),w=Math.sin(a)
-  b(11.39+u*.65,.22,7.31+w*.65,.33,.44,.33,0x94432d)
   for(let i=-5;i<=5;i++)b(11.39+u*.42+w*i*.061,.85,7.31+w*.42-u*i*.061,.054,.084,.055,i%5?cream:0xc3402a)
  }
  // C4 gallery, separate stairwell and split floor slabs
@@ -96,6 +88,91 @@ function quayDraw(v,X,Z){
   if(k+1<levels)for(let i=0;i<18;i++)b(18.95,y+(i+.5)/6,5.85+(i+.5)*4.3/18,1.68,1/6,4.3/18,0xb2aa96,85)
  }
 }
+function door623(ray){
+ const p=h.bridge810
+ if(!p||ray.direction.x<.35)return false
+ const t=(p.x+8.432-ray.origin.x)/ray.direction.x
+ return t>0&&t<1.85&&Math.abs(ray.origin.z+t*ray.direction.z-p.z-7.5)<.573&&Math.abs(ray.origin.y+t*ray.direction.y-quayY-1.04)<1.04
+}
+function fan623(clock,ms){
+ if(ms>=clock.next){
+  clock.which=Math.floor(Math.random()*2)
+  clock.start=ms;clock.next=ms+26000+Math.random()*16000
+ }
+ return ms-clock.start<20000?clock.which:-1
+}
+function props623(panel,levels){
+ const cache=props623.cache??=new Map()
+ function texture(url,lit=false){
+  const im=new Image(),map=new ui(im)
+  map.colorSpace='srgb';map.flipY=false;map.anisotropy=4
+  im.onload=()=>map.needsUpdate=true;im.src=url
+  return new Ft({map,vertexColors:lit,side:2,color:lit?0xd8cbbc:0xb8ada1})
+ }
+ if(!cache.has('atlas'))cache.set('atlas',texture('assets/quay623/atlas.png'))
+ function face(x,y,d,w,h,ang,a,b){
+  const g=new Gt(w,h),uv=g.attributes.uv
+  for(let i=0;i<4;i++)uv.setXY(i,a*.5+.004+.492*uv.getX(i),b*.5+.004+.492*(1-uv.getY(i)))
+  panel(g,cache.get('atlas'),x-8,quayY+y,d-8,ang)
+ }
+ face(8.435,1.04,7.5,1.15,2.08,-Math.PI/2,1,0)
+ for(let i=0;i<levels;i++)face(15.33,i*3+1.11,11.415,1.443,2.21,Math.PI,0,0)
+ for(let i=0;i<2;i++){
+  const d=7.1+i*.68
+  face(6.749,.415,d,.59,.83,Math.PI/2,i,1)
+  for(const s of [-1,1]){
+   face(6.48,.415,d+s*.298,.53,.83,s===1?0:Math.PI,i,1)
+   panel(new vn(.16,.026,.06),steel068(0x262a28),-1.245,21.31,d-8+s*.18,0)
+  }
+ }
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+ function prop(key,x,d,scale,angle){
+  if(!cache.has(key)){
+   const bike=key==='bike', [textures,parts]=bike?[[],[[0,window.bike623,null]]]:window.assets623[key]
+   const mats=bike?[new Ft({side:2,vertexColors:true})]:textures.map(src=>texture('data:image/jpeg;base64,'+src,true))
+   cache.set(key,parts.map(([id,raw,idx])=>{
+    const buf=new Float32Array(bytes(raw)),pos=[],uv=[],col=[],g=new Ot()
+    for(let i=0;i<buf.length;i+=6){
+     pos.push(buf[i],buf[i+1],buf[i+2])
+     uv.push(buf[i+3],buf[i+4])
+     const v=buf[i+5];col.push(bike?buf[i+3]**2.2:v,bike?buf[i+4]**2.2:v,bike?v**2.2:v)
+    }
+    for(const [k,a,n] of [['position',pos,3],['color',col,3],['uv',uv,2]])g.setAttribute(k,new ut(new Float32Array(a),n))
+    if(idx)g.setIndex(Array.from(new Uint32Array(bytes(idx))))
+    return [g,mats[id]]
+   }))
+  }
+  for(const [g,m] of cache.get(key)){
+   const obj=panel(g,m,x-8,quayY,d-8,angle)
+   obj.userData.haven810=true;obj.scale.setScalar(scale)
+  }
+ }
+ prop('bike',6.39,10.04,1,0)
+ prop('potted_plant_01',9.62,4.96,1.49,0)
+ prop('potted_plant_02',13.12,4.96,1.58,Math.PI)
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2
+  prop('chinese_stool',11.39+.72*Math.cos(a),7.31+.72*Math.sin(a),.72,a)
+ }
+ const clock={next:0}
+ for(const [i,d] of [8.6,10.9].entries()){
+  const g=new Ot(),pos=[]
+  for(let j=0;j<5;j++){
+   const a=j*Math.PI*.4
+   for(const [r,t] of [[.035,0],[.267,.18],[.24,.69],[.035,0],[.24,.69],[.045,.89]])pos.push(r*Math.cos(a+t),r*Math.sin(a+t),0)
+  }
+  g.setAttribute('position',new ut(new Float32Array(pos),3))
+  const rotor=panel(g,steel068(0x88857a),-1.238,23.08,d-7.8,Math.PI/2)
+  rotor.material.side=2
+  rotor.onBeforeRender=()=>{
+   const ms=performance.now(),moving=fan623(clock,ms)===i
+   if(moving){rotor.rotation.z=(ms-clock.start)*.011;rotor.updateMatrixWorld(true)}
+  }
+  panel(new vn(.023,.066,.066),steel068(0x323232),-1.22,23.08,d-7.8,0)
+  for(const s of [-1,1])panel(new vn(.015,.604,.012),steel068(0x444541),-1.218,23.08,d-7.8+s*.104,0)
+ }
+}
+
 function liftAim617(){
  const p=h.bridge810
  if(!p||h.x-p.x<14.42||h.x-p.x>16.33||h.z-p.z<9.64||h.z-p.z>11.15)return false
@@ -263,6 +340,7 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
  }
 }
 function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
+  props623(panel,quayLevels(X-8,Z-8))
   // Three clean bays per atlas. Leave the doors and the ground-floor brickwork exposed.
   function elevation(x,z,w,base,rows,bays,angle,id){
    const g=new Gt(w,rows*3,bays,rows).toNonIndexed(),uv=g.attributes.uv,colors=[]
