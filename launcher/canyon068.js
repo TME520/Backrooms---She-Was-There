@@ -1,4 +1,113 @@
 // Five 8 m bays. The high opening narrows to one bay above the colonnade.
+// Upper street, local coordinates relative to the crossing. Two reserved Canyon bays.
+const quayY=20.46
+function quayLevels(x,z){return 4+Math.abs(Math.round(x*13+z*7))%3}
+function quayFoot(x,z,y,count){
+ const dy=y-quayY,k=Math.round(dy/3),ground=Math.abs(dy)<.52
+ if(x<5.9||x>19.54||z<3.3||z>11.49)return null
+ if(z<4.39)return ground&&(x>6.42&&x<8.18||x>10.43&&x<11.97)?quayY:null
+ if(x<14.39){
+  if(!ground||x<6.42||x>8.18&&x<8.98&&z<9.46)return null
+  if(x<6.78&&z>8.85||x<6.98&&z>6.6&&z<8.5||x>13.61&&(z<8.92||z>10.64))return null
+  if(x>10.49&&x<12.29&&z>6.39&&z<8.23||x<10.34&&x>8.97&&z<5.62||x>12.46&&z<5.5||x<12.46&&x>9.49&&z>10.66)return null
+  return quayY
+ }
+ if(z>5.53&&z<10.47){
+  if(x>17.72&&x<18.46)return null
+  if(x>=18.46){
+   const rise=Math.max(0,Math.min(3,(z-5.85)*3/4.3))
+   const flight=Math.round((dy-rise)/3)
+   if(flight<0&&ground&&z>9.55)return quayY
+   if(flight===count-1&&k===count-1&&z<5.85)return quayY+3*k
+   return flight>=0&&flight<count-1&&Math.abs(dy-flight*3-rise)<.46?quayY+flight*3+rise:null
+  }
+ }
+ if(k<0||k>=count||Math.abs(dy-3*k)>.46||x<14.42&&k)return null
+ if(z<8.73&&x<17.08){
+  if(x>16.27&&(z<6.49||z>7.38)||z>7.94)return null
+  if(x<15.6&&z<6.9||z<5.22)return null
+ }
+ if(z>10.98&&x<16.65)return null
+ return quayY+k*3
+}
+function quayDraw(v,X,Z){
+ const levels=quayLevels(X-8,Z-8),stone=0x939086,iron=0x394342,jade=0x236055,cream=0xe7dabc
+ function b(x,y,z,w,h,d,col=stone,m=86){v(x-8,quayY+y,z-8,w,h,d,col,m)}
+ const lamp=(x,y,z,w)=>{b(x,y,z,w+.1,.08,.27,iron);b(x,y-.05,z,w,.04,.2,0xffefbb,84)}
+ const door=(x,z,y,w,col)=>{b(x,y+1.06,z,w,2.12,.08,col);b(x,y+1.63,z-.05,w*.49,.19,.04,cream);b(x+.3,y+1,z-.08,.09,.08,.12,iron)}
+ // C1 service lane
+ b(10,-.09,7.9,8,.18,7.8,0x646767,85)
+ b(6.1,2,7.9,.16,4,7.8,cream,95);b(8.58,2,6.55,.16,4,5.1,cream,95)
+ b(7.34,3.7,7.9,2.48,.16,7.8)
+ for(const z of [5.5,8.6,10.9]){
+  lamp(7.4,3.55,z,1.14)
+  b(7.26,.005,z+.44,.65,.008,.38,0x384543)
+  b(7.5,.009,z,1.22,.012,.27,iron)
+  for(let n=0;n<9;n++)b(7+n*.125,.018,z,.03,.012,.27,stone)
+ }
+ for(const z of [7.1,7.78]){b(6.48,.42,z,.53,.84,.59,jade);b(6.48,.86,z,.58,.07,.64,iron)}
+ for(const wheel of [9.51,10.57])for(let t=0;t<24;t++){const a=t*Math.PI/12;b(6.34,.37+.325*Math.cos(a),wheel+.325*Math.sin(a),.056,.089,.089,0x202124)}
+ for(let k=0;k<16;k++){const f=k/15;b(6.34,.39+.39*f,9.51+.42*f,.045,.06,.055,0xa54527);b(6.34,.39+.39*f,10.57-.19*f,.05,.06,.05,iron)}
+ b(6.34,.77,10.15,.054,.052,.55,0xa54527);b(6.34,.83,9.91,.16,.06,.23,iron);b(6.34,.91,10.4,.36,.047,.05,iron);b(6.34,.84,10.4,.045,.18,.045,iron)
+ for(const y of [2.48,2.67,3.1])b(8.39,y,6.58,.09,.095,5,0x8b3924)
+ b(8.47,1.04,7.5,.06,2.08,1.15,iron);b(8.415,1,7.86,.06,.09,.18,cream)
+ // C3 courtyard
+ b(10.06,6,11.82,8.04,12,.16,cream,95)
+ b(8.59,7.85,7.92,.15,8.3,7.84,stone,95)
+ b(11.33,7.55,4.12,5.34,9.1,.12,stone,95)
+ b(11.31,12,7.95,5.55,.14,8,0x657789,84)
+ for(const x of [9.62,13.12]){
+  b(x,.28,4.96,.68,.56,.65,0x995639);b(x,1.16,4.96,.115,1.5,.12,0x583722)
+  for(let i=0;i<6;i++)b(x+.24*Math.cos(i*2),1.75+i*.14,4.96+.22*Math.sin(i*2),.72,.56,.67,i%2?0x325236:0x536c3a)
+ }
+ b(11.39,.75,7.31,1.12,.11,1.12,jade);b(11.39,.35,7.31,.35,.7,.35)
+ for(let k=0;k<4;k++){
+  const a=k*Math.PI/2,u=Math.cos(a),w=Math.sin(a)
+  b(11.39+u*.65,.22,7.31+w*.65,.33,.44,.33,0x94432d)
+  for(let i=-5;i<=5;i++)b(11.39+u*.42+w*i*.061,.85,7.31+w*.42-u*i*.061,.054,.084,.055,i%5?cream:0xc3402a)
+ }
+ // C4 gallery, separate stairwell and split floor slabs
+ const height=levels*3
+ b(19.86,height/2,7.9,.16,height,7.8,stone)
+ b(16.94,height/2,11.82,5.88,height,.14,cream)
+ b(16.94,height/2,4.15,5.88,height,.14,stone)
+ b(16.96,height,7.94,5.88,.18,7.8,stone)
+ for(let k=0;k<levels;k++){
+  const y=k*3,paint=[jade,0x7e4230,0x35506a][k%3]
+  if(!k)b(18.96,-.09,7.99,1.76,.18,4.28,stone,85)
+  b(16.04,y-.09,7.92,4.08,.18,7.8,0xb5b2a2,85)
+  for(const z of [4.99,10.99])b(18.96,y-.09,z,1.76,.18,1.72,0xb5b2a2,85)
+  if(k)b(14,y+1.5,7.92,.16,3,7.8,cream,95)
+  else {b(14,1.5,6.31,.16,3,4.62,cream,95);b(14,1.5,11.38,.16,3,.84,cream,95);b(14,2.69,9.79,.16,.62,2.34,cream)}
+  for(const [z,d] of [[5.18,1.94],[8.02,.53]])b(16.68,y+1.45,z,.14,2.9,d,cream)
+  b(16.68,y+2.55,6.95,.14,.7,1.61,cream)
+  b(15.35,y+1.46,8.32,2.7,2.92,.14,cream)
+  b(15.94,y+.38,4.63,.69,.76,.62,0x624434)
+  b(15.94,y+1.1,4.64,.61,.63,.48,iron);b(15.94,y+1.11,4.894,.49,.43,.04,0xa6bdcb,84)
+  lamp(15.43,y+2.76,6.58,1.16);lamp(17.38,y+2.76,9.6,1.42)
+  b(15.33,y+1.18,11.58,1.62,2.36,.22,iron)
+  for(const side of [-1,1])b(15.33+side*.364,y+1.11,11.45,.71,2.21,.06,0x909694)
+  for(let i=0;i<=k;i++)b(15.05+i*.11,y+2.31,11.45,.07,.06,.04,0xffc364,84)
+  for(let i=0;i<12;i++){
+   const x=16.42+i%3*.34,Y=y+.82+Math.floor(i/3)*.25
+   b(x,Y,11.63,.32,.23,.18,paint);b(x,Y+.04,11.53,.2,.034,.025,cream)
+  }
+  b(18.08,y+1.42,8,.13,2.84,4.3,paint)
+  if(k+1<levels)for(let i=0;i<18;i++)b(18.95,y+(i+.5)/6,5.85+(i+.5)*4.3/18,1.68,1/6,4.3/18,0xb2aa96,85)
+ }
+}
+function liftAim617(){
+ const p=h.bridge810
+ if(!p||h.x-p.x<14.42||h.x-p.x>16.33||h.z-p.z<9.64||h.z-p.z>11.15)return false
+ const dir=kt.getWorldDirection(new z)
+ return dir.z>.55&&Math.abs(kt.position.x-p.x+dir.x*(11.42-h.z+p.z)/dir.z-15.33)<.83
+}
+function ride617(){
+ const p=h.bridge810,N=quayLevels(p.x,p.z)
+ const floor=(Math.round((p.y-quayY)/3)+1)%N
+ p.y=quayY+floor*3;St(floor?'Étage '+floor:'Rez-de-chaussée',1400)
+ Ht(0,720,720,.27,.045)
+}
 function planCanyon068(cx,cz){
  if(Vs()!==8||h.steps<(h.nextCanyon068||0))return
  const options=[]
@@ -102,11 +211,17 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
  if(!i||!j)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
   if(Math.max(Math.abs(i+a),Math.abs(j+b))<=2&&(!(i+a)||!(j+b)))continue
   if(access&&((Math.abs(i)===2&&a)||(Math.abs(j)===2&&b)||(j===-2&&a)))continue
+  if(access&&i===1&&j===0&&b===1){
+   for(const [left,right] of [[4,6.1],[8.5,10.1]])v((left+right)/2-8,21.5,3.975,right-left,3,.1,0xffffff,95)
+   v(1.05,22.89,3.975,5.9,.22,.1,0x47534d,86)
+   continue
+  }
+  if(access&&i===2&&j===0&&b===1){v(.15,21.5,3.975,7.7,3,.1,0xffffff,95);continue}
   if(access&&!i&&j===1&&a===1){vendingWall613(v);continue}
   if(access&&!i&&j===1&&a===-1){shop613(v);continue}
   v(a*3.975,21.5,b*3.975,a?.1:8,3,b?.1:8,0xffffff,95)
  }
- if(access){arcades810(i,j,v);canyonRail810(i,j,v)}
+ if(access&&i===1&&j===1)quayDraw(v,X,Z);if(access){arcades810(i,j,v);canyonRail810(i,j,v)}
  // Continuous edge beams carry the slab and the upper facades.
  if(!j&&i)for(const sign of [-1,1])v(0,20.22,sign*3.1,8,.48,1.8,0x999288,85)
  if(!i&&j)for(const sign of [-1,1])v(sign*3.04,20.22,0,1.92,.48,8,0x999288,85)
@@ -147,7 +262,32 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
   }
  }
 }
-function skyline068([i,j,access],root,X,Z,material){
+function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
+  // Three clean bays per atlas. Leave the doors and the ground-floor brickwork exposed.
+  function elevation(x,z,w,base,rows,bays,angle,id){
+   const g=new Gt(w,rows*3,bays,rows).toNonIndexed(),uv=g.attributes.uv,colors=[]
+   for(let n=0;n<uv.count;n++){
+    const bay=Math.floor(n/6)%bays,row=Math.floor(n/(6*bays))
+    const col=(bay+id)%3,light=.94-.09*row
+    uv.setXY(n,(col+.012+.976*(uv.getX(n)*bays-bay))/4,uv.getY(n)*rows/4)
+    colors.push(light,light*.98,light*.95)
+   }
+   g.setAttribute('color',new ut(new Float32Array(colors),3))
+   panel(g,material(4+id),x-8,20.46+base+rows*1.5,z-8,angle)
+  }
+  elevation(11.3,11.707,5.37,0,4,2,Math.PI,2)
+  elevation(11.3,4.2,5.35,3,3,2,0,1)
+  elevation(13.904,7.95,7.55,3,3,3,-Math.PI/2,0)
+  elevation(8.681,7.95,7.55,4,2,3,Math.PI/2,2)
+  for(const d of [5.5,8.6,10.9]){
+   panel(fittings068(0,false,null,true),utilityAtlas068(),-1.81,23.08,d-8,Math.PI/2)
+  }
+  panel(fittings068(1,false,[[3.5,26.73,3.73,0,-1,.81,1],[5,29.71,3.73,0,-1,.74,2]]),utilityAtlas068(),0,0,0,0)
+  panel(new Gt(5.55,8),material('sky'),3.31,32.34,-.05,0).rotation.x=Math.PI/2
+  const strip=panel(new vn(1.25,.05,.23),steel068(0xfef5cd),-.6,23.9,-1.4,0)
+  strip.onBeforeRender=()=>strip.scale.x=performance.now()%8100<95?.02:1
+ }
+
  if(access&&(Math.abs(i)===3||i&&j===-2))return
  if(i&&j){
   if(Math.abs(i)===1){
@@ -244,7 +384,7 @@ function utilityAtlas068(){
  const tex=new ui(c);tex.colorSpace='srgb';tex.needsUpdate=true;tex.anisotropy=4
  return utilityMaterial068=new Ft({map:tex,vertexColors:true,side:2})
 }
-function fittings068(seed,endWall,lines){
+function fittings068(seed,endWall,lines,unitOnly=false){
  const pts=[],uv=[],rgb=[]
  function quad(p,q,r,s,col,rect=[.75,.75,0,0]){
   const [x,y,w,h]=rect
@@ -272,7 +412,14 @@ function fittings068(seed,endWall,lines){
     for(const u of [.09,.51])box(x-.96+t*.66+u,y+.04,.94,.035,.13,.09,edge)
    }
  }
- if(lines)for(const [x,y,z,nx,nz,scale,mix] of lines){
+ function airUnit(x,y){
+   box(x,y,.28,1.12,.72,.56,[.52,.48,.41])
+   quad([x-.51,y-.31,.565],[x+.11,y-.31,.565],[x+.11,y+.31,.565],[x-.51,y+.31,.565],[1,1,1],[.01,.51,.48,.48])
+   for(let k=-3;k<=3;k++)box(x+.33,y+k*.073,.57,.32,.033,.03,shade)
+   for(const s of [-1,1])box(x+s*.4,y-.4,.33,.068,.08,.66,metal)
+ }
+ if(unitOnly)airUnit(0,0)
+ else if(lines)for(const [x,y,z,nx,nz,scale,mix] of lines){
   const first=pts.length
   hang(0,0,mix)
   for(let k=first;k<pts.length;k+=3){
@@ -291,10 +438,7 @@ function fittings068(seed,endWall,lines){
    // Leave the first three storeys clear, including the longest hems.
    if(y-1.2>26.16)hang(x,y,mix)
   }else{
-   box(x,y,.28,1.12,.72,.56,[.52,.48,.41])
-   quad([x-.51,y-.31,.565],[x+.11,y-.31,.565],[x+.11,y+.31,.565],[x-.51,y+.31,.565],[1,1,1],[.01,.51,.48,.48])
-   for(let k=-3;k<=3;k++)box(x+.33,y+k*.073,.57,.32,.033,.03,shade)
-   for(const s of [-1,1])box(x+s*.4,y-.4,.33,.068,.08,.66,metal)
+   airUnit(x,y)
   }
  }
  const geo=new Ot()
@@ -332,6 +476,10 @@ function finishLines068(root,x,z){
 // Local coordinates mirrored about the centre of the elevated street.
 function bridgeFoot810(x,z){
  const p=h.bridge810,u=Math.abs(x-p.x),v=z-p.z
+ if(x-p.x>=5.9&&v>=3.3){
+  const floor=quayFoot(x-p.x,v,p.y,quayLevels(p.x,p.z))
+  if(floor!==null)return floor
+ }
  const near=y=>Math.abs(p.y-y)<.58
  // Saves from the previous landing height can still enter the adjusted flights.
  const upper=y=>Math.abs(p.y-y)<1.25
