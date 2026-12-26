@@ -110,11 +110,13 @@ for(const [x,z,w,d] of handrails)for(const side of [-1,1]){
 
 // Exercise every sign and its two brackets with a lightweight geometry recorder.
 const signHeights=[]
+const vendingPanels=[]
 const skyline=eval(src+`;
 class Gt {constructor(w,h){this.h=h;this.attributes={uv:{count:h===60?360:0,getX:()=>0,getY:()=>0,setXY(){}}}}toNonIndexed(){return this}setAttribute(){}setIndex(indices){assert.ok([323,341].includes(Math.max(...indices)))}}
 class vn extends Gt {}
 class ot {constructor(g){this.rotation={};this.position={set(x,y,z){if(g?.h===7.6||g?.h===.11)signHeights.push(y-g.h/2)}}}}
 class ut {}
+vendingFace613=k=>vendingPanels.push(k)
 neon068=steel068=fittings068=utilityAtlas068=()=>null
 skyline068`)
 for(let k=-2;k<=2;k++){
@@ -136,4 +138,130 @@ for(const side of [-1,1]){
  const jambs=onSide.filter(f=>f.mat===95)
  assert.equal(jambs.length,2)
  for(const j of jambs)assert(Math.abs(j.z+16)-j.d/2>1.3)
+}
+
+assert.deepEqual(vendingPanels,[0,1,2])
+const cabinets=[]
+eval(src+';vendingWall613')((x,y,z,w,t,d,col,mat)=>{
+ assert(x-w/2>=3.925-1e-6,'Keep the sidewalk clear')
+ if(t===1.94)cabinets.push(z)
+ if(mat===95&&y-t/2<22.7&&y+t/2>20.47)
+  for(const center of [-2.5,0,2.5])assert(Math.abs(z-center)-d/2>=.899)
+})
+assert.deepEqual(cabinets,[-2.5,0,2.5])
+
+{
+ const h={bridge810:{x:80,z:40,y:20.46}}
+ class z {}
+ const kt={position:{x:83,y:22,z:48},getWorldDirection:()=>({x:1,y:0,z:0})}
+ const aim=eval(src+';vendingAim613')
+ for(const offset of [-2.5,0,2.5]){
+  kt.position.z=48+offset
+  assert(aim())
+ }
+ kt.position.z=49.25
+ assert(!aim())
+ kt.position.z=48
+ kt.position.x=81
+ assert(!aim())
+ kt.position.x=83
+ kt.getWorldDirection=()=>({x:-1,y:0,z:0})
+ assert(!aim())
+ h.bridge810=null
+ assert(!aim())
+}
+
+{
+ const h={bridge810:{x:80,z:40,y:20.46}}
+ const foot=eval(src+';bridgeFoot810')
+ assert.equal(foot(76,48),null)
+ h.bridge810.shopOpen613=1
+ for(let d=2.5;d<9.55;d+=.05)assert.equal(foot(80-d,48),20.46)
+ assert.equal(foot(76,46),null)
+ assert.equal(foot(74.6,50),null)
+ assert.equal(foot(72,51.5),null)
+ assert.equal(foot(70,48),null)
+ h.bridge810.y=26.16
+ assert.equal(foot(74,48),null)
+ const recess=eval(src+';vendingWall613')
+ recess((x,y,z,w,height)=>{
+  if(Math.abs(y+height/2-20.46)<1e-6)assert(x-w/2>=4-1e-6)
+ })
+}
+
+{
+ let now=0
+ const performance={now:()=>now}
+ const h={bridge810:{x:80,z:40,y:20.46},x:77,z:48}
+ const [tick,foot]=eval(src+';[animateShop613,bridgeFoot810]')
+ const advance=()=>{for(let i=0;i<26;i++){now+=40;tick()}}
+ advance()
+ assert.equal(h.bridge810.shopOpen613,1)
+ h.x=72
+ advance()
+ assert.equal(h.bridge810.shopOpen613,0)
+ h.x=75
+ advance()
+ assert.equal(foot(76,48),20.46)
+ h.x=76
+ advance()
+ assert.equal(h.bridge810.shopOpen613,1)
+ h.x=77;h.z=51
+ advance()
+ assert.equal(foot(76,48),null)
+}
+
+{
+ const walk=eval(src+';shopWalk613')
+ for(let d=4.4;d<6.6;d+=.05){
+  assert.equal(walk(d,2.88,0),Math.hypot(d-5.44,.03)>=.49)
+  assert(walk(d,1.22,0))
+ }
+ assert(!walk(6.15,2.04,0))
+ assert(!walk(4.73,2.04,0))
+}
+
+{
+ const m=eval(src+';clerkMesh613()')
+ const count=m.position.length/3
+ assert(m.position.every(Number.isFinite))
+ assert.equal(m.uv.length,count*2)
+ assert(m.uv.every(c=>c>=0&&c<=1))
+ assert(m.index.every(i=>i>=0&&i<count))
+ const height=m.position.filter((_,i)=>i%3===1)
+ assert.equal(Math.min(...height),0)
+ assert(Math.max(...height)>1.6&&Math.max(...height)<1.7)
+}
+
+{
+ const pose=eval(src+';clerkPose613')
+ assert.equal(pose(0,1,1.6,2.18)[1],1)
+ assert.equal(pose(0,1,1.6,2.4)[1],0)
+ assert.notEqual(pose(0,1,1.6,1)[0],pose(0,1,1.6,3)[0])
+ assert(pose(1,1,1.6,0)[2]>0&&pose(-1,1,1.6,0)[2]<0)
+ assert(pose(1,1,1,0)[3]<0)
+ for(const d of [-1,4])assert.equal(pose(1,d,1.6,0)[2],0)
+}
+
+{
+ const h={bridge810:{x:0,y:20.46,z:0}}
+ class z {}
+ const kt={position:{x:-5.44,y:22,z:9},getWorldDirection:()=>({x:0,y:0,z:1})}
+ const [aim,npc]=eval(src+';[clerkAim613,cashierTalk613]')
+ assert(aim())
+ kt.position.z=8
+ assert(!aim())
+ kt.position.z=9
+ kt.getWorldDirection=()=>({x:0,y:0,z:-1})
+ assert(!aim())
+ const visited=new Set()
+ function walk(id){
+  if(visited.has(id))return
+  visited.add(id)
+  const [,line,options]=npc.nodes[id]
+  assert(line)
+  for(const [,next] of options?.choices||npc.topics)walk(next)
+ }
+ walk(npc.start);walk(npc.return)
+ assert.equal(visited.size,Object.keys(npc.nodes).length)
 }

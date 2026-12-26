@@ -102,6 +102,8 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
  if(!i||!j)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
   if(Math.max(Math.abs(i+a),Math.abs(j+b))<=2&&(!(i+a)||!(j+b)))continue
   if(access&&((Math.abs(i)===2&&a)||(Math.abs(j)===2&&b)||(j===-2&&a)))continue
+  if(access&&!i&&j===1&&a===1){vendingWall613(v);continue}
+  if(access&&!i&&j===1&&a===-1){shop613(v);continue}
   v(a*3.975,21.5,b*3.975,a?.1:8,3,b?.1:8,0xffffff,95)
  }
  if(access){arcades810(i,j,v);canyonRail810(i,j,v)}
@@ -158,6 +160,7 @@ function skyline068([i,j,access],root,X,Z,material){
  function panel(g,m,x,y,z,angle){
   const obj=new ot(g,m);obj.position.set(X+x,y,Z+z);obj.rotation.y=angle;root.add(obj);return obj
  }
+ if(access&&!i&&j===1)for(const [k,z] of [-2.5,0,2.5].entries())panel(new Gt(1.14,1.8),vendingFace613(k),4.13,21.51,z,-Math.PI/2)
  const sky=new Gt(8,8),uv=sky.attributes.uv
  for(let k=0;k<4;k++)uv.setXY(k,(i+2+uv.getX(k))/5,(j+2+uv.getY(k))/5)
  panel(sky,material('sky'),0,80,0,0).rotation.x=Math.PI/2
@@ -332,6 +335,7 @@ function bridgeFoot810(x,z){
  const near=y=>Math.abs(p.y-y)<.58
  // Saves from the previous landing height can still enter the adjusted flights.
  const upper=y=>Math.abs(p.y-y)<1.25
+ if(near(20.46)&&shopWalk613(p.x-x,v-8,p.shopOpen613||0))return 20.46
  if(near(20.46)&&sidewalk810(u,v))return 20.46
  if(near(26.16)){
   if(u<=22.65&&Math.abs(v)<.67)return 26.16
@@ -520,5 +524,427 @@ function canyonRail810(i,j,v){
   }
   for(const [y,s] of [[.17,.041],[.61,.045],[1.12,.078]])
    box(.5,y,dx?len-.067:s,s,dz?len-.067:s,y>1?0x23644f:green)
+ }
+}
+
+// East sidewalk. The brick face is at x=3.925, the cabinets start behind it.
+function vendingWall613(v){
+ const box=(x,y,z,d,h,w,c,m=86)=>v(x,20.46+y,z,d,h,w,c,m)
+ for(const z of [-3.7,-1.25,1.25,3.7])box(3.975,1.27,z,.1,2.54,Math.abs(z)>3?.6:.7,0xffffff,95)
+ box(3.975,2.41,0,.1,.26,8,0xffffff,95)
+ // Sidewalk ends at x=4. Start the recess there without a buried brick sill.
+ for(const [k,z] of [-2.5,0,2.5].entries()){
+  box(4.67,-.08,z,1.34,.16,1.8,0x898682,85)
+  box(4.68,2.34,z,1.31,.12,1.8,0x908e87,85)
+  box(5.36,1.14,z,.08,2.28,1.8,0x484744)
+  for(const sign of [-1,1])box(4.68,1.14,z+sign*.96,1.31,2.28,.12,0x464440)
+  // Running bond with recessed mortar on both returns and the back.
+  for(let row=0;row<10;row++){
+   const y=(row+.5)*.228
+   for(const side of [-1,0,1]){
+    const span=side?1.30:1.8
+    for(let p=row%2?-.225:0;p<span-.001;p+=.45){
+     const lo=Math.max(0,p),hi=Math.min(span,p+.45),u=(hi+lo)/2,len=hi-lo-.009
+     const c=0x999892+0x010101*((row*13+Math.round(p*20)+side*5+40)%22)
+     box(side?4.025+u:5.31,y,z+(side?side*.89:u-.9),side?len:.04,.219,side?.04:len,c,85)
+    }
+   }
+  }
+  const paint=[0xbb2224,0xe5b868,0x197668][k]
+  box(4.65,1.05,z,1,1.94,1.26,paint)
+  box(4.14,1.05,z,.018,1.84,1.18,0x28282a)
+  box(4.6,.04,z,.82,.08,1.12,0x222222)
+  box(4.38,2.244,z,.39,.059,1.03,0xffefc3,84)
+ }
+}
+
+
+function vendingFace613(k){
+ const cache=vendingFace613.cache??=[]
+ if(cache[k])return cache[k]
+ const image=new Image(),material=new Ft()
+ image.onload=()=>{material.map=new ui(image);material.needsUpdate=true}
+ image.src='assets/vending613/'+['soda','miso','bento'][k]+'.png'
+ return cache[k]=material
+}
+
+function vendingAim613(){
+ const p=h.bridge810
+ if(!p||Math.abs(p.y-20.46)>.05)return false
+ const eye=kt.position,dir=kt.getWorldDirection(new z)
+ if(dir.x<=0)return false
+ const t=(p.x+4.13-eye.x)/dir.x
+ if(t<=0||t>2.05||Math.abs(eye.y+t*dir.y-21.51)>.9)return false
+ const u=eye.z-p.z-8+t*dir.z
+ return [-2.5,0,2.5].some(center=>Math.abs(u-center)<=.57)
+}
+
+function vendingError613(){
+ Ht(0,610,580,.16,.15)
+ Ht(.115,360,265,.18,.27)
+}
+
+// Shop coordinates: depth west of the canyon centre line, z relative to bay 1.
+function shopWalk613(d,z,open){
+ if(Math.hypot(d-5.44,z-2.85)<.49)return false
+ if(d<3.5||d>9.58||Math.abs(z)>3.03)return false
+ if(d<4.36)return Math.abs(z)<open*1.04-.26
+ return !(d>4.44&&d<6.44&&z>1.34&&z<2.74)
+}
+function shop613(v){
+ const ivory=0xe9e6d7,steel=0x454f52,jade=0x12665b
+ const box=(d,y,z,w,h,l,c=ivory,m=86)=>v(-d,20.46+y,z,w,h,l,c,m)
+ box(7.35,-.09,0,6.7,.18,8,0xc4c1ae,85)
+ box(7.35,2.48,0,6.7,.12,8)
+ for(const s of [-1,1]){
+  box(7.35,1.21,s*3.9,6.7,2.42,.2)
+  box(3.98,1.03,s*3.84,.12,2.06,.32,steel)
+  box(3.98,.085,s*2.39,.1,.17,2.58,jade)
+  box(3.98,1.04,s*1.08,.08,2.08,.06,steel)
+  box(3.98,1.04,s*2.46,.08,2.08,.05,steel)
+  box(3.954,.99,s*2.39,.02,.048,2.58,jade)
+  // Steel shelf supports and price strips.
+  for(let k=0;k<=4;k++)box(7.16+k*1.26-2.52,1.01,s*3.72,.048,2.02,.09)
+  for(let row=0;row<6;row++){
+   const y=.17+row*.345
+   box(7.16,y,s*3.55,5.1,.04,.48)
+   box(7.16,y,s*3.301,5.1,.042,.018,row%2?jade:0xdc8738)
+   for(let k=0;k<10;k++)box(4.85+k*.51,y,s*3.29,.11,.029,.006,0xfff4cc)
+  }
+  for(const d of [5.48,7.05,8.62]){
+   box(d,2.38,s*1.65,.32,.08,2.15,steel)
+   box(d,2.329,s*1.65,.25,.025,2.06,0xfffce8,84)
+  }
+ }
+ box(3.98,2.3,0,.17,.48,8,jade)
+ // Recessed chillers. The two end walls project beyond the cabinet faces.
+ for(const s of [-1,1])box(10.22,1.21,s*3.14,.8,2.42,1.32)
+ box(10.58,1.21,0,.16,2.42,4.96,steel)
+ box(10.16,2.3,0,.68,.24,4.96)
+ box(10.16,.1,0,.68,.2,4.96,steel)
+ for(let k=0;k<=4;k++)box(9.92,1.19,-2.48+k*1.24,.14,1.98,.07,steel)
+ for(let k=0;k<4;k++){
+  const z=-1.86+k*1.24
+  box(9.812,1.17,z-.52,.055,.58,.04,steel)
+  box(9.94,2.134,z,.22,.072,1.15,0xe0faff,84)
+
+ }
+ // Till and counter.
+ box(5.44,.49,2.04,1.38,.98,.76,jade)
+ box(5.44,.99,2.04,1.48,.08,.88)
+ box(5.44,1.11,2.12,.42,.16,.44,steel)
+ box(5.44,1.23,2.01,.39,.12,.18)
+ box(5.44,1.23,2.106,.3,.075,.014,0x102422)
+ for(let i=0;i<5;i++)box(5.58-i*.066,1.2,2.23,.045,.025,.115)
+}
+
+function shopGlass613(root,X,Z){
+ cashier613(root,X,Z)
+ const plane=(d,y,z,w,h,options)=>{
+  const obj=new ot(new Gt(w,h),new Ft({side:2,...options}))
+  obj.position.set(X-d,20.46+y,Z+z)
+  obj.rotation.y=Math.PI/2
+  obj.userData.owned068=true
+  root.add(obj)
+  return obj
+ }
+ const glass={color:0x9cdada,opacity:.16,transparent:true,depthWrite:false}
+ const leaves=[]
+ for(const s of [-1,1]){
+  plane(3.98,1.11,s*2.39,2.58,1.88,glass)
+  const leaf=(z,y,w,h,opt)=>leaves.push([plane(4.075,y,s*z,w,h,opt),s,z])
+  leaf(.525,1.02,1.05,2.04,glass)
+  for(const z of [.024,1.026])leaf(z,1.02,.048,2.04,{color:0x505c60})
+  for(const y of [.07,1,1.995])leaf(.525,y,.95,y===1?.055:.09,{color:y===1?0x137367:0x525d61})
+ }
+ root.userData.shop613={Z,leaves}
+ function panel(w,h,draw){
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=h
+  draw(canvas.getContext('2d'))
+  return new ui(canvas)
+ }
+ const sign=panel(2048,112,g=>{
+  g.fillStyle='#075951';g.fillRect(0,0,2048,112)
+  for(const x of [0,1510])for(const [i,c] of ['#ffab36','#fff2cd','#f65135'].entries()){
+   g.fillStyle=c;g.fillRect(x,30+i*22,538,15)
+  }
+  g.textAlign='center';g.fillStyle='#fff6d2';g.font='italic bold 88px sans-serif'
+  g.fillText('HARBOUR   MART',920,88,700)
+  g.fillStyle='#ffb147';g.font='bold 74px monospace';g.fillText('24H',1392,84)
+ })
+ plane(3.89,2.3,0,7.84,.43,{map:sign}).userData.spent613=true
+ for(const [i,file] of ['cola','fruit'].entries()){
+  const face=plane(9.99,1.15,i?-1.24:1.24,2.48,1.9,{})
+  face.material=martMaterial613(file,false)
+  delete face.userData.owned068
+ }
+ for(const side of [-1,1]){
+  const stock=new ot(stockGeometry613(side),martMaterial613(side<0?'snacks':'tea',true))
+  stock.position.set(X-7.16,20.46,Z)
+  root.add(stock)
+ }
+ plane(9.85,1.19,0,4.94,1.98,glass)
+}
+
+// Keep one texture per design shared across streamed canyons.
+function martMaterial613(file,vertexColors){
+ const cache=martMaterial613.cache??=new Map()
+ if(cache.has(file))return cache.get(file)
+ const mat=new Ft({side:2,vertexColors})
+ const image=new Image()
+ image.onload=()=>{mat.map=new ui(image);mat.map.anisotropy=4;mat.needsUpdate=true}
+ image.src='assets/mart613/'+file+'.png'
+ cache.set(file,mat)
+ return mat
+}
+
+// One batched mesh per wall. Atlas coordinates run from the top of the photo.
+function stockGeometry613(side){
+ const pos=[],uv=[],rgb=[]
+ function quad(a,b,c,d,u,v,r,t,light){
+  for(const [p,x,y] of [[a,u,t],[b,r,t],[c,r,v],[a,u,t],[c,r,v],[d,u,v]]){
+   pos.push(...p);uv.push(x,1-y);rgb.push(light,light,light)
+  }
+ }
+ const rows=side<0?
+  [[1,134,4,.16],[139,294,4,.207],[301,416,4,.137],[422,525,4,.127],[532,615,4,.105],[622,722,4,.123]]:
+  [[2,154,6,.207],[162,271,4,.144],[280,391,5,.145],[402,501,6,.14],[513,605,6,.132],[617,722,6,.143]]
+ rows.forEach(([start,stop,n,height],row)=>{
+  const v=start/724,t=stop/724
+  const y=.19+(5-row)*.345
+  for(let i=0;i<2*n;i++){
+   const u=(i%n)/n,r=u+1/n
+   const x=-side*(2.5*i/n-2.5+.002),end=-side*(2.5*(i+1)/n-2.5-.002)
+   const top=y+height,front=side*(3.324+.009*((row*3+i)%4)),back=side*3.67
+   const a=[x,y,front],b=[end,y,front],c=[end,top,front],d=[x,top,front]
+   const e=[x,y,back],f=[end,y,back],g=[end,top,back],j=[x,top,back]
+   quad(a,b,c,d,u,v,r,t,.89)
+   quad(e,a,d,j,u,v,u+.018,t,.54)
+   quad(b,f,g,c,r-.018,v,r,t,.54)
+   quad(d,c,g,j,u,v,r,v+.025,.78)
+  }
+ })
+ const geo=new Ot()
+ for(const [name,data,size] of [['position',pos,3],['uv',uv,2],['color',rgb,3]])geo.setAttribute(name,new ut(new Float32Array(data),size))
+ return geo
+}
+function animateShop613(){
+ const p=h.bridge810
+ if(!p)return
+ const now=performance.now(),dt=Math.min(.1,(now-(animateShop613.last??now))/1000)
+ animateShop613.last=now
+ const near=Math.abs(p.y-20.46)<.3&&Math.abs(h.x-p.x+4)<2&&Math.abs(h.z-p.z-8)<2.15
+ p.shopOpen613=Math.max(0,Math.min(1,(p.shopOpen613||0)+dt*(near?2.1:-1.4)))
+ const shop=Tt.get(p.x/8+','+(p.z/8+1))?.mesh?.userData.shop613
+ if(shop)for(const [obj,s,z] of shop.leaves)obj.position.z=shop.Z+s*(z+1.04*p.shopOpen613)
+}
+
+// Cross sections in reference pixels, +Z towards the customer before rotation.
+// Each row gives height, horizontal centre, half width, rear and front depth.
+function clerkMesh613(){
+ const position=[],uv=[],color=[],index=[]
+ function loft(rows,texture,n=24,face=false){
+  const base=position.length/3
+  const columns=[]
+  for(let k=0;k<=n;k++){
+   if(k===n/4||k===3*n/4)columns.push(k-.00001,k+.00001)
+   else columns.push(k)
+  }
+  for(const [i,[y,c,w,b,f]] of rows.entries()){
+   for(const [k,step] of columns.entries()){
+    const angle=(step/n-.5)*2*Math.PI,s=Math.sin(angle),q=Math.cos(angle)
+    const x=c+w*s
+    let z=(b+f)/2+(f-b)*q/2
+    if(face&&q>0){
+     const bump=(a,t,r,h)=>Math.exp(-(((x-a)/r)**2+((y-t)/h)**2))
+     z+=q*(10*bump(0,111,9,7)+7*bump(0,100,6,17)+4*bump(0,131,18,8)
+      -5*bump(19,91,13,8)-5*bump(-19,91,13,8)+3*bump(0,150,13,7))
+    }
+    const [u,v]=texture(x,y,z,q,s)
+    position.push(x*.00163,(1008-y)*.00163,z*.00163)
+    uv.push(u/1536,1-v/1024)
+    const l=.72+.22*Math.max(0,q)+.06*s
+    color.push(l,l,l)
+    if(i&&k&&step-columns[k-1]>.1){
+     const a=base+i*columns.length+k,b=a-columns.length
+     index.push(b-1,a-1,a,b-1,a,b)
+    }
+   }
+  }
+ }
+ function oval(cx,cy,cz,w,h,d,texture,n=16){
+  loft(Array.from({length:13},(_,i)=>{
+   const t=i*Math.PI/12,r=Math.sin(t)
+   return [cy-h*Math.cos(t),cx,w*r,cz-d*r,cz+d*r]
+  }),texture,n)
+ }
+ const skin=(x,y,z,q,s)=>[275+10*s,175+6*q]
+ const hair=(x,y,z,q,s)=>[738+23*s,54+18*q]
+ const dark=(x,y,z,q,s)=>[225+16*s,790+42*q]
+ const green=(x,y,z,q,s)=>[277+32*s,418+15*q]
+ // Skull, cheeks, jaw, nose and lips. Sample the profile beyond the temples.
+ loft([[9,0,0,-2,-2],[14,0,23,-39,33],[23,0,38,-58,46],[38,0,50,-73,57],
+ [53,0,56,-80,62],[68,0,58,-82,64],[79,0,57,-82,64],[85,0,55,-81,64],
+ [91,0,54,-79,63],[97,0,53,-76,64],[104,0,51,-71,65],[110,0,49,-65,65],
+ [114,0,48,-61,64],[119,0,46,-56,64],[125,0,43,-48,64],[131,0,40,-39,64],
+ [137,0,36,-29,63],[145,0,30,-16,61],[152,0,22,4,59],[158,0,13,28,54],[161,0,0,42,42]],
+ (x,y,z,q)=>q>=0?[281+x*.94,Math.max(13,y)]:y<118?[Math.max(710,757+z*.66),Math.max(32,y*.84)]:z< -27?hair(x,y,z,q,0):skin(x,y,z,q,0),64,true)
+ oval(0,128,-79,39,34,35,hair,28)
+ loft([[103,0,36,-40,32],[150,0,30,-39,31],[186,0,34,-39,38],[211,0,49,-45,48]],skin)
+ // Blouse and apron, including the waistband and flared hem.
+ loft([[167,0,34,-42,36],[180,0,54,-52,44],[198,0,93,-60,56],[219,0,115,-65,63],
+ [251,0,108,-67,78],[282,0,103,-66,89],[314,0,97,-63,85],[354,0,88,-58,73],
+ [375,0,86,-59,69],[380,0,89,-62,72],[391,0,89,-62,72],[398,0,89,-61,71],
+ [442,0,105,-77,76],[482,0,111,-85,78],[545,0,111,-82,79],[615,0,111,-74,82],
+ [646,0,112,-71,84],[650,0,108,-70,81]],(x,y,z,q,s)=>{
+  if(q>0)return [280+x*.978,y<195?Math.max(y,174+Math.abs(x)*.28):y]
+  if(y<375)return [181+9*s,279+24*q]
+  return y<394?green(x,y,z,q,s):dark(x,y,z,q,s)
+ },40)
+ for(const side of [-1,1]){
+  oval(51*side,109,-5,8,15,9,(x,y,z)=>[766+z*.65,y])
+  const limb=(rows,tex)=>loft(rows.map(([y,c,...a])=>[y,c*side,...a]),tex)
+  limb([[205,89,7,-16,16],[215,101,19,-32,32],[238,106,28,-43,43],[278,111,29,-46,45],
+   [318,115,32,-49,47],[335,117,32,-50,48],[336,117,0,0,0]],
+   (x,y,z,q,s)=>[280+side*(109+13*s),Math.min(335,y+side*s*5)])
+  limb([[313,114,23,-34,30],[357,117,23,-34,21],[402,119,20,-35,10],[425,120,21,-31,17],
+   [467,121,17,-16,23],[501,122,13,0,29],[528,123,15,9,39],[551,124,15,10,43],[563,124,12,16,40]],
+   (x,y,z,q,s)=>[side>0?402+10*s:158+10*s,Math.min(546,Math.max(350,y))])
+  for(let j=0;j<4;j++){
+   const a=side*(114+7*j)
+   oval(a,568-j*2,32-j*4,4,24-j*1.3,6,(x,y,z,q,s)=>[side>0?406+4*s:153+4*s,530+q*10],10)
+  }
+  oval(106*side,550,40,6,19,8,skin)
+  if(side===1){
+   limb([[491,122,16,-4,32],[501,122,16,-4,32]],dark)
+   oval(137,496,15,4,10,10,(x,y,z)=>[413+(z-15)*.5,y])
+  }
+  limb([[495,50,52,-67,68],[633,51,50,-62,65],[714,50,46,-53,55],[801,50,42,-48,49],
+   [906,50,36,-41,42],[946,50,36,-40,41],[963,50,24,-31,33]],
+   (x,y,z,q,s)=>[280+side*50+26*s,Math.min(940,Math.max(660,y))])
+  limb([[939,50,23,-30,32],[966,50,29,-43,52],[978,50,32,-45,86],[991,50,33,-46,102],
+   [1004,50,32,-45,101],[1008,50,0,28,28]],(x,y,z,q,s)=>[280+side*50+23*s,Math.min(1000,Math.max(y,957))])
+ }
+ return {position,uv,color,index}
+}
+function cashier613(root,X,Z){
+ const geo=new Ot(),data=clerkMesh613()
+ for(const name of ['position','uv','color'])geo.setAttribute(name,new ut(new Float32Array(data[name]),name==='uv'?2:3))
+ geo.setIndex(data.index)
+ const source=martMaterial613('cashier',true)
+ const mesh=new ot(geo,source.clone())
+ animateClerk613(mesh,source,X,Z)
+ mesh.name='Harbour Mart cashier'
+ mesh.rotation.y=Math.PI
+ mesh.position.set(X-5.44,20.46,Z+2.85)
+ root.add(mesh)
+}
+
+// Local +Z points out from the till. A soft falloff prevents snapping at the aisle.
+function clerkPose613(x,z,eye,time){
+ const t=time%18
+ let blink=0
+ for(const start of [2.1,6.7,9.9,10.22,15.3]){
+  const u=t-start
+  if(u>=0&&u<.21)blink=Math.min(1,u/.065,(.21-u)/.11)
+ }
+ const distance=Math.hypot(x,z)
+ const attention=z>.32?Math.min(1,Math.max(0,(3.15-distance)/1.15)):0
+ const yaw=attention*Math.max(-.92,Math.min(.92,Math.atan2(x,z)))
+ const pitch=attention*Math.max(-.27,Math.min(.14,Math.atan2(eye-1.495,distance)))
+ return [Math.sin(time*1.51+.18*Math.sin(time*.61)),blink,yaw,pitch]
+}
+
+function animateClerk613(mesh,source,X,Z){
+ const pose=new Float32Array(4)
+ let last=0,time=(Math.abs(X+Z)%17)*.43
+ const mat=mesh.material
+ mesh.userData.owned068=true
+ mesh.onBeforeRender=()=>{
+  if(!mat.map&&source.map){mat.map=source.map;mat.needsUpdate=true}
+  const now=performance.now(),dt=Math.min(.1,(now-last)/1000)
+  last=now
+  if(Xe!=='play')return
+  time+=dt
+  const active=h.bridge810&&Math.abs(h.bridge810.y-20.46)<.15
+  const target=clerkPose613(X-5.44-h.x,active?Z+2.85-h.z:0,kt.position.y-20.46,time)
+  pose[0]=target[0];pose[1]=target[1]
+  for(let i=2;i<4;i++)pose[i]+=(target[i]-pose[i])*(1-Math.exp(-6*dt))
+ }
+ mat.customProgramCacheKey=()=> 'clerk613'
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.clerk={value:pose}
+  shader.vertexShader='uniform vec4 clerk;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float chest=smoothstep(.89,1.25,position.y);
+   float neck=smoothstep(1.325,1.43,position.y);
+   transformed.y+=chest*clerk.x*.0034;
+   transformed.z+=chest*clerk.x*(.0015+.003*(1.-neck));
+   vec3 pivot=vec3(0.,1.394,0.);
+   vec3 p=transformed-pivot;
+   float tilt=clerk.w*.65*neck,turn=clerk.z*.76*neck;
+   p.yz=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p.yz;
+   p.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*p.xz;
+   transformed=p+pivot;
+  `)
+  shader.fragmentShader='uniform vec4 clerk;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   #ifdef USE_MAP
+   vec2 sizePx=vec2(1536.,1024.);
+   vec2 px=vMapUv*sizePx;
+   px.y=1024.-px.y;
+   vec2 eye=px-(px.x<282.?vec2(263.,91.5):vec2(301.,91.));
+   if(abs(eye.x)<12. && abs(eye.y)<6.){
+    float radius=eye.x/11.;
+    float edge=sqrt(max(0.,1.-radius*radius));
+    float top=-4.*edge+1.1*radius*radius;
+    float bottom=3.8*edge;
+    float mask=(1.-smoothstep(9.,11.8,abs(eye.x)))*smoothstep(top-1.3,top+.6,eye.y)*(1.-smoothstep(bottom-.7,bottom+1.,eye.y));
+    vec2 offset=vec2(-clerk.z*2.65,-clerk.w*6.)/sizePx;
+    vec3 iris=texture2D(map,vMapUv+offset).rgb;
+    float lid=mix(top-1.8,bottom+.6,clerk.y);
+    vec3 skin=texture2D(map,vMapUv+vec2(0.,(eye.y+5.4)/1024.)).rgb;
+    float fold=1.-smoothstep(.1,1.3,abs(eye.y-lid+1.2));
+    skin*=1.-.48*fold;
+    vec3 shade=mix(iris,skin,clerk.y>0.?1.-smoothstep(lid-.45,lid+.45,eye.y):0.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,shade,mask);
+   }
+   #endif
+  `)
+ }
+}
+
+function clerkAim613(){
+ const p=h.bridge810
+ if(!p||Math.abs(p.y-20.46)>.08)return false
+ const eye=kt.position,dx=p.x-5.44-eye.x,dz=p.z+10.85-eye.z
+ if(eye.x>p.x-4.2||dz<.2||Math.hypot(dx,dz)>2.55)return false
+ const dir=kt.getWorldDirection(new z)
+ const t=dx*dir.x+dz*dir.z+(21.81-eye.y)*dir.y
+ if(t<=0)return false
+ const height=eye.y+t*dir.y-20.46
+ return height>=1.04&&height<=1.73&&Math.hypot(dx-t*dir.x,dz-t*dir.z)<.34
+}
+
+const cashierTalk613={
+ id:'harbourMart',name:'La caissière',title:'Harbour Mart',portrait:'assets/mart613/cashier.png',
+ start:'bonjour',return:'retour',
+ topics:[
+  ['Vous êtes ouverte toute la nuit ?','nuit'],
+  ['Qu’est-ce que vous me conseillez ?','rayon'],
+  ['Les distributeurs sont en panne ?','panne'],
+  ['Vous avez vu une fille en robe rouge ?','cathy']
+ ],
+ nodes:{
+  bonjour:[0,'Bonsoir ! Bienvenue chez Harbour Mart. Vous cherchez quelque chose ?'],
+  retour:[0,'Je vous écoute.'],
+  nuit:[0,'Vingt-quatre heures sur vingt-quatre. Moi, je finis à six heures. Enfin… dès que ma collègue arrive.',{choices:[['Elle a du retard ?','retard']]}],
+  retard:[0,'Je ne sais pas. À chaque fois que je regarde ma montre, il est six heures moins cinq.'],
+  rayon:[0,'Le thé au citron, bien frais. Et les biscuits aux amandes, sur l’étagère du haut. Prenez le paquet du fond, ceux de devant sont en miettes.'],
+  panne:[0,'Vous aussi, ils vous ont fait ce petit bip ? J’ai mis un mot sur chacun des trois. Quelqu’un les enlève.',{choices:[['Qui fait ça ?','mot']]}],
+  mot:[0,'Si vous le découvrez, dites-lui de me rendre mon ruban adhésif. C’était mon dernier rouleau.'],
+  cathy:[0,'En robe rouge ? D’ici, je vois surtout les reflets de la boutique dans la vitre. Comment s’appelle-t-elle ?',{choices:[['Elle s’appelle Cathy.','nom']]}],
+  nom:[0,'Cathy… Je vais noter son prénom près de la caisse. Si elle passe, je lui dirai que vous la cherchez.']
  }
 }
