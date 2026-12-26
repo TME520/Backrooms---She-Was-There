@@ -135,7 +135,7 @@ function crawlHeight068(){
  const v=ease068(Math.min(1,Math.max(0,(q.time-.35)/(q.down?.65:.43))))
  return -2.6*(q.down?v:1-v)
 }
-function crawlFloor068(c,Z,v,a,N,leaves){
+function crawlFloor068(c,Z,v,a,N,leaves,xe,tint){
  const end=Math.abs(c.a-Z)<4?0:Math.abs(c.b-Z)<4?1:-1
  const floor=(x,z,w,d)=>{
   N.push([a.length/3,a.length/3+36]);v(x,-.035,z,w,.07,d,12034410,2)
@@ -165,20 +165,29 @@ function crawlFloor068(c,Z,v,a,N,leaves){
   for(const side of [-1,1])v(1.64,-.17,z+side*.84,1.68,.2,.08,cement,85)
   const s=end?1:-1
   v(0,-1.34,z+s*.9,2,2.52,.2,cement,85)
-  v(0,-.71,z-s*.9,1.6,1.28,.2,cement,85)
+  // Stop the lintel at the top of the ceiling slab, with a recessed reveal.
+  v(0,-.66,z-s*.9,1.6,1.18,.2,cement,85)
+  v(0,-1.303,z-s*.814,1.606,.134,.082,0x69645a,86)
   for(let k=1;k<=8;k++)v(0,-.3*k,z+s*.712,.65,.043,.06,0xb29965,83)
  }
  const lo=Math.max(-4,c.a-Z+.8),hi=Math.min(4,c.b-Z-.8)
  if(hi>lo){
   const mid=(lo+hi)/2,len=hi-lo
   for(const s of [-1,1]){
-   v(.88*s,-1.975,mid,.16,1.25,len,16769157,1)
+   v(.88*s,-1.975,mid,.16,1.25,len,c.side?0xf2f0e8:16769157,c.side?93:1)
    v(.79*s,-2.54,mid,.03,.12,len,5322531,4)
   }
   v(0,-1.30,mid,1.6,.1,len,15785906,3)
   for(let n=lo+1.3;n<hi-.4;n+=3.4)v(0,-1.37,n,.43,.04,.87,0xfff3cb,84)
  }
  const from=Math.max(-4,c.a-Z-.8),to=Math.min(4,c.b-Z+.8)
+ if(c.side){
+  const len=to-from,mid=(to+from)/2
+  v(0,-3.65,mid,1.7,.1,len,0x343640,83)
+  for(const side of [-1,1])v(.85*side,-3.1,mid,.1,1,len,0x414244,83)
+  if(end>=0)v(0,-3.1,end?to:from,1.65,1,.07,0x434445,83)
+  pipes810(xe,tint,0,-3.1,mid,len,.45)
+ }
  // HK grating: 100 mm centres, 200 mm crossbars, 2 m supports.
  for(let k=-8;k<=8;k++)v(k*.1,-2.624,(from+to)/2,.016,.048,to-from,0x646663,83)
  for(let k=0;from+k*.2<to-.001;k++){
@@ -189,6 +198,7 @@ function crawlFloor068(c,Z,v,a,N,leaves){
 var taxiTexture068
 function crawlDepth068(root,c,Z,leaf){
  root.userData.hatch068=leaf
+ if(c.side)return
  const lo=Math.max(Z-4,c.a-.8),hi=Math.min(Z+4,c.b+.8),mid=(lo+hi)/2
  const bottom=-32.6
  // Widen the concrete shaft below the narrow steel walkway.
