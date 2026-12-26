@@ -53,6 +53,7 @@ module.exports=async home=>{
     await atomic(files[i],data)
     const after=await snapshot()
     if(!data.equals(after.data[i]))throw Error('Verification')
+    this.initial={rev:after.rev,slots:after.data.map(decode)}
     return after.rev
    }finally{busy=false}
   },

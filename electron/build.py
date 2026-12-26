@@ -25,3 +25,7 @@ if 'function rewards068(' in s:
  target.mkdir(parents=True,exist_ok=True)
  for src in (Path(__file__).resolve().parents[1]/'assets'/'rewards068').iterdir():
   if src.suffix in {'.mp3','.webp'}:shutil.copyfile(src,target/src.name)
+if 'function photo611(' in s:
+ import shutil
+ shutil.copytree(Path(__file__).resolve().parents[1]/'launcher'/'yt611',
+                 Path(sys.argv[2]).parent/'launcher'/'yt611',dirs_exist_ok=True)
