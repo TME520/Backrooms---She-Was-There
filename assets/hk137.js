@@ -126,7 +126,7 @@ const HK137 = (()=>{
     tex.needsUpdate=true
     return i=>{tex.offset.set(((i%cols)*w+.5)/canvas.width,((rows-1-Math.floor(i/cols))*h+.5)/canvas.height);tex.updateMatrix()}
   }
-  let sky,frames=[],last=-1,skyFrame319,streetFrame319
+  let sky,frames=[],last=-1,skyFrame319
   async function animate(img){
     if(!window.ImageDecoder)return
     try{
@@ -194,37 +194,63 @@ const HK137 = (()=>{
     waveMap.offset.set((index%4*360+.5)/1440,((3-(index>>2))*360+.5)/1440)
     waveMap.updateMatrix()
   }
-  let pedestrians=[],streetIndex=-1
-  async function loadStreet(){
-    const response=await fetch('assets/pietons.gif')
-    const blobs=splitWave(new Uint8Array(await response.arrayBuffer()))
-    const decoded=[]
-    for(const blob of blobs){
-      const img=new Image(),url=URL.createObjectURL(blob)
-      try{img.src=url;await img.decode();decoded.push(img)}
-      finally{URL.revokeObjectURL(url)}
-    }
-    pedestrians=decoded
-  }
+  // A single surface, updated only while a tunnel is being drawn.
+  let crowd810
   function streetMaterial(Material,Texture){
     if(!cache.has('street')){
-      const mat=new Material({color:0x08090b})
+      const mat=new Material({color:0x29292b})
       cache.set('street',mat)
-      loadStreet().then(()=>{
-        const tex=new Texture(pedestrians[0]);streetFrame319=atlas319(tex,pedestrians);streetFrame319(0)
-        tex.colorSpace='srgb'
-        mat.map=tex;mat.color.setHex(0xeeeeff);mat.needsUpdate=true
-      }).catch(err=>console.warn('Tunnel GIF',err))
+      const sheet=new Image()
+      sheet.onload=()=>{
+        const canvas=document.createElement('canvas')
+        canvas.width=192;canvas.height=384
+        const ctx=canvas.getContext('2d',{alpha:false})
+        const tex=new Texture(canvas)
+        tex.colorSpace='srgb';tex.generateMipmaps=false;tex.minFilter=1006
+        const pavement=document.createElement('canvas')
+        pavement.width=192;pavement.height=384
+        const bg=pavement.getContext('2d')
+        for(let y=0;y<384;y+=32)for(let x=(y%64?-24:0);x<192;x+=48){
+          const shade=85+Math.floor(9*Math.sin(x*31+y*2))
+          bg.fillStyle='rgb('+shade+','+shade+','+(shade-4)+')'
+          bg.fillRect(x,y,48,32)
+          bg.strokeStyle='#353535';bg.lineWidth=.65;bg.strokeRect(x,y,48,32)
+        }
+        for(let i=0;i<10500;i++){
+          bg.fillStyle=i%2?'#ffffff0e':'#00000020'
+          bg.fillRect(Math.random()*192,Math.random()*384,1,1)
+        }
+        const light=bg.createLinearGradient(0,0,192,0)
+        light.addColorStop(0,'#090e19c0');light.addColorStop(.48,'#fbc8872a');light.addColorStop(1,'#0c1320b0')
+        bg.fillStyle=light;bg.fillRect(0,0,192,384)
+        crowd810={sheet,ctx,tex,pavement,last:-1}
+        advanceStreet()
+        mat.map=tex;mat.color.setHex(0xffffff);mat.needsUpdate=true
+      }
+      sheet.src='assets/traffic810.webp'
     }
     return cache.get('street')
   }
   function advanceStreet(){
-    if(!pedestrians.length)return
-    const frame=Math.floor(performance.now()/80)%pedestrians.length
-    const tex=cache.get('street').map
-    if(!tex||frame===streetIndex)return
-    streetIndex=frame
-    streetFrame319(frame)
+    if(!crowd810)return
+    const frame=Math.floor(performance.now()*.024)
+    if(frame===crowd810.last)return
+    crowd810.last=frame
+    const {ctx,sheet,pavement,tex}=crowd810
+    ctx.drawImage(pavement,0,0)
+    // Each column has a separate pace and phase. Negative lanes walk south.
+    for(const [lane,speed,phase,coat] of [[33,62,0,0],[33,62,264,1],[73,55,166,1],[-119,65,62,0],[-119,65,307,1],[-160,58,195,0]]){
+      const travel=frame*speed/24+phase,y=(travel%480)-48
+      const k=Math.floor(travel/68*(coat?4:8))%(coat?4:8)
+      const row=coat?2:k>>2
+      ctx.save()
+      ctx.translate(Math.abs(lane)+2*Math.sin(travel*.018),lane<0?y:384-y)
+      ctx.shadowBlur=5;ctx.shadowColor='#080605c9';ctx.shadowOffsetX=4;ctx.shadowOffsetY=5
+      if(lane<0)ctx.rotate(Math.PI)
+      ctx.drawImage(sheet,(k%4)*313+41,[2,309,617][row],238,coat?265:298,-16,-20,32,40)
+      ctx.restore()
+    }
+    tex.needsUpdate=true
   }
   const cityTorch217={value:0}
   function tick(ms,torch=0){

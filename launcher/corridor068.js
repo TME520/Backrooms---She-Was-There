@@ -9,7 +9,7 @@ function planCrawl068(cx,cz){
   candidates.push([x,z,d+dx*Math.sin(h.yaw)*.62+dz*Math.cos(h.yaw)*.62])
  }
  for(const [x,z] of candidates.sort((a,b)=>a[2]-b[2])){
-  const length=6+Math.floor(lt(x,z,6801)*19),span=Math.round((length+1.6)/8)
+  const length=10+Math.floor(lt(x,z,6801)*21),span=Math.round((length+1.6)/8)
   const start=z<cz?z-span:z
   // Validate the entire footprint and its apron before modifying the world.
   const cells=[],apron=[]
@@ -58,6 +58,7 @@ function safeCover068(x,z){
  return true
 }
 function crawlAction068(ray){
+ if(h.bridge810?.y>0)return
  if(h.crawlTransit068||h.cover068||h.outside||zt||h.deep04||h.deep057||jump217.lift)return
  const c=crawlAt068(Math.round(h.x/8)+','+Math.round(h.z/8))
  if(!c)return
@@ -80,7 +81,7 @@ function useCrawl068({kind,c,end}){
  else{
   const down=kind==='enterCrawl'
   h.crawlTransit068={key:c.key,end,down,x:h.x,z:h.z,pitch:h.pitch,time:0}
-  if(down)h.inCrawl068=c.key
+  if(down){delete h.bridge810;h.inCrawl068=c.key}
   land217()
  }
  mt();return true
@@ -114,9 +115,16 @@ function crawlTick068(dt){
  q.time=Math.min(1,q.time+dt/.95)
  const v=ease068(Math.min(1,q.time/.35))
  const stepOut=q.down?0:ease068(Math.max(0,(q.time-.78)/.22))
- h.x=q.x+(c.x-q.x)*v-1.25*stepOut;h.z=q.z+(z-q.z)*v;h.pitch=q.pitch*(1-ease068(q.time))
+ h.x=q.x+(c.x-q.x)*v+(c.side&&!q.end?-c.side:-1)*1.25*stepOut;h.z=q.z+(z-q.z)*v;h.pitch=q.pitch*(1-ease068(q.time))
  if(q.time===1){
-  if(!q.down)delete h.inCrawl068
+  if(!q.down){
+   delete h.inCrawl068
+   if(c.side){
+    h.crouch=false
+    if(!q.end){h.bridge810={x:c.hubX,z:c.hubZ,y:0};h.yaw=c.side*Math.PI/2}
+    else delete h.bridge810
+   }
+  }
   else St('Clic milieu · S’accroupir pour traverser',3000)
   delete h.crawlTransit068;mt()
  }
@@ -127,7 +135,7 @@ function crawlHeight068(){
  const v=ease068(Math.min(1,Math.max(0,(q.time-.35)/(q.down?.65:.43))))
  return -2.6*(q.down?v:1-v)
 }
-function crawlFloor068(c,Z,v,a,N,leaves){
+function crawlFloor068(c,Z,v,a,N,leaves,xe,tint){
  const end=Math.abs(c.a-Z)<4?0:Math.abs(c.b-Z)<4?1:-1
  const floor=(x,z,w,d)=>{
   N.push([a.length/3,a.length/3+36]);v(x,-.035,z,w,.07,d,12034410,2)
@@ -157,20 +165,29 @@ function crawlFloor068(c,Z,v,a,N,leaves){
   for(const side of [-1,1])v(1.64,-.17,z+side*.84,1.68,.2,.08,cement,85)
   const s=end?1:-1
   v(0,-1.34,z+s*.9,2,2.52,.2,cement,85)
-  v(0,-.71,z-s*.9,1.6,1.28,.2,cement,85)
+  // Stop the lintel at the top of the ceiling slab, with a recessed reveal.
+  v(0,-.66,z-s*.9,1.6,1.18,.2,cement,85)
+  v(0,-1.303,z-s*.814,1.606,.134,.082,0x69645a,86)
   for(let k=1;k<=8;k++)v(0,-.3*k,z+s*.712,.65,.043,.06,0xb29965,83)
  }
  const lo=Math.max(-4,c.a-Z+.8),hi=Math.min(4,c.b-Z-.8)
  if(hi>lo){
   const mid=(lo+hi)/2,len=hi-lo
   for(const s of [-1,1]){
-   v(.88*s,-1.975,mid,.16,1.25,len,16769157,1)
+   v(.88*s,-1.975,mid,.16,1.25,len,c.side?0xf2f0e8:16769157,c.side?93:1)
    v(.79*s,-2.54,mid,.03,.12,len,5322531,4)
   }
   v(0,-1.30,mid,1.6,.1,len,15785906,3)
   for(let n=lo+1.3;n<hi-.4;n+=3.4)v(0,-1.37,n,.43,.04,.87,0xfff3cb,84)
  }
  const from=Math.max(-4,c.a-Z-.8),to=Math.min(4,c.b-Z+.8)
+ if(c.side){
+  const len=to-from,mid=(to+from)/2
+  v(0,-3.65,mid,1.7,.1,len,0x343640,83)
+  for(const side of [-1,1])v(.85*side,-3.1,mid,.1,1,len,0x414244,83)
+  if(end>=0)v(0,-3.1,end?to:from,1.65,1,.07,0x434445,83)
+  pipes810(xe,tint,0,-3.1,mid,len,.45)
+ }
  // HK grating: 100 mm centres, 200 mm crossbars, 2 m supports.
  for(let k=-8;k<=8;k++)v(k*.1,-2.624,(from+to)/2,.016,.048,to-from,0x646663,83)
  for(let k=0;from+k*.2<to-.001;k++){
@@ -181,6 +198,7 @@ function crawlFloor068(c,Z,v,a,N,leaves){
 var taxiTexture068
 function crawlDepth068(root,c,Z,leaf){
  root.userData.hatch068=leaf
+ if(c.side)return
  const lo=Math.max(Z-4,c.a-.8),hi=Math.min(Z+4,c.b+.8),mid=(lo+hi)/2
  const bottom=-32.6
  // Widen the concrete shaft below the narrow steel walkway.
@@ -217,16 +235,18 @@ function crawlDepth068(root,c,Z,leaf){
  add(road,`
  uniform sampler2D cab;uniform float clock;
  void main(){
- float offset=mod(p.z+clock*6.8,10.)-5.;
- vec2 uv=vec2(.5+p.x/2.44,.5-offset/5.55);
- float asphalt=.11+.045*fract(sin(dot(floor(p.xz*34.),vec2(52.,19.)))*4567.);
- vec3 color=vec3(asphalt);
- if(abs(p.x)>1.5&&abs(p.x)<1.63)color=vec3(.76,.6,.27);
- color+=vec3(1.,.75,.42)*.32*exp(-pow(abs(abs(p.x)-.72)*2.5,2.)-abs(offset+3.2));
- if(min(uv.x,uv.y)>0.&&max(uv.x,uv.y)<1.){
- vec3 taxi=texture2D(cab,uv).rgb;
- float mask=smoothstep(.045,.16,max(taxi.r,max(taxi.g,taxi.b)));
- color=mix(color,taxi,mask);
+ // 48 m between cabs at 6.8 m/s. World coordinates keep cell seams continuous.
+ float offset=mod(p.z+clock*6.8,48.)-24.;
+ vec2 uv=vec2(.5-offset/6.12,.151-p.x/6.12);
+ float asphalt=.115+.055*fract(sin(dot(floor(p.xz*34.),vec2(52.,19.)))*4567.);
+ vec3 color=vec3(asphalt)*vec3(.93,.96,1.)*(1.-.4*smoothstep(1.3,2.,abs(p.x)));
+ if(abs(abs(p.x)-1.55)<.046)color=vec3(.68,.53,.2);
+ float lamp=abs(abs(p.x)-.67);
+ color+=vec3(1.,.86,.62)*.58*exp(-pow(lamp*2.2,2.)-abs(offset+3.1));
+ color+=vec3(.78,.06,.018)*exp(-pow(lamp*5.,2.)-abs(offset-2.4)*3.);
+ if(uv.x>.08&&uv.x<.92&&uv.y>.002&&uv.y<.30){
+   vec4 taxi=texture2D(cab,uv);
+   color=mix(color,taxi.rgb,taxi.a);
  }
  gl_FragColor=vec4(color,1.);
  }`,{clock:zn,cab:{value:taxiTexture068}})

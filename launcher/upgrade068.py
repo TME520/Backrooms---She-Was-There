@@ -130,7 +130,7 @@ function plan319(cx,cz){
     edit('if(aquatic){\n   if(keys.some','if(aquatic){\n   if(nearOther068(x,z,2,true))continue\n   if(keys.some')
     edit('if(l===9){\n  if([0,1,2,3]', 'if(l===8&&!allowAtrium068(p,v,g))l=0;\n if(l===9){\n  if([0,1,2,3]')
     import base64,json
-    taxi=base64.b64encode(Path(__file__).with_name('taxi068.webp').read_bytes()).decode()
+    taxi=base64.b64encode((Path(__file__).resolve().parents[1]/'assets'/'traffic810.webp').read_bytes()).decode()
     code=Path(__file__).with_name('corridor068.js').read_text().replace('TAXI_DATA_068','data:image/webp;base64,'+taxi)
     edit('function plan319(cx,cz){',code+'function plan319(cx,cz){')
     edit('Gs=i;plan319(e,t);','Gs=i;plan319(e,t);planCrawl068(e,t);')
