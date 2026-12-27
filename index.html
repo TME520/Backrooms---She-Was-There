@@ -7550,7 +7550,7 @@ function room810(x,z){
 function profile810(x,z,r){
  const [kind,bx,bz]=r
  if(typeof kind==='string'&&kind.startsWith('R8-'))
-  return {wide:true,h:3,room:r.join(':'),code:kind,entry613:kind==='R8-entry',fill613:kind.length===4?kind[3]:null}
+  return {wide:true,h:3,room:r.join(':'),code:kind,prop630:r[3],entry613:kind==='R8-entry',fill613:kind.length===4?kind[3]:null}
  if(r.length===6)return baseProfile812(r)
  if(typeof kind==='string'){
   if(kind==='clos')return {h:3}
@@ -7926,9 +7926,136 @@ function reserve613(X,Z,free,put){
 
 // N/E/S/W edge masks, one bit per third, ordered west-east or north-south.
 // A common bit gives a clear opening of at least 8/3 metres.
+const edges630={A:[7,1,1,7],B:[7,7,4,1],C:[1,4,7,7],D:[4,7,7,4],E:[4,7,4,0],F:[1,0,1,7],I:[0,4,7,4],J:[7,1,0,1]}
+// Oasis: reuse the R8 footprint and storage. Directions N,E,S,W.
+function layout630(X,Z,w,d){
+ const dir=[[0,-1],[1,0],[0,1],[-1,0]]
+ const cells=new Map(),gates=[],key=(x,z)=>x+','+z
+ const L=-Math.floor((w-2)/2),R=L+w-1,T=-Math.floor((d-2)/2),B=T+d-1
+ const cuts=dir.map((_,i)=>1+Math.floor(lt(X,Z,6301+i)*(Math.min(w,d)>=8?3:2)))
+ for(let z=T;z<=B;z++)for(let x=L;x<=R;x++){
+  const dx=Math.max(-x,x-1),dz=Math.max(-z,z-1)
+  if(dx&&dz&&Math.abs(x-(x<0?L:R))+Math.abs(z-(z<0?T:B))<cuts[(x>0?1:0)+(z>0?2:0)])continue
+  cells.set(key(x,z),{x,z,dist:dx+dz,code:dx+dz?null:'pool'})
+ }
+ const edge={pool:[7,7,7,7],...edges630}
+ const list=[...cells.values()].sort((a,b)=>a.dist-b.dist)
+ for(const c of list)c.near=dir.map(([u,v])=>cells.get(key(c.x+u,c.z+v)))
+ // Each approach keeps one continuous third clear, including its outside apron.
+ for(let i=0;i<4;i++){
+  const [u,v]=dir[i],side=+(lt(X,Z,6310+i)<.5)
+  let x=u?+(u>0):side,z=v?+(v>0):side
+  const options=['ACF','ABJ','BDE','CDI'][i]
+  for(;;){
+   x+=u;z+=v
+   const c=cells.get(key(x,z))
+   if(!c){gates.push([x,z]);break}
+   c.route=true
+   c.code=c.dist===1?options[2]:options[Math.floor(lt(X+x,Z+z,6315)*2)]
+  }
+ }
+ const linked=(c,k,i)=>edge[k][i]&edge[c.near[i]?.code]?.[(i+2)%4]
+ const codes='ABCDEFIJ'
+ const rest=list.filter(c=>!c.code)
+ for(let pass=0;pass<12;pass++){
+  for(const c of rest)c.code=null
+  const used=new Set(list.map(c=>c.code))
+  for(const c of rest){
+   let best=-Infinity
+   for(const k of codes){
+    let links=0,free=0
+    for(let i=0;i<4;i++)if(c.near[i]){
+     if(linked(c,k,i))links++
+     else if(!c.near[i].code&&edge[k][i])free++
+    }
+    if(!links)continue
+    const score=links+free*.48+lt(X+c.x,Z+c.z,6320+pass*16+k.charCodeAt(0))*.84
+      +(used.has(k)?0:1.3)
+    if(score>best){best=score;c.code=k}
+   }
+   if(!c.code)break
+   used.add(c.code)
+  }
+  if(rest.some(c=>!c.code)||[...codes].some(k=>!used.has(k)))continue
+  // Every new cell joined an older neighbour. Prefer loops to blind ends.
+  const dead=list.filter(c=>!c.route&&dir.filter((_,i)=>linked(c,c.code,i)).length<2)
+  if(dead.length)continue
+  const spots=rest.filter(c=>!dead.includes(c)).sort((a,b)=>lt(X+a.x,Z+a.z,6351)-lt(X+b.x,Z+b.z,6351))
+  spots.slice(0,Math.max(3,Math.floor(list.length/10))).forEach((c,i)=>c.prop=1+(i+Math.floor(3*lt(X,Z,6352)))%3)
+  return {list,gates}
+ }
+}
+function planOasis630(cx,cz){
+ if(Vs()!==8||h.deep057||h.outside||h.steps<(h.nextOasis630||0))return
+ const n=h.oasisCount630||0,seen=new Set(h.seen)
+ const w=6+Math.floor(lt(n,0,6360)*5),d=6+Math.floor(lt(n,0,6361)*5)
+ const kind=Math.floor(lt(n,0,6362)*3)
+ const vx=-Math.sin(h.yaw),vz=-Math.cos(h.yaw)
+ const candidates=[]
+ for(let x=Math.floor(cx/2)*2-16;x<=cx+16;x+=2)for(let z=Math.floor(cz/2)*2-16;z<=cz+16;z+=2){
+  const a=x+.5-cx,b=z+.5-cz,r=Math.hypot(a,b)
+  if(r>=9&&r<=16)candidates.push([x,z,r*1.3-a*vx-b*vz])
+ }
+ function busy(x,z){
+  const id=x+','+z,q=Math.floor(x/2)+','+Math.floor(z/2)
+  if(styxRow051(x,z)>=-width052()-1||id==='0,0'||Tt.has(id)||seen.has(id)||h.moods[id]!=null||
+   h.zones[q]!=null||h.pits[q]||h.camp===id||h.polars.includes(id)||h.clos[id]||Object.hasOwn(h.open,id)||
+   h.sanctuary068===q||besideBasin068(x,z))return true
+  return [h.quest319?.late,h.relics,h.mesh810,h.canyon068,h.city216,h.hk137,h.hk_mini_town,h.pool319,h.crawlCells068,
+   h.crawlBuffer068,h.classic620,h.spent613].some(m=>m?.[id]!=null)
+ }
+ for(const [X,Z] of candidates.sort((a,b)=>a[2]-b[2])){
+  if(busy(X,Z)||busy(X+1,Z+1)||busy(X-2,Z)||busy(X+3,Z)||busy(X,Z-2)||busy(X,Z+3))continue
+  const plan=layout630(X,Z,w,d)
+  if(!plan||plan.list.some(c=>busy(X+c.x,Z+c.z))||plan.gates.some(([x,z])=>busy(X+x,Z+z)))continue
+  h.mesh810??={};h.basins068??={};h.pool319??={}
+  const root=X+','+Z
+  ;(h.oasis630??={})[root]=[w,d,kind]
+  for(const {x,z,code,prop} of plan.list.concat(plan.gates.map(([x,z])=>({x,z,code:'entry'})))){
+   const a=X+x,b=Z+z,id=a+','+b,q=Math.floor(a/2)+','+Math.floor(b/2)
+   h.moods[id]=8;h.zones[q]=code==='pool'?0:11;h.pits[q]=false
+   if(code==='pool'){
+    if(kind===0)h.basins068[id]=root
+    else h.pool319[id]=root
+   }else h.mesh810[id]=['R8-'+code,a,b,prop||0]
+  }
+  if(kind===2)(h.pool628??={})[root]=true
+  h.oasisCount630=n+1;h.nextOasis630=h.steps+480
+  return
+ }
+ h.nextOasis630=h.steps+24
+}
+function furniture630(kind,rect,v){
+ if(!kind)return
+ const [x,z,w,d]=rect
+ const side=w<8&&(d===8||Math.abs(x)>0&&kind===2)
+ const sign=-Math.sign(side?x:z)
+ const face=(side?x:z)+sign*(side?w:d)/2
+ function put(a,y,b,W,H,D,color,mat=4,solid=false){
+  const t=face+sign*(b+.018)
+  if(side)v(t,y,z+a,D,H,W,color,mat,solid)
+  else v(x+a,y,t,W,H,D,color,mat,solid)
+ }
+ if(kind===1){
+  put(0,.24,.45,2.1,.35,.86,3429756,8,true)
+  for(const s of [-1,1]){
+   put(s*.95,.46,.45,.2,.46,.86,3429756,8)
+   put(s*.43,.47,.52,.84,.16,.68,3429756,8)
+   put(s*.43,.74,.13,.84,.66,.22,3429756,8)
+  }
+ }else if(kind===2){
+  put(0,.45,.28,.51,.075,.51,10182715,4,true)
+  put(0,.74,.05,.51,.51,.065,10182715)
+  for(const a of [-.2,.2])for(const b of [.07,.48])put(a,.21,b,.05,.42,.05,4464136)
+ }else{
+  put(0,1,.05,1.44,2,.08,4464136,4,true)
+  for(const s of [-1,1])put(s*.69,1,.23,.07,2,.42,10182715,4,true)
+  for(let k=0;k<6;k++)put(0,.06+k*.38,.23,1.4,.055,.41,10182715,4,true)
+ }
+}
+
 function weave613(X,Z,w,d){
- const edges={A:[7,1,1,7],B:[7,7,4,1],C:[1,4,7,7],D:[4,7,7,4],
-              E:[4,7,4,0],F:[1,0,1,7],I:[0,4,7,4],J:[7,1,0,1]}
+ const edges=edges630
  const grid=[]
  for(let j=0;j<d;j++)for(let i=0;i<w;i++){
   const left=i&&edges[grid.at(-1)],above=j&&edges[grid[grid.length-w]]
@@ -16219,7 +16346,7 @@ function Vs(){if(override617!=null)return override617;if(h.deep057)return 9;if(h
   }
   for(const k of h.readShelves)q.notes[k]=1
  }
- h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1)return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
+ h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1||f.ap&&h.oasis630?.[f.ap])return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
   if(f.link){
    const flip=lt(n,e,21503)<.5?1:-1
    for(const sign of [-1,1]){
@@ -16464,6 +16591,7 @@ function F1(n,e){
  v(cx,b/2,cz,width,b,depth,0xe0c57c,96,true)
  J(cx,cz,width,depth)
  w.push({start:a.length/3-36,x:r+cx,z:s+cz,a:width,b:depth,top:b,bottom:0})
+ furniture630(M.prop630,[cx,cz,width,depth],v)
 }
 if(M.spent613){
  if(M.kind!=="shop")spentWalls613(M,(x,z,w,d)=>_(x,z,w,d))
@@ -16559,7 +16687,7 @@ function next214(){
  if(!pending214.length)T1(e,t)
  
 }
-var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e?.pool1){pi.remove(e.mesh);e.mesh.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose()});Tt.delete(n);return}if(e){j1(e),pi.remove(e.mesh);for(let t of e.mesh.children)t.userData.lid624&&lids624.delete(t.userData.lid624),t.userData.spent613&&(t.material.map.dispose(),t.material.dispose()),!t.userData.haven810&&t.geometry!==go&&t.geometry.dispose(),t.userData.owned068&&t.material.dispose(),(t.material.map===gu||au.includes(t.material.map))&&t.material.dispose(),e.printSlots?.includes(t)&&(e.dropPhoto?.(),t.material.dispose()),t.userData.reply&&t.material.dispose(),t.userData.ink&&(t.material.map.dispose(),t.material.dispose());e.mesh.geometry.dispose(),Tt.delete(n)}}function O1(n,e){let t=n+","+e,i=!n&&!e,r=h.camp===t;if(Vs()>=3&&h.moods[t]===void 0&&!i&&!r&&!h.clos[t]&&!h.polars.includes(t)&&!Object.hasOwn(h.open,t)){let s=Math.floor(n/2)+","+Math.floor(e/2);h.zones[s]??=I1(h.steps),h.pits[s]??=!1,Et(n,e).type||(h.moods[t]=Vs()===10?8:Vs())}}function nn(n=!1,reset319=false){discover051();HK137.space(h);let e=Math.round(h.x/8),t=Math.round(h.z/8),i=e+","+t;if(Gs===i&&!n&&!(Vs()===5&&!h.cityGoal216&&h.cityAttempt217!==i)){next214();return}else{pending214.length=0;Gs=i;if(Vs()===10)planSpent613(e,t);planCanyon068(e,t);plan319(e,t);planCrawl068(e,t);planClassic620(e,t);meshPlan810(e,t);if(Vs()===4)townPlan215(h,e,t);if(Vs()===5&&!h.cityGoal216){h.cityAttempt217=i;planCity216(h,e,t)}h.inCrawl068||h.crawlTransit068||h.seen.includes(i)||h.seen.push(i);const cityView=h.city216?.[i]
+var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e?.pool1){pi.remove(e.mesh);e.mesh.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose()});Tt.delete(n);return}if(e){j1(e),pi.remove(e.mesh);for(let t of e.mesh.children)t.userData.lid624&&lids624.delete(t.userData.lid624),t.userData.spent613&&(t.material.map.dispose(),t.material.dispose()),!t.userData.haven810&&t.geometry!==go&&t.geometry.dispose(),t.userData.owned068&&t.material.dispose(),(t.material.map===gu||au.includes(t.material.map))&&t.material.dispose(),e.printSlots?.includes(t)&&(e.dropPhoto?.(),t.material.dispose()),t.userData.reply&&t.material.dispose(),t.userData.ink&&(t.material.map.dispose(),t.material.dispose());e.mesh.geometry.dispose(),Tt.delete(n)}}function O1(n,e){let t=n+","+e,i=!n&&!e,r=h.camp===t;if(Vs()>=3&&h.moods[t]===void 0&&!i&&!r&&!h.clos[t]&&!h.polars.includes(t)&&!Object.hasOwn(h.open,t)){let s=Math.floor(n/2)+","+Math.floor(e/2);h.zones[s]??=I1(h.steps),h.pits[s]??=!1,Et(n,e).type||(h.moods[t]=Vs()===10?8:Vs())}}function nn(n=!1,reset319=false){discover051();HK137.space(h);let e=Math.round(h.x/8),t=Math.round(h.z/8),i=e+","+t;if(Gs===i&&!n&&!(Vs()===5&&!h.cityGoal216&&h.cityAttempt217!==i)){next214();return}else{pending214.length=0;Gs=i;if(Vs()===10)planSpent613(e,t);planOasis630(e,t);planCanyon068(e,t);plan319(e,t);planCrawl068(e,t);planClassic620(e,t);meshPlan810(e,t);if(Vs()===4)townPlan215(h,e,t);if(Vs()===5&&!h.cityGoal216){h.cityAttempt217=i;planCity216(h,e,t)}h.inCrawl068||h.crawlTransit068||h.seen.includes(i)||h.seen.push(i);const cityView=h.city216?.[i]
  const goal217=h.cityGoal216
  if(cityView&&goal217&&!goal217.arrived&&8*(e-cityView[0])===goal217.x&&8*(t-cityView[1])===goal217.z){
   goal217.arrived=true;goal217.entry051=h.steps
