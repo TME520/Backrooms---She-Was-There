@@ -1121,6 +1121,33 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    }
    box(side*3.61,(top+6.02)/2,3.75,.085,top-.02,.085,0x65736a)
   }
+  // Bulletin board on the inside of the right shop return.
+  if(!cache.has('notice17')){
+   const c=document.createElement('canvas');c.width=768;c.height=512
+   const a=c.getContext('2d')
+   function fill(x,y,w,h,col){a.fillStyle=col;a.fillRect(x,y,w,h)}
+   function ink(s,x,y,font,col){a.font=font;a.fillStyle=col;a.fillText(s,x,y)}
+   fill(0,0,768,512,'#603e29');fill(16,16,736,480,'#b07c4c')
+   for(let n=0;n<22000;n++)fill(16+n*137%736,16+n*n*71.113%480,3,2,n%2?'#fff2':'#3102')
+   fill(17,17,734,84,'#204640')
+   ink('HELP WANTED',46,78,'bold 52px serif','#fff3c9')
+   ink('13 APR 1990',510,72,'28px monospace','#ffda92')
+   for(let n=0;n<3;n++){
+    a.save();a.translate(46+231*n,140-n*3);a.rotate([-.05,.036,-.015][n])
+    fill(4,6,205,295,'#3217');fill(0,0,205,295,['#ffefc1','#e8ead2','#f8d3ac'][n])
+    ink(['PART TIME','LOCAL','NOTICE'][n],18,61,'bold 28px serif','#482d1c')
+    for(let m=0;m<10;m++)fill(19,82+m*15,163-m*23%58,4,'#736447')
+    fill(95,7,14,14,'#992c20');fill(97,8,6,4,'#ff9776')
+    ink('HONG KONG',21,270,'19px monospace','#90462a');a.restore()
+   }
+   const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
+   cache.set('notice17',new Material({map}))
+  }
+  const notice=new Mesh(new Plane(1.26,.84),cache.get('notice17'))
+  const [nu,nv]=rect(p,1.505,2.34)
+  notice.position.set(X+nu,1.52,Z+nv);notice.rotation.y=(p.turn-1)*Math.PI/2
+  notice.name='notice17';parent.add(notice)
+  box(1.55,1.52,2.34,.08,.86,1.28,0x533425)
   // Keep the descending flight open at street level.
 
   box(0,2.68,3.85,1.58,.53,.12,0xffffff,63)
