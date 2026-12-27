@@ -25,7 +25,8 @@ function quayFoot(x,z,y,count){
  if(k<0||k>=count||Math.abs(dy-3*k)>.46||x<14.42&&k)return null
  if(z<8.73&&x<17.08){
   if(x>16.27&&(z<6.49||z>7.38)||z>7.94)return null
-  if(x<15.6&&z<6.9||z<5.22)return null
+  const a=room142(k)
+  if(a.bed&&x<15.41&&z<6.91||a.tv&&x>15.29&&z<5.26||Math.abs(x-a.x)<.52&&Math.abs(z-a.z)<.54||z<4.54)return null
  }
  if(z>10.98&&x<16.65)return null
  return quayY+k*3
@@ -80,7 +81,18 @@ function quayDraw(v,X,Z){
   for(const [z,d] of [[5.18,1.94],[8.02,.53]])b(16.68,y+1.45,z,.14,2.9,d,cream)
   b(16.68,y+2.55,6.95,.14,.7,1.61,cream)
   b(15.35,y+1.46,8.32,2.7,2.92,.14,cream)
-  b(15.94,y+.38,4.63,.69,.76,.62,0x624434)
+  const a=room142(k),wood=[0x81492d,0x314d46,0x653733][k%3],sg=a.z>6?1:-1
+  if(a.tv)b(15.94,y+.38,4.63,.69,.76,.62,0x624434,4)
+  b(a.x,y+.442,a.z,.45,.055,.44,wood,4)
+  for(const t of [-1,1]){
+   b(a.x+t*.183,y+.21,a.z-sg*.17,.038,.42,.038,wood,4)
+   b(a.x+t*.183,y+.46,a.z+sg*.17,.038,.92,.038,wood,4)
+  }
+  for(let j=0;j<2;j++)b(a.x,y+.73+j*.14,a.z+sg*.17,.36,.098,.032,wood,4)
+  for(const z of [4.26,8.22])b(15.34,y+.05,z,2.52,.1,.036,wood)
+  b(14.11,y+.05,6.24,.036,.1,3.95,wood)
+  b(16.58,y+1.19,5.98,.035,.13,.09,cream)
+  b(16.555,y+1.19,5.98,.018,.06,.04,iron)
 
   lamp(15.43,y+2.76,6.58,1.16);lamp(17.38,y+2.76,9.6,1.42)
   b(15.33,y+1.18,11.58,1.62,2.36,.22,iron)
@@ -88,7 +100,11 @@ function quayDraw(v,X,Z){
   for(let i=0;i<=k;i++)b(15.05+i*.11,y+2.31,11.45,.07,.06,.04,0xffc364,84)
   for(let i=0;i<12;i++){
    const x=16.42+i%3*.34,Y=y+.82+Math.floor(i/3)*.25
-   b(x,Y,11.63,.32,.23,.18,paint);b(x,Y+.04,11.53,.2,.034,.025,cream)
+   b(x,Y,11.708,.34,.25,.02,0x231e19)
+   for(const t of [-1,1]){
+    b(x+t*.164,Y,11.615,.012,.25,.17,paint)
+    b(x,Y+t*.119,11.615,.316,.012,.17,paint)
+   }
   }
   b(18.08,y+1.42,8,.13,2.84,4.3,paint)
   if(k+1<levels)for(let i=0;i<18;i++)b(18.95,y+(i+.5)/6,5.85+(i+.5)*4.3/18,1.68,1/6,4.3/18,0xb2aa96,85)
@@ -106,6 +122,37 @@ function fan623(clock,ms){
   clock.start=ms;clock.next=ms+26000+Math.random()*16000
  }
  return ms-clock.start<20000?clock.which:-1
+}
+let mail142=''
+function room142(k){
+ return {bed:k%3!==1,tv:k%3!==2,x:[15.12,14.65,15.9,14.55,15.6,15.86][k],z:k%3===1?4.75:7.88}
+}
+function aim142({origin:o,direction:d}){
+ const p=h.bridge810
+ if(!p)return
+ const k=Math.round((p.y-quayY)/3),base=quayY+3*k,x=o.x-p.x,y=o.y-base,z=o.z-p.z
+ if(k<0||k>=quayLevels(p.x,p.z)||Math.abs(p.y-base)>.32)return
+ if(x>16.12&&x<18&&z>9.73&&d.z>.01){
+  const t=(11.525-z)/d.z,c=(x+d.x*t-16.42)/.34,r=(y+d.y*t-.82)/.25,i=Math.round(c),j=Math.round(r)
+  if(t>0&&t<1.8&&i>=0&&i<3&&j>=0&&j<4&&Math.abs(c-i)<.47&&Math.abs(r-j)<.46){
+   const key=[p.x,p.z,k,i+3*j].join(',')
+   return {kind:key===mail142?'close142':'open142',key}
+  }
+ }
+ if(x<14.38||x>17.72||z<4.22||z>8.25)return
+ const a=room142(k)
+ let near=0,far=1.95
+ for(const [v,u,r] of [[x-a.x,d.x,.25],[z-a.z,d.z,.25],[y-.57,d.y,.41]]){
+  if(Math.abs(u)<1e-6){if(Math.abs(v)>r)return;continue}
+  const l=(-r-v)/u,b=(r-v)/u
+  near=Math.max(near,Math.min(l,b));far=Math.min(far,Math.max(l,b))
+ }
+ if(near>far)return
+ if(x>16.61){
+  const at=z+(16.68-x)*d.z/d.x
+  if(at<6.15||at>7.755)return
+ }
+ return {kind:'sit',seat142:{x:p.x+a.x,y:base+1.19,z:p.z+a.z},angle:a.z>6?0:Math.PI}
 }
 const lids624=new Map()
 function aim624(ray){
@@ -135,10 +182,10 @@ function set624(panel,texture,X,Z,levels,root){
  const cache=props623.cache
  if(!cache.has('entry'))cache.set('entry',texture('assets/quay623/entry.png'))
  const mat=cache.get('entry')
- function surface(g,k,x,y,d,angle=0){
+ function surface(g,k,x,y,d,angle=0,material=mat){
   const uv=g.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setXY(i,(k%2)*.5+.009+.482*uv.getX(i),(k>>1)*.5+.009+.482*(1-uv.getY(i)))
-  return panel(g,mat,x-8,quayY+y,d-8,angle)
+  return panel(g,material,x-8,quayY+y,d-8,angle)
  }
  for(const [x,y,r] of [[9.62,.755,.328],[13.12,.49,.343]]){
   const pos=[],uv=[]
@@ -174,14 +221,35 @@ function set624(panel,texture,X,Z,levels,root){
    }
   }
  }
- tile(15.35,8.395,2.7,0)
- tile(16.94,11.735,5.86,Math.PI)
- tile(18.009,8,4.29,-Math.PI/2,0,2.84)
- tile(19.772,7.9,7.76,-Math.PI/2)
- tile(14.086,11.38,.83,Math.PI/2)
- tile(14.086,6.31,4.61,Math.PI/2)
- tile(13.914,9.79,2.34,-Math.PI/2,2.385,.61)
- for(let k=0;k<levels;k++)root.add(haven810('Television_01',X+7.94,quayY+.762+k*3,Z-3.35))
+ for(const key of ['mail','walls'])if(!cache.has(key))cache.set(key,texture('assets/quay623/'+key+'.webp'))
+ const R=Math.PI/2
+ tile(14.086,11.38,.83,R)
+ tile(14.086,8.435,.36,R)
+ tile(13.914,9.79,2.34,-R,2.385,.61)
+ for(let k=0;k<levels;k++){
+  const y=k*3,H=k===levels-1?2.91:2.82
+  for(const [x,z,w,r] of [[15.35,8.395,2.7,0],[16.94,11.735,5.86,2*R],[18.009,8,4.29,-R],[18.152,8,4.29,R],[19.772,7.9,7.76,-R],[18.2,4.238,3.14,0],[16.758,5.18,1.94,R],[16.758,8.02,.53,R]])
+   tile(x,z,w,r,y,x===18.009||x===18.152?2.84:H)
+  if(k)tile(14.086,10.07,3.37,R,y,H)
+  tile(16.758,6.95,1.61,R,y+2.2,H-2.2)
+  const pattern=[2,1,3,0,2,3][k]
+  for(const [x,z,w,r] of [[14.088,6.24,4.02,R],[16.602,5.18,1.94,-R],[16.602,8.02,.53,-R],[15.34,4.238,2.52,0],[15.34,8.241,2.52,2*R],[16.602,6.95,1.61,-R]]){
+   const low=w===1.61?2.2:0,g=new Gt(w,H-low),uv=g.attributes.uv
+   for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*w/4,uv.getY(i)*(H-low)/H+low/H)
+   surface(g,pattern,x,y+(H+low)/2,z,r,cache.get('walls'))
+  }
+  for(let i=0;i<12;i++){
+   const g=new Gt(.316,.226),key=[X-8,Z-8,k,i].join(',')
+   g.translate(0,.113,0)
+   const obj=surface(g,(k+(i===k?1:0))%4,16.42+i%3*.34,y+.707+Math.floor(i/3)*.25,11.525,2*R,cache.get('mail'))
+   obj.rotation.order='YXZ'
+   obj.onBeforeRender=()=>{
+    const target=mail142===key?1.72:0
+    if(obj.rotation.x!==target){obj.rotation.x=target;obj.updateMatrixWorld(true)}
+   }
+  }
+  if(room142(k).tv)root.add(haven810('Television_01',X+7.94,quayY+.762+k*3,Z-3.35))
+ }
 }
 
 function props623(panel,levels,X,Z,root){
