@@ -29,3 +29,22 @@ if 'function photo611(' in s:
  import shutil
  shutil.copytree(Path(__file__).resolve().parents[1]/'launcher'/'yt611',
                  Path(sys.argv[2]).parent/'launcher'/'yt611',dirs_exist_ok=True)
+
+if 'title613.flac' in s:
+ import shutil
+ assets=Path(sys.argv[2]).parent/'assets'
+ assets.mkdir(parents=True,exist_ok=True)
+ shutil.copyfile(Path(__file__).resolve().parents[1]/'assets'/'title613.flac',assets/'title613.flac')
+if 'assets/vending613/' in s:
+ import shutil
+ shutil.copytree(Path(__file__).resolve().parents[1]/'assets'/'vending613',
+                 Path(sys.argv[2]).parent/'assets'/'vending613',dirs_exist_ok=True)
+if 'assets/mart613/' in s:
+ import shutil
+ shutil.copytree(Path(__file__).resolve().parents[1]/'assets'/'mart613',
+                 Path(sys.argv[2]).parent/'assets'/'mart613',dirs_exist_ok=True)
+if 'emeyr054.js' in s or 'passeur613.png' in s:
+ import shutil
+ assets=Path(sys.argv[2]).parent/'assets'
+ assets.mkdir(parents=True,exist_ok=True)
+ shutil.copyfile(Path(__file__).resolve().parents[1]/'assets'/'passeur613.png',assets/'passeur613.png')

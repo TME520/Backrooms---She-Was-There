@@ -33,6 +33,8 @@ function room810(x,z){
 }
 function profile810(x,z,r){
  const [kind,bx,bz]=r
+ if(typeof kind==='string'&&kind.startsWith('R8-'))
+  return {wide:true,h:3,room:r.join(':'),code:kind,entry613:kind==='R8-entry',fill613:kind.length===4?kind[3]:null}
  if(r.length===6)return baseProfile812(r)
  if(typeof kind==='string'){
   if(kind==='clos')return {h:3}
@@ -100,7 +102,10 @@ function sector810(X,Z,seen){
   const a=flip?1:2
   put([a],17,0);put([a+4],15);put([a+8],20,0);put([a+12],flip?16:19,0)
  }
+ const used613=free===65535?cluster613(X,Z,seen):0
+ free&=~used613
  reserveBase812(X,Z,free,put)
+ if(!used613)reserve613(X,Z,free,put)
  const {plans,pieces}=tiles810()
  const start=Math.floor(lt(X,Z,8103)*plans.length)
  // Keep the largest intact cover around existing saves and reserved structures.
@@ -227,9 +232,10 @@ function meshPlan810(x,z){
 // Only one cell owns each partition. Open seams inside each four-cell room.
 // At a landmark keep the full opening so an offset HK alley cannot be sealed.
 function walls810(x,z,f,emit){
+ if(f.fill613){emit(...filler613(f.fill613));return}
  for(const [dx,dz] of [[-1,0],[0,-1]]){
   const other=room810(x+dx,z+dz)
-  if(!other||other[0]==='clos'||typeof other[0]!=='string'||other.join(':')===f.room)continue
+  if(!other||String(other[0]).startsWith('R8-')&&other[0].length===4||other[0]==='clos'||typeof other[0]!=='string'||other.join(':')===f.room)continue
   const gap=1.8+lt(x,z,dx?8110:8111)*1.7,offset=(lt(x,z,dx?8112:8113)-.5)*2.8
   for(const side of [-1,1]){
    const length=4-gap/2-side*offset,mid=side*(4-length/2)
@@ -326,9 +332,12 @@ function drawBase812(f,X,Z,v,solid,positions,normals){
    const start=positions.length
    v(0,H/2,0,.2,H,len,16769157,1)
    for(let k=start;k<positions.length;k+=3)for(const arr of [positions,normals]){
-    const a=arr[k],d=arr[k+2]
-    arr[k]=C*a-S*d+(arr===positions?x:0)
-    arr[k+2]=S*a+C*d+(arr===positions?z:0)
+    // v emits world vertices. Rotate around the chunk origin, then
+    // translate to the same facet centre used by the collision samples.
+    const point=arr===positions
+    const a=arr[k]-(point?X:0),d=arr[k+2]-(point?Z:0)
+    arr[k]=C*a-S*d+(point?X+x:0)
+    arr[k+2]=S*a+C*d+(point?Z+z:0)
    }
    for(let j=0;j<=Math.ceil(len/.2);j++){
     const off=len*(j/Math.ceil(len/.2)-.5),a=X+x-S*off,d=Z+z+C*off
@@ -378,4 +387,83 @@ function drawBase812(f,X,Z,v,solid,positions,normals){
    box(0,height-.105,0,1.4,.08,.44,0xfff7cc,8)
   }
  }
+}
+
+// Signed dimensions in thirds. Positive anchors the mass east/south.
+function filler613(code){
+ const [a,b]={A:[2,2],B:[-2,2],C:[2,-2],D:[-2,-2],
+  E:[-2,3],F:[2,3],I:[3,-2],J:[3,2]}[code]
+ const unit=8/3
+ const offset=n=>Math.sign(n)*(3-Math.abs(n))*unit/2
+ return [offset(a),offset(b),Math.abs(a)*unit,Math.abs(b)*unit]
+}
+function reserve613(X,Z,free,put){
+ if(lt(X,Z,6130)>=.38)return
+ for(const i of [5,6,9,10]){
+  const apron=[i-4,i+4,i-1,i+1]
+  if(![i,...apron].every(j=>free&(1<<j)))continue
+  put([i],'R8-'+ 'ABCDEFIJ'[Math.floor(lt(X,Z,6131)*8)])
+  for(const j of apron)put([j],'R8-entry')
+  return
+ }
+}
+
+// N/E/S/W edge masks, one bit per third, ordered west-east or north-south.
+// A common bit gives a clear opening of at least 8/3 metres.
+function weave613(X,Z,w,d){
+ const edges={A:[7,1,1,7],B:[7,7,4,1],C:[1,4,7,7],D:[4,7,7,4],
+              E:[4,7,4,0],F:[1,0,1,7],I:[0,4,7,4],J:[7,1,0,1]}
+ const grid=[]
+ for(let j=0;j<d;j++)for(let i=0;i<w;i++){
+  const left=i&&edges[grid.at(-1)],above=j&&edges[grid[grid.length-w]]
+  let best=-1,pick
+  for(const [k,e] of Object.entries(edges)){
+   const west=left&&(left[1]&e[3]),north=above&&(above[2]&e[0])
+   if((i||j)&&!west&&!north)continue
+   if(!i&&!j&&!e[3]||i===w-1&&j===d-1&&!e[1])continue
+   // Keep both forward edges available, except on the outer boundary.
+   if(i<w-1&&!e[1]&&!j||j<d-1&&!e[2]&&!i)continue
+   const score=lt(X+i,Z+j,6200+k.charCodeAt(0))+(west&&north ? .28 : 0)
+     -(left===e||above===e ? .23 : 0)
+   if(score>best){best=score;pick=k}
+  }
+  if(!pick)return null
+  grid.push(pick)
+ }
+ return grid
+}
+function cluster613(X,Z,seen){
+ if(lt(X,Z,6130)>=.44)return null
+ const flip=lt(X,Z,6210)<.5
+ const shapes=[[5,4],[4,4],[4,3],[3,3],[3,2]]
+ const start=Math.floor(lt(X,Z,6211)*3)
+ for(const [w,d] of shapes.slice(start)){
+  const at=(i,j)=>flip?[X+j,Z+i]:[X+i,Z+j]
+  const cells=[at(-1,0),at(w,d-1)]
+  for(let j=0;j<d;j++)for(let i=0;i<w;i++)cells.push(at(i,j))
+  if(cells.some(([x,z])=>{
+   const k=x+','+z,q=Math.floor(x/2)+','+Math.floor(z/2)
+   if(styxRow051(x,z)>=-width052()-1||k==='0,0'||seen.has(k)||Tt.has(k)||h.moods[k]!=null||
+    h.mesh810[k]||h.camp===k||h.polars.includes(k)||h.clos[k]||h.relics?.[k]||Object.hasOwn(h.open,k)||
+    h.hk137?.[k]||h.hk_mini_town?.[k]||h.city216?.[k]||h.pool319?.[k]||besideBasin068(x,z)||
+    h.canyon068?.[k]||h.crawlCells068?.[k]||h.crawlBuffer068?.[k]||h.pits[q]||h.sanctuary068===q)return true
+   for(let a=x-3;a<=x;a++)for(let b=z-3;b<=z;b++){
+    const n=h.atria068?.[a+','+b]
+    if(n&&x<a+n&&z<b+n)return true
+   }
+   return false
+  }))continue
+  const grid=weave613(X,Z,w,d)
+  if(!grid)continue
+  const transpose={A:'A',B:'C',C:'B',D:'D',E:'I',F:'J',I:'E',J:'F'}
+  let used=0
+  cells.forEach(([x,z],i)=>{
+   const id=x+','+z,q=Math.floor(x/2)+','+Math.floor(z/2),code=grid[i-2]
+   h.mesh810[id]=['R8-'+(i<2?'entry':flip?transpose[code]:code),x,z]
+   h.moods[id]=8;h.zones[q]??=11;h.pits[q]??=false
+   if(x>=X&&z>=Z&&x<X+4&&z<Z+4)used|=1<<(x-X+4*(z-Z))
+  })
+  return used
+ }
+ return null
 }

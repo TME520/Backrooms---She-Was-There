@@ -15,6 +15,16 @@ app.whenReady().then(async()=>{
  await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(`<!doctype html><meta charset=utf-8><body style="margin:0;height:100vh;display:grid;place-content:center;background:#120f0a;color:#ffebbf;text-align:center;font:18px Georgia"><i style="font-size:56px">Backrooms</i><p role=status>Recherche des fichiers de sauvegarde…</p>`))
  const db=await require('./store')(path.join(app.getPath('home'),'Backrooms'))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
+ const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
+ let last=0,busy=false
+ ipcMain.on('performance617',(e,row)=>{
+  if(!allowed(e)||busy||!Array.isArray(row)||row.length!==11||!row.every(Number.isFinite)||Date.now()-last<800)return
+  busy=true;last=Date.now()
+  fs.stat(log,(err,stat)=>{
+   const header=stat?.size?'':'utc,mood,x,z,fps,mean_ms,p95_ms,max_ms,over50ms,calls,triangles,cells\n'
+   fs.appendFile(log,header+new Date().toISOString()+','+row.join(',')+'\n',error=>{busy=false;if(error)console.error(error.message)})
+  })
+ })
  ipcMain.on('initial',e=>{e.returnValue=allowed(e)?db.initial:null})
  for(const name of ['save','photo'])ipcMain.handle(name,(e,...args)=>{
   if(!allowed(e))throw Error('Origin')
