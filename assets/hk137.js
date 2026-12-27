@@ -1031,7 +1031,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    solid(2.75*side,-1.35,2.3,5.1)
    solid(3.8*side,2.43,.16,2.9)
    box(1.62*side,(top+3.1)/2,-1.35,.04,top+3.1,5.1,0xffffff,tile,4,[side>0?1:0,4])
-   box(2.75*side,1.59,-1.35,2.3,3.18,5.1,0xffffff,tile)
+   // Start the ground-floor infill behind the 40 mm stair lining, ending before the shop.
+   box(2.77*side,1.59,-1.37,2.26,3.18,5.06,0xffffff,tile)
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
    elevation(side*3.906,-1.35,side,0,5.1,2)
    elevation(side*3.906,2.525,side,0,2.65,1)
@@ -1091,7 +1092,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     for(const side of [-1,1]){
      const rise=y+(side<0?j+1:18-j)*1.6/9
      const z=1.1-.33*(j+.5)
-     box(.83*side,rise-.106,z,1.54,.212,.332,0xb3aca0)
+     box(.83*side,rise-.106,z,1.54,.212,.33,0xb3aca0)
      box(.83*side,rise-.012,z-side*.139,1.54,.027,.043,0xe6ca7a)
     }
    }
