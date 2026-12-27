@@ -17535,8 +17535,46 @@ function room145(a){
    b(-.8,1,z,.27,.025,.27,0x171715)
   }
  }
- model('vintage_day_bed',.578,-1.32,0,-s*Math.PI/2,.94,1.91,'bed145')
- hits.at(-1).scale.set(.94,1,.91)
+ // HK single bed. Local coordinates in metres, mirrored with the apartment.
+ const bx=.67,bz=-1.32
+ walls.push([s*bx,bz,.8,1.9])
+ function timber(x,y,z,w,H,d){
+  b(bx+x,y,bz+z,w,H,d,0xe5bf91,7,false,'bed145')
+ }
+ for(const q of [-1,1]){
+  timber(q*.375,.29,0,.05,.152,1.89)
+  for(const t of [-1,1])timber(q*.36,.17,t*.9,.066,.34,.066)
+ }
+ timber(0,.29,.924,.72,.152,.05)
+ timber(0,.504,-.925,.79,.51,.05)
+ timber(0,.34,0,.71,.04,1.79)
+ // Soft goods built from rounded sections with a stitched edge and woven checks.
+ function bedding(z,y,w,d,H,kind){
+  const pos=[],col=[],idx=[],N=44,M=92
+  const base=kind===1?[[.13,.37,.33],[.24,.37,.51],[.51,.23,.15],[.32,.43,.27]][a.style]:[.94,.864,.69]
+  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+   const u=2*i/N-1,v=2*j/M-1,k=j*(N+1)+i
+   const x=u*w/2,L=v*d/2
+   const edge=Math.min((1-Math.abs(u))*w/2,(1-Math.abs(v))*d/2)
+   const round=Math.min(1,edge/.046),puff=Math.sqrt(round*(2-round))
+   const fold=kind===1?.009*Math.sin(43*x+3*L)+.005*Math.cos(26*x-7*L):0
+   const height=kind===2?H*Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.42):H*puff+fold
+   pos.push(s*(bx+x),y+height,bz+z+L)
+   const l=(.54+.45*puff)*(1+fold*10),check=kind===1?(i%8===1||j%10===2?.52:i%8<4||j%10<5?.12:0):0
+   for(const c of base)col.push(l*(c+(1-c)*check))
+   if(i&&j)idx.push(k-N-2,k-1,k,k-N-2,k,k-N-1)
+  }
+  const g=new Ot()
+  g.setAttribute('position',new ut(new Float32Array(pos),3))
+  g.setAttribute('color',new ut(new Float32Array(col),3));g.setIndex(idx)
+  const mesh=new ot(g,new Ft({vertexColors:true,side:2}))
+  mesh.userData.act145='bed145';scene.add(mesh);hits.push(mesh)
+ }
+ b(bx,.403,bz,.74,.11,1.8,0xf3e7cf,-1,false,'bed145')
+ bedding(0,.457,.74,1.8,.052,0)
+ bedding(-.671,.511,.616,.364,.115,2)
+ bedding(.239,.493,.789,1.405,.084,1)
+ b(bx,.574,bz-.396,.746,.024,.09,0xf5ead6,-1,false,'bed145')
  b(.87,1.72,1.21,.43,.055,.67,wood)
  model('Television_01',.86,1.21,1.75,-s*Math.PI/2,.4,.57)
  hits.at(-1).scale.setScalar(.61);walls.pop()
@@ -17648,7 +17686,7 @@ function use145(n){
    const bed=n.kind==='bed145'
    if(bed&&h.lease145?.id!==a.id){St('Pour dormir ici, appelez le propriétaire près de la porte.',3000);return true}
    const sign=a.side
-   zt={x:sign*(bed?.578:.79),z:bed?-1.32:.54,y:bed?.92:1.18,yaw:h.yaw,pitch:h.pitch}
+   zt={x:sign*(bed?.67:.79),z:bed?-1.32:.54,y:bed?.92:1.18,yaw:h.yaw,pitch:h.pitch}
    h.yaw=Math.PI;h.pitch=bed?.27:-.18
    if(bed){
     const shade=document.createElement('div')
