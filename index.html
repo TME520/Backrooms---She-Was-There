@@ -262,7 +262,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.13</div>
+ <button id="menu611">Options</button><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14</div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -312,7 +312,7 @@ function ready611(){
 <div hidden id="ask055">E　·　Parler à Emeyr</div>
 <dialog id="talk055" aria-label="Conversation"><main><aside></aside><article><header></header><p></p><nav></nav><footer></footer></article></main></dialog>
 <div id="say054" hidden aria-live="polite" style="position:fixed;z-index:80;bottom:13%;left:50%;transform:translateX(-50%);text-align:center;width:min(620px,75vw);padding:16px 24px;background:linear-gradient(90deg,transparent,#0c0b13eb 14%,#0c0b13eb 86%,transparent);pointer-events:none;color:#fff4d8;text-shadow:0 2px 4px #000;font:italic clamp(17px,2vw,26px)/1.3 Georgia"><div style="font:12px monospace;color:#f4c17e;letter-spacing:3px;margin-bottom:9px">EMEYR · LE PASSEUR</div>« Cela faisait longtemps que je n’avais pas eu à venir de ce côté-ci. »</div>
-<div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.13</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
+<div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.14</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
 <section id=intro hidden><div id=papers>
 <article><header><strong>The Kowloon Lantern</strong><time>Vendredi 13 avril 1990</time></header><h2>Disparue à 20 ans</h2><div>Après les cours, ses amis l’ont attendue devant l’université. Cathy, vingt ans, n’est jamais venue. Sa famille a signalé sa disparition dans la soirée.</div></article>
 <article><header><strong>Victoria Harbour Post</strong><time>Vendredi 13 avril 1990</time></header><h2>La disparue de Hong Kong</h2><div>Des portraits de la jeune fille ont été distribués ce matin aux embarcadères de la baie. Les passagers du premier ferry se sont arrêtés pour regarder la photographie.</div></article>
@@ -7550,6 +7550,8 @@ function room810(x,z){
 }
 function profile810(x,z,r){
  const [kind,bx,bz]=r
+ if(typeof kind==='string'&&kind.startsWith('N8-'))
+  return {wide:true,h:3+Math.floor(lt(x,z,8180)*3),room:r.join(':'),code:kind,entry613:true,pocket814:[Number(kind[3]),r[3]]}
  if(typeof kind==='string'&&kind.startsWith('R8-'))
   return {wide:true,h:3,room:r.join(':'),code:kind,prop630:r[3],entry613:kind==='R8-entry',fill613:kind.length===4?kind[3]:null}
  if(r.length===6)return baseProfile812(r)
@@ -7621,22 +7623,31 @@ function sector810(X,Z,seen){
  }
  const used613=free===65535?cluster613(X,Z,seen):0
  free&=~used613
- reserveBase812(X,Z,free,put)
+ const mix=variety814(X,Z)
+ if(reserveBase812(X,Z,free,put,mix,0))reserveBase812(X,Z,free,put,mix,1)
  if(!used613)reserve613(X,Z,free,put)
  const {plans,pieces}=tiles810()
  const start=Math.floor(lt(X,Z,8103)*plans.length)
  // Keep the largest intact cover around existing saves and reserved structures.
- let best=[],count=-1
+ let best=[],count=-1,quality=-Infinity
  for(let i=0;i<plans.length;i++){
   const fit=plans[(i+start)%plans.length].filter(p=>(free&p.mask)===p.mask)
-  if(fit.length>count){best=fit;count=fit.length}
-  if(count===4)break
+  if(fit.length<count)continue
+  const score=new Set(fit.map(p=>p.code)).size*.76-fit.reduce((a,p)=>a+mix.cost(p.code),0)+lt(X,Z,8300+i)*.7
+  if(fit.length>count||score>quality){best=fit;count=fit.length;quality=score}
  }
  for(const p of best)put(p.cells,p.code)
  for(const p of pieces)if((free&p.mask)===p.mask)put(p.cells,p.code)
  for(let i=0;i<16;i++)if(free&(1<<i)){
   const {x,z}=cells[i]
-  if(besideBasin068(x,z))put([i],'clos')
+  if(lt(x,z,8400)<.63){
+   let best=-Infinity,code,turn
+   for(let k=0;k<4;k++)for(let q=0;q<(k===1?1:k===3?4:2);q++){
+    const key='N8-'+k,score=lt(x,z,8410+k*4+q)-mix.cost(key,q)
+    if(score>best){best=score;code=key;turn=q}
+   }
+   put([i],code,undefined,[turn]);mix.add(code,turn)
+  }else if(besideBasin068(x,z))put([i],'clos')
   else if(lt(x,z,8105)<.15)put([i],18,Math.floor(lt(x,z,8106)*4))
   else put([i],lt(x,z,8107)<.55?15:'clos')
  }
@@ -7749,10 +7760,11 @@ function meshPlan810(x,z){
 // Only one cell owns each partition. Open seams inside each four-cell room.
 // At a landmark keep the full opening so an offset HK alley cannot be sealed.
 function walls810(x,z,f,emit){
+ if(f.pocket814)return pocket814(f,emit)
  if(f.fill613){emit(...filler613(f.fill613));return}
  for(const [dx,dz] of [[-1,0],[0,-1]]){
   const other=room810(x+dx,z+dz)
-  if(!other||String(other[0]).startsWith('R8-')&&other[0].length===4||other[0]==='clos'||typeof other[0]!=='string'||other.join(':')===f.room)continue
+  if(!other||String(other[0]).startsWith('N8-')||String(other[0]).startsWith('R8-')&&other[0].length===4||other[0]==='clos'||typeof other[0]!=='string'||other.join(':')===f.room)continue
   const gap=1.8+lt(x,z,dx?8110:8111)*1.7,offset=(lt(x,z,dx?8112:8113)-.5)*2.8
   for(const side of [-1,1]){
    const length=4-gap/2-side*offset,mid=side*(4-length/2)
@@ -7764,20 +7776,86 @@ function walls810(x,z,f,emit){
 
 // Keep the perimeter clear for arbitrary door positions in adjacent cells.
 // Store the footprint and orientation in the existing saved mesh.
-function reserveBase812(X,Z,free,put){
- const rand=k=>lt(X,Z,8130+k)
- if(rand(0)>.52)return
- const id=1+Math.floor(rand(1)*6),turn=Math.floor(rand(2)*4)
- const size=id===1?3+Math.floor(rand(3)*2):id===3?2:2+Math.floor(rand(3)*3)
- for(let n=size;n>=2;n--){
-  const w=id===1&&turn%2?1:n,d=id===1&&!(turn%2)?1:n
-  for(let j=0;j<=4-d;j++)for(let i=0;i<=4-w;i++){
-   const ids=[]
-   for(let z=j;z<j+d;z++)for(let x=i;x<i+w;x++)ids.push(x+4*z)
-   if(!ids.every(k=>free&(1<<k)))continue
-   put(ids,'B8-0'+id,undefined,[w,d,turn])
-   return
+// Sample nearby saved anchors once per sector, including partial sectors.
+function variety814(X,Z){
+ const anchors=[],counts=new Map(),turns=new Map(),visited=new Set()
+ function add(k,q){
+  counts.set(k,(counts.get(k)||0)+1)
+  if(q!=null)turns.set(k+':'+q,true)
+ }
+ for(let x=X-5;x<X+9;x++)for(let z=Z-5;z<Z+9;z++){
+  const r=h.mesh810[x+','+z]
+  if(!r||typeof r[0]!=='string')continue
+  const id=r.join(':')
+  if(visited.has(id))continue
+  visited.add(id)
+  if(r.length===6)anchors.push(r)
+  add(r[0],r.length===6?r[5]:r[3])
+ }
+ function cost(k,q){
+  const count=counts.get(k)||0
+  return (count ? .84:0)+.29*count+(turns.has(k+':'+q) ? .65:0)
+ }
+ function nearby(k,x,z){
+  let penalty=0
+  for(const [type,a,b] of anchors)if(type===k){
+   const d=Math.max(Math.abs(x-a),Math.abs(z-b))
+   if(d<=5)penalty+=1.9-.16*d
   }
+  return penalty
+ }
+ return {add,cost,nearby}
+}
+// Four walk-through arrangements. Leave a clear strip along every cell edge.
+function pocket814(f,emit){
+ const [id,q]=f.pocket814
+ function panel(x,z,w,d){
+  const [a,b]=[[x,z],[-z,x],[-x,-z],[z,-x]][q]
+  emit(a,b,q%2?d:w,q%2?w:d)
+ }
+ for(const s of [-1,1]){
+  if(id===0){
+   panel(s*1.68,0,.32,3.92)
+   panel(s*1.16,s*1.8,.72,.32)
+  }else if(id===1){
+   for(const t of [-1,1])panel(s*1.55,t*1.55,.68,.68)
+  }else if(id===2)panel(s*.69,s*1.26,3.1,.32)
+  else{
+   panel(s*1.78,0,.36,3.4)
+   panel(s*.8,-1.52,1.6,.36)
+  }
+ }
+}
+function reserveBase812(X,Z,free,put,mix,round){
+ const salt=8140+round*100
+ if(lt(X,Z,salt)>(round ? .36:.78))return
+ let pick,best=-Infinity
+ for(let id=1;id<=6;id++){
+  const code='B8-0'+id
+  for(let q=0;q<4;q++){
+   const score=lt(X,Z,salt+id*4+q)-mix.cost(code,q)
+   if(score<=best||round&&mix.cost(code,q)>0)continue
+   const max=id===3||round?2:id===1?4:lt(X,Z,salt+30+id)<.32?3:2
+   const start=Math.floor(lt(X,Z,salt+50+id)*16)
+   outer:for(let n=max;n>=2;n--){
+    const w=id===1&&q%2?1:n,d=id===1&&!(q%2)?1:n
+    for(let a=0;a<16;a++){
+     const b=(start+a)%16,i=b%4,j=b>>2
+     if(i+w>4||j+d>4)continue
+     const ids=[]
+     for(let z=j;z<j+d;z++)for(let x=i;x<i+w;x++)ids.push(x+4*z)
+     if(!ids.every(k=>free&(1<<k)))continue
+     const quality=score-mix.nearby(code,X+i,Z+j)
+     if(quality>best){best=quality;pick={ids,code,w,d,q}}
+     if(quality===score)break outer
+    }
+   }
+  }
+ }
+ if(pick&&best> -1.15){
+  const {ids,code,w,d,q}=pick
+  put(ids,code,undefined,[w,d,q]);mix.add(code,q)
+  return true
  }
 }
 function baseProfile812(r){

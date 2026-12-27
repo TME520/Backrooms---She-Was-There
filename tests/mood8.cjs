@@ -36,12 +36,14 @@ for(const seed of [183,23455,1023]){
   if(group.length)assert.equal(group[0][2],p.h)
   group.push([x,z,p.h])
   api.walls810(x,z,p,(a,b)=>{
+   if(p.pocket814){assert(Math.abs(a)<4&&Math.abs(b)<4);return}
    if(p.fill613)return
    const neighbor=h.mesh810[(x-(a===-4))+','+(z-(b===-4))]
    assert(neighbor&&neighbor.join(':')!==p.room)
   })
  }
  for(const [id,cells] of rooms){
+  if(id.startsWith("N8-")){assert.equal(cells.length,1);assert(/^N8-[0-3]:/.test(id));continue}
   if(id.startsWith("R8-")){assert.equal(cells.length,1);continue}
   if(id.startsWith("B8-")){
    const [,x,z,w,d,q]=id.split(":").map(Number)
