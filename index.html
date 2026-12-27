@@ -4176,7 +4176,7 @@ function vault062(store,key,report){
   if(v.camp!=null&&(typeof v.camp!=='string'||! /^-?\d+,-?\d+$/.test(v.camp)))return false
   if(v.found.length!==v.prints.length||v.prints.length>24||!v.prints.every(i=>Number.isInteger(i)&&i>=0&&i<24))return false
   if((v.tapes||[]).length>12||(v.readShelves||[]).length>42)return false
-  for(const [field,first,count] of [['poolPhotos068',0,10],['gold068',12,3]]){
+  for(const [field,first,count] of [['poolPhotos068',0,10],['cards628',10,5],['gold068',12,3]]){
    if(!(field in v))continue
    const set=v[field]
    if(!set||typeof set!=='object'||Array.isArray(set))return false
@@ -4340,6 +4340,7 @@ if(m>98.5&&m<99.5){
 }
 if(spent613)m=m>98.1?3.:(abs(n.y)>.5?2.:1.);
 vec2 q=p.xz,w=abs(n.y)>.5?q:vec2(abs(n.z)>.5?p.x:p.z,p.y);
+if(abs(m-1.271)<.001){w=v;m=1.;} // Metric arch UVs
 // Keep wall fragments on the visible side of a 4m lighting boundary.
 vec2 lightPos=q+n.xz*(gl_FrontFacing?.01:-.01);
 vec2 cell=floor(lightPos/4.);vec3 fixture=panel(cell);vec2 g=mod(lightPos,4.)-2.-fixture.xy;
@@ -4360,6 +4361,8 @@ if(m>78.5&&m<79.5){
  vec2 st=(vec2(mod(idx,4.)*512.,1240.-floor(idx/4.)*320.)+vec2(2.)+vec2(508.,316.)*v)/vec2(2048.,1560.);
  gl_FragColor=vec4(mix(texture2D(hintTex,st).rgb*(.86+.14*light),vec3(.108,.079,.047),smoothstep(4.,28.,d)),1.);return;
 }
+// Carpeted stairs: only upright faces use stained concrete.
+if(abs(m-2.25)<.01)m=abs(n.y)<.5?97.:2.;
 if(m>95.5&&m<97.5){
  vec3 paint;
  float beam=power*exp(-.37*dot(g,g))/(1.+.065*d*d);
@@ -4368,7 +4371,7 @@ if(m>95.5&&m<97.5){
   float diffuse613=.48+.48*light+.24*beam+.036*(grain-.5);
   paint=col.rgb*diffuse613*(.81+.19*smoothstep(0.,.32,p.y));
  }else{
-  vec2 uv613=p.xz;
+  vec2 uv613=w;
   float cloud613=noise(uv613*.73)*.6+noise(uv613*3.7)*.4;
   float pits613=smoothstep(.78,.94,noise(uv613*96.));
   float stains613=smoothstep(.57,.79,cloud613+.09*noise(uv613*17.));
@@ -4857,7 +4860,14 @@ function ladderHint068(b,x,z){
  if(b.y===-18&&x< -4.8&&Math.abs(z)<.6&&h.doors068?.[b.key])return 'Avancer vers l’échelle'
  return ''
 }
-function use068(){if(ladder620()){const p=h.shaft620;h.x=p.x+(h.x<p.x?-2:2);h.z=p.z-1.18;p.climb=true;return true}if(h.shaft620)return true;if(liftAim617()){ride617();return true}
+function use068(){
+ if(photo628(h.poolBody319)){
+  const key=h.poolBody319.key, cards=h.cards628??={},id=10+Object.keys(cards).length
+  cards[key]=id
+  for(const room of Tt.values())if(room.card628){room.card628.visible=false;room.refresh319=true}
+  mt();St('Polaroid de piscine P'+(id+1));return true
+ }
+ if(ladder620()){const p=h.shaft620;h.x=p.x+(h.x<p.x?-2:2);h.z=p.z-1.18;p.climb=true;return true}if(h.shaft620)return true;if(liftAim617()){ride617();return true}
  const b=h.poolBody319
  if(!b||!h.basins068?.[b.key]||poolAt319(h.x,h.z)!==b.key)return false
  if(b.climb)return true
@@ -5755,30 +5765,59 @@ function planClassic620(cx,cz){
   if(cells.length!==size*size)continue
   const height=kind===3?3+Math.floor(28*lt(x,z,6203)):3
   for(const [id,q] of cells){
-   saved[id]=[kind,x,z,size,height];h.moods[id]=mood;h.zones[q]=0;h.pits[q]=false
+   saved[id]=[kind,x,z,size,height];
+   if(kind===1)saved[id].push(lt(x,z,6271)<.35?1:2+Math.min(3,Math.floor(lt(x,z,6272)*4)))
+   h.moods[id]=mood;h.zones[q]=0;h.pits[q]=false
   }
  }
 }
-function drawClassic620(room,i,j,box,wall,positions){
+function drawClassic620(room,i,j,box,wall,positions,normals,uv,tint){
  const [kind,bx,bz,size,H]=room
  if(kind===1){
   const turn=lt(i,j,6204)<.5
   const block=(x,z,w,d)=>turn?wall(z,x,d,w):wall(x,z,w,d)
   const slab=(x,y,z,w,t,d)=>turn?box(z,y,x,d,t,w,16769157,1):box(x,y,z,w,t,d,16769157,1)
-  for(const side of [-1,1]){
-   block(2.52*side,-.6,2.96,.32)
-   block(2.27*side,.55,3.46,.14)
-   block(1.13*side,0,.18,1.02)
+  // Keep the original footprint for pre-r27 saves.
+  const count=room[5]||1
+  function vault(center,z,r,spring,depth){
+   function point(k,end,top=false){
+    const angle=Math.PI*k/48
+    return [center-r*Math.cos(angle),top?H:spring+r*Math.sin(angle),z+end*depth/2,angle]
+   }
+   function quad(points,face){
+    const reverse=turn!==(face===-1)
+    for(const k of reverse?[0,2,1,0,3,2]:[0,1,2,0,2,3]){
+     const [x,y,d,a]=points[k],nx=face?0:Math.cos(a)
+     positions.push(i*8+(turn?d:x),y,j*8+(turn?x:d))
+     normals.push(turn?face:nx,face?0:-Math.sin(a),turn?nx:face)
+     uv.push((turn?i:j)*8+d,spring+r*a)
+     tint.push(1,224/255,133/255,face?1:1.271)
+    }
+   }
+   for(let k=0;k<48;k++){
+    for(const f of [-1,1])quad([point(k,f),point(k+1,f),point(k+1,f,true),point(k,f,true)],f)
+    quad([point(k,-1),point(k+1,-1),point(k+1,1),point(k,1)],0)
+   }
   }
-  slab(0,2.58,.55,1.08,.84,.14)
-  // Shape the underside of each segment along the semicircle.
-  for(let k=0;k<32;k++){
-   const a=Math.PI*k/32,b=Math.PI*(k+1)/32
-   const x=-1.04*Math.cos(a),r=-1.04*Math.cos(b),start=positions.length
-   slab((x+r)/2,2,-.6,r-x,2,.32)
-   for(let t=start;t<positions.length;t+=3)if(positions[t+1]<2){
-    const left=positions[t+(turn?2:0)]-(turn?j:i)*8<(x+r)/2
-    positions[t+1]=1.76+1.04*Math.sin(left?a:b)
+  if(count===1){
+   for(const side of [-1,1]){
+    block(2.52*side,-.6,2.96,.32)
+    block(2.27*side,.55,3.46,.14)
+    block(1.13*side,0,.18,1.02)
+   }
+   slab(0,2.58,.55,1.08,.84,.14)
+   vault(0,-.6,1.04,1.76,.32)
+  }else if(count===2){
+   block(0,0,.52,.38)
+   for(const side of [-1,1]){
+    block(side*3.03,0,1.94,.38)
+    vault(side*1.16,0,.90,1.86,.38)
+   }
+  }else{
+   for(let k=0;k<count;k++){
+    const u=k/(count-1),r=1.37-.68*u,z=(k-(count-1)/2)*.72
+    for(const side of [-1,1])block(side*(4+r)/2,z,4-r,.28)
+    vault(0,z,r,1.55+.08*u,.28)
    }
   }
   return
@@ -5953,7 +5992,8 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
   if(access&&((Math.abs(i)===2&&a)||(Math.abs(j)===2&&b)||(j===-2&&a)))continue
   if(access&&i===1&&j===0&&b===1){
    for(const [left,right] of [[4,6.1],[8.5,10.1]])v((left+right)/2-8,21.5,3.975,right-left,3,.1,0xffffff,95)
-   v(1.05,22.89,3.975,5.9,.22,.1,0x47534d,86)
+   // Each lintel spans only its opening. Leave the brick pier exposed on both sides.
+   for(const [left,right] of [[6.1,8.5],[10.1,12]])v((left+right)/2-8,22.89,3.975,right-left,.22,.1,0x47534d,86)
    continue
   }
   if(access&&i===2&&j===0&&b===1){v(.15,21.5,3.975,7.7,3,.1,0xffffff,95);continue}
@@ -6843,19 +6883,20 @@ const cashierTalk613={
 
 const poolBooks068=[{"title": "ACCÉDER AUX BACKROOMS", "pages": ["On n'entre presque jamais dans les Backrooms parce qu'on les a cherchées. La plupart de ceux qui s'y réveillent marchaient quelques secondes plus tôt dans un couloir d'hôpital, sur un quai de gare désert ou dans un escalier d'immeuble qu'ils connaissaient par cœur.\n\nLes archives ne recensent que deux manières connues de franchir le seuil. La première, la plus fréquente, porte un nom emprunté aux vieux techniciens : le noclip.\n\nLe noclip n'a rien d'un rituel. C'est un glissement involontaire hors de la trame du monde physique, une faute minuscule dans la continuité de la matière. On rate une marche dans la pénombre, on s'appuie contre un mur qui cède sans bruit comme une toile humide, on tourne dans un angle mort d'un parking vide — et le sol sous la semelle n'est plus tout à fait le même. Il n'y a ni éclair, ni vertige spectaculaire. Le monde réel se contente de ne plus vous retenir, et vous passez à travers.", "La seconde méthode est plus rare, et infiniment plus troublante : le portail.\n\nContrairement au noclip, un portail ne se subit pas ; il se traverse debout, les yeux ouverts, en posant un pied devant l'autre. Il s'agit d'un seuil véritable, parfois dissimulé dans des lieux oubliés — une porte de service sans numéro au fond d'un souterrain désaffecté, une arche de pierre murée à demi dans une cave ancienne, un vestiaire condamné depuis des décennies.\n\nOn raconte aussi que certains portails ne doivent rien au hasard. De rares connaisseurs, au fil des siècles, auraient appris à plier un espace sur lui-même pour ouvrir une brèche délibérée vers les salles intermédiaires. Qu'il soit découvert par accident ou tracé à dessein, un portail présente une particularité que le noclip ignore : il demeure parfois ouvert plusieurs jours, voire des années, permettant à plus d'un voyageur de passer par le même encadrement avant que la porte ne redevienne un simple mur.", "Qu'on tombe par une faille invisible ou qu'on pousse un battant qui n'aurait pas dû exister, l'arrivée se ressemble toujours.\n\nDerrière soi, dans le monde physique, rien ne porte la trace du départ. Une tasse continue de refroidir sur une table, une clé reste engagée dans une serrure, un manteau pend encore au dossier d'une chaise. Personne n'entend de cri ni de chute. On disparaît avec la discrétion d'un objet glissé entre deux lames de parquet.\n\nDe ce côté-ci, en revanche, la certitude s'impose en quelques secondes. Le bourdonnement sourd de l'air immobile, l'odeur sèche de poussière ancienne et de plâtre tiède, la lumière qui ne vient d'aucun ciel : tout indique que la frontière a été franchie. Et lorsqu'on se retourne par réflexe, la paroi derrière son dos est parfaitement pleine, lisse et fermée, comme si elle n'avait jamais laissé passer personne."]}, {"title": "L'ÂGE DES BACKROOMS", "pages": ["À première vue, les Backrooms paraissent récentes. Quiconque y pénètre aujourd'hui reconnaît presque aussitôt le vocabulaire de son propre siècle : des dalles de faux plafond jaunies par l'humidité, des moquettes rases, des tubes fluorescents au grésillement régulier, des cloisons de plâtre peintes d'un beige administratif.\n\nIl est tentant d'en conclure que ce lieu est né en même temps que nos bureaux, nos hôtels et nos sous-sols de béton. C'est une erreur que commettent presque tous les nouveaux venus, jusqu'au jour où ils s'éloignent assez des premières salles pour remarquer ce qui cloche.\n\nPlus on marche, plus les époques se contredisent sans jamais s'expliquer. Derrière une cloison éventrée, on découvre parfois une maçonnerie romaine intacte, des poutres de cèdre équarries à la main, des voûtes de brique crue ou des couloirs de calcaire polis par des sandales bien avant l'invention de l'électricité. Les Backrooms ne vieillissent pas comme un bâtiment ordinaire ; elles empilent des mémoires qui n'appartiennent pas au même millénaire.", "Impossible, dès lors, de dater leur commencement avec certitude. Les Backrooms n'ont ni ciel, ni saisons, ni couches géologiques qui se déposent dans l'ordre. Aucune horloge n'y tient le même rythme d'une pièce à l'autre, le métal y rouille par caprice, et les matériaux qui s'y trouvent ne s'usent jamais tout à fait jusqu'au bout.\n\nPourtant, tous les indices recueillis par les anciens arpenteurs convergent vers une même hypothèse : les Backrooms sont au moins aussi vieilles que l'univers lui-même.\n\nSi leurs décors nous semblent familiers et modernes, ce n'est pas parce qu'elles viennent d'apparaître, mais parce qu'elles reflètent et digèrent lentement les formes de chaque époque qui frôle leurs frontières. Un voyageur de l'Antiquité y aurait trouvé des péristyles sans fin, des citernes muettes et des salles d'argile séchée. Nous y voyons des bureaux vides, des couloirs d'hôpital et des cages d'escalier en béton. Le vêtement change avec les siècles ; le corps qui le porte, lui, ne bouge pas.", "Lorsqu'on arrache le papier peint, lorsqu'on gratte le plâtre ou qu'on examine les rares salles où le décor semble avoir oublié de se former, on entrevoit ce qui se tient dessous : une charpente nue, grise, d'une régularité vertigineuse, qui précède de loin la mémoire humaine et même la forme des continents.\n\nCertains érudits affirment que les Backrooms n'ont pas suivi la naissance du cosmos, mais qu'elles se sont déployées en même temps que lui, comme l'envers nécessaire d'une étoffe dès qu'on la tisse. Elles n'ont pas eu besoin d'architectes, de plans ni de siècles pour s'étendre. Elles étaient déjà là quand la première poussière s'est agrégée en pierre, et quand le premier silence a trouvé des murs où s'appuyer.\n\nNos couloirs d'immeubles et nos plafonds suspendus ne sont qu'une couche de peinture toute fraîche sur une maison sans âge. Bien après que nos villes seront retournées au sable, les Backrooms se contenteront d'apprendre d'autres murs."]}, {"title": "POURQUOI LES BACKROOMS", "pages": ["Tôt ou tard, celui qui arpente les Backrooms cesse de compter les portes pour poser la seule question qui résiste vraiment à la fatigue : à quoi sert cet endroit ?\n\nTout, ici, singe l'utilité sans jamais l'atteindre. Des salles d'attente où personne n'est appelé, des entrepôts sans marchandises, des guichets vitrés derrière lesquels aucune chaise n'a jamais été tirée, des escaliers qui relient deux paliers rigoureusement identiques. Chercher une intention humaine derrière ce dédale mène toujours à une impasse. Aucun peuple, aucun gouvernement, aucune machine n'aurait pu bâtir une étendue aussi vaste pour n'y rien ranger.\n\nLa réponse, selon les textes les plus anciens, tient en une réalité beaucoup plus simple et beaucoup plus vertigineuse : les Backrooms n'ont pas été construites pour nous. Elles existent parce que le monde ne pouvait pas tenir sans elles.", "Entre le monde physique — lourd, mesurable, soumis à la pierre, au poids et au passage des heures — et le monde spirituel — libre de toute forme, sans mesure ni rivage —, un contact direct aurait été impossible.\n\nIl fallait un plan intermédiaire. Une chambre de décompression, une doublure silencieuse capable d'amortir la rencontre entre deux ordres que tout oppose. Sans cette épaisseur neutre, la matière se dissoudrait au contact de l'esprit, ou l'esprit se briserait contre la dureté de la matière. Les deux plans se heurteraient sans cesse, jusqu'à se déchirer ou s'effacer l'un dans l'autre.\n\nLes Backrooms sont cette couture invisible. Un espace tampon où les lois physiques s'assouplissent sans disparaître tout à fait, et où le spirituel demeure à distance, retenu par des kilomètres de salles muettes et de paliers déserts. Elles ne sont ni un piège ni une punition ; elles sont un isolant, patient et nécessaire, placé entre deux forces qui ne doivent jamais se toucher à nu.", "Comprendre leur raison d'être éclaire aussitôt tout ce qui paraît absurde à l'œil humain. Si le temps y glisse sans mordre, si les pièces se répètent comme un écho mal réveillé, si la lumière semble hésiter entre le jour et l'absence de jour, c'est parce que les Backrooms n'appartiennent entièrement à aucun des deux versants qu'elles séparent.\n\nElles ressemblent au monde physique parce qu'elles en épousent la paroi intérieure, exactement comme la doublure d'un manteau prend le pli des épaules sans jamais voir la rue ni sentir la pluie. Leur calme étrange, lui, vient de l'autre côté, là où le bruit du monde ne porte plus.\n\nNous ne sommes pas censés habiter cette doublure. Les êtres vivants devraient traverser toute leur existence sans jamais soupçonner son épaisseur. Mais aucune couture n'est éternelle : il suffit qu'un fil se détende quelque part pour qu'un passant glisse entre les deux tissus et découvre, avec un calme effroi, tout ce qui travaille en silence pour empêcher le monde de s'effondrer."]}, {"title": "SORTIR DES BACKROOMS", "pages": ["Les premiers jours, presque tous les égarés cherchent une sortie comme on en cherche une dans un bâtiment ordinaire. Ils suivent les panneaux verts au-dessus des portes, descendent des cages d'escalier jusqu'à l'essoufflement, essaient les poignées des issues de secours, appellent dans les cages d'ascenseur et collent leur front contre des vitres qui ne donnent que sur du béton gris.\n\nPuis vient le moment où l'on comprend que l'architecture ne mène dehors nulle part. Chaque porte ouvre sur un autre couloir, chaque escalier débouche sur un étage jumeau. Dans les carnets laissés par les anciens voyageurs, une même conclusion revient, sobre et sans détour : on ne connaît que deux manières de quitter les Backrooms.\n\nAucune des deux ne ressemble à une porte ouverte sur la rue. Toutes deux exigent soit de tout perdre, soit d'accepter un hasard que personne n'a jamais su apprivoiser.", "La première méthode est la plus certaine, et la plus définitive : mourir.\n\nMalgré l'étrangeté du lieu, le corps humain y reste fidèle à ses limites. La soif, l'épuisement, une mauvaise chute dans un escalier sombre ou le simple poids des années finissent par avoir raison de ceux qui s'y attardent. Ici, la mort ne vous retient pas dans les couloirs ni ne vous condamne à errer parmi les cloisons. Elle rompt le lien qui vous maintenait dans le plan intermédiaire et vous fait passer ailleurs, vers les rivages silencieux qui attendent chaque âme après la vie.\n\nC'est une sortie véritable, mais sans retour possible. Personne n'est jamais revenu raconter ce qui s'ouvre derrière ce départ, ni confirmer si la délivrance ressemble à ce qu'on espère. Pour ceux qui tiennent encore à revoir le ciel du monde physique, mourir n'est pas une issue : c'est simplement la fin du voyage.", "La seconde méthode est l'exact miroir de ce qui a fait entrer la plupart des voyageurs : réussir un noclip dans l'autre sens.\n\nIl arrive, très rarement, que la paroi entre les Backrooms et le monde physique s'amincisse au point de laisser passer quelqu'un vers le dehors. Les témoignages évoquent des signes minuscules : un pan de mur qui vibre imperceptiblement sous la paume, une marche d'escalier où flotte soudain une odeur de pluie froide, un angle de couloir où l'on croit entendre, pendant trois secondes, le roulement lointain d'une avenue ou le claquement d'une portière avant que le silence ne retombe.\n\nRien ne garantit que la faille cédera, ni où elle vous déposera si elle s'ouvre. Cent voyageurs peuvent appuyer leurs mains contre le même plâtre sans rien obtenir d'autre que de la poussière sur les doigts. Et puis, un jour, l'un d'eux traverse — ne laissant derrière lui qu'une chaussure délacée ou un carnet ouvert, et l'espoir fragile d'avoir retrouvé le bruit des vivants."]}, {"title": "LA LÉGENDE DE TOL KARTHA", "pages": ["Bien avant le béton, les néons et les couloirs numérotés, vers l'an 4000 avant notre ère, un homme pénétra dans les Backrooms avant tous les autres. Les rares fragments qui ont traversé les millénaires lui donnent un nom : Tol Kartha.\n\nDans les premières cités de brique crue bâties au bord des fleuves, Tol Kartha n'était ni roi ni prêtre. C'était un alchimiste, au sens le plus ancien du terme : un observateur patient des métaux, des sels, des ombres et des frontières invisibles. Là où ses contemporains cherchaient à durcir le cuivre, à cuire la poterie ou à préserver le grain, lui s'interrogeait sur l'espace qui sépare ce qui se pèse de ce qui se rêve.\n\nIl était convaincu que le monde visible reposait sur un seuil caché, et qu'un homme assez attentif pouvait y poser le pied sans attendre la mort.", "La légende raconte qu'il travailla dix années dans un four souterrain, entouré de miroirs de cuivre poli, de cordes tendues et de bassins d'eau salée. Il mesurait la façon dont les ombres se plient au crépuscule, persuadé qu'à un angle précis la matière laisse apparaître une fente.\n\nUne nuit d'automne, alors que les lampes brûlaient bas, Tol Kartha vit enfin une ombre qui ne s'arrêtait pas à la paroi de terre : elle se prolongeait vers l'intérieur, comme dans une pièce qui n'existait pas. Il ne réveilla personne et ne laissa aucune lettre. Il prit une lampe d'argile, un stylet de roseau et trois tablettes de terre encore fraîche, puis il fit un pas de côté.\n\nDe l'autre côté du mur ne s'étendait aucune salle moderne, bien sûr, mais une suite interminable de galeries de calcaire pâle, sans fenêtre et sans ciel, où l'air avait l'odeur sèche des tombeaux vides. Tol Kartha venait d'entrer le premier dans les Backrooms.", "Contrairement à tant d'égarés venus après lui, l'alchimiste ne fut pas saisi de panique. Il marcha, compta ses pas, releva la direction des courants d'air et laissa derrière lui des repères discrets : un double croissant gravé près des linteaux, des traits d'ocre rouge au ras du sol, quelques signes d'une écriture plus vieille que les empires.\n\nOn ignore combien d'années Tol Kartha passa dans ces salles, ni s'il revit jamais la lumière du soleil ou le bruit de son fleuve natal. Pourtant, aujourd'hui encore, des voyageurs qui grattent un papier peint décollé au fond d'un couloir ordinaire découvrent parfois, gravé dans une pierre qui ne devrait pas se trouver là, le double croissant de l'alchimiste.\n\nLes Backrooms changent de visage au fil des siècles, mais elles n'effacent pas tout. Elles se souviennent encore de leur premier visiteur — un homme curieux, entré une lampe à la main, qui comprit trop vite que ces salles n'étaient qu'un étage parmi d'autres."]}, {"title": "SAGESSE SELON MOFFETT", "pages": ["Personne ne sait exactement qui était Moffett — un vieux maître d'école, un diplomate oublié ou un voyageur obstiné qui refusait de laisser l'étrangeté des couloirs ruiner sa tenue. De lui, il ne reste que ces trois pages recopiées d'une écriture ferme, intitulées sobrement : Du savoir-vivre en société, à l'usage des jeunes et des moins jeunes.\n\nLa première règle de Moffett tient en peu de mots : entrez dans une pièce comme si vous aviez l'intention d'y rester debout. Redressez les épaules, saluez d'une voix claire sans crier, et regardez votre interlocuteur dans les yeux sans le fixer comme un tableau de famille. On ne tend pas une main molle, et l'on ne broie pas les doigts d'autrui pour prouver sa vigueur.\n\nAux jeunes, Moffett rappelle qu'interrompre quelqu'un au milieu d'une phrase ne fait jamais paraître plus vif ; cela prouve seulement qu'on écoutait déjà sa propre réponse. Aux moins jeunes, il glisse en marge qu'avoir vécu longtemps dispense rarement d'être aimable.", "À table comme en conversation, la mesure vaut mieux que l'éclat. Ne vous jetez pas sur le pain avant que chacun soit servi, mâchez la bouche fermée même lorsque le bouillon est tiède, et ne profitez jamais d'un repas commun pour régler un vieux compte ou réciter la liste complète de vos maux.\n\nÉcoutez comme si la personne en face de vous pouvait savoir quelque chose que vous ignorez. Moffett note avec une sécheresse bienveillante que cela arrive plus souvent que la jeunesse ne le soupçonne, et moins rarement que l'âge ne consent à l'admettre. Si l'on vous fait un compliment, acceptez-le d'un simple merci ; le repousser trop fort oblige l'autre à le répéter, ce qui devient vite pénible pour tout le monde.\n\nEnfin, respectez le silence. Une pause dans une conversation n'est pas un incendie qu'il faudrait éteindre à coups de bavardages. Deux personnes capables de se taire ensemble sans gêne ont déjà fait la moitié du chemin vers l'amitié.", "La dernière page de Moffett s'adresse autant aux salons du monde réel qu'aux salles désertes où l'on retrouve parfois ses feuillets.\n\nLa politesse, écrit-il, n'est pas un costume que l'on passe pour les invités avant de le jeter sur une chaise dès qu'ils ont tourné le coin de la rue. Elle commence véritablement lorsque personne ne vous regarde. Pliez votre manteau sans le froisser, refermez doucement les portes derrière vous, essuyez la trace de votre verre sur le bois et laissez chaque pièce un peu plus nette que vous ne l'avez trouvée.\n\nMême si la pièce n'a pas de fenêtre. Même si aucun hôte ne vous attend au bout du couloir. Même s'il n'existe aucune certitude qu'une autre âme y posera le pied avant cent ans. Car, conclut Moffett, on ne reste pas digne pour mériter les applaudissements du monde ; on reste digne pour se reconnaître encore quand il n'y a plus de miroir."]}, {"title": "L'AMOUR TOUJOURS", "pages": ["On trouve parfois, posées sur une table poussiéreuse ou glissées contre une plinthe, trois pages cornées qui ne parlent ni de couloirs, ni de seuils, ni de frontières. Elles racontent simplement l'histoire de Modexa et Sashami.\n\nIls ne s'étaient pas rencontrés dans un grand fracas, mais un soir de pluie ordinaire, sous l'auvent trop étroit d'une librairie qui baissait déjà son rideau de fer. Modexa avait encore de l'encre sèche au bout des doigts et l'habitude incorrigible d'oublier l'heure dès qu'une idée lui traversait l'esprit. Sashami avait une voix posée, des mains toujours chaudes, et des poches d'où sortait à point nommé tout ce qui manquait au monde : un plan plié en huit, un bouton de rechange, deux bonbons enveloppés dans du papier froissé.\n\nCe soir-là, ils partagèrent un parapluie dont une baleine grinçait au vent, et marchèrent si lentement pour ne pas interrompre leur conversation qu'ils arrivèrent trempés jusqu'aux chevilles, en riant tous les deux.", "Leur amour ne ressembla jamais aux récits qui font beaucoup de bruit. Il grandit dans les gestes minuscules que personne ne songe à noter : deux tasses dépareillées laissées côte à côte près de l'évier, un mot glissé dans la poche d'un manteau avant un départ matinal, cette manière qu'avait Sashami de ralentir le pas quand Modexa s'arrêtait pour observer une façade ou un oiseau.\n\nAvec les saisons, ils apprirent à se connaître sans jamais s'user. Modexa reconnaissait le pas de Sashami dans l'escalier trois étages avant que la clé ne touche la serrure. Sashami devinait, au seul silence qui précédait une phrase, quand Modexa avait besoin d'être écouté plutôt que conseillé. Ils avaient chacun leur entêtement, leurs jours d'orage et leurs maladresses, mais ils avaient pris une habitude rare : se pardonner avant la nuit, sans tenir de comptes.\n\nLorsqu'on leur demandait ce qui faisait tenir une vie à deux, Sashami souriait et répondait qu'il suffisait de choisir la même personne chaque matin, même les matins gris.", "Le temps passa, comme il passe toujours, emportant les maisons, les saisons et jusqu'au bruit des rues qu'ils avaient arpentées. Les pages ne disent pas quel détour de l'existence sépara un jour Modexa et Sashami, ni par quelle main leur histoire fut recopiée ici, loin de toute pluie et de tout soleil.\n\nElles disent seulement ce qui est resté. Que les années n'ont rien entamé de ce qu'ils s'étaient donné, que la tendresse véritable ne rouille pas dans l'absence, et qu'un amour tenu droit traverse parfois plus de murs que les corps eux-mêmes.\n\nDans un lieu où les pièces se répètent, où les noms s'effacent et où tout semble voué à l'oubli, quelqu'un a pris la peine de conserver ces trois feuillets. Pour que le voyageur qui s'arrête une minute pour les lire se souvienne qu'ailleurs, autrefois, Modexa et Sashami se sont aimés simplement, entièrement, et sans jamais rien regretter."]}, {"title": "SOUS LES BACKROOMS", "pages": ["Une histoire très ancienne, transmise en marge des carnets d'arpenteurs, raconte qu'un magicien du nom de Tol Kartha a un jour cherché un moyen d'atteindre l'Unterwelt.\n\nLes siècles ont transformé son titre selon les bouches : les uns parlent d'un alchimiste des premiers âges, les autres d'un magicien patient qui savait écouter les pierres et lire les failles du sol. Tous s'accordent pourtant sur un point. Après avoir été le premier homme à pénétrer dans les Backrooms, Tol Kartha ne s'est pas contenté d'en parcourir les salles en surface. Il a compris très tôt un secret qui échappe à presque tous les voyageurs : les Backrooms ne flottent pas dans le vide. Elles ont un dessous.\n\nSous la moquette, sous le béton, sous les dalles de calcaire pâle des plus vieux couloirs, quelque chose de plus ancien encore soutient l'édifice entier.", "Tol Kartha avait approché la rive du Styx et compris aussitôt que nulle magie, nulle corde et nulle arche ne permettraient d'en franchir le vide par les airs. Mais il avait observé des détails infimes que d'autres négligeaient : des pièces de cuivre qui roulaient doucement vers le centre d'une salle pourtant plate, de la poussière aspirée vers des fissures à peine larges comme un cheveu, et surtout cet air tiède qui remontait parfois du sol, à l'opposé du froid qui descend vers l'abîme.\n\nIl en déduisit que la faille du Styx ne coupait pas la terre jusqu'à sa racine. Très bas sous les Backrooms devaient subsister des galeries plus vieilles que le fleuve lui-même : l'Unterwelt, une couture de pierre sèche oubliée de tous.\n\nAlors commença sa descente obstinée. Tol Kartha força des caves murées, sonda des citernes sèches, suivit des escaliers effondrés où la pierre cessait peu à peu d'imiter les formes humaines. Plus il s'enfonçait, plus ses repères gravés devenaient rares, comme si la roche devenait trop dure ou le temps trop précieux pour s'arrêter.", "Personne n'a jamais retrouvé le corps de Tol Kartha, ni sa lampe d'argile, ni une dernière tablette annonçant qu'il avait renoncé.\n\nLa légende se partage en trois voix. Les prudents affirment que les galeries se sont refermées derrière lui sans bruit, comme la terre avale une pièce tombée dans un champ. Les optimistes jurent qu'il a fini par atteindre le passage oublié sous le Styx, et qu'il a débouché sur une rive que nul n'a encore cartographiée.\n\nMais les plus anciens voyageurs rapportent une rumeur plus étrange encore. Si l'on descend jusqu'aux étages les plus bas des Backrooms, là où le bourdonnement des lampes s'éteint tout à fait et où l'air ne bouge plus, et qu'on pose l'oreille contre la dalle froide, on entend parfois un petit coup sec, régulier, séparé par de longs silences — comme un vieux magicien qui frapperait encore la roche du talon pour savoir où elle sonne creux."]}, {"title": "LE ROYAUME D'HADÈS", "pages": ["Les textes les plus anciens distinguent deux séjours que les vivants confondent souvent sous un même nom : le Shéol et le Royaume d'Hadès.\n\nLorsque la vie s'achève dans le monde physique ou dans les couloirs du plan intermédiaire, les morts descendent d'abord au Shéol. C'est un royaume souterrain muet, sans douleur et sans colère, où l'on repose dans une immobilité profonde, comme sous une neige qui ne fond jamais. On n'y demande rien, on n'y attend rien ; le temps y perd jusqu'au souvenir de son propre cours, et la plupart des âmes s'y abandonnent en paix.\n\nPourtant, tous les morts ne demeurent pas indéfiniment dans ce premier silence. Certains finissent par quitter le Shéol. Ils se lèvent sans bruit, laissent derrière eux la torpeur souterraine et franchissent le seuil d'un territoire plus vaste, d'une clarté grise et calme, que les anciens appellent le Royaume d'Hadès.", "On se trompe en imaginant le Royaume d'Hadès comme un lieu de châtiment ou de récompense. Nul juge n'y pèse les fautes, nulle flamme n'y menace les arrivants, nulle porte de fer ne les enferme. Ceux qui y entrent ne sont ni des damnés ni des élus : ce sont simplement des âmes qui attendent.\n\nLes morts qui ont quitté le Shéol pour gagner le Royaume d'Hadès ont gardé en eux une dernière attache tournée vers le monde des vivants — un lien inachevé, une paix qui tarde à venir, un passage qu'ils ne peuvent franchir seuls. Ils viennent s'y tenir avec une patience infinie, dans un seul but : attendre qu'un vivant, quelque part sur la terre, prie pour eux.\n\nPeu importe que ce vivant soit un enfant, un ami vieilli, un descendant qui ne connaît même plus leur visage, ou un inconnu qui murmure un nom lu sur une pierre usée. Dans le Royaume d'Hadès, chaque prière sincère compte comme une main tendue à travers la nuit.", "L'attente peut durer un mois, dix ans ou trois siècles. Là-bas, elle ne s'accompagne ni d'impatience ni d'amertume. Les âmes marchent lentement sous des colonnades de brume, s'assoient sur des marches tièdes, ou demeurent simplement debout dans de grandes salles calmes, attentives au moindre frémissement de l'air.\n\nLorsqu'un vivant, très loin dans le monde physique, ferme les yeux, allume une flamme ou prononce une prière véritable à leur intention, une lueur douce traverse le gris du royaume — pareille à une lanterne qu'on élève de l'autre côté d'un champ sombre. L'âme appelée la reconnaît aussitôt, même si son nom n'a pas été prononcé à voix haute, même si celui qui prie ignore jusqu'à son visage.\n\nAlors son attente s'achève. Elle se lève, s'incline une dernière fois devant ceux qui restent, et quitte le Royaume d'Hadès pour poursuivre sa route. Et les autres demeurent dans le calme des galeries, patients et silencieux, espérant qu'un soir quelqu'un, là-haut, pensera encore à eux."]}, {"title": "LE STYX", "pages": ["À la limite lointaine des Backrooms, les couloirs s'interrompent brusquement devant une entaille que rien ne laisse présager : le Styx.\n\nCeux qui n'ont jamais approché cette frontière imaginent encore un fleuve d'eau sombre, un passeur muet ou un courant glacé. Il n'y a pas une goutte d'eau dans le Styx. C'est une rivière de vide infini, une coupure nette et silencieuse qui sépare les Backrooms des Deeprooms. L'autre rive se devine à peine dans une brume sans couleur, hors de portée de toute voix et de tout regard. Les pierres qu'on y jette disparaissent sans rendre d'écho ; les ponts de fer et les cordes lestées que des bâtisseurs ont tenté d'y lancer ont tous cédé en silence, avalés par une profondeur qui refuse toute mesure.\n\nLe Styx est la frontière infranchissable du plan intermédiaire. Et s'il existe entre les deux territoires, ce n'est pas par accident.", "Au-delà de la faille commencent les Deeprooms — ce territoire sans borne où l'espace perd sa mesure, où les salles s'étirent jusqu'à avaler toute notion d'heure, et où les humains abandonnent peu à peu leurs souvenirs, leur volonté et jusqu'à leur humanité, avant de devenir des Ombres errantes que seule la musique parvient à apaiser.\n\nOn pourrait croire que le Styx est une cruauté, un gouffre ouvert pour décourager les explorateurs ou les retenir prisonniers. C'est exactement l'inverse. Le Styx est une quarantaine.\n\nSans cette entaille de vide pur, la lente érosion des Deeprooms ne resterait pas confinée sur l'autre rive. L'oubli qui ronge les salles profondes se propagerait couloir après couloir à travers les Backrooms, effaçant les repères, vidant les esprits et poussant les Ombres jusqu'aux coutures les plus minces du monde physique. Le Styx empêche ce qui défait l'homme de remonter vers ce qui le retient encore debout.", "Ainsi, le fleuve sans eau protège autant qu'il sépare. Il est la digue invisible qui préserve l'équilibre du plan intermédiaire : d'un côté, des salles étranges et solitaires où un voyageur peut encore se souvenir de son visage, de sa langue, de son nom et de ceux qu'il aime ; de l'autre, l'immensité muette où toute mémoire finit par se diluer.\n\nCertains murmurent bien qu'à des lieues sous la roche, l'Unterwelt conserverait une couture oubliée passant sous l'abîme, là où la pierre ancienne n'a jamais cédé tout à fait. Mais cette rumeur même ne retire rien à la garde du Styx. Tant que le vide demeure ouvert entre les deux rives, les Deeprooms restent contenues derrière leur frontière, incapables de franchir le néant qui les borne.\n\nCeux qui s'arrêtent au bord de la falaise maudissent souvent le Styx de leur barrer la route. Ils oublient qu'un mur ne sert pas seulement à empêcher d'avancer : il tient aussi en respect ce qui ne doit jamais revenir."]}]
 const asset068=file=>'assets/rewards068/'+file
-const poolPhotos068=Array.from({length:10},(_,i)=>photo611('P',i+1,asset068('P'+(i+1)+'.webp')))
+const poolPhotos068=Array.from({length:15},(_,i)=>photo611('P',i+1,asset068('P'+(i+1)+'.webp')))
 const goldTitles068=['Wind Over Neon City','Paper Cranes for a Ghost','Magnetic Dust']
 function tapeIds068(){return h.tapes.map((_,i)=>i).concat(Object.values(h.gold068||{}).sort((a,b)=>a-b))}
 function poolAlbum068(){
- const ids=Object.values(h.poolPhotos068||{}).sort((a,b)=>a-b)
+ const ids=Object.values(h.poolPhotos068||{}).concat(Object.values(h.cards628||{})).sort((a,b)=>a-b)
  let list=re('poolIcons068')
  if(!list){list=document.createElement('div');list.id='poolIcons068';list.style.cssText='display:flex;flex-wrap:wrap;gap:6px';const title=document.createElement('h3');title.id='poolCount068';re('rolls215').after(title,list)}
  list.replaceChildren()
- re('poolCount068').textContent='Polaroids de piscine · '+ids.length+'/10'
+ re('poolCount068').textContent='Polaroids de piscine · '+ids.length+'/15'
  for(const id of ids){
   const button=document.createElement('button')
   button.title='P'+(id+1);button.setAttribute('aria-label',button.title)
   button.style.cssText='width:18%;aspect-ratio:4/5;background:center/cover url("'+poolPhotos068[id]+'");padding:0'
+  if(id>=12)button.style.backgroundSize='contain'
   button.onclick=()=>{Zf(null,true);Ys(Ki.indexOf(id))}
   list.append(button)
  }
@@ -6998,6 +7039,73 @@ function goldenFace068(index){
    gl_FragColor=vec4(gold,1.);
   }`})
 }
+function open628(x,z,r=0){
+ return Math.abs(x)<4.2-r&&Math.abs(z)<4.2-r&&(x<1.8-r||z<1.8-r)
+}
+function limit628(z){
+ if(z>=-4.02)return -1.39
+ if(z>=-5.58)return -5.52
+ return z>=-6.58?-3.07:-2.11
+}
+function photo628(b){
+ if(!b?.wet||!h.pool628?.[b.key]||h.cards628?.[b.key]!=null||poolAt319(h.x,h.z)!==b.key)return false
+ const [x,z]=local319(h.x,h.z,b.key)
+ return Math.abs(x)<1.06&&z< -6.02&&b.y> -3.25&&Object.keys(h.cards628||{}).length<5
+}
+function tick628(b,dt,input){
+ const [x,z]=local319(h.x,h.z,b.key)
+ if(!b.wet){
+  b.y+=dt*(b.v-4.905*dt);b.v-=9.81*dt
+  b.ground=!open628(x,z)&&b.y<=0
+  if(b.ground){b.y=0;b.v=0}
+  else if(b.y<-.16){b.wet=true;b.v=-1;h.crouch=false;Ht(0,1400,140,.45,.22,true)}
+  return
+ }
+ const cap=limit628(z),up=Jt.has('Space')
+ const goal=up?2.45:input?.moving?input.vertical:.55
+ b.v+=(goal-b.v)*(1-Math.exp(-dt*7))
+ b.y=Math.max(-6.42,Math.min(cap,b.y+dt*b.v))
+ if(b.y===cap||b.y===-6.42)b.v=0
+ b.air=b.y< -1.64?Math.max(0,b.air-dt):Math.min(24,b.air+dt*5)
+ if(!b.air){
+  h.x-=x;h.z-=z;Object.assign(b,{y:-1.39,v:0,air:24})
+  St('À bout de souffle, tu regagnes la surface.')
+ }
+}
+function draw628(room,key,mesh,box,tile,deep,X,Z){
+ // The two arms of the L share a continuous water surface.
+ const rect=(x1,x2,z1,z2,y,mat)=>{
+  const g=new Gt(x2-x1,z2-z1,28,28);g.rotateX(-Math.PI/2)
+  g.translate((x1+x2)/2,0,(z1+z2)/2);mesh(g,mat,0,y,0)
+ }
+ const water=poolWater319()
+ water.fragmentShader=water.fragmentShader.replace('if(r>4.27)discard;','r=0.;')
+ for(const a of [[-4.2,4.2,-4.2,1.8],[-4.2,1.8,1.8,4.2]])rect(...a,-.08,water)
+ for(const a of [[-8,8,-8,-4.2],[-8,8,4.2,8],[-8,-4.2,-4.2,4.2],[4.2,8,-4.2,4.2],[1.8,4.2,1.8,4.2]])rect(...a,0,tile)
+ rect(-8,8,-8,8,3.01,tile)
+ for(const x of [-5,0,5])for(const z of [-5,0,5])box(x,2.98,z,1.3,.05,.5,0xfff9d7)
+ deep.uniforms.lamp628={value:[X,-1.95,Z-5.44]}
+ deep.fragmentShader='uniform vec3 lamp628;'+deep.fragmentShader.replace('gl_FragColor=vec4(c,1.);','c+=vec3(1.,.81,.44)*1.6/(1.+dot(pt-lamp628,pt-lamp628)*2.);gl_FragColor=vec4(c,1.);')
+ function solid(x1,x2,z1,z2,lo,hi){box((x1+x2)/2,(lo+hi)/2,(z1+z2)/2,x2-x1,hi-lo,z2-z1,deep)}
+ solid(-4.3,4.3,-7.7,4.3,-6.6,-6.42)
+ solid(-4.3,-4.2,-7.6,4.2,-6.42,0)
+ solid(4.2,4.3,-7.6,1.8,-6.42,0)
+ solid(-4.2,1.8,4.2,4.3,-6.42,0)
+ solid(1.8,4.2,1.8,4.2,-6.42,-.02)
+ solid(-4.2,4.2,-7.7,-7.6,-6.42,0)
+ solid(-4.2,4.2,-5.4,-4.2,-3.8,-.02)
+ solid(-4.2,4.2,-6.4,-5.4,-1.35,-.02)
+ solid(-4.2,4.2,-7.6,-6.4,-.39,-.02)
+ box(0,-1.95,-5.43,1,.24,.06,0x334644)
+ box(0,-1.95,-5.47,.91,.16,.03,0xffefbf)
+ const idx=10+Object.keys(h.cards628||{}).length
+ if(idx<15&&h.cards628?.[key]==null){
+  const card=room.card628=box(0,-.94,-7.55,.53,.69,.03,0xfff4db)
+  const map=Nt.load(poolPhotos068[idx]);map.colorSpace=Vt
+  const face=new ot(new Gt(idx>=12?.36:.47,.58),new Ft({map}));face.position.set(0,.024,.018);card.add(face)
+ }
+}
+
 function plan319(cx,cz){
  const aquatic=Vs()===8
  if(aquatic&&h.steps<(h.next068||0))return
@@ -7030,13 +7138,14 @@ function plan319(cx,cz){
   }
   h.pool319??={};h.zones[zone]=0;h.pits[zone]=false
   for(const k of keys){h.pool319[k]=keys[0];h.moods[k]=2}
+  if(lt(x,z,6281)<.5)(h.pool628??={})[keys[0]]=true
   h.nextPool319=h.steps+105
   return
  }
 }
 function poolProfile319(key){
  const [bx,bz]=key.split(',').map(Number)
- return {type:23,pool1:key,bx,bz,size:2,h:35,wide:true}
+ return {type:23,pool1:key,bx,bz,size:2,h:h.pool628?.[key]?3:35,wide:true}
 }
 function ground319(x,z){
  const d=Math.hypot(x,z)
@@ -7053,8 +7162,8 @@ function swim319(){
  const key=poolAt319(h.x,h.z)
  if(!key)return null
  if(h.poolBody319?.key!==key){
-  const floor=h.basins068?.[key]?0:ground319(...local319(h.x,h.z,key))
-  h.poolBody319={key,y:Math.max(floor,-1.39)+jump217.lift,v:jump217.speed,air:12,wet:floor<0,ground:floor>=0&&!jump217.lift}
+  const floor=h.pool628?.[key]?(open628(...local319(h.x,h.z,key))?-6.42:0):h.basins068?.[key]?0:ground319(...local319(h.x,h.z,key))
+  h.poolBody319={key,y:Math.max(floor,-1.39)+jump217.lift,v:jump217.speed,air:h.pool628?.[key]?24:12,wet:floor<0,ground:floor>=0&&!jump217.lift}
   land217()
  }
  return h.poolBody319
@@ -7066,6 +7175,11 @@ function canPool319(x,z){
  
  const b=h.poolBody319
  if(h.basins068?.[key])return can068(b?.key===key?b:null,u,v);const y=b?.key===key?b.y:jump217.lift
+ if(h.pool628?.[key]){
+  if(!b?.wet||b.key!==key)return true
+  if(open628(u,v,.17)||v< -3.98&&v> -7.41&&Math.abs(u)<4.03)return y<=limit628(v)+.001
+  return v> -4.03&&y>=-1.53&&Jt.has('Space')
+ }
  for(const [a,c,r,top] of blocks319)if(Math.hypot(u-a,v-c)<r+.16&&y<top-.025)return false
  const d=Math.hypot(u,v)
  if(b?.key===key&&b.wet&&(d<=raft319+.09||d>=radius319-.09)){
@@ -7077,6 +7191,10 @@ function movePool319(x,z){
  const b=swim319()
  if(!b)return
  if(poolAt319(x,z)!==b.key){jump217.lift=Math.max(0,b.y);jump217.speed=b.v;delete h.poolBody319;return}
+ if(h.pool628?.[b.key]){
+  if(b.wet&&!open628(...local319(x,z,b.key))&&b.y>=-1.53)Object.assign(b,{wet:false,ground:true,y:0,v:0})
+  return
+ }
  if(h.basins068?.[b.key])return;const floor=ground319(...local319(x,z,b.key))
  if(b.wet&&floor>=0){b.y=floor;b.v=0;b.wet=false;b.ground=true;h.crouch=false}
 }
@@ -7094,6 +7212,7 @@ function swimVector319(side,forward,pitch,exit){
 function tickPool319(dt,input){
  const b=swim319()
  if(!b)return
+ if(h.pool628?.[b.key])return tick628(b,dt,input)
  if(h.basins068?.[b.key])return tick068(b,dt,input);const floor=ground319(...local319(h.x,h.z,b.key))
  if(!b.wet){
   b.y+=dt*(b.v-4.905*dt);b.v-=9.81*dt
@@ -7127,7 +7246,7 @@ function poolHud319(){
  shade.hidden=!under;label.hidden=!b
  if(!b)return
  const prize=ap&&pickPool068(b,...local319(h.x,h.z,b.key))
- const msg=prize?(prize==='read'?'E · Lire':prize==='gold'?'E · Prendre la K7 dorée':'E · Prendre le Polaroid de piscine   ·   Air '+Math.ceil(b.air)+' s'):b.wet?(under?'Air  '+ '●'.repeat(Math.ceil(b.air))+'○'.repeat(12-Math.ceil(b.air))+'   ·   Espace pour remonter':'Regarder vers le bas et avancer pour plonger · Espace près du bord pour sortir'):ap?(ladderHint068(b,...local319(h.x,h.z,b.key))||'Atrium-piscine · 5 m'):'Bassin · 4 m　 /　 Espace pour sauter'
+ const msg=photo628(b)?'E · Prendre le Polaroid · Air '+Math.ceil(b.air)+' s':h.pool628?.[b.key]&&!b.wet?'Bassin · 6,4 m':prize?(prize==='read'?'E · Lire':prize==='gold'?'E · Prendre la K7 dorée':'E · Prendre le Polaroid de piscine   ·   Air '+Math.ceil(b.air)+' s'):b.wet?(under?'Air  '+ '●'.repeat(Math.ceil(b.air))+'○'.repeat((h.pool628?.[b.key]?24:12)-Math.ceil(b.air))+'   ·   Espace pour remonter':'Regarder vers le bas et avancer pour plonger · Espace près du bord pour sortir'):ap?(ladderHint068(b,...local319(h.x,h.z,b.key))||'Atrium-piscine · 5 m'):'Bassin · 4 m　 /　 Espace pour sauter'
  if(label.textContent!==msg)label.textContent=msg
 }
 var stormMap319
@@ -7204,6 +7323,7 @@ function poolRoom319(i,j,key){
  function drum(x,y,z,r,height,mat){return mesh(new Fr(r,r,height,64),mat,x,y,z)}
  const surface=poolSurface319;
  const tile=surface(0),wall=surface(1),deep=surface(2),stone=surface(3)
+ if(h.pool628?.[key])return draw628(room,key,mesh,box,tile,deep,X,Z)
  // Square apron with a circular opening, matching the liner's 96 segments.
  const geo=new Gt(1,1,96,1),pos=geo.attributes.position
  for(let k=0;k<=96;k++){
@@ -7710,7 +7830,7 @@ function drawBase812(f,X,Z,v,solid,positions,normals){
    box(0,-.12,7*s,16,.24,2,12034410,2)
    for(let i=0;i<12;i++){
     const z=s*(6-(i+.5)/3),y=level812(b,0,z)
-    box(0,y-.15,z,11.6,.30,1/3,12034410,2)
+    box(0,y-.15,z,11.6,.30,1/3,12034410,2.25)
    }
    box(s*5.8,(H-2.3)/2,0,.19,H+2.3,12,16769157,1,true)
    floor(s*6.95,0,2.1,12,0)
@@ -7748,7 +7868,7 @@ function drawBase812(f,X,Z,v,solid,positions,normals){
   box(0,1.5,(-W-3)/2,2*W,3,W-3,12034410,2)
   for(let i=0;i<18;i++){
    const z=2-(i+.5)*5/18,y=level812(b,0,z)
-   box(0,y/2,z,2.4,y,5/18,12034410,2)
+   box(0,y/2,z,2.4,y,5/18,12034410,2.25)
   }
   // Enclose the plinth so crossing an edge cannot teleport the player upstairs.
   function rail(x,z,w,d){
@@ -16349,7 +16469,7 @@ if(M.spent613){
  if(M.kind!=="shop")spentWalls613(M,(x,z,w,d)=>_(x,z,w,d))
  spentProps613(M,v)
 }
-if(M.classic)drawClassic620(M.classic,n,e,v,_,a);if(M.base812)drawBase812(M,r,s,v,u,a,l);if(M.canyon)canyonFloor068(M.canyon,v,xe,u,r,s,o,a,c);else if(g===28){J(0,0,1.38,1.38);for(let I of[-1,1])v(2.2*I,b+.05,0,3.6,.1,8,15785906,3),v(0,b+.05,2.2*I,.8,.1,3.6,15785906,3);v(0,b+.12,0,1,.04,1,526086)}else v(0,b+.05,0,8,.1,8,15785906,O?74:3);g===29&&(J(0,0,1.4,1.4),v(0,b-.022,0,1.15,.04,1.15,12031827,2))}if(M.type===20){
+if(M.classic)drawClassic620(M.classic,n,e,v,_,a,l,c,o);if(M.base812)drawBase812(M,r,s,v,u,a,l);if(M.canyon)canyonFloor068(M.canyon,v,xe,u,r,s,o,a,c);else if(g===28){J(0,0,1.38,1.38);for(let I of[-1,1])v(2.2*I,b+.05,0,3.6,.1,8,15785906,3),v(0,b+.05,2.2*I,.8,.1,3.6,15785906,3);v(0,b+.12,0,1,.04,1,526086)}else v(0,b+.05,0,8,.1,8,15785906,O?74:3);g===29&&(J(0,0,1.4,1.4),v(0,b-.022,0,1.15,.04,1.15,12031827,2))}if(M.type===20){
  const finish=(x,z,w,d,base=0)=>{
   const [cx,cz,width,depth]=HK137.rect(M,x,z,w,d);
   v(cx,(b+base)/2,cz,width,b-base,depth,16769157,1);
@@ -16637,7 +16757,7 @@ function rt(n){readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play")
  return {reset}
 })()
 
-function Zf(n=null,pool=false){poolGallery068=pool;if(Di=n,Ki=pool?Object.values(h.poolPhotos068||{}).sort((a,b)=>a-b):n===null?[...new Set([...h.rolls||[],...Object.values(h.hung||{})])].sort((t,i)=>t-i):[...h.rolls],!Ki.length)return;rt("exclusive"),qn=0;let e=re("strip215");e.replaceChildren(),Ki.forEach((t,i)=>{let r=document.createElement("button");r.style.backgroundImage="url("+(pool?poolPhotos068:xu)[t]+")",r.title=pool?"P"+(t+1):"F"+String(t+1).padStart(2,"0"),r.onclick=()=>Ys(i),e.append(r)}),Ys(0)}function Ys(n){qn=(n+Ki.length)%Ki.length;let e=Ki[qn];re("preview215").src=(poolGallery068?poolPhotos068:xu)[e],zoom065.reset(),re("title215").textContent=poolGallery068?"Polaroids de piscine · P"+(e+1)+" · "+(qn+1)+"/"+Ki.length:(Di===null?"Galerie des fosses":"Choisir un poster")+"  \xB7  F"+String(e+1).padStart(2,"0")+"  \xB7  "+(qn+1)+"/"+Ki.length,re("mount215").hidden=Di===null,Array.from(re("strip215").children).forEach((t,i)=>t.style.borderColor=i===qn?"#ffbf69":"transparent")}function Xf(){Di===null||h.hung[Di]!=null||h.rolls[qn]==null||(h.hung[Di]=h.rolls.splice(qn,1)[0],Di=null,nn(!0),mt(),rt("play"))}re("mount215").onclick=Xf;re("left215").onclick=()=>Ys(qn-1);re("right215").onclick=()=>Ys(qn+1);re("cancel215").onclick=()=>Di===null?Uo():rt("play");re("rolls215").onclick=()=>Zf();function Uo(){rt("book"),_r(),re("rolls215").hidden=!h.rolls?.length&&!Object.keys(h.hung||{}).length,re("rolls215").textContent="Galerie des fosses \xB7 "+(h.rolls?.length||0)+" en r\xE9serve \xB7 "+Object.keys(h.hung||{}).length+" au mur",re("count").textContent="Photos "+h.prints.length+" / 24   \xB7   Feuillets "+h.readShelves.length+" / "+vt.length+"   \xB7   "+h.steps+" pas"+(h.takenFrames.length?" \xB7 Cadres libres "+Ks()+" / "+FRAME_CAP217+" · Accrochés "+h.frames.length:"")+(h.marker?" \xB7 Marqueur [droit]":"")+(h.spray?" \xB7 Bombe [gauche]":"")+(h.flash?" \xB7 Lampe torche [F]":"");const pit=re("pitIcons");pit.replaceChildren();
+function Zf(n=null,pool=false){poolGallery068=pool;if(Di=n,Ki=pool?Object.values(h.poolPhotos068||{}).concat(Object.values(h.cards628||{})).sort((a,b)=>a-b):n===null?[...new Set([...h.rolls||[],...Object.values(h.hung||{})])].sort((t,i)=>t-i):[...h.rolls],!Ki.length)return;rt("exclusive"),qn=0;let e=re("strip215");e.replaceChildren(),Ki.forEach((t,i)=>{let r=document.createElement("button");r.style.backgroundImage="url("+(pool?poolPhotos068:xu)[t]+")",r.title=pool?"P"+(t+1):"F"+String(t+1).padStart(2,"0"),r.onclick=()=>Ys(i),e.append(r)}),Ys(0)}function Ys(n){qn=(n+Ki.length)%Ki.length;let e=Ki[qn];re("preview215").src=(poolGallery068?poolPhotos068:xu)[e],zoom065.reset(),re("title215").textContent=poolGallery068?"Polaroids de piscine · P"+(e+1)+" · "+(qn+1)+"/"+Ki.length:(Di===null?"Galerie des fosses":"Choisir un poster")+"  \xB7  F"+String(e+1).padStart(2,"0")+"  \xB7  "+(qn+1)+"/"+Ki.length,re("mount215").hidden=Di===null,Array.from(re("strip215").children).forEach((t,i)=>t.style.borderColor=i===qn?"#ffbf69":"transparent")}function Xf(){Di===null||h.hung[Di]!=null||h.rolls[qn]==null||(h.hung[Di]=h.rolls.splice(qn,1)[0],Di=null,nn(!0),mt(),rt("play"))}re("mount215").onclick=Xf;re("left215").onclick=()=>Ys(qn-1);re("right215").onclick=()=>Ys(qn+1);re("cancel215").onclick=()=>Di===null?Uo():rt("play");re("rolls215").onclick=()=>Zf();function Uo(){rt("book"),_r(),re("rolls215").hidden=!h.rolls?.length&&!Object.keys(h.hung||{}).length,re("rolls215").textContent="Galerie des fosses \xB7 "+(h.rolls?.length||0)+" en r\xE9serve \xB7 "+Object.keys(h.hung||{}).length+" au mur",re("count").textContent="Photos "+h.prints.length+" / 24   \xB7   Feuillets "+h.readShelves.length+" / "+vt.length+"   \xB7   "+h.steps+" pas"+(h.takenFrames.length?" \xB7 Cadres libres "+Ks()+" / "+FRAME_CAP217+" · Accrochés "+h.frames.length:"")+(h.marker?" \xB7 Marqueur [droit]":"")+(h.spray?" \xB7 Bombe [gauche]":"")+(h.flash?" \xB7 Lampe torche [F]":"");const pit=re("pitIcons");pit.replaceChildren();
 for(const id of h.rolls||[]){
  const tile=document.createElement("button");tile.title="F"+String(id+1).padStart(2,"0");tile.setAttribute("aria-label",tile.title);
  tile.style.backgroundImage="url("+xu[id]+")";tile.onclick=()=>{Zf();Ys(Ki.indexOf(id))};pit.append(tile)

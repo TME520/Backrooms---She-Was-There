@@ -374,7 +374,8 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
   if(access&&((Math.abs(i)===2&&a)||(Math.abs(j)===2&&b)||(j===-2&&a)))continue
   if(access&&i===1&&j===0&&b===1){
    for(const [left,right] of [[4,6.1],[8.5,10.1]])v((left+right)/2-8,21.5,3.975,right-left,3,.1,0xffffff,95)
-   v(1.05,22.89,3.975,5.9,.22,.1,0x47534d,86)
+   // Each lintel spans only its opening. Leave the brick pier exposed on both sides.
+   for(const [left,right] of [[6.1,8.5],[10.1,12]])v((left+right)/2-8,22.89,3.975,right-left,.22,.1,0x47534d,86)
    continue
   }
   if(access&&i===2&&j===0&&b===1){v(.15,21.5,3.975,7.7,3,.1,0xffffff,95);continue}
