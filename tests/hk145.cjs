@@ -3,7 +3,7 @@ const page=fs.readFileSync(__dirname+'/../index.html','utf8')
 function section(a,b){const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))}
 const h={seed:400,city216:{'0,0':[1,1]},x:0,z:0}
 const p={type:21,bx:0,bz:0,floors:9,turn:0}
-const {door,sign,owner,wallet}=Function('h','Et','HK137',section('function lt(n,e,t=0)','var Ro;')+section('function towerLocal216','function surface216')+section('function wallet144','function purchase144')+section('function flat145','let local145')+section('function apartment04','let lastLatch04')+';return {door:apartment04,sign:sign145,owner:owner145,wallet:wallet144}')(h,()=>p,{})
+const {door,sign,owner,wallet,end}=Function('h','Et','HK137',section('function lt(n,e,t=0)','var Ro;')+section('function towerLocal216','function surface216')+section('function wallet144','function purchase144')+section('function flat145','let local145')+section('function apartment04','let lastLatch04')+';return {end:end15,door:apartment04,sign:sign145,owner:owner145,wallet:wallet144}')(h,()=>p,{})
 const plans=new Set()
 for(let r=0;r<4;r++){
  p.turn=r
@@ -20,7 +20,7 @@ for(let r=0;r<4;r++){
   const b={...a,id:'different'}
   loaded.inside145=b;loaded.wallet144.balance=b.rent-1
   assert(!sign(loaded,b));assert.equal(loaded.lease145.id,a.id)
-  loaded.wallet144.balance=b.rent;assert(sign(loaded,b));assert.equal(loaded.wallet144.balance,0)
+  loaded.wallet144.balance=b.rent;assert(!sign(loaded,b));loaded.inside145=a;assert(end(loaded,a));loaded.inside145=b;assert(sign(loaded,b));assert.equal(loaded.wallet144.balance,0)
   assert.equal(loaded.lease145.id,b.id)
  }
 }
