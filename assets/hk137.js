@@ -1017,6 +1017,50 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     panel(.14,.035,.26,width-.08,steel,0)
    }
   }
+  if(p.garden16){
+   // Two offset openings. The inner courtyard is 4.50 m square.
+   const wall=(x,z,w,d)=>{solid(x,z,w,d);box(x,1.5,z,w,3,d,0xffffff,64)}
+   const pipe=0x46615a
+   for(const q of [-1,1])wall(q*2.35,-.24,.2,5.76)
+   wall(0,-3.02,4.5,.2)
+   wall(-.51,1.68,3.48,.2)
+   wall(.51,2.86,3.48,.2)
+   box(0,2.84,2.22,4.5,.32,1.32,0x57564d)
+   box(.4,2.64,2.21,.54,.05,.12,0xffefa3)
+   for(const [x,z,w,d] of [[.01,2.975,2.42,.04],[1.72,2.975,1.02,.04]]){
+    box(x,1.27,z,w,2.5,d,0xffffff,62)
+    box(x,2.68,z,w,.32,.11,pipe)
+   }
+   // Leave the narrow western mouth clear, screened by a drainpipe.
+   box(-1.18,1.5,3.03,.09,3,.09,pipe)
+   for(const q of [-1,1]){
+    box(q*2.18,1.5,-2.8,.09,3,.09,pipe)
+    for(const y of [.24,1.5,2.74])box(q*2.18,y,-2.83,.126,.055,.18,0x675044)
+   }
+   box(-2.17,.52,-.44,.055,1.04,.055,pipe)
+   box(-2.04,1.02,-.44,.30,.055,.055,0xb9aa83)
+   box(-1.91,.97,-.44,.05,.12,.05,0xb9aa83)
+   box(-2.02,1.09,-.44,.04,.035,.17,0xb64832)
+   // Walled shaft with continuous photographic inner and outer elevations.
+   for(const [nx,nz,H] of [[1,0,25],[-1,0,22],[0,1,28],[0,-1,25]]){
+    const z=nz===1?1.58:nz===-1?-2.92:-.67
+    const depth=nz===1?1.38:.2
+    box(nx*2.35,(H+3)/2,z+nz*depth/2,nx?.2:4.5,H-3,nx?4.5:depth,0x7a7065)
+    for(const sign of [-1,1]){
+     const dx=nx*sign,dz=nz*sign,edge=sign===1?depth+.012:-.012
+     const fx=nx*(2.25+edge),fz=z+nz*edge
+     const wallMesh=facade216((p.style+2+nx+2*nz+3)%3,fx,fz,dx,dz,4.52,2,3,H-3,Math.round((H-3)/3),.44,.94)
+     wallMesh.rotation.y=Math.atan2(dx,dz);wallMesh.position.set(X+fx,(H+3)/2,Z+fz);parent.add(wallMesh)
+    }
+   }
+   for(const x of [-2.12,2.12])box(x,5,-.61,.08,10,.08,0x704c32)
+   box(0,5.42,.64,4.48,.015,.015,steel)
+   for(let j=0;j<5;j++)box(-1.52+.69*j,5.12,.64,.46,.61,.022,[0xc3b198,0x94635d,0x698381][j%3])
+   const soil=new Mesh(new Box(),new Material({vertexColors:true}))
+   soil.geometry.dispose();soil.geometry=new Box(.001,.001,.001)
+   soil.position.set(X,0,Z-.67);soil.material.onBeforeCompile=beam217
+   soil.userData.owned068=true;soil.name='plot16';soil.visible=false;parent.add(soil)
+  }else
   streetLots(p.i,p.j,(x,z,w,d,seed,center)=>
    wing(x,z,w,d,3+(center?p.style%3:(p.style+seed)%4),seed))
   function street(x,y,z,w,h,d,color,id){if(axis)box(z,y,x,d,h,w,color,id);else box(x,y,z,w,h,d,color,id)}
