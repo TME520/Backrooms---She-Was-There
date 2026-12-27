@@ -17433,7 +17433,9 @@ function room145(a){
  b(0,-.045,0,2*W,.09,2*D,0xdbc69f,2)
  b(0,2.85,0,2*W,.1,2*D,ivory)
  for(const q of [-1,1]){
-  b(q*(W+.05),1.4,0,.1,2.8,D*2,0xffeed9,0).userData.side146=q
+  // Only 10 mm between the inner face and the tiled stair shell. Keep 4 mm clear.
+  const lining=.006
+  b(q*(W+lining/2),1.4,0,lining,2.8,D*2,0xffeed9,0).userData.side146=q
   
   b(q*(W-.02),.07,0,.04,.14,D*2,wood)
   b(0,.07,q*(D-.02),W*2,.14,.04,wood)
