@@ -1023,14 +1023,15 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   elevation(0,-3.91,0,-1,7.8,3)
   // The core and shafts have the same footprint across storeys.
   solid(0,-3.77,7.8,.24);solid(0,-.385,.12,2.97)
-  box(0,(top+3.1)/2,-3.77,7.8,top+3.1,.24,0xffffff,tile,4,[4])
+  box(0,(top+3.1)/2,-3.77,3.2,top+3.1,.24,0xffffff,tile,4,[4])
   box(0,(top+3.2)/2,-.385,.12,top+3.2,2.97,0xf4f2ed,0,4,[0,1,4,5])
   box(0,-.08,2.55,8,.16,2.9,0xffffff,5)
   for(const side of [-1,1])box(side*2.82,-.08,-1.45,2.36,.16,5.1,0xffffff,5)
   for(const side of [-1,1]){
    solid(2.75*side,-1.35,2.3,5.1)
    solid(3.8*side,2.43,.16,2.9)
-   box(2.75*side,(top+3.1)/2,-1.35,2.3,top+3.1,5.1,0xffffff,tile,4,[side>0?1:0,4])
+   box(1.62*side,(top+3.1)/2,-1.35,.04,top+3.1,5.1,0xffffff,tile,4,[side>0?1:0,4])
+   box(2.75*side,1.59,-1.35,2.3,3.18,5.1,0xffffff,tile)
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
    elevation(side*3.906,-1.35,side,0,5.1,2)
    elevation(side*3.906,2.525,side,0,2.65,1)
@@ -1067,7 +1068,9 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      box(x,y+2.145,1.24,.99,.05,.105,0x423f38)
      box(x,y+1.06,1.23,.93,2.12,.08,0xffffff,32+2*n+(side>0?1:0))
      box(x+side*.35,y+1,1.32,.075,.07,.11,0xe3ba68)
-     box(side*3.12,y+1.57,1.25,.97,1.26,.11,0xffffff,8+((n*17+p.style+(side>0?7:0))%8))
+     // Landing opening spans 2.635 to 3.605 on either wing.
+     for(const [u,w] of [[2.1175,1.035],[3.7525,.295]])box(side*u,y+1.6,1.19,w,3.2,.02,0xffffff,tile)
+     for(const [v,h] of [[.47,.94],[2.7,1]])box(side*3.12,y+v,1.19,.97,h,.02,0xffffff,tile)
      box(side*3.1,y+.89,1.35,1.04,.09,.34,paint)
      box(side*3.12,y+2.58,1.5,.87,.52,.49,0xffffff,7)
      for(const brace of [-1,1])box(side*3.12+brace*.34,y+2.292,1.47,.038,.054,.52,0x54443a)

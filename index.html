@@ -17270,7 +17270,7 @@ let n=re("prints");n.replaceChildren(),n.classList.toggle("empty",!h.found.lengt
 function flat145(i,j,floor,side){
  const code=floor*2+(side>0?1:0),id=[i,j,floor,side].join(',')
  const plan=(code+Math.floor(lt(i,j,1451)*4))%4
- const style=Math.floor(lt(i,j,1452+code)*4),w=2.35+.2*plan,d=2.95+.13*style
+ const style=Math.floor(lt(i,j,1452+code)*4),w=1.1,d=2.46
  const rent=75+25*plan+5*(floor-1)+10*style
  return {i,j,floor,side,id,plan,style,w,d,rent,area:Math.round(4*w*d),number:floor+(side<0?'A':'B')}
 }
@@ -17295,8 +17295,10 @@ function owner145(a){
 let local145=null,atlas145,atlas147
 function release145(){
  if(!local145)return
- for(const o of local145.scene.children)if(!o.userData.haven810){if(o.userData.art146&&o.material.map)o.material.map.dispose();o.geometry.dispose();o.material.dispose()}
- local145=null
+ dispose148(local145);local145=null
+}
+function dispose148(r){
+ for(const o of r.scene.children)if(!o.userData.haven810){if(o.userData.art146&&o.material.map)o.material.map.dispose();o.geometry.dispose();o.material.dispose()}
 }
 // Align the opening with the rear elevation of the actual tower.
 function view146(a){
@@ -17313,22 +17315,21 @@ function draw146(a,r){
  const now=performance.now(),blend=1-Math.exp(-.012*(now-(r.last147??now)))
  r.last147=now
  for(const o of r.panels){
-  const target=h.curtains147?.[a.id]?1.59:.46
+  const target=h.curtains147?.[a.id]?.51:.132
   o.scale.x=Math.abs(o.scale.x-target)<.001?target:o.scale.x+(target-o.scale.x)*blend
  }
- const host=Tt.get(a.i+','+a.j)?.mesh
+ // Both openings look into the real tower scene.
  const {theta,dx,dz}=view146(a)
  const cam=r.cam??=kt.clone()
  cam.projectionMatrix.copy(kt.projectionMatrix)
- const u=kt.position.x+a.side*2.09,v=kt.position.z+a.d-3.94
+ const u=kt.position.x+a.side*2.75,v=kt.position.z-1.33
  cam.position.set(a.i*8-dz*u-dx*v,a.floor*3.2+kt.position.y,a.j*8+dx*u-dz*v)
  cam.rotation.set(h.pitch,h.yaw+theta,0,'YXZ')
- const prev=host?.visible,clear=Ro.autoClear
+ const clear=Ro.autoClear
  try{
-  if(host)host.visible=false
-  if(r.panels[0].scale.x<1.59&&Math.cos(h.yaw)>-.85){Ro.render(pi,cam);Ro.autoClear=false;Ro.clearDepth()}
+  Ro.render(pi,cam);Ro.autoClear=false;Ro.clearDepth()
   Ro.render(r.scene,kt)
- }finally{Ro.autoClear=clear;if(host)host.visible=prev}
+ }finally{Ro.autoClear=clear}
 }
 function wallSource146(type,id){
  if(type==='frame')return [id<12?art611('022',ALBUM):art611('020',EXTRA),3,4,id%12]
@@ -17392,7 +17393,7 @@ function art146(a,b,scene,hits){
   const g=new Gt(w-(poster?.012:.06),H-(frame?.06:poster?.012:.11)),uv=g.attributes.uv
   for(let i=0;i<4;i++)uv.setXY(i,(k%c+uv.getX(i))/c,1-(Math.floor(k/c)+1-uv.getY(i))/r)
   const texture=Nt.load(src);texture.colorSpace='srgb'
-  const m=new ot(g,new Ft({map:texture})),normal=side*(a.plan%2?-1:1)
+  const m=new ot(g,new Ft({map:texture})),normal=side*(a.side)
   m.rotation.y=-normal*Math.PI/2;m.position.set(normal*(a.w-.046),y+(frame||poster?0:.025),z)
   m.userData.art146=art;scene.add(m);hits.push(m)
  }
@@ -17401,7 +17402,7 @@ function art146(a,b,scene,hits){
 function room145(a){
  if(local145?.id===a.id)return local145
  release145()
- const scene=new pi.constructor(),walls=[],hits=[],s=a.plan%2?-1:1,W=a.w,D=a.d
+ const scene=new pi.constructor(),walls=[],hits=[],s=a.side,W=a.w,D=a.d
  atlas147??=Nt.load(HK137.atlas147);atlas147.colorSpace='srgb'
  atlas145??=Nt.load(HK137.flat145);atlas145.colorSpace='srgb'
  const wood=[0x85513b,0x673f2f,0x96603c,0x684632][a.style],paint=[0x527974,0xa5523a,0x3b6179,0x747643][a.style],ivory=0xf2dcb5
@@ -17433,27 +17434,34 @@ function room145(a){
  b(0,2.85,0,2*W,.1,2*D,ivory)
  for(const q of [-1,1]){
   b(q*(W+.05),1.4,0,.1,2.8,D*2,0xffeed9,0).userData.side146=q
-  if(q>0)b(0,1.4,q*(D+.05),W*2,2.8,.1,0xffedd2,0)
+  
   b(q*(W-.02),.07,0,.04,.14,D*2,wood)
   b(0,.07,q*(D-.02),W*2,.14,.04,wood)
   b(0,2.748,q*1.45,1.34,.085,.24,0x6d675b)
   b(0,2.69,q*1.45,1.24,.04,.19,0xfffbd9)
  }
- b(0,1.13,D-.06,1.13,2.26,.11,0x492f25,-1,false,'exit145')
- b(0,1.08,D-.131,.985,2.16,.045,paint,-1,false,'exit145')
- for(const y of [.56,1.55])b(0,y,D-.16,.78,.79,.03,0x384639,-1,false,'exit145')
- b(.39,1,D-.205,.09,.09,.1,0xe7b05f,-1,false,'exit145')
- // Actual opening, including jambs and sill.
+ // Both door and landing window use tower coordinates relative to |x| = 2.75.
+ b(-.6075,1.4,D+.023,.985,2.8,.044,0xffedd2,0)
+ b(.9775,1.4,D+.023,.245,2.8,.044,0xffedd2,0)
+ for(const [y,H] of [[.47,.94],[2.5,.6]])b(.37,y,D+.022,.97,H,.044,0xffedd2,0)
+ b(-.66,1.06,D-.019,.93,2.12,.036,s<0?0x853426:0x255345,-1,false,'exit145')
+ for(const y of [.56,1.55])b(-.66,y,D-.045,.78,.79,.02,0x384639,-1,false,'exit145')
+ b(-.31,1,D-.087,.075,.07,.1,0xe7b05f,-1,false,'exit145')
+ for(const x of [-.115,.37,.855])b(x,1.57,D+.055,.044,1.3,.14,0x49392d)
+ for(const y of [.94,1.89,2.2])b(.37,y,D+.053,.98,.045,.144,0x49392d)
+ const glass=b(.37,1.57,D+.054,.964,1.25,.006,0xb4d9cb)
+ glass.material.transparent=true;glass.material.opacity=.13;glass.material.depthWrite=false
+ b(.37,.906,D-.04,1.04,.06,.189,ivory)
+ // Rear glazing over the bed, separated from the wet room.
+ b(-.52,1.4,-D-.04,1.16,2.8,.08,0xffedd2,0)
  for(const t of [-1,1]){
-  b(t*(W+1.25)/2,1.4,-D-.05,W-1.25,2.8,.1,0xffedd2,0)
-  b(1.25*t,1.73,-D+.03,.075,1.78,.12,wood)
-  b(0,1.73+t*.85,-D+.03,2.5,.065,.12,wood)
-  b(t*.42,1.73,-D+.045,.036,1.68,.06,0x473e32)
+  b(.58+t*.5,1.73,-D+.02,.04,1.78,.05,wood)
+  b(.58,1.73+t*.85,-D+.02,1.04,.055,.06,wood)
  }
- b(0,.44,-D-.05,2.5,.88,.1,0xffedd2,0)
- b(0,2.69,-D-.05,2.5,.22,.1,0xffedd2,0)
- b(0,2.06,-D+.04,2.5,.036,.07,0x473e32)
- b(0,.86,-D+.11,2.68,.09,.23,ivory)
+ b(.58,.44,-D-.04,1.04,.88,.08,0xffedd2,0)
+ b(.58,2.69,-D-.04,1.04,.22,.08,0xffedd2,0)
+ b(.58,2.06,-D+.02,1.04,.036,.05,0x473e32)
+ b(.58,.86,-D+.035,1.04,.065,.105,ivory)
  // Kenney Furniture Kit, CC0. GLB positions, normals and indices, duplicate surfaces removed.
  function fixture(id,x,y,z,w,height,d,angle){
   const palette={wood:0xb07751,woodDark:0x72492d,metal:0xb9bcb6,metalLight:0xe7e8df,metalDark:0x383e3d,carpetWhite:0xfff9e8,_defaultMat:0xf5f1de}
@@ -17474,13 +17482,13 @@ function room145(a){
   }
  }
  const panels=[]
- b(0,2.68,-D+.287,3.34,.035,.035,0x795939)
+ b(.58,2.68,-D+.16,1.04,.035,.035,0x795939)
  for(const q of [-1,1]){
   const g=new Ot(),pos=[],uv=[],colors=[],idx=[]
   for(let i=0;i<=96;i++){
    const f=i/96,t=f*Math.PI*24,l=.72+.24*Math.sin(t)
    for(let j=0;j<2;j++){
-    pos.push(-q*f,.64+2.04*j,-D+.287+.038*Math.cos(t))
+    pos.push(-q*f,.64+2.04*j,-D+.16+.028*Math.cos(t))
     uv.push(.005+.49*f,.005+.49*j);colors.push(l,l,l)
    }
    const k=2*i;if(i)idx.push(k-2,k-1,k,k,k-1,k+1)
@@ -17488,57 +17496,43 @@ function room145(a){
   for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['color',colors,3]])g.setAttribute(key,new ut(new Float32Array(data),size))
   g.setIndex(idx)
   const o=new ot(g,new Ft({map:atlas147,side:2,vertexColors:true}))
-  o.position.x=q*1.59;o.userData.act145='curtain145'
-  o.scale.x=h.curtains147?.[a.id]?1.59:.46
+  o.position.x=s*.58+q*.51;o.userData.act145='curtain145'
+  o.scale.x=h.curtains147?.[a.id]?.51:.132
   panels.push(o);scene.add(o);hits.push(o)
  }
- // Wet room with a sliding privacy panel and a clear opening.
- const X=W-1.7,Z=D-1.98
- b(X,1.39,D-.99,.085,2.78,1.98,0xffffff,4,true)
- b(W-.39,1.39,Z,.78,2.78,.08,0xffffff,4,true)
- b(W-.85,2.53,Z,1.7,.54,.081,0xffffff,4)
- b(W-.85,.025,D-.98,1.62,.05,1.9,0xdcded6,4)
- b(W-.014,1.4,D-.98,.025,2.8,1.94,0xffffff,4)
- b(W-.84,1.4,D-.015,1.61,2.8,.026,0xffffff,4)
- fixture(0,W-.46,.052,D-.47,.47,.87,.74,0)
- fixture(1,W-.292,.052,Z+.45,.59,1.04,.48,Math.PI/2)
- walls.push([s*(W-.46),D-.47,.47,.74],[s*(W-.292),Z+.45,.48,.59])
- b(W-.034,1.5,Z+.45,.038,.83,.59,0xb0cace)
- b(X+.095,1.44,D-.28,.045,1.34,.05,0xd5cebf)
- b(X+.2,2.1,D-.28,.24,.06,.12,0xb6b9a8)
- // Kitchen units on the other side of the entrance.
- b(-W+.015,1.38,D-1.49,.024,2.75,2.78,0xffffff,5)
- walls.push([s*(-W+.37),D-1.49,.7,2.64])
- for(let i=0;i<4;i++){
-  const z=D-.5-i*.66
-  fixture(i===1?2:3,-W+.37,0,z,.659,i===1?.98/.45*.49:.98,.66,-Math.PI/2)
-  b(-W+.21,2.15,z,.375,.79,.659,paint)
-  b(-W+.412,2.15,z,.038,.75,.63,0xffffff,7)
-  b(-W+.45,1.92,z+.21,.04,.14,.024,ivory)
+ // Inner partition never crosses |x|=1.6. Keep the entrance to the WC beside the galley.
+ const Z=-.78
+ b(.035,1.4,-1.62,.055,2.8,1.68,0xffffff,4,true)
+ b(-.955,1.4,Z,.29,2.8,.06,0xffffff,4,true)
+ b(-.4,2.49,Z,.82,.62,.06,0xffffff,4)
+ b(-.54,.022,-1.62,1.12,.044,1.68,0xdcded6,4)
+ b(-1.085,1.4,-1.62,.025,2.8,1.68,0xffffff,4)
+ b(-.546,1.4,-D+.015,1.09,2.8,.025,0xffffff,4)
+ fixture(0,-.49,.045,-2.055,.45,.83,.702,Math.PI)
+ fixture(1,-.879,.045,-1.15,.49,.97,.373,-Math.PI/2)
+ walls.push([s*-.49,-2.055,.45,.702],[s*-.879,-1.15,.373,.49])
+ b(-1.051,1.49,-1.15,.035,.74,.45,0xb0cace)
+ const count=3+(a.plan>>1),span=1.68/count
+ b(-1.084,1.36,.15,.025,2.72,1.76,0xffffff,5)
+ walls.push([-s*.81,.15,.56,1.68])
+ for(let i=0;i<count;i++){
+  const z=-.69+(i+.5)*span,sink=i===(a.side<0?0:count-1)
+  fixture(sink?2:3,-.8,0,z,span-.002,sink?.95/.45*.49:.95,.53,-Math.PI/2)
+  b(-.92,2.13,z,.31,.76,span-.003,paint)
+  b(-.75,2.13,z,.035,.74,span-.015,0xffffff,7)
+  b(-.714,1.9,z+.13,.037,.128,.024,ivory)
+  if(i===1){
+   b(-.8,.97,z,.39,.038,.38,0x333533)
+   b(-.8,1,z,.27,.025,.27,0x171715)
+  }
  }
- for(const dz of [1.82,2.38]){
-  b(-W+.36,.998,D-dz,.46,.04,.48,0x333533)
-  b(-W+.36,1.037,D-dz,.28,.04,.28,0x191512)
- }
- const end=a.plan>=2
- model('vintage_day_bed',end?W-1.16:W-.61,end?-D+.69:-D+1.3,0,end?0:-s*Math.PI/2,end?2:1.03,end?1.04:2,'bed145')
- const cx=-W+.48,cz=-D+.65
- b(cx,.79,cz,.92,.06,.87,wood,-1,true)
- b(cx,.155,cz,.88,.08,.82,wood)
- b(cx,.44,cz-.36,.82,.55,.05,0x241915)
- for(const t of [-1,1]){
-  b(cx+t*.42,.45,cz,.054,.62,.82,wood)
-  for(const u of [-1,1])b(cx+t*.36,.075,cz+u*.32,.09,.145,.09,0x37291e)
-  b(cx+t*.195,.315,cz+.39,.38,.245,.046,wood)
-  b(cx+t*.195,.336,cz+.42,.11,.026,.036,0xddb057)
- }
- b(cx,.46,cz,.84,.043,.82,wood)
- b(cx,.53,cz+.16,.6,.095,.4,0x292527)
- b(cx,.534,cz+.365,.34,.022,.012,0x090b09)
- model('Television_01',-W+.42,-D+.65,.82,0,.76,.7)
- if(end)model('Shelf_01',W-.26,-.61,0,-s*Math.PI/2,.45,1.45)
+ model('vintage_day_bed',.578,-1.32,0,-s*Math.PI/2,.94,1.91,'bed145')
+ hits.at(-1).scale.set(.94,1,.91)
+ b(.87,1.72,1.21,.43,.055,.67,wood)
+ model('Television_01',.86,1.21,1.75,-s*Math.PI/2,.4,.57)
+ hits.at(-1).scale.setScalar(.61);walls.pop()
  // Wall telephone beside the front door.
- const tx=-1.08
+ const startPhone=hits.length,tx=0
  b(tx,1.43,D-.13,.39,.47,.19,0x271e18,-1,false,'phone145')
  b(tx,1.47,D-.24,.32,.38,.07,ivory,-1,false,'phone145')
  for(let j=0;j<4;j++)for(let i=0;i<3;i++)b(tx+.035+i*.052,1.54-j*.045,D-.289,.035,.029,.03,0x3c3a32,-1,false,'phone145')
@@ -17563,21 +17557,19 @@ function room145(a){
  receiver.userData.act145='phone145';scene.add(receiver);hits.push(receiver)
  for(const q of [-1,1])b(tx-.088,1.46+q*.155,D-.315,.095,.084,.11,0x343331,-1,false,'phone145')
  b(tx+.09,1.614,D-.28,.125,.04,.014,0xbca67d,-1,false,'phone145')
- for(const [x,z] of [[-.65,-D+.66]]){
-  b(x,.745,z,1.01,.075,.71,wood,-1,true)
-  for(const q of [-1,1])for(const r of [-1,1])b(x+.41*q,.36,z+.28*r,.048,.72,.048,wood)
-  b(x,.44,z+.77,.45,.08,.44,paint,-1,true,'chair145')
-  for(const t of [-1,1]){
-   b(x+t*.207,.754,z+.97,.046,.69,.048,wood,-1,false,'chair145')
-   b(x+t*.414,.643,z,.044,.13,.61,wood)
-   b(x,.64,z+t*.28,.85,.125,.044,wood)
-   b(x+t*.18,.177,z+.77,.029,.04,.38,wood,-1,false,'chair145')
-  }
-  for(const y of [.74,.87,1.02])b(x,y,z+.97,.393,.086,.041,wood,-1,false,'chair145')
-  b(x,.492,z+.77,.44,.054,.43,paint,-1,false,'chair145')
-  b(x,.783,z,.975,.012,.674,0xeec896,2)
-  for(const q of [-1,1])for(const r of [-1,1])b(x+.18*q,.21,z+.77+.18*r,.045,.42,.045,wood)
-  b(x+.25,.86,z,.11,.15,.11,ivory)
+ for(const o of hits.slice(startPhone)){
+  const {x,y,z}=o.position
+  o.rotation.y=s*Math.PI/2
+  o.position.set(s*(W+z-D),y,1.99-s*x)
+ }
+ const x=.79,z=1.25
+ b(x,.74,z,.58,.06,.63,wood,-1,true)
+ b(.98,.56,z,.15,.32,.44,wood)
+ b(x,.44,.54,.42,.08,.42,paint,-1,true,'chair145')
+ b(x,.81,.345,.41,.31,.046,wood,-1,false,'chair145')
+ for(const t of [-1,1])for(const u of [-1,1]){
+  const H=u<0?.88:.43
+  b(x+t*.17,H/2,.54+u*.17,.039,H,.039,wood,-1,false,'chair145')
  }
  art146(a,b,scene,hits)
  scene.updateMatrixWorld(true)
@@ -17589,7 +17581,9 @@ function walk145(a,x,z){
 }
 function frame145(dt){
  if(Fs&&Fs.gain.value!==0){Fs.gain.cancelScheduledValues(at.currentTime);Fs.gain.value=0}
- const a=h.inside145,r=room145(a)
+ const a=h.inside145
+ if(a.w!==1.1){Object.assign(a,flat145(a.i,a.j,a.floor,a.side),{x:-.66*a.side,z:1.81});zt=null}
+ const r=room145(a)
  if(Xe==='play'){
   const k=p=>Number(Jt.has(p))
   Tu((k('ArrowRight')-k('ArrowLeft'))*dt*1.75,(k('ArrowDown')-k('ArrowUp'))*dt*1.3)
@@ -17620,7 +17614,7 @@ function aim145(n){
  const a=h.inside145,u=hit.object.userData
  if(h.lease145?.id===a.id){
   if(u.art146)return {kind:'remove146',art:u.art146}
-  if(u.side146&&hit.point.y>.55&&hit.point.y<2.56&&hit.point.z<(u.side146===1?a.d-2.43:a.d-3.12))return {kind:'hang146',side:u.side146,y:hit.point.y,z:hit.point.z}
+  if(u.side146&&hit.point.y>.55&&hit.point.y<2.56&&(u.side146===1?hit.point.z<.04:hit.point.z>1.08))return {kind:'hang146',side:u.side146,y:hit.point.y,z:hit.point.z}
  }
  const kind=u.act145
  return kind?{kind}:null
@@ -17628,8 +17622,8 @@ function aim145(n){
 function use145(n){
  if(n.kind==='enter145'){
   const a=n.flat
-  h.inside145={...a,x:0,z:a.d-.72,yaw:h.yaw,pitch:h.pitch}
-  land217();h.yaw=h.pitch=0;h.crouch=false
+  h.inside145={...a,x:-.66*a.side,z:a.d-.65,yaw:h.yaw,pitch:h.pitch}
+  landingView148();land217();h.yaw=h.pitch=0;h.crouch=false
   St('Appartement '+a.number+' · '+a.area+' m² · '+(view146(a).close?'Vue partiellement bouchée · ':'')+'Téléphone près de la porte',4400)
  }else{
   const a=h.inside145
@@ -17643,9 +17637,9 @@ function use145(n){
   }else if(n.kind==='bed145'||n.kind==='chair145'){
    const bed=n.kind==='bed145'
    if(bed&&h.lease145?.id!==a.id){St('Pour dormir ici, appelez le propriétaire près de la porte.',3000);return true}
-   const sign=a.plan%2?-1:1,end=a.plan>=2
-   zt={x:sign*(bed?end?a.w-1.16:a.w-.61:-.65),z:-a.d+(bed?end?.69:1.3:1.43),y:bed?.92:1.21,yaw:h.yaw,pitch:h.pitch}
-   h.yaw=bed?(end?Math.PI:sign*Math.PI/2):0;h.pitch=bed?.27:-.18
+   const sign=a.side
+   zt={x:sign*(bed?.578:.79),z:bed?-1.32:.54,y:bed?.92:1.18,yaw:h.yaw,pitch:h.pitch}
+   h.yaw=Math.PI;h.pitch=bed?.27:-.18
    if(bed){
     const shade=document.createElement('div')
     shade.style.cssText='position:fixed;inset:0;background:black;z-index:999999;pointer-events:none'
@@ -17668,6 +17662,25 @@ function mark145(c){
  c.strokeText(text,0,-14);c.fillText(text,0,-14);c.restore()
 }
 
+// Only stream the landing pair nearest the camera. Reuse the actual furnished room.
+let landing148=[]
+function landingView148(){
+ const i=Math.round(h.x/8),j=Math.round(h.z/8),floor=Math.round(h.rise216/3.2)
+ const p=h.city216?.[i+','+j]&&Et(i,j)
+ const key=!h.inside145&&p?.type===21&&floor>=1&&floor<=p.floors&&towerLocal216(p,h.x,h.z)[1]>.18?[i,j,floor].join(','):''
+ if(key===(landing148[0]?.key||''))return
+ for(const r of landing148){pi.remove(r.scene);dispose148(r)}
+ landing148=[]
+ if(!key)return
+ for(const side of [-1,1]){
+  const a=flat145(i,j,floor,side),r=room145(a)
+  local145=null
+  const {dx,dz,theta}=view146(a)
+  r.scene.position.set(i*8-dz*side*2.75+dx*1.33,floor*3.2,j*8+dx*side*2.75+dz*1.33)
+  r.scene.rotation.y=theta
+  pi.add(r.scene);r.key=key;landing148.push(r)
+ }
+}
 function apartment04(ray){
  const i=Math.round(h.x/8),j=Math.round(h.z/8)
  if(!h.city216?.[i+','+j])return false
@@ -21812,6 +21825,7 @@ function leaveFlight04(p){
  return true
 }
 function draw04(){
+ landingView148()
  animateShop613()
  vista052()
  const beam=!!(h.flash&&h.lit)
