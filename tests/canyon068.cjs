@@ -1,3 +1,6 @@
+const game143=require("fs").readFileSync(__dirname+"/../index.html","utf8")
+const lt=eval("("+game143.slice(game143.indexOf("function lt(n,e,t=0)"),game143.indexOf("}",game143.indexOf("function lt(n,e,t=0)"))+1)+")")
+const edges630=eval("("+game143.match(/const edges630=(.*)/)[1]+")")
 const assert=require('node:assert/strict')
 const src=require('node:fs').readFileSync(require.resolve('../launcher/canyon068.js'),'utf8')
 let h,mood
