@@ -7871,6 +7871,11 @@ function gift319(){
 const radar319={world:null,last:-Infinity,cells:new Map()}
 function mini319(time){
  const el=re('mini319'),state=radar319
+ const working=!!h.jobs17?.active
+ if(state.working!==working){
+  state.working=working
+  el.style.width=working?'clamp(200px,38vmin,336px)':'clamp(100px,19vmin,168px)'
+ }
  const hide=Xe!=='play'||!!h.outside
  if(el.hidden!==hide)el.hidden=hide
  if(hide||time-state.last<100)return
@@ -17076,7 +17081,12 @@ function scrub43(dt){
  const a=h.inside145
  if(!left43(j,a))(h.clean43??={})[a.id]=true
  sync43(a,room145(a));mt();Ht(0,620,940,.06,.14)
- St(j.done.length===12?'12/12 · Appelez votre propriétaire pour la paie.':(left43(j,a)?'Ménage':'Appartement '+a.number+' propre')+' · '+j.done.length+'/12',2300)
+ notice56(j,a)
+}
+function notice56(j,a){
+ if(left43(j,a))return St('Ménage · '+j.done.length+'/12',2300)
+ const end=j.done.length===12
+ St('Appartement '+a.number+' entièrement nettoyé ! · '+j.done.length+'/12'+(end?' · Appelez votre propriétaire pour la paie.':''),end?5500:4000)
 }
 
 const pieces44=['Lit','Table','Chaise','Téléviseur','Étagères','Tapis','Rideaux','Cadre','Plante']
