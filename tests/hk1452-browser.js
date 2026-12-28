@@ -29,7 +29,7 @@ window.check065=async()=>{
  check(vtv52.schedule(450)[0]==='open','opening')
  const names=new Set()
  for(let t=0;t<1800;t++)names.add(vtv52.schedule(t)[0])
- check(names.size===15,'schedule '+[...names])
+ check(names.size===19,'schedule '+[...names])
  for(const [i,sec] of [528,1697,1203,1428].entries()){
   h.friday1414=sec;effects40(r,performance.now())
   kt.position.set(a.side*.35,1.86,1.24)
