@@ -22799,6 +22799,21 @@ function descent(X,Z){
  for(let dx of [-.21,.21])for(let dz of [-.21,.21])if(!allowed(X+dx,Math.min(3,Z+dz)))return null
  return Math.max(depth,(Z-3)*.525)
 }
+// Split stone infill across the descending half of the ground landing.
+const infill38=[]
+function stone38(x,y,z,w,H,d,mat){
+ const o=M(x,y,z,w,H,d,mat)
+ o.name='stone38';infill38.push(o)
+}
+stone38(.83,1.355,2.84,1.54,2.77,.16,c(0x423d35,a,.11))
+const courses38=[0x928575,0x766e65,0x887f72,0x756554].map(col=>c(col,a,.23))
+for(let j=0;j<10;j++){
+ const edges=j%2?[.06,.32,.85,1.36,1.60]:[.06,.57,1.05,1.60]
+ for(let k=1;k<edges.length;k++){
+  const l=edges[k-1],r=edges[k]
+  stone38((l+r)/2,j*.27+.132,2.94,r-l-.012,.256,.105+.008*((k+j)%3),courses38[(k*3+j*7)%4])
+ }
+}
 const startU=f.children.length
 function block(X,Y,Z,W,D,L,mat=h){return M(X,depth+Y,Z,W,D,L,mat)}
 function slab(l,r,b,t){for(let Y of [-.09,2.89])block((l+r)/2,Y,(b+t)/2,r-l,.18,t-b,Y<0?u:h)}
@@ -23039,8 +23054,9 @@ function doorState066(open,inside){
  door066.position.y=depth+1.4+lift066
 }
 const pieces=f.children.slice(startU),lights=Array.from({length:3},()=>y(0,-3,0,0xffab55,0,6))
-function lightU(time,pos){
- const show=pos.y<3&&pos.z<8
+function lightU(time,pos,open38){
+ for(const o of infill38)o.visible=!open38
+ const show=open38&&pos.y<3&&pos.z<8
  for(const obj of pieces)obj.visible=show
  if(!show){for(const lamp of lights)lamp.intensity=0;return}
  for(const flame of flames06){
@@ -23053,15 +23069,16 @@ function lightU(time,pos){
  lights.forEach((obj,j)=>{const [X,Z,C,dist]=lamps[j];obj.position.set(X,depth+1.29+(lamps[j][4]||0),Z);obj.color.setHex(C);obj.intensity=(8.6+.36*Math.sin(time*9+X)+.19*Math.sin(time*22+Z))*i((70-dist)/30,0,1)})
 }
 
-function zs(S,T,I){
+function zs(S,T,I,open38=false){
+ if(!open38&&(I<0||I===0&&S>0&&T<3.22))return null
  if(I===0&&Math.abs(S)>=5.5&&Math.abs(S)<=32.2&&Math.abs(T-mineZ37(S))<.84)return 0
  if(I<0&&T< -15.75)return secretWalk066(S,T,I);
  if((I<0||I===0&&S>0)&&T<3)return descent(S,T)
- if(T<-1.33)return null;if(T<=4.44&&Math.abs(S)<1.37){if(T>=3)return i(Math.round(I/3)*3,0,12);if(T<=.03)return i(Math.round((I-1.5)/3)*3+1.5,1.5,10.5);if(Math.abs(S)<.28)return null;let P=Math.min(8,Math.floor((3-T)/.33)),N=(S>0?18-P:P+1)/6;return i(Math.round((I-N)/3),0,3)*3+N}return I>.22?null:T>=4.42&&T<=8.95&&Math.abs(S)<.84||(S/6.1)**2+((T-b)/5.55)**2<1&&Math.hypot(S,T-K)>.93?0:null}function ks(S,T,I,P,N){
+ if(T<-1.33)return null;if(T<=4.44&&Math.abs(S)<1.37){if(T>=3)return i(Math.round(I/3)*3,0,12);if(T<=.03)return i(Math.round((I-1.5)/3)*3+1.5,1.5,10.5);if(Math.abs(S)<.28)return null;let P=Math.min(8,Math.floor((3-T)/.33)),N=(S>0?18-P:P+1)/6;return i(Math.round((I-N)/3),0,3)*3+N}return I>.22?null:T>=4.42&&T<=8.95&&Math.abs(S)<.84||(S/6.1)**2+((T-b)/5.55)**2<1&&Math.hypot(S,T-K)>.93?0:null}function ks(S,T,I,P,N,open38=false){
  const darkness37=i((Math.abs(T.x)-6)/3,0,1)*(T.z>8?1:0)
  ambient37.intensity=.16*(1-darkness37)
  f.fog.color.setHex(darkness37>.98?0x010101:1051915)
- lightU(S,I.position);let B=1+.06*Math.sin(11*S)+.028*Math.sin(19*S+Math.sin(2*S))+.03*Math.cos(7*S);Z.scale.set(.026,.075*B,.026),Z.rotation.z=.12*Math.sin(5*S),Xt.scale.setScalar(1.36*B);for(let W of[...Bs,Xt,Z])W.visible=!N;Ln.visible=N,Ln.rotation.z=Math.atan2(T.x,T.z-K),st.intensity=N?0:21*B*(1-darkness37),qe.intensity=N?4*B*(1-darkness37):0,qe.position.copy(I.position),qe.position.y-=.45,Ee.position.copy(I.position),Ee.target.position.copy(I.position).add(I.getWorldDirection(new m)),Ee.intensity=P?32:0}return{doorState066,entrance:it,scene:f,walk:zs,update:ks,cz:K}}function lc(){let f=Os(),t;do t=f.next();while(!t.done);return t.value}return qs(hc);})();
+ lightU(S,I.position,open38);let B=1+.06*Math.sin(11*S)+.028*Math.sin(19*S+Math.sin(2*S))+.03*Math.cos(7*S);Z.scale.set(.026,.075*B,.026),Z.rotation.z=.12*Math.sin(5*S),Xt.scale.setScalar(1.36*B);for(let W of[...Bs,Xt,Z])W.visible=open38&&!N;Ln.visible=open38&&!!N,Ln.rotation.z=Math.atan2(T.x,T.z-K),st.intensity=N||!open38?0:21*B*(1-darkness37),qe.intensity=N?4*B*(1-darkness37):0,qe.position.copy(I.position),qe.position.y-=.45,Ee.position.copy(I.position),Ee.target.position.copy(I.position).add(I.getWorldDirection(new m)),Ee.intensity=P?32:0}return{doorState066,entrance:it,scene:f,walk:zs,update:ks,cz:K}}function lc(){let f=Os(),t;do t=f.next();while(!t.done);return t.value}return qs(hc);})();
 /*! Bundled license information:
 
 three/build/three.module.js:
@@ -23074,6 +23091,19 @@ three/build/three.module.js:
 
 let caveWorld04,kit04,shotLock04=false
 let loader04,lowCam04
+function gate38(p){
+ if(!p||p.bx==null||p.bz==null)return false
+ const key=p.bx+','+p.bz
+ if(!h.gate38&&p===h.deep04){
+  const cell=h.city216?.[key]
+  if(!cell)return false
+  const x=p.bx-cell[0],z=p.bz-cell[1],n=Math.floor(lt(x,z,3817)*16)
+  // Keep the exit of a pre-r38 save made below the landing.
+  h.gate38=p.y<0?key:(x-3+2*(n%4))+','+(z-3+2*Math.floor(n/4))
+  scheduleSave064()
+ }
+ return key===h.gate38
+}
 function prepare04(force=false){
  if(caveWorld04)return caveWorld04
  loader04??=Rewards04.prepare()
@@ -23123,7 +23153,7 @@ function draw04(){
  cam.position.set(a,kt.position.y+27,b+1.9)
  cam.rotation.set(kt.rotation.x,kt.rotation.y-theta,0,'YXZ')
  w.doorState066(h.secret066, d && d.z < -16)
- w.update(zn.value,{x:a,z:b+1.9},cam,beam,h.eternal04)
+ w.update(zn.value,{x:a,z:b+1.9},cam,beam,h.eternal04,gate38(p))
  const underground=!!d&&d.y<9.3
  for(const o of w.entrance)o.visible=underground
  if(underground){Ro.render(w.scene,cam);return}
@@ -23264,7 +23294,7 @@ function rewardAction04(kind){
   h.camera04=true;h.photos04??=[]
   St('Appareil argentique · 24 poses\nV · Photographier et télécharger   /   I · Album',6000)
  }else if(kind==='candle04'){
-  if(h.eternal04)return false
+  if(caveAction04()!==kind)return false
   h.eternal04=true;h.humanityLossMultiplier04=.9
   St('Bougie éternelle · « Même ici, la lumière demeure. »\nDeeprooms · Perte d’Humanité réduite de 10 %',6500)
  }else return false
@@ -23276,7 +23306,7 @@ function caveAction04(){
 
  if(zt?.under)return 'rise065'
  if(p.y<-4)return target065(p)
- if(!h.eternal04&&Math.hypot(p.x,p.z-14.95)<1.94)return 'candle04'
+ if(!h.eternal04&&gate38(p)&&Math.hypot(p.x,p.z-14.95)<1.94)return 'candle04'
 }
 
 let dustTrack06,dustPlayer06,dustFade06=null,dustPending06=false,dustBlocked06=false
@@ -23328,6 +23358,7 @@ function caveTick04(n,dt){if(air052)mix052();discover051();
   h.yaw+=tile.turn*Math.PI/2
   if(p.y===12&&p.z>=3){p.x=.83;p.z=2.94}
  }
+ if(!gate38(p)&&p.y===0&&p.x>0&&p.z<3.22)p.z=3.25
  p.eye??=p.y
  if(Xe==='play'){
   const key=k=>+Jt.has(k)
@@ -23335,7 +23366,7 @@ function caveTick04(n,dt){if(air052)mix052();discover051();
   const f=key('KeyW')-key('KeyS'),a=key('KeyD')-key('KeyA'),speed=(zt?.under?0:dt)*(key('ShiftLeft')||key('ShiftRight')?3.25:2)/Math.max(1,Math.hypot(f,a))
   const step=(x,z)=>{
    if(p.fall37)return
-   const y=world.walk(x,z,p.y)
+   const y=world.walk(x,z,p.y,gate38(p))
    if(y===null||Math.abs(y-p.y)>.22)return
    Os+=Math.hypot(p.x-x,p.z-z)
    if(Os>.91){Os-=.91;h.steps++;discover051();k1()}

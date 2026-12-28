@@ -13,6 +13,7 @@ window.check065=async()=>{
  const check=(v,m)=>{if(!v)throw Error(m)}
  h.flash=h.lit=true;h.eternal04=false;h.rise216=-15;rt('play')
  const p=h.deep04={x:0,z:14.45,y:0,eye:0,bx:49,bz:-101,turn:1}
+ h.gate38=p.bx+','+p.bz
  check(caveAction04()==='candle04','initial')
  rewardAction04('candle04')
  check(!caveAction04()&&h.eternal04,'taken')
