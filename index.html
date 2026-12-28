@@ -16523,7 +16523,6 @@ function farm16(save,key,slot,op,id){
  }
  if(op==='pick'&&p&&stage16({time:save.grow16},p)===3){
   const name=flora16[p.id];bag[name]=(bag[name]||0)+1
-  bag[packet16(p.id)]=(bag[packet16(p.id)]||0)+1
   const job=missions35(save).find(j=>j.roof===key)
   if(job?.id==='veg'&&job.roof===key&&job.crop===p.id&&job.done.length<3)job.done.push(slot)
   g.plots[slot]=null;return true
@@ -16575,7 +16574,7 @@ function useGarden16(n){
  else if(n.kind==='water16'){
   if(!g.can)St('Remplissez l’arrosoir au robinet mural.',3200)
   else done('water',0,flora16[p.id]+' · Terre arrosée.')
- }else if(n.kind==='pick16')done('pick',0,flora16[p.id]+' · Récolte et graines ajoutées au sac.')
+ }else if(n.kind==='pick16')done('pick',0,flora16[p.id]+' · Récolte ajoutée au sac.')
  else if(n.kind==='check16')St(flora16[p.id]+(stage16({time:h.grow16},p)===1?' · Une pousse apparaît.':' · Bientôt à maturité.'),2200)
  else{
   const bag=wallet144(h).bag,ids=flora16.map((_,i)=>i).filter(i=>bag[packet16(i)]>0)
