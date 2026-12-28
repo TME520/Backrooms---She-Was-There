@@ -18903,6 +18903,7 @@ function decorate146(a,hit){
  d.style.cssText='width:min(680px,85vw);max-height:76vh;background:#ffefca;color:#39291b;padding:24px;border:2px solid #705139;text-align:center'
  d.innerHTML='<h2>Chez vous · '+a.number+'</h2><p>Décoration murale · '+Ks()+' cadre(s) disponible(s)</p>'
  const msg=d.querySelector('p')
+ msg.style.cssText='color:#39291b;opacity:1;font:18px/1.5 Georgia,serif;text-shadow:none'
  function button(title,fn){
   const b=document.createElement('button');b.textContent=title;b.style.cssText='background:#fff8e8;color:#372518;padding:9px;border:1px solid #90785a;margin:5px;cursor:pointer'
   b.onclick=fn;d.append(b);return b
