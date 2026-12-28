@@ -16506,7 +16506,7 @@ function farm16(save,key,slot,op,id){
  if(op==='pick'&&p&&stage16({time:save.grow16},p)===3){
   const name=flora16[p.id];bag[name]=(bag[name]||0)+1
   bag[packet16(p.id)]=(bag[packet16(p.id)]||0)+1
-  const job=save.jobs17?.active
+  const job=missions35(save).find(j=>j.roof===key)
   if(job?.id==='veg'&&job.roof===key&&job.crop===p.id&&job.done.length<3)job.done.push(slot)
   g.plots[slot]=null;return true
  }
@@ -16549,7 +16549,7 @@ function useGarden16(n){
  const g=garden16(h,n.key),p=g.plots[n.slot]
  function done(op,id,message){
   if(!farm16(h,n.key,n.slot,op,id))return
-  const job=h.jobs17?.active
+  const job=missions35(h).find(j=>j.roof===n.key)
   if(job?.id==='veg'&&job.roof===n.key&&op==='pick'&&p?.id===job.crop)message=progress34(h,job)
   mt();St(message,3000)
  }
@@ -16682,7 +16682,7 @@ function aimBoard17({origin:o,direction:d}){
  if(!c||!(c[0]%2&&c[1]%2))return
  const p=cityProfile216(i,j,c),[x,z]=towerLocal216(p,o.x,o.z),[u,v]=towerLocal216(p,o.x+d.x,o.z+d.z)
  if(u<=x)return
- const job=h.jobs17?.active,stop=c.join(','),key=(i-c[0])+','+(j-c[1])
+ const stop=c.join(','),key=(i-c[0])+','+(j-c[1]),job=task35(h,key,'press')
  const hit=(1.31-x)/(u-x)
  if(hit>0&&hit<2.6&&z>=1.1&&Math.abs(o.y+hit*d.y-.73)<.28&&Math.abs(z+hit*(v-z)-2.34)<.46){
   if(job?.id==='press'&&job.key===key&&job.loaded&&jobs17.press.stops[stop]&&!job.done.includes(stop))return {kind:'press32',key,stop}
@@ -16695,10 +16695,10 @@ const jobs17={veg:{title:'Potager du toit',employer:'Mme Chan',pay:90},press:{pi
 function tenant17(s,key){return leases15(s).some(a=>zone15(s,a)===key)}
 function work17(s,key,action,stop){
  if(!key||!tenant17(s,key))return false
- const book=s.jobs17??={paid:{}},job=book.active,day=s.day17||0
+ const book=s.jobs17??={paid:{}},job=task35(s,key,'press'),day=s.day17||0
  if(action==='accept'||action==='hire'){
   if(job||book.paid[key]===day)return false
-  book.active={id:'press',key,loaded:action==='hire',done:[]}
+  track35(s,{id:'press',key,loaded:action==='hire',done:[]})
   return true
  }
  if(!job||job.id!=='press'||job.key!==key)return false
@@ -16708,7 +16708,7 @@ function work17(s,key,action,stop){
   job.done.push(stop);return true
  }
  if(action==='pay'&&job.loaded&&Object.keys(spec.stops).every(k=>job.done.includes(k))){
-  book.paid[key]=day;book.active=null
+  book.paid[key]=day;remove35(s,t=>t===job)
   wallet144(s).balance+=spec.pay
   return true
  }
@@ -16731,10 +16731,10 @@ function needs34(s,j){
 function veg34(s,key,action){
  const order=order34(s,key)
  if(!order)return false
- const book=s.jobs17??={paid:{}},j=book.active,day=s.day17||0
+ const book=s.jobs17??={paid:{}},j=task35(s,key,'veg'),day=s.day17||0
  if(action==='accept'){
   if(j||book.vegPaid?.[key]===day)return false
-  book.active=order
+  track35(s,order)
   return true
  }
  if(j?.id!=='veg'||j.key!==key||j.roof!==order.roof)return false
@@ -16750,7 +16750,7 @@ function veg34(s,key,action){
  w.bag[name]-=3
  if(!w.bag[name])delete w.bag[name]
  w.balance+=jobs17.veg.pay
- book.vegPaid??={};book.vegPaid[key]=day;book.active=null
+ book.vegPaid??={};book.vegPaid[key]=day;remove35(s,t=>t===j)
  return true
 }
 function progress34(s,j){
@@ -16780,11 +16780,13 @@ function open17(){
   d.innerHTML='<small style="letter-spacing:2px">HONG KONG　·　13 AVR 1990</small><h2 style="color:#184839;margin:10px 0">Petites annonces</h2><hr>'
   function line(t){const p=document.createElement('p');p.textContent=t;d.append(p)}
   function add(label,cb){const b=document.createElement('button');b.style.cssText='background:#204640;color:#fff4d2;border:none;padding:12px;margin:4px;cursor:pointer';b.textContent=label;b.onclick=cb;d.append(b)}
-  const job=h.jobs17?.active
+  const job=task35(h,key,'press'),veg=task35(h,key,'veg')
+  function follow(t){
+   if(h.jobs17.active===t)line('Mission suivie')
+   else add('Suivre cette mission',()=>{track35(h,t);mt();draw()})
+  }
   if(msg)line(msg)
   if(!tenant17(h,key))line('Offres réservées aux locataires du quartier.')
-  else if(job&&job.key!==key)line('Terminez votre mission dans l’autre quartier.')
-  else if(job?.id==='veg'){line('Mme Chan · 90 HK$');line(progress34(h,job))}
   else if(!job&&h.jobs17?.paid[key]===(h.day17||0))line('Tournée terminée. Prochaine édition à minuit.')
   else{
    line(spec.title+' · '+spec.employer+' · '+spec.pay+' HK$')
@@ -16792,7 +16794,7 @@ function open17(){
     line('Cherche livreur pour les quatre immeubles les plus proches du café. Journaux et paie au kiosque, au nord du café.')
     add('Accepter la tournée',()=>{if(work17(h,key,'accept')){mt();draw()}})
    }else{
-    line(status17(job).split(' Suivez')[0]+(h.noGuide31?'':' Suivez le point cyan.'))
+    line(status17(job));follow(job)
     if(job.loaded&&job.done.length<4){
      if(!spec.stops[stop])line('Cet immeuble est hors tournée.')
      else if(job.done.includes(stop))line('Journal déjà livré ici.')
@@ -16800,9 +16802,10 @@ function open17(){
     }
    }
   }
-  if(!job&&tenant17(h,key)){
+  if(tenant17(h,key)){
    d.append(document.createElement('hr'))
-   if(h.jobs17?.vegPaid?.[key]===(h.day17||0))line('Légumes livrés. Nouvelle commande à minuit.')
+   if(veg){line('Potager du toit · Mme Chan · 90 HK$');line(progress34(h,veg));follow(veg)}
+   else if(h.jobs17?.vegPaid?.[key]===(h.day17||0))line('Légumes livrés. Nouvelle commande à minuit.')
    else{
     const o=order34(h,key)
     line('Potager du toit · Mme Chan · 90 HK$')
@@ -16847,8 +16850,8 @@ function bag144(){
  d.style.cssText='color:#342914;background:#fff0cf;padding:30px;width:min(380px,80vw);font:18px Georgia;border:1px solid #927953;max-height:75vh'
  const rows=Object.entries(w.bag)
  d.innerHTML='<small>HONG KONG　/　1990</small><h2>Mes achats</h2><strong>'+w.balance+' HK$ disponibles</strong><hr>'
- if(h.jobs17?.active){
-  const a=h.jobs17.active,p=document.createElement('p')
+ for(const a of missions35(h)){
+  const p=document.createElement('p')
   p.textContent=jobs17[a.id].title+' · HK '+a.key+' · '+status17(a);d.append(p)
  }
  for(const [item,n] of rows){
@@ -16963,7 +16966,18 @@ function talk055(npc,journal=false){
     }
     if(!h.lease145)list.textContent='Aucun bail en cours.'
    }
-   if(work31){list.style.whiteSpace='pre-line';list.textContent=journal31()}
+   if(work31){
+    list.style.whiteSpace='pre-line';list.textContent=''
+    const tasks=missions35(h)
+    if(!tasks.length)list.textContent=journal31()
+    for(const job of tasks){
+     const card=document.createElement('div')
+     card.style.cssText='padding:12px 0;border-bottom:1px solid #987b55'
+     card.textContent=(job===h.jobs17.active?'✓ Mission suivie · ':'')+'HK '+job.key+'\n'+journal31(job)
+     list.append(card)
+     if(job!==h.jobs17.active)button(card,'Suivre cette mission',()=>{track35(h,job);mt();render()})
+    }
+   }
    nav.append(list);list.scrollTop=facts||homes||work31?0:list.scrollHeight
    button(foot,work31?'Conversations':'Travail',()=>{work31=!work31;homes=facts=false;render()})
    button(foot,homes?'Conversations':'Mes logements · '+leases15(h).length,()=>{homes=!homes;facts=work31=false;render()})
@@ -16971,7 +16985,7 @@ function talk055(npc,journal=false){
    if(current)button(foot,'Retour au dialogue',()=>{history=false;render()})
   }else{
    const {face,choices,shop,end,branch}=current
-   const text=current.text+(npc.flat&&current.key145==='cancel'&&h.jobs17?.active?.key===zone15(h,npc.flat)?' La mission en cours sera annulée.':'')
+   const text=current.text+(npc.flat&&current.key145==='cancel'&&missions35(h).some(j=>j.key===zone15(h,npc.flat))?' Les missions de ce quartier seront annulées.':'')
    nav.style.visibility='hidden' 
    portrait.style.backgroundImage='url("'+(npc.portrait||re(npc.art).src)+'")'
    portrait.style.backgroundSize=npc.portrait?'600% 400%':''
@@ -17001,7 +17015,7 @@ function talk055(npc,journal=false){
     portrait.style.backgroundSize='500% auto';portrait.style.backgroundPosition=face*25+'% 0%'
     head.append(' · '+wallet144(h).balance+' HK$')
     if(npc.id==='hk144-2'&&!shop){
-     const key=local17(),job=h.jobs17?.active,offer=order34(h,key)
+     const key=local17(),job=task35(h,key,'veg'),offer=order34(h,key)
      button(nav,job?.id==='veg'?'Ma commande · '+job.done.length+'/3':'Du travail ? · 90 HK$',()=>{
       if(!offer){line.textContent='Je cherche quelqu’un qui loue un appartement dans ce quartier.';return}
       if(job&&(job.id!=='veg'||job.key!==key)){line.textContent='Terminez votre mission en cours avant de revenir.';return}
@@ -17009,7 +17023,7 @@ function talk055(npc,journal=false){
       nav.replaceChildren()
       const act=(label,op)=>button(nav,label,()=>{
        if(!veg34(h,key,op))return
-       const msg=op==='deliver'?'Ils sont superbes ! Voici les 90 HK$ promis.':progress34(h,h.jobs17.active)
+       const msg=op==='deliver'?'Ils sont superbes ! Voici les 90 HK$ promis.':progress34(h,task35(h,key,'veg'))
        data.log.push({name:npc.name,text:msg});mt();render();line.textContent=msg
       })
       if(!job){
@@ -17028,7 +17042,7 @@ function talk055(npc,journal=false){
      })
     }
     if(npc.id==='hk144-3'&&!shop){
-     const key=local17(),job=h.jobs17?.active,spec=jobs17.press
+     const key=local17(),job=task35(h,key,'press'),spec=jobs17.press
      button(nav,job?.id==='press'&&job.key===key?'Ma tournée · '+job.done.length+'/4':'Du travail ? · '+spec.pay+' HK$',()=>{
       if(!tenant17(h,key)){line.textContent='Je confie la tournée aux locataires du quartier.';return}
       if(job&&(job.id!=='press'||job.key!==key)){line.textContent='Terminez votre mission en cours.';return}
@@ -17038,7 +17052,7 @@ function talk055(npc,journal=false){
       const act=!job?'hire':!job.loaded?'collect':job.done.length===4?'pay':null
       if(act)button(nav,{hire:'Accepter et prendre les journaux',collect:'Prendre les journaux',pay:'Toucher 30 HK$'}[act],()=>{
        if(!work17(h,key,act))return
-       const message=act==='pay'?'Merci ! Voici vos 30 HK$. À demain.':status17(h.jobs17.active)
+       const message=act==='pay'?'Merci ! Voici vos 30 HK$. À demain.':status17(task35(h,key,'press'))
        data.log.push({name:npc.name,text:message});mt();render();line.textContent=message
       })
       button(nav,'Retour',()=>render())
@@ -17838,7 +17852,7 @@ function lie065(pose,yaw){
 function Ao(){zt&&(h.yaw=zt.yaw,h.pitch=zt.pitch,zt=null,Jt.clear(),Ws.pause(),Ws.currentTime=0)}function ev(n){if(n.kind==='press32'){
   if(n.key===local17()&&work17(h,n.key,'drop',n.stop)){
    mt();Ht(0,440,200,.08,.06)
-   const count=h.jobs17.active.done.length
+   const count=task35(h,n.key,'press').done.length
    St('Journal déposé · '+count+'/4'+(count===4?' · Retournez chez Oncle Ho pour la paie.':''),3200)
   }
   return true
@@ -17974,6 +17988,23 @@ function flat145(i,j,floor,side){
  return {i,j,floor,side,id,plan,style,w,d,rent,area:Math.round(4*w*d),number:floor+(side<0?'A':'B')}
 }
 // lease145 remains the selected lease, so r5–r14 saves need no conversion.
+// Preserve the r34 active slot for navigation and older saves.
+function missions35(s){
+ const book=s.jobs17
+ return book?.active?[book.active,...(book.pending||[])]:[]
+}
+function task35(s,key,id){
+ return missions35(s).find(j=>j.key===key&&j.id===id)
+}
+function track35(s,j){
+ const rest=missions35(s).filter(t=>t!==j)
+ s.jobs17.active=j;s.jobs17.pending=rest
+}
+function remove35(s,match){
+ if(!s.jobs17)return
+ const rest=missions35(s).filter(t=>!match(t))
+ s.jobs17.active=rest.shift()||null;s.jobs17.pending=rest
+}
 function leases15(save){
  return save.lease145?[save.lease145,...(save.other145||[])]:[]
 }
@@ -17990,7 +18021,7 @@ function select15(save,id){
 function end15(save,a){
  if(save.inside145?.id!==a.id||!leases15(save).some(b=>b.id===a.id))return false
  const [first,...rest]=leases15(save).filter(b=>b.id!==a.id)
- if(save.jobs17?.active?.key===zone15(save,a))save.jobs17.active=null
+ remove35(save,j=>j.key===zone15(save,a))
  save.lease145=first||null;save.other145=rest
  return true
 }
@@ -18627,8 +18658,7 @@ function homeMap15(){
   qs=a.i*8;Zs=a.j*8;zo()
  }
 }
-function workTargets31(){
- const job=h.jobs17?.active
+function workTargets31(job=h.jobs17?.active){
  if(!job)return []
  const [cx,cz]=job.key.split(',').map(Number),spec=jobs17[job.id]
  if(job.id==='veg'){
@@ -18723,12 +18753,11 @@ function pickup1430(){
  }
  memo31={job,key,p};return p
 }
-function journal31(){
- const job=h.jobs17?.active
+function journal31(job=h.jobs17?.active){
  if(!job)return 'Aucune mission en cours. Consultez les panneaux dans les halls de votre quartier.'
- const spec=jobs17[job.id],next=pickup1430()
+ const spec=jobs17[job.id],next=job===h.jobs17.active?pickup1430():null
  if(job.id==='veg')return ['Potager du toit · 90 HK$','Mme Chan · Épicerie · Man Cheong Road × Kwan Ming Street',progress34(h,job),'Plants déjà en terre acceptés. Récoltez sur le toit du '+address15(h,leases15(h).find(a=>zone15(h,a)===job.key)),next?'Prochaine étape · '+next.address:''].filter(Boolean).join('\n\n')
- return [spec.title+' · '+spec.pay+' HK$',spec.employer+' · Kiosque · Wing Lok Road × Kam Tin Street',status17(job).split(' Suivez')[0],next?'Prochaine étape · '+next.address:'',...workTargets31().filter(t=>job.loaded&&job.done.length<4).map(t=>'□ '+t.address)].filter(Boolean).join('\n\n')
+ return [spec.title+' · '+spec.pay+' HK$',spec.employer+' · Kiosque · Wing Lok Road × Kam Tin Street',status17(job).split(' Suivez')[0],next?'Prochaine étape · '+next.address:'',...workTargets31(job).filter(t=>job.loaded&&job.done.length<4).map(t=>'□ '+t.address)].filter(Boolean).join('\n\n')
 }
 function pulse1430(){
  return performance.now()%1000<600?1:.32

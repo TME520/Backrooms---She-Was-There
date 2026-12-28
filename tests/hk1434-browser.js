@@ -26,7 +26,7 @@ window.check065=async()=>{
    const btn=[...d.querySelectorAll('button')].find(b=>b.textContent.includes('Accepter la commande'))
    check(btn,'board');btn.click();d.close();await new Promise(r=>setTimeout(r,100))
   }else check(veg34(h,key,'accept'),'accept')
-  check(!work17(h,key,'hire')&&!work17(h,key,'collect'),'single job')
+  check(!veg34(h,key,'accept')&&!work17(h,key,'collect'),'no duplicate order')
   check(pickup1430().x===416&&journal31().includes('Mme Chan'),'shop')
   check(veg34(h,key,'seeds')&&!veg34(h,key,'seeds'),'supplies')
   const cost=Math.min(2,Math.floor(balance/3))*3
