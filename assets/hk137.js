@@ -1061,19 +1061,67 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
    elevation(side*3.906,-1.35,side,0,5.1,2)
    elevation(side*3.906,2.525,side,0,2.65,1)
-   // One continuous shop per bay between the stair opening and side wall.
-   // Back at z=1.20, glazing at 3.44, canopy stops at the slab edge (3.90).
-   const sx=side*2.635,shop=(p.style+(side<0?0:3))%8
+   // Preserve the solid side returns used by the notice and delivery box.
+   const sx=side*2.635,books=(p.style+(side<0?0:3))%8===5
    solid(sx,2.32,2.17,2.24);solids.at(-1).push(false,true)
-   box(sx,1.12,2.32,2.17,2.24,2.24,0xffffff,24+shop)
-   box(sx,2.63,2.32,2.17,.78,2.24,steel)
-   box(sx,2.65,3.48,2.17,.68,.08,0xffffff,16+shop)
-   for(const k of [-1,1])box(sx+1.05*k,1.12,3.45,.06,2.24,.02,steel)
-   for(let k=0;k<10;k++){
-    const c=k%2?0xf7e4b2:[0x964732,0x207463,0x315e80][shop%3]
-    const x=sx+(k-4.5)*.216
-    box(x,2.275,3.65,.216,.07,.42,c)
-    box(x,2.21,3.88,.216,.2,.04,c)
+   box(sx,1.52,1.79,2.17,3.04,1.18,0xffffff,64)
+   for(const sign of [-1,1])box(sx+sign*1.045,1.52,2.91,.08,3.04,1.06,0xffffff,64)
+   box(sx,2.64,2.91,2.01,.8,1.06,steel)
+   function front46(name,mat,x,y,z,w,h){
+    const [u,v]=rect(p,x,z),m=new Mesh(new Plane(w,h),mat)
+    m.position.set(X+u,y,Z+v);m.rotation.y=p.turn*Math.PI/2;m.name=name;parent.add(m)
+    return m.geometry.attributes.uv
+   }
+   if(!books){
+    for(const k of [0,1]){
+     const x=sx+(k-.5)*.994
+     box(x,1.05,2.9,.965,1.94,1,k?0xe5b868:0xbb2224)
+     box(x,1.05,3.41,.92,1.84,.018,0x28282a)
+     box(x,.04,2.95,.87,.08,.82,0x222222)
+     box(x,2.19,3.17,.82,.059,.39,0xffefc3)
+     front46('vending46',p.face46(k),x,1.05,3.423,.88,1.8)
+    }
+   }else{
+    if(!cache.has('sign46')){
+     const c=document.createElement('canvas');c.width=960;c.height=304
+     const a=c.getContext('2d');a.fillStyle='#982b1c';a.fillRect(0,0,960,304)
+     a.strokeStyle=a.fillStyle='#ffe5a8';a.lineWidth=6;a.strokeRect(14,14,932,276)
+     a.textAlign='center';a.font='bold 124px serif';a.fillText('手工水餃',480,148)
+     a.font='bold 70px serif';a.fillText('DUMPLINGS  ·  $8',480,247)
+     const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
+     cache.set('sign46',new Material({map}))
+     const img=new Image(),t=new Texture(img);t.colorSpace='srgb';img.onload=()=>t.needsUpdate=true;img.src=staff144
+     cache.set('cook46',new Material({map:t,alphaTest:.45}))
+    }
+    front46('sign46',cache.get('sign46'),sx,2.695,3.838,2.13,.65)
+    const uv=front46('cook46',cache.get('cook46'),sx-.34,1.22,2.74,.74,1.22)
+    for(let i=0;i<4;i++)uv.setX(i,.002+.196*uv.getX(i))
+    box(sx,.45,3.15,2,.9,.58,0x913322)
+    box(sx,.94,3.15,2.04,.08,.69,0xdab777)
+    box(sx,2.695,3.63,2.13,.65,.4,0x763121)
+    for(let k=0;k<10;k++){
+     const c=k%2?0xffe4b1:0xac331f,x=sx+(k-4.5)*.216
+     box(x,2.275,3.65,.216,.07,.42,c);box(x,2.21,3.88,.216,.2,.04,c)
+    }
+    // Bamboo steamer rims and folded dumplings.
+    if(!cache.has('basket46')){
+     const c=document.createElement('canvas');c.width=480;c.height=360
+     const a=c.getContext('2d')
+     for(let i=0;i<3;i++){
+      const y=250-i*94,g=a.createLinearGradient(0,0,480,0)
+      ;['#91532a','#edbf72','#d89548','#754322'].forEach((v,j)=>g.addColorStop(j/3,v))
+      a.fillStyle=g;a.fillRect(0,y,480,96);a.fillStyle='#774321';a.fillRect(0,y+7,480,6);a.fillRect(0,y+84,480,5)
+      for(let j=0;j<10;j++)a.fillRect(j*49+9,y+39,5,19)
+     }
+     for(let i=0;i<5;i++){
+      const x=48+i*96;a.fillStyle='#fff1cb';a.beginPath();a.ellipse(x,50,46,36,0,0,7);a.fill()
+      a.strokeStyle='#d4a977';a.lineWidth=4
+      for(let j=-2;j<=2;j++){a.beginPath();a.moveTo(x+j*8,19);a.lineTo(x+j*16,51);a.stroke()}
+     }
+     const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
+     cache.set('basket46',new Material({map,alphaTest:.5}))
+    }
+    for(const x of [.18,.68])front46('basket46',cache.get('basket46'),sx+x,1.143,3.32,.47,.3525)
    }
    box(side*3.61,(top+6.02)/2,3.75,.085,top-.02,.085,0x65736a)
   }
