@@ -15,38 +15,36 @@ window.check065=async()=>{
  function check(v,t){if(!v)throw Error(t)}
  h.day17=0;h.grow16=370;h.rise216=0;h.noGuide31=false
  h.wallet144={balance:500,bag:{}};h.gardens16={}
- async function board(label){
+ async function board(labels,choose){
   open17()
-  const d=document.getElementById('notices17')
-  const b=[...d.querySelectorAll('button')].find(b=>b.textContent.includes(label))
-  check(b,label);b.click();d.close();await new Promise(r=>setTimeout(r,100))
+  const d=document.getElementById('notices17'),buttons=[...d.querySelectorAll('button')]
+  check(buttons.map(b=>b.textContent).join('|')===[...labels,'Fermer'].join('|'),d.innerText)
+  if(choose)buttons.find(b=>b.textContent===choose).click()
+  d.close();await new Promise(r=>setTimeout(r,80))
  }
- await board('Accepter la commande')
+ const v='Accepter la commande',p='Accepter la tournée'
+ await board([p,v],v)
  const id=h.jobs17.active.crop
  check(veg34(h,key,'seeds'),'seeds')
  farm16(h,roof,0,'fill')
  for(let i=0;i<3;i++)check(farm16(h,roof,i,'plant',id)&&farm16(h,roof,i,'water'),'plant')
- await board('Accepter la tournée')
- check(missions35(h).length===2&&pickup1430().x===400,'press target')
- check(work17(h,key,'collect'),'collect')
- for(const k of Object.keys(jobs17.press.stops))check(work17(h,key,'drop',k),'drop')
- h.jobs17=JSON.parse(JSON.stringify(h.jobs17))
- await board('Suivre cette mission')
- check(pickup1430().roof,'roof target')
- check(work17(h,key,'pay')&&h.jobs17.active.id==='veg','pay')
+ await board([])
+ check(!work17(h,key,'hire')&&!work17(h,key,'accept'),'no stacking')
  h.grow16+=370
- for(let i=0;i<3;i++)check(farm16(h,roof,i,'pick'),'pick')
- check(veg34(h,key,'deliver')&&h.wallet144.balance===611,'both paid')
- check(!veg34(h,key,'accept')&&!work17(h,key,'hire'),'daily')
- h.day17++
- check(work17(h,key,'hire')&&veg34(h,key,'accept'),'reverse')
- talk055(merchants144(2),true)
- const click=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t).click()
- click('Travail')
- const list=document.querySelector('.entries055')
- check(list.textContent.includes('Mme Chan')&&list.textContent.includes('Oncle Ho'),'journal')
- click('Suivre cette mission')
- check(h.jobs17.active.id==='press','switch')
- h.inside145=a;check(end15(h,a)&&!missions35(h).length,'cancel')
- return 'OK parallel jobs'
+ for(let i=0;i<3;i++)check(farm16(h,roof,i,'pick'),'harvest')
+ await board([])
+ check(veg34(h,key,'deliver')&&!h.jobs17.active,'pay veg')
+ await board([p],p)
+ check(!veg34(h,key,'accept')&&work17(h,key,'collect'),'collect')
+ for(const k of Object.keys(jobs17.press.stops))check(work17(h,key,'drop',k),'delivery')
+ await board([])
+ check(work17(h,key,'pay')&&h.wallet144.balance===611,'payment')
+ await board([])
+ h.day17++;await board([p,v],p)
+ check(!veg34(h,key,'accept'),'press blocks veg')
+ work17(h,key,'collect')
+ for(const k of Object.keys(jobs17.press.stops))work17(h,key,'drop',k)
+ check(work17(h,key,'pay'),'press first')
+ await board([v],v)
+ return 'OK sequential jobs'
 };

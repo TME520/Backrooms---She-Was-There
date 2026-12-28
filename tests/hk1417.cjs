@@ -21,11 +21,11 @@ state.inside145=b
 assert(end(state,b))
 assert(!state.jobs17.active)
 assert(!work(state,l,'hire'))
-const multi={lease145:a,other145:[b],city216:state.city216}
-assert(work(multi,k,'hire')&&work(multi,l,'hire'))
-assert(work(multi,k,'drop','1,1'))
-assert.deepEqual(multi.jobs17.active.done,[])
-multi.inside145=b
-assert(end(multi,b))
-assert.equal(multi.jobs17.active.key,k)
-assert.deepEqual(multi.jobs17.active.done,['1,1'])
+const legacy={lease145:a,other145:[b],city216:state.city216,jobs17:{paid:{},active:{key:k,id:'press',loaded:true,done:[]},pending:[{key:l,id:'press',loaded:true,done:['1,1']}]}}
+assert(!work(legacy,l,'hire'))
+assert(!work(legacy,l,'drop','-1,1'))
+for(const stop of ['1,1','1,-1','-1,1','-1,-1'])assert(work(legacy,k,'drop',stop))
+assert(work(legacy,k,'pay'))
+assert(!legacy.jobs17.active)
+assert(work(legacy,l,'accept'))
+assert.deepEqual(legacy.jobs17.active.done,['1,1'])
