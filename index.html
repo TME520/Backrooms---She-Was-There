@@ -19959,15 +19959,43 @@ function homeCompass15(){
 }
 const beacons15=[]
 const cleanDoors57=[],fitDoors58=[]
+const entrances60=[]
+function entrance60(n,a,fit){
+ let o=entrances60[n]
+ if(!o){
+  const cv=document.createElement('canvas');cv.width=680;cv.height=600
+  const map=new ui(cv);map.colorSpace='srgb'
+  o=new ot(new Gt(3.4,3),new Ft({map,transparent:true,depthWrite:false}))
+  pi.add(o);entrances60.push(o)
+ }
+ const label=(fit?'À AMÉNAGER':'À NETTOYER')+' · '+a.number
+ if(o.name!==label){
+  const map=o.material.map,c=map.image.getContext('2d')
+  c.clearRect(0,0,680,600)
+  c.beginPath();c.moveTo(72,592);c.lineTo(72,142);c.lineTo(608,142);c.lineTo(608,592)
+  c.strokeStyle='#473410';c.lineWidth=22;c.stroke()
+  c.strokeStyle='#ffdb72';c.lineWidth=14;c.stroke()
+  c.fillStyle='#ffdb72';c.fillRect(104,108,472,84)
+  c.fillStyle='#30200d';c.font='bold 48px sans-serif';c.textAlign='center';c.fillText(label,340,167,450)
+  map.needsUpdate=true;o.name=label
+ }
+ const t=Et(a.i,a.j).turn*Math.PI/2
+ o.position.set(a.i*8+4.12*Math.sin(t),1.5,a.j*8+4.12*Math.cos(t))
+ o.rotation.y=t;o.visible=true
+ o.material.opacity=.89+.11*Math.sin(performance.now()*.004)
+}
 function markDoors57(){
  const job=h.jobs17?.active
  const fit=job?.id==='fit',pool=fit?fitDoors58:cleanDoors57
  for(const o of fit?cleanDoors57:fitDoors58)o.visible=false
- let n=0
+ let n=0,entries=0
  if((fit||job?.id==='clean')&&!h.noGuide31&&!h.inside145&&!h.deep04){
   for(const a of job.sites){
    if(fit&&job.carry&&job.carry.id!==a.id)continue
-   if(!(fit?missing44(job,a).length:left43(job,a))||!h.city216?.[a.i+','+a.j]||Math.abs(h.rise216-3.2*a.floor)>2||Math.hypot(h.x-a.i*8,h.z-a.j*8)>6)continue
+   if(!(fit?missing44(job,a).length:left43(job,a))||!h.city216?.[a.i+','+a.j])continue
+   const distance=Math.hypot(h.x-a.i*8,h.z-a.j*8)
+   if(Math.abs(h.rise216)<1.6&&distance<45)entrance60(entries++,a,fit)
+   if(Math.abs(h.rise216-3.2*a.floor)>2||distance>6)continue
    let o=pool[n++]
    if(!o){
     const cv=document.createElement('canvas');cv.width=320;cv.height=640
@@ -19986,6 +20014,7 @@ function markDoors57(){
    o.material.opacity=.89+.11*Math.sin(performance.now()*.004)
   }
  }
+ for(;entries<entrances60.length;entries++)entrances60[entries].visible=false
  for(;n<pool.length;n++)pool[n].visible=false
 }
 function homeSigns15(){
