@@ -1036,17 +1036,47 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
  }else{
   const top=3.2*p.floors
-  // The rear and both side returns share the same floor lines and photographic bays.
-  function elevation(x,z,nx,nz,width,bays){
-   const key=p.style%3,height=top+3.1
-   const face=facade216(key,x,z,nx,nz,width,bays,0,height,p.floors+1,.8,.8)
-   const [dx,dz]=rect(p,x,z)
-   face.position.set(X+dx,height/2,Z+dz)
-   face.rotation.y=Math.atan2(nx,nz)+p.turn*Math.PI/2
-   face.name='tower elevation'
-   parent.add(face)
+  // Match room145 and draw146: rear wall at -1.33 - 2.46, opening
+  // centred at |x| = 2.75 + .58. The centre bay backs onto stairs.
+  const height50=top+3.1
+  function rear50(x,y,w,h){
+   box(x,y,-3.905,w,h,.05,0xffffff,tile,4,[5])
   }
-  elevation(0,-3.91,0,-1,7.8,3)
+  rear50(0,height50/2,5.62,height50)
+  for(const side of [-1,1]){
+   const x=side*3.33
+   rear50(side*3.875,height50/2,.05,height50)
+   rear50(x,1.6,1.04,3.2)
+   for(let n=1;n<=p.floors;n++){
+    const y=n*3.2
+    rear50(x,y+.44,1.04,.88)
+    const cap=(n===p.floors?3.1:3.2)-2.58
+    rear50(x,y+2.58+cap/2,1.04,cap)
+    for(const q of [-1,1]){
+     box(x+q*.5,y+1.73,-3.859,.04,1.7,.138,0x584739)
+     box(x,y+1.73+q*.85,-3.864,.96,.055,.136,0x594a3a)
+    }
+    box(x,y+2.06,-3.865,.96,.036,.14,0x473e32)
+    box(x,y+.813,-3.976,1.10,.074,.18,0xc9c1aa)
+    // Outward-only glazing. No back face in the apartment camera.
+    if(!cache.has('rear50')){
+     const c=document.createElement('canvas');c.width=128;c.height=224
+     const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,25,224)
+     g.addColorStop(0,'#526263');g.addColorStop(.42,'#242823');g.addColorStop(1,'#151918')
+     ctx.fillStyle=g;ctx.fillRect(0,0,128,224)
+     for(let i=0;i<17;i++){
+      ctx.fillStyle='rgba(192,157,109,'+(.31+.17*Math.sin(i*1.7))+')'
+      for(const j of [i,127-i])ctx.fillRect(j,0,1,224)
+     }
+     const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
+     cache.set('rear50',new Material({map,side:0}))
+    }
+    const pane=new Mesh(new Plane(.966,1.68),cache.get('rear50'))
+    const [u,v]=rect(p,x,-3.806)
+    pane.position.set(X+u,y+1.73,Z+v);pane.rotation.y=Math.PI+p.turn*Math.PI/2
+    pane.name='rear50';parent.add(pane)
+   }
+  }
   // The core and shafts have the same footprint across storeys.
   solid(0,-3.77,7.8,.24);solid(0,-.385,.12,2.97)
   box(0,(top+3.1)/2,-3.77,3.2,top+3.1,.24,0xffffff,tile,4,[4])
@@ -1060,8 +1090,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    // Start the ground-floor infill behind the 40 mm stair lining, ending before the shop.
    box(2.77*side,1.59,-1.37,2.26,3.18,5.06,0xffffff,tile)
    box(3.8*side,(top+3.1)/2,2.42,.16,top+3.1,2.86,0xffffff,tile,4,[side>0?1:0])
-   elevation(side*3.906,-1.35,side,0,5.1,2)
-   elevation(side*3.906,2.525,side,0,2.65,1)
+   // Solid gables continue to the balcony, without fictitious AC units.
+   box(side*3.915,height50/2,-.015,.03,height50,7.77,0xffffff,tile,4,[side>0?0:1])
    // Preserve the solid side returns used by the notice and delivery box.
    const sx=side*2.635,books=(p.style+(side<0?0:3))%8===5
    solid(sx,2.32,2.17,2.24);solids.at(-1).push(false,true)
