@@ -19960,7 +19960,7 @@ function homeCompass15(){
 const beacons15=[]
 const cleanDoors57=[],fitDoors58=[]
 const entrances60=[]
-function entrance60(n,a,fit){
+function entrance60(n,a,label){
  let o=entrances60[n]
  if(!o){
   const cv=document.createElement('canvas');cv.width=680;cv.height=600
@@ -19968,7 +19968,6 @@ function entrance60(n,a,fit){
   o=new ot(new Gt(3.4,3),new Ft({map,transparent:true,depthWrite:false}))
   pi.add(o);entrances60.push(o)
  }
- const label=(fit?'À AMÉNAGER':'À NETTOYER')+' · '+a.number
  if(o.name!==label){
   const map=o.material.map,c=map.image.getContext('2d')
   c.clearRect(0,0,680,600)
@@ -19989,12 +19988,21 @@ function markDoors57(){
  const fit=job?.id==='fit',pool=fit?fitDoors58:cleanDoors57
  for(const o of fit?cleanDoors57:fitDoors58)o.visible=false
  let n=0,entries=0
+ if(job?.id==='press'&&job.loaded&&!h.noGuide31&&!h.inside145&&!h.deep04&&Math.abs(h.rise216)<1.6){
+  const [cx,cz]=job.key.split(',').map(Number)
+  for(const stop of Object.keys(jobs17.press.stops)){
+   if(job.done.includes(stop))continue
+   const [dx,dz]=stop.split(',').map(Number),i=cx+dx,j=cz+dz
+   if(h.city216?.[i+','+j]&&Math.hypot(h.x-i*8,h.z-j*8)<45)
+    entrance60(entries++,{i,j},'JOURNAL À DÉPOSER')
+  }
+ }
  if((fit||job?.id==='clean')&&!h.noGuide31&&!h.inside145&&!h.deep04){
   for(const a of job.sites){
    if(fit&&job.carry&&job.carry.id!==a.id)continue
    if(!(fit?missing44(job,a).length:left43(job,a))||!h.city216?.[a.i+','+a.j])continue
    const distance=Math.hypot(h.x-a.i*8,h.z-a.j*8)
-   if(Math.abs(h.rise216)<1.6&&distance<45)entrance60(entries++,a,fit)
+   if(Math.abs(h.rise216)<1.6&&distance<45)entrance60(entries++,a,(fit?'À AMÉNAGER':'À NETTOYER')+' · '+a.number)
    if(Math.abs(h.rise216-3.2*a.floor)>2||distance>6)continue
    let o=pool[n++]
    if(!o){
