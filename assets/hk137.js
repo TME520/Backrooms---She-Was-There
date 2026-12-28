@@ -1111,6 +1111,26 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   notice.position.set(X+nu,1.52,Z+nv);notice.rotation.y=(p.turn-1)*Math.PI/2
   notice.name='notice17';parent.add(notice)
   box(1.55,1.52,2.34,.08,.86,1.28,0x533425)
+  // Enamel newspaper box, below the noticeboard.
+  box(1.435,.71,2.34,.23,.51,.86,0x17463d)
+  box(1.42,.98,2.34,.29,.04,.91,0x326255)
+  box(1.308,.85,2.34,.028,.09,.68,0x121916)
+  box(1.283,.902,2.34,.083,.02,.72,0xa79162)
+  box(1.305,.51,2.34,.034,.026,.81,0x102c28)
+  solid(1.40,2.34,.32,.91);solids.at(-1).push(false,true)
+  if(!cache.has('press32')){
+   const c=document.createElement('canvas');c.width=512;c.height=128
+   const a=c.getContext('2d')
+   a.fillStyle='#f4e5bc';a.fillRect(0,0,512,128)
+   a.strokeStyle=a.fillStyle='#173e37';a.lineWidth=5;a.strokeRect(7,7,498,114)
+   a.textAlign='center';a.font='bold 58px serif';a.fillText('報紙  NEWSPAPERS',256,85,464)
+   const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
+   cache.set('press32',new Material({map}))
+  }
+  const plate32=new Mesh(new Plane(.65,.1625),cache.get('press32'))
+  const [px32,pz32]=rect(p,1.316,2.34)
+  plate32.position.set(X+px32,.67,Z+pz32);plate32.rotation.y=notice.rotation.y
+  plate32.name='press32';parent.add(plate32)
   // Keep the descending flight open at street level.
 
   box(0,2.68,3.85,1.58,.53,.12,0xffffff,63)
