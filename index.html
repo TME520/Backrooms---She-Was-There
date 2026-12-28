@@ -19140,7 +19140,7 @@ const hour=Math.floor(sec/75),x=sec%75
    label('VTV',416,47,29,'#fff7c8');rect(386,50,60,4,'#eb433c')
    if(t<.28)rect(0,0,480,360*(1-t/.28),'#071e49')
   }
-  if(now<osd){rect(64,110,352,52,'#000c');label('VOL  '+Math.round(vol*100)+' %',240,147,30,'#83ff90')}
+  if(h.inside145&&now<osd){rect(64,110,352,52,'#000c');label('VOL  '+Math.round(vol*100)+' %',240,147,30,'#83ff90')}
   texture.needsUpdate=true
   return {id,t,line:voice[u]}
  }
@@ -19150,6 +19150,8 @@ const hour=Math.floor(sec/75),x=sec%75
   if(last===frame)return
   last=frame
   const {id,t,line}=draw(sec,now,vol),quiet=id==='snow'||id==='bars'
+  // The landing shares the live picture, without starting apartment audio.
+  if(!h.inside145)return id
   const level=vol*Math.min(1,1.65/Math.max(1,Math.hypot(kt.position.x-.86*h.inside145.side,kt.position.z-1.21)))
   for(const name in specials)sound(name,name===id?t:-1,level*.82)
   if(specials[id]){
@@ -19192,13 +19194,13 @@ function effects40(r,now){
   if(k==='tv145'){
    o.material.uniforms.time41.value=now*.001
    o.material.uniforms.snow52.value=vtv52.schedule(h.friday1414??600)[0]==='snow'?1:0
-   if(h.inside145?.id===r.id)vtv52.play(now,flags)
+   if(!h.inside145||h.inside145.id===r.id)vtv52.play(now,flags)
   }else if(k==='flush145'){
    o.rotation.y=now*.008+o.id40*.63;o.scale.x=Math.max(.1,Math.min(1,flush/950))
   }else if(k==='kTap145')o.scale.x=1+.09*Math.sin(now*.032+o.id)
   else o.scale.y=1+.09*Math.sin(now*.032+o.id)
  }
- if(Xe!=='play'||now<(r.noise40||0))return
+ if(!h.inside145||Xe!=='play'||now<(r.noise40||0))return
  r.noise40=now+183
  if(flags.kTap145||flags.bTap145)Ht(0,2700,2100,.047,.36,true,.071)
  if(flags.gas145)Ht(0,820,750,.019,.32,true,.06)
@@ -19965,7 +19967,7 @@ function landingView148(){
  const p=h.city216?.[i+','+j]&&Et(i,j)
  const key=!h.inside145&&p?.type===21&&floor>=1&&floor<=p.floors&&towerLocal216(p,h.x,h.z)[1]>.18?[i,j,floor].join(','):''
  if(key===(landing148[0]?.key||'')&&landing148.every(r=>r.sig44===signature44(r.flat44))){
-  for(const r of landing148){lighting1414(r);if(r.box44)r.box44.visible=!!pending44(r.flat44)}
+  for(const r of landing148){lighting1414(r);effects40(r,performance.now());if(r.box44)r.box44.visible=!!pending44(r.flat44)}
   return
  }
  for(const r of landing148){pi.remove(r.scene);dispose148(r)}
@@ -19978,6 +19980,7 @@ function landingView148(){
   r.scene.position.set(i*8-dz*side*2.75+dx*1.33,floor*3.2,j*8+dx*side*2.75+dz*1.33)
   r.scene.rotation.y=theta
   if(fitting44(a)){parcel44(r,a);r.box44.visible=!!pending44(a)}
+  lighting1414(r);effects40(r,performance.now())
   pi.add(r.scene);r.key=key;landing148.push(r)
  }
 }
