@@ -16708,9 +16708,81 @@ function aimBay46({origin:o,direction:d}){
  }
 }
 const drinks48=[['Eau minérale',2],['Soda au citron',3],['Cola',3],['Thé glacé',4]],soup48='Soupe miso'
+// One inventory unit of each ingredient makes one serving.
+const market51=[['Riz',3],['Œuf',2],['Nouilles',3],['Tofu',4]]
+const recipes51=[
+ ['Riz sauté aux œufs','Riz','Œuf'],
+ ['Nouilles au tofu','Nouilles','Tofu'],
+ ['Œufs brouillés à la tomate','Œuf','Tomate'],
+ ['Congee à la ciboule','Riz','Ciboule'],
+ ['Pak-choï sauté au tofu','Pak-choï','Tofu'],
+ ['Soupe de radis aux nouilles','Radis','Nouilles'],
+ ['Tofu pimenté','Tofu','Piment'],
+ ['Poêlée du potager','Pak-choï','Ciboule','Piment'],
+ ['Bouillon de légumes','Tomate','Radis','Ciboule'],
+ ['Nouilles au miso','Soupe miso','Nouilles']
+]
+function free51(name){
+ let n=wallet144(h).bag[name]||0
+ for(const j of all40(h))if(j.id==='veg'&&flora16[j.crop]===name)n-=j.done.length
+ return Math.max(0,n)
+}
+function prepare51(a,recipe){
+ if(h.inside145?.id!==a.id||!rented15(a)||!recipes51.includes(recipe))return false
+ const [meal,...items]=recipe,bag=wallet144(h).bag
+ if(!items.every(i=>free51(i)>0))return false
+ for(const i of items)if(!--bag[i])delete bag[i]
+ bag[meal]=(bag[meal]||0)+1
+ mt()
+ return true
+}
+function kitchen51(a){
+ const d=document.createElement('dialog'),flags=(h.devices40??={})[a.id]??={}
+ d.id='kitchen51'
+ d.style.cssText='width:min(530px,86vw);max-height:82vh;overflow:auto;background:#fff0cf;color:#312417;padding:20px;border:4px double #66391d;font:16px Georgia'
+ d.innerHTML='<small style="color:#74401f;letter-spacing:2px">HONG KONG　/　13 AVR 1990</small><h2 style="color:#17483e;margin:8px 0">Ma cuisine</h2><p style="color:#463324;font:16px/1.35 Georgia">Une unité de chaque ingrédient par portion. Les plats préparés vont dans Objets. Les récoltes promises à Mme Chan sont réservées.</p>'
+ function button(text,fn){
+  const b=document.createElement('button');b.textContent=text
+  b.style.cssText='display:block;background:#19493e;text-align:left;white-space:normal;font:bold 16px Georgia;letter-spacing:normal;text-transform:none;color:#fff5d8;border:0;padding:10px 14px;cursor:pointer'
+  b.onclick=fn;d.append(b);return b
+ }
+ const bar=document.createElement('div')
+ bar.style.cssText='display:flex;gap:8px;position:sticky;top:0;background:#fff0cf;padding:6px 0'
+ d.append(bar)
+ bar.append(button('Fermer',()=>d.close()),button(flags.gas145?'Éteindre le gaz':'Allumer le gaz',()=>{
+  flags.gas145=!flags.gas145;Ht(0,890,190,.073,.08);mt();d.close()
+ }))
+ const status=document.createElement('p');status.style.cssText='color:#773210;font:bold 16px Georgia';status.setAttribute('role','status');d.append(status)
+ status.textContent='Choisissez un plat pour vérifier les ingrédients.'
+ const available=r=>r.slice(1).every(i=>free51(i)>0)
+ for(const r of [...recipes51].sort((a,b)=>Number(available(b))-Number(available(a)))){
+  const ok=available(r)
+  const b=button(r[0],()=>{
+   if(!d.open||!ok||!rented15(a))return
+   d.replaceChildren(status)
+   status.textContent=r[0]+' · '+r.slice(1).join(' + ')
+   button('Cuisiner une portion',()=>{
+    if(!d.open||!prepare51(a,r))return
+    Ht(0,1350,460,.06,.6,true);d.close();St(r[0]+' · Ajouté au sac',2600)
+   })
+   button('Annuler',()=>d.close()).style.marginTop='10px'
+   d.scrollTop=0
+  })
+  b.style.cssText+=';width:100%;margin-top:6px'
+  const detail=document.createElement('span')
+  detail.style.cssText='display:block;font:15px Georgia;margin-top:4px'
+  detail.textContent=r.slice(1).map(i=>i+' × '+free51(i)).join('  ·  ')
+  b.append(detail)
+  if(!ok){b.disabled=true;b.style.background='#e5d5b3';b.style.color='#493423';b.style.opacity=1;b.style.cursor='default'}
+ }
+ status.textContent='Quantités disponibles dans le sac · '+recipes51.filter(available).length+' recette(s) réalisable(s)'
+ d.onkeydown=e=>e.stopPropagation()
+ d.onclose=()=>{d.remove();rt('play')}
+ Jt.clear();rt('dialogue');document.body.append(d);d.showModal()
+}
 function consume48(row,item,bag){
  const tea=item==='Boîte de thé au jasmin'
- const food=item===soup48||item==='Biscuits aux amandes'||item==='Bonbons au lait'
+ const food=recipes51.some(r=>r[0]===item)||item===soup48||item==='Biscuits aux amandes'||item==='Bonbons au lait'
  if(!food&&!tea&&!drinks48.some(([name])=>name===item))return
  const button=document.createElement('button')
  button.textContent=food?'Manger':tea?'Préparer et boire':'Boire'
@@ -17334,6 +17406,7 @@ function merchants144(i){
   ['Oncle Ho',[['Journal du soir',3],['Magazine de cinéma',10],['Bande dessinée',6]],'Édition du soir ! Vous voulez les nouvelles ?','Ce matin encore, les journaux portaient la date du vendredi 13 avril. Je les ai vérifiés un par un.','Je me souviens de la photo dans le journal. Je garde cet exemplaire pour la famille.'],
   ['Wai',[['Pellicule 35 mm',22],['Album de poche',30],['Pochette de négatifs',5]],'Pour les tirages, gardez bien votre reçu.','Les clients apportent des photos de pièces jaunes. Sur les négatifs, ces pièces sont toujours vides.','Elle m’a demandé si on pouvait développer une photo avant de la prendre.']
  ][i]
+ if(i===2)items.push(...market51)
  if(i===2)flora16.forEach((_,k)=>items.push([packet16(k),3]))
  return {id:'hk144-'+i,hk144:true,cafe:i===0,name,title:HK137.signs144[i][1],portrait:HK137.staff144,start:'hello',return:'again',
  topics:[[i?'Voir les articles':'Voir la carte','buy'],['Vous êtes ici depuis longtemps ?','story'],['Vous connaissez Cathy ?','cathy']],
@@ -18888,6 +18961,7 @@ function art146(a,b,scene,hits,selection){
 
 const devices40={kTap145:'le robinet de cuisine',bTap145:'le robinet du lavabo',gas145:'le gaz',tv145:'la télé',flush145:'la chasse'}
 function label40(k){
+ if(k==='gas145')return 'Cuisiner · Plaque à gaz'
  if(k==='flush145')return 'Tirer la chasse'
  const on=h.devices40?.[h.inside145?.id]?.[k]
  return (k.endsWith('Tap145')?(on?'Fermer ':'Ouvrir '):(on?'Éteindre ':'Allumer '))+devices40[k]
@@ -19375,6 +19449,7 @@ function use145(n){
   const a=h.inside145
   if(devices40[n.kind]){
    if(!a||!rented15(a))return false
+   if(n.kind==='gas145'){kitchen51(a);return true}
    const r=room145(a),k=n.kind
    if(k==='flush145'){
     if(r.until40>performance.now())return false
