@@ -16709,10 +16709,11 @@ function aimBay46({origin:o,direction:d}){
 }
 const drinks48=[['Eau minérale',2],['Soda au citron',3],['Cola',3],['Thé glacé',4]],soup48='Soupe miso'
 function consume48(row,item,bag){
- const soup=item===soup48
- if(!soup&&!drinks48.some(([name])=>name===item))return
+ const tea=item==='Boîte de thé au jasmin'
+ const food=item===soup48||item==='Biscuits aux amandes'||item==='Bonbons au lait'
+ if(!food&&!tea&&!drinks48.some(([name])=>name===item))return
  const button=document.createElement('button')
- button.textContent=soup?'Manger':'Boire'
+ button.textContent=food?'Manger':tea?'Préparer et boire':'Boire'
  button.setAttribute('aria-label',button.textContent+' · '+item)
  button.style.cssText='margin-left:14px;background:#16483f;color:#fff2cc;border:1px solid #cba968;padding:6px 12px;cursor:pointer'
  row.append(button)
@@ -16721,10 +16722,10 @@ function consume48(row,item,bag){
   button.disabled=true
   if(--bag[item]===0)delete bag[item]
   mt()
-  row.replaceChildren(document.createTextNode(bag[item]?bag[item]+' × '+item:item+' · '+(soup?'Terminée':'Bu')))
+  row.replaceChildren(document.createTextNode(bag[item]?bag[item]+' × '+item:item+' · Épuisé'))
   if(bag[item])consume48(row,item,bag)
   else row.style.opacity='.72'
-  St((soup?'Vous avez mangé la soupe miso.':'Vous avez bu · '+item),1800)
+  St(tea?'Vous avez bu du thé au jasmin.':(food?'Vous avez mangé · ':'Vous avez bu · ')+item,1800)
  }
 }
 function vend47(miso){
