@@ -5,7 +5,7 @@ const f=Function('h','HK137','Xe',part('function lt(n,e,t=0)','var Ro;')+part('f
 for(let x=-5;x<5;x++)for(let z=-5;z<5;z++){
  let count=0
  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(f.cityProfile216(x*6+i,z*6+j,[i,j]).garden16)count++
- assert.equal(count,1)
+ assert.equal(count,4)
 }
 for(let id=0;id<10;id++){
  const key='garden'+id

@@ -315,7 +315,7 @@ function ready611(){
 <div hidden id="ask055">E　·　Parler à Emeyr</div>
 <dialog id="talk055" aria-label="Conversation"><main><aside></aside><article><header></header><p></p><nav></nav><footer></footer></article></main></dialog>
 <div id="say054" hidden aria-live="polite" style="position:fixed;z-index:80;bottom:13%;left:50%;transform:translateX(-50%);text-align:center;width:min(620px,75vw);padding:16px 24px;background:linear-gradient(90deg,transparent,#0c0b13eb 14%,#0c0b13eb 86%,transparent);pointer-events:none;color:#fff4d8;text-shadow:0 2px 4px #000;font:italic clamp(17px,2vw,26px)/1.3 Georgia"><div style="font:12px monospace;color:#f4c17e;letter-spacing:3px;margin-bottom:9px">EMEYR · LE PASSEUR</div>« Cela faisait longtemps que je n’avais pas eu à venir de ce côté-ci. »</div>
-<div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.14</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
+<div hidden id="work31" style="position:fixed;right:3vw;top:calc(4vh + 100px);padding:8px 12px;border-right:3px solid #00eaff;color:white;background:#081b20db;pointer-events:none;white-space:pre-line;text-align:right;font:14px/1.5 Georgia;max-width:36vw;z-index:4"></div><div id="goal210" hidden></div><section id=menu hidden><small>Hong Kong &nbsp; / &nbsp; 1990 &nbsp; · &nbsp; Photorealistic Edition 0.6.14</small><h1>Backrooms<br><em style="font:italic .52em Georgia;letter-spacing:-.04em">She Was There</em><span style="color:#dc5036">.</span></h1><div><button id=start>Entrer</button> <button id=fresh>Nouvelle partie</button> <button id=home210>Écran-titre</button> <button id=again>Revoir l’intro</button> <button id=guide31>Guidage travail · Oui</button><button id=res title="Résolution">720p</button></div><p>W A S D ou Z Q S D · Marcher · Maj maintenue · Courir &nbsp; / &nbsp; Espace · Sauter &nbsp; / &nbsp; Souris · Regarder<br>Point blanc · E ou clic pour ouvrir / fermer &nbsp; / &nbsp; Clic sur la photo · Prendre<br>J · Journal　/　I · Album &nbsp; / &nbsp; M · Carte &nbsp; / &nbsp; F · Lampe &nbsp; / &nbsp; P · Lecture / pause dans l’album<br>E ou clic · Livres, K7 et Walkman · Clic milieu · S’accroupir / se relever<br>Mur · Clic droit pour écrire · Mur ou sol · Clic gauche maintenu pour peindre<br>Échap · Pause &nbsp; / &nbsp; Flèches · Regarder sans souris</p><small id=warn></small></section>
 <section id=intro hidden><div id=papers>
 <article><header><strong>The Kowloon Lantern</strong><time>Vendredi 13 avril 1990</time></header><h2>Disparue à 20 ans</h2><div>Après les cours, ses amis l’ont attendue devant l’université. Cathy, vingt ans, n’est jamais venue. Sa famille a signalé sa disparition dans la soirée.</div></article>
 <article><header><strong>Victoria Harbour Post</strong><time>Vendredi 13 avril 1990</time></header><h2>La disparue de Hong Kong</h2><div>Des portraits de la jeune fille ont été distribués ce matin aux embarcadères de la baie. Les passagers du premier ferry se sont arrêtés pour regarder la photographie.</div></article>
@@ -4732,9 +4732,13 @@ function cityProfile216(x,z,cell){
  const [i,j]=cell, tower=!!(i%2&&j%2)
  const turn=Math.abs(i)===1?(i<0?1:3):(j<0?0:2)
  const floors=5+Math.floor(lt(x,z,21611)*5)
- const garden16=Math.abs(i)===2&&Math.abs(j)===2&&Math.floor(lt(x-i,z-j,1616)*4)===(i>0?1:0)+(j>0?2:0)
- return {garden16,city:true,district:'hk_ville_vide',hk:tower?'hk_tower5':'hk_street5',type:tower?21:22,h:38,bx:x,bz:z,i,j,turn:tower?turn:0,floors,style:Math.floor(lt(x,z,21612)*480)}
+ const east31=[j-1,j+1].map(k=>street31(false,k)),north31=[i-1,i+1].map(k=>street31(true,k))
+ return {east31,north31,address31:number31(i,j)+' '+(Math.abs(i)===1?street31(true,0):street31(false,j-Math.sign(j))),garden16:tower,city:true,district:'hk_ville_vide',hk:tower?'hk_tower5':'hk_street5',type:tower?21:22,h:38,bx:x,bz:z,i,j,turn:tower?turn:0,floors,style:Math.floor(lt(x,z,21612)*480)}
 }
+function street31(vertical,k){
+ return (vertical?['Tai On','Fung Tak','Wing Lok','Man Cheong','Pak Ho']:['Hoi Ning','Kam Tin','Kwan Ming','Yau Lee','Po Lam'])[2+k/2]+(vertical?' Road':' Street')
+}
+function number31(i,j){return 1+(i+3)/2+2*(j+3)}
 function towerLocal216(p,x,z){
  x-=8*p.bx;z-=8*p.bz
  for(let t=0;t<p.turn;t++)[x,z]=[-z,x]
@@ -7959,7 +7963,7 @@ function cityHint216(p){
 
   const y=h.rise216||0
   if(y<-.001){el.textContent=Vs()+' · '+(y<=-14.999?'SOUS-SOL · −15 m':y.toFixed(1)+' m');return}
-  el.textContent=Vs()+(p.type===21?(Math.abs(y-(p.floors+1)*3.2)<.01?' · TOIT':y<.01?' · RDC':Math.abs(y/3.2-Math.round(y/3.2))<.01?' · '+Math.round(y/3.2)+'F':' · '+y.toFixed(1)+' m'):' · HK')+clock1414(p.bx,p.bz)
+  el.textContent=Vs()+(p.type===21?(Math.abs(y-(p.floors+1)*3.2)<.01?(tenantRoof31(p.bx,p.bz)?' · TOIT · Potager':' · TOIT · Réservé aux locataires'):y<.01?' · RDC':Math.abs(y/3.2-Math.round(y/3.2))<.01?' · '+Math.round(y/3.2)+'F':' · '+y.toFixed(1)+' m'):' · HK')+clock1414(p.bx,p.bz)
   return
  }
  const goal=h.cityGoal216
@@ -16506,22 +16510,38 @@ function farm16(save,key,slot,op,id){
  }
  return false
 }
+function restoreRoof31(){
+ if(!h.city216||h.rise216||h.inside145)return
+ const i=Math.round(h.x/8),j=Math.round(h.z/8),cell=h.city216[i+','+j]
+ if(!cell||Math.abs(cell[0])!==2||Math.abs(cell[1])!==2)return
+ // The former yard is now occupied by a street building.
+ if(Math.abs(h.x-i*8)<2.15&&Math.abs(h.z-j*8)<2.15)h.z=j*8+2.65
+}
+function tenantRoof31(i,j){
+ return leases15(h).some(a=>a.i===i&&a.j===j)
+}
+function pot31(n){return [n<5?-3.22:3.22,-3.04+n%5*1.02]}
 function aimGarden16({origin:o,direction:d}){
- if(h.rise216||h.bridge810||h.deep04)return
+ if(!h.rise216||h.bridge810||h.deep04)return
  const i=Math.round(o.x/8),j=Math.round(o.z/8),key=i+','+j
- if(!h.city216?.[key]||!Et(i,j).garden16)return
- const x=o.x-i*8,z=o.z-j*8+.67
- if(Math.abs(x)>2.25||Math.abs(z)>2.25)return
- const g=h.gardens16?.[key]
- for(const [u,y,w,r] of [[-1.94,1,.23,.23],[-1.93,.25,.23,.32]]){
-  const t=(u-x)*d.x+(y-o.y)*d.y+(w-z)*d.z
-  if(t>0&&t<2.4&&Math.hypot(x+t*d.x-u,o.y+t*d.y-y,z+t*d.z-w)<r)return {kind:'tap16',key}
+ if(!h.city216?.[key]||!tenantRoof31(i,j))return
+ const tower=Et(i,j),roof=(tower.floors+1)*3.2
+ if(Math.abs(h.rise216-roof)>.02)return
+ const [x,z]=towerLocal216(tower,o.x,o.z),[u,v]=towerLocal216(tower,o.x+d.x,o.z+d.z)
+ const y=o.y-roof
+ for(const [Y,Z] of [[1,1.08],[.23,1.29]]){
+  const t=(3.22-x)*(u-x)+(Y-y)*d.y+(Z-z)*(v-z)
+  if(t>0&&t<2.5&&Math.hypot(x+t*(u-x)-3.22,y+t*d.y-Y,z+t*(v-z)-Z)<.34)return {kind:'tap16',key}
  }
  if(d.y>=0)return
- const t=(.085-o.y)/d.y,U=(x+d.x*t)/(.9166667),V=(z+d.z*t)/(.9166667)
- if(t>2.85||Math.max(Math.abs(U),Math.abs(V))>=1.5)return
- const slot=Math.round(U)+3*Math.round(V)+4,p=g?.plots[slot]
- return {kind:['plant16','water16','check16','check16','pick16'][stage16({time:h.grow16},p)+1],key,slot}
+ const t=(.55-y)/d.y
+ if(t<=0||t>2.85)return
+ for(let slot=0;slot<9;slot++){
+  const [a,b]=pot31(slot)
+  if(Math.abs(x+t*(u-x)-a)>.46||Math.abs(z+t*(v-z)-b)>.49)continue
+  const p=h.gardens16?.[key]?.plots[slot]
+  return {kind:['plant16','water16','check16','check16','pick16'][stage16({time:h.grow16},p)+1],key,slot}
+ }
 }
 function useGarden16(n){
  const g=garden16(h,n.key),p=g.plots[n.slot]
@@ -16558,13 +16578,19 @@ function refresh16(){
  if(!h.city216)return
  const i=Math.round(h.x/8),j=Math.round(h.z/8),cell=h.city216[i+','+j]
  if(!cell)return
- const cx=i-cell[0],cz=j-cell[1]
- for(const a of [-2,2])for(const b of [-2,2]){
-  const key=(cx+a)+','+(cz+b),root=Tt.get(key)?.mesh
-  if(!root)continue
-  const o=root.children.find(m=>m.name==='plot16')
-  if(!o)continue
-  const g=h.gardens16?.[key]||{},plots=g.plots||[],stages=plots.map(p=>stage16({time:h.grow16},p))
+ if(!(cell[0]%2&&cell[1]%2))return
+ {
+  const key=i+','+j,root=Tt.get(key)?.mesh
+  const o=root?.children.find(m=>m.name==='plot16')
+  if(!o)return
+  const rented=tenantRoof31(i,j)
+  if(rented&&h.gardens16&&!h.gardens16[key]){
+   for(const a of [-2,2])for(const b of [-2,2]){
+    const old=(i-cell[0]+a)+','+(j-cell[1]+b)
+    if(h.gardens16[old]){h.gardens16[key]=h.gardens16[old];delete h.gardens16[old]}
+   }
+  }
+  const g=rented&&h.gardens16?.[key]||{},plots=g.plots||[],stages=plots.map(p=>stage16({time:h.grow16},p))
   const sig=(g.can?'1':'0')+plots.map((p,k)=>p?p.id+'-'+stages[k]:'_').join(',')
   if(sig===o.userData.sig)return
   const pos=[],rgb=[],ix=[]
@@ -16588,13 +16614,16 @@ function refresh16(){
    for(let j=0;j<8;j++)vertex(x+(j&1?.5:-.5)*w,y+(j&2?.5:-.5)*H,z+(j&4?.5:-.5)*d,c,j&2?.94:.47)
    for(const n of [2,6,7,2,7,3,0,2,3,0,3,1,4,5,7,4,7,6,0,4,6,0,6,2,1,3,7,1,7,5])ix.push(k+n)
   }
-  for(const t of [-1,1]){
-   slab(1.404*t,.07,0,.058,.14,2.866,0x75604b);slab(0,.07,t*1.404,2.75,.14,.058,0x80684f)
-  }
   for(let j=0;j<9;j++){
-   const x=(j%3-1)*2.75/3,z=(Math.floor(j/3)-1)*2.75/3,p=plots[j],stage=stages[j]??-1
+   const [x,z]=pot31(j),p=plots[j],stage=stages[j]??-1
+   slab(x,-.24,z,.96,.46,.98,0x858175)
+   for(const sign of [-1,1]){
+    slab(x+.45*sign,.03,z,.06,.18,.98,0xb3ac9b)
+    slab(x,.03,z+.46*sign,.84,.18,.06,0x928f80)
+   }
+   for(let k=0;k<22;k++)slab(x-Math.sign(x)*.482,rand()*.38-.41,z+rand()*.88-.44,.005,.03+rand()*.08,.023,0x68675d)
    const dirt=stage>0?0x483024:0x745037
-   slab(x,.04,z,.91667,.08,.91667,dirt)
+   slab(x,.04,z,.84,.08,.86,dirt)
    for(let k=0;k<6;k++)oval(x+(k-2.5)*.146,.08,z,.073,.037,.423,dirt)
    for(let k=0;k<60;k++)oval(x+(rand()-.5)*.85,.113,z+(rand()-.5)*.85,.009+rand()*.02,.012,.018,rand()<.45?0x322419:0x987154,0,0,4)
    if(!p)continue
@@ -16621,14 +16650,18 @@ function refresh16(){
     else if(id===5)for(let k=0;k<6;k++)oval(u+.052*Math.cos(k),.244,v+.052*Math.sin(k),.067,.16,.041,0x9ac768,k)
    }
   }
-  for(let k=0;k<100;k++)oval(rand()*4.3-2.15,.006,(rand()<.5?-1:1)*(2.17-rand()*.18),.065,.007,.046,0x485635)
-  oval(-1.95,.19,.23,.158,.19,.145,0x458072)
+  for(let n=1;n<pos.length;n+=3)pos[n]+=.47
+  slab(3.57,.55,1.08,.055,1.1,.055,0x8a8373)
+  slab(3.4,1,1.08,.38,.06,.06,0xb7b3a2)
+  slab(3.24,.955,1.08,.065,.12,.065,0xb7b3a2)
+  slab(3.4,1.07,1.08,.06,.04,.17,0x9f3826)
+  oval(3.22,.19,1.22,.158,.19,.145,0x458072)
   for(let i=0;i<=15;i++){
    const t=i*Math.PI/15
-   oval(-1.95,.31+.175*Math.sin(t),.23+.14*Math.cos(t),.017,.029,.025,0x346058)
-   oval(-1.95,.14+.014*i,.34+.018*i,.032,.036,.032,0x50776c)
+   oval(3.22,.31+.175*Math.sin(t),1.22+.14*Math.cos(t),.017,.029,.025,0x346058)
+   oval(3.22,.14+.014*i,1.33+.018*i,.032,.036,.032,0x50776c)
   }
-  if(g.can)oval(-1.95,.366,.23,.079,.01,.075,0x75a7b5)
+  if(g.can)oval(3.22,.366,1.22,.079,.01,.075,0x75a7b5)
   const geom=new Ot()
   for(const [key,data] of [['position',pos],['color',rgb]])geom.setAttribute(key,new ut(new Float32Array(data),3))
   geom.setIndex(ix);o.geometry.dispose();o.geometry=geom;o.visible=true;o.userData.sig=sig
@@ -16673,7 +16706,7 @@ function work17(s,key,action,stop){
 }
 function status17(job){
  const spec=jobs17[job.id]
- if(!job.loaded)return 'Retirez les journaux chez Oncle Ho, au kiosque au nord du café. Suivez le point cyan clignotant.'
+ if(!job.loaded)return 'Retirez les journaux chez Oncle Ho, au kiosque au nord du café.'
  const left=Object.keys(spec.stops).filter(k=>!job.done.includes(k))
  return left.length?job.done.length+'/4 · Déposez un journal sur chaque panneau autour du café. Halls restants à partir du café — '+left.map(k=>spec.stops[k]).join(', ')+'.':'4/4 · Retournez au kiosque au nord du café pour toucher vos '+spec.pay+' HK$.'
 }
@@ -16697,7 +16730,7 @@ function open17(){
     line('Cherche livreur pour les quatre immeubles les plus proches du café. Journaux et paie au kiosque, au nord du café.')
     add('Accepter la tournée',()=>{if(work17(h,key,'accept')){mt();draw()}})
    }else{
-    line(status17(job))
+    line(status17(job).split(' Suivez')[0]+(h.noGuide31?'':' Suivez le point cyan.'))
     if(job.loaded&&job.done.length<4){
      if(!spec.stops[stop])line('Cet immeuble est hors tournée.')
      else if(job.done.includes(stop))line('Journal déjà livré ici.')
@@ -16820,7 +16853,7 @@ let finish055=null
 function talk055(npc,journal=false){
  const p=panel055,find=s=>p.querySelector(s),portrait=find('aside'),head=find('header'),line=find('p'),nav=find('nav'),foot=find('footer')
  const {visit,trade,data,who}=engine055(h,npc)
- let current,timer,history=journal,facts=false,homes=false
+ let current,timer,history=journal,facts=false,homes=false,work31=false
  p.append(foot)
  function button(parent,text,action,read=false){
   const b=document.createElement('button');b.textContent=text;b.className=read?'read':''
@@ -16836,7 +16869,7 @@ function talk055(npc,journal=false){
   clearInterval(timer);finish055=null
   head.replaceChildren();nav.replaceChildren();foot.replaceChildren();line.replaceChildren()
   foot.classList.remove('river06')
-  const title=document.createElement('strong');title.textContent=history?(homes?'Mes logements':facts?'Révélations':'Conversations'):npc.name
+  const title=document.createElement('strong');title.textContent=history?(work31?'Travail':homes?'Mes logements':facts?'Révélations':'Conversations'):npc.name
   head.append(title,history?'JOURNAL':npc.title.toUpperCase())
   line.hidden=history;line.style.display=history?'none':'block'
   portrait.style.display=history?'none':'block';find('main').style.gridTemplateColumns=history?'1fr':''
@@ -16858,9 +16891,11 @@ function talk055(npc,journal=false){
     }
     if(!h.lease145)list.textContent='Aucun bail en cours.'
    }
-   nav.append(list);list.scrollTop=facts||homes?0:list.scrollHeight
-   button(foot,homes?'Conversations':'Mes logements · '+leases15(h).length,()=>{homes=!homes;facts=false;render()})
-   if(!homes&&known.length)button(foot,facts?'Conversations':'Révélations · '+known.length,()=>{facts=!facts;render()})
+   if(work31){list.style.whiteSpace='pre-line';list.textContent=journal31()}
+   nav.append(list);list.scrollTop=facts||homes||work31?0:list.scrollHeight
+   button(foot,work31?'Conversations':'Travail',()=>{work31=!work31;homes=facts=false;render()})
+   button(foot,homes?'Conversations':'Mes logements · '+leases15(h).length,()=>{homes=!homes;facts=work31=false;render()})
+   if(!homes&&known.length)button(foot,facts?'Conversations':'Révélations · '+known.length,()=>{facts=!facts;work31=false;render()})
    if(current)button(foot,'Retour au dialogue',()=>{history=false;render()})
   }else{
    const {face,choices,shop,end,branch}=current
@@ -17252,7 +17287,7 @@ function Vs(){if(override617!=null)return override617;if(h.deep057)return 9;if(h
   }
   for(const k of h.readShelves)q.notes[k]=1
  }
- h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1||f.ap&&h.oasis630?.[f.ap])return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
+ h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);restoreRoof31();if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1||f.ap&&h.oasis630?.[f.ap])return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
   if(f.link){
    const flip=lt(n,e,21503)<.5?1:-1
    for(const sign of [-1,1]){
@@ -17640,6 +17675,7 @@ var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e?.pool1){pi.remove(e.mesh);e.
    if(tower.type===21&&h.rise216>=(tower.floors+1)*3.2-.001){
     const [a,b]=towerLocal216(tower,n,e)
     if(Math.abs(a)>3.5||Math.abs(b)>3.5)return false
+    if(Math.abs(a)>2.51&&b>-3.75&&b<(a<0?1.77:1.83))return false
     if(b>=1.4||Math.abs(a)>1.91)return true
     return a>.3&&a<1.3&&b>.75
    }
@@ -17755,7 +17791,13 @@ function readingMix065(next){
   readingLevels065=null
  }
 }
-function rt(n){readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
+re('guide31').onclick=()=>{
+ h.noGuide31=!h.noGuide31;mt();guideLabel31()
+}
+function guideLabel31(){
+ re('guide31').textContent='Guidage travail · '+(h?.noGuide31?'Non':'Oui')
+}
+function rt(n){if(n!=='play')re('work31').hidden=true;guideLabel31();readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
  const img=re('preview215'),frame=re('pan065'),controls=re('zoom065')
  let scale=1,x=0,y=0,drag=null
  const clamp=(v,max)=>Math.max(-max,Math.min(max,v))
@@ -17848,10 +17890,9 @@ function end15(save,a){
 }
 function address15(save,a){
  const [x,z]=zone15(save,a).split(',').map(Number)
- const name=['Kwan Ming','Fung Tak','Hoi Ning','Man Cheong','Wing Lok','Kam Tin','Tai On','Pak Ho']
- const street=name[Math.abs(x*13+z*7+a.i-x)%8]
+ const street=street31(Math.abs(a.i-x)===1,Math.abs(a.i-x)===1?0:a.j-z-Math.sign(a.j-z))
  const building=['Golden Harbour','Jade Court','Lucky Star','Pearl River','Eastern','Evergreen','Victoria','Sunrise'][Math.abs(3*a.i+7*a.j)%8]
- return (10+Math.abs(x*71+z*31)%880+(a.j-z)*2+(a.i-x))+' '+street+' Street · '+building+' Building'
+ return number31(a.i-x,a.j-z)+' '+street+' · '+building+' Building'
 }
 function sign145(save,a){
  const all=leases15(save)
@@ -18409,19 +18450,107 @@ function homeMap15(){
   qs=a.i*8;Zs=a.j*8;zo()
  }
 }
+function workTargets31(){
+ const job=h.jobs17?.active
+ if(!job)return []
+ const [cx,cz]=job.key.split(',').map(Number),spec=jobs17[job.id]
+ const remaining=Object.keys(spec.stops).filter(k=>!job.done.includes(k))
+ if(!job.loaded||!remaining.length)return [{x:cx*8,z:cz*8-16,label:job.loaded?'Paie · Oncle Ho':'Retrait · Oncle Ho',address:'Kiosque · Wing Lok Road × Kam Tin Street'}]
+ return remaining.map(k=>{
+  const [i,j]=k.split(',').map(Number)
+  const p=cityProfile216(cx+i,cz+j,[i,j])
+  let x=.5,z=2.35
+  for(let n=0;n<p.turn;n++)[x,z]=[z,-x]
+  return {x:p.bx*8+x,z:p.bz*8+z,address:p.address31,label:'Livrer · Hall '+number31(i,j)+' · '+job.done.length+'/4'}
+ })
+}
+// Four connected samples per metre. Reserve avatar clearance at every wall.
+function route31(targets){
+ const [cx,cz]=h.jobs17.active.key.split(',').map(Number)
+ const X=cx*8-36,Z=cz*8-36,N=289
+ const cells=new Int32Array(N*N),queue=new Int32Array(N*N)
+ function block(a,b,c,d){
+  const l=Math.max(0,Math.ceil((a-X-.24)*4)),r=Math.min(N-1,Math.floor((b-X+.24)*4))
+  if(r<l)return
+  for(let z=Math.max(0,Math.ceil((c-Z-.24)*4));z<=Math.min(N-1,Math.floor((d-Z+.24)*4));z++)cells.fill(-1,z*N+l,z*N+r+1)
+ }
+ for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+  const x=(cx+i)*8,z=(cz+j)*8,key=(cx+i)+','+(cz+j)
+  const rect=(u,v,w,d)=>block(x+u-w/2,x+u+w/2,z+v-d/2,z+v+d/2)
+  if(i%2&&j%2){
+   const turn=cityProfile216(cx+i,cz+j,[i,j]).turn
+   function wall(u,v,w,d){
+    for(let k=0;k<turn;k++)[u,v,w,d]=[v,-u,d,w]
+    rect(u,v,w,d)
+   }
+   wall(0,-1.4,8,5.1)
+   for(const side of [-1,1])wall(side*2.76,2.52,2.45,2.96)
+  }else if(i%2||j%2){
+   for(const t of [-1,1])j%2?rect(-.75*t,2.45*t,6.38,1.78):rect(2.45*t,-.75*t,1.78,6.38)
+  }else{
+   if(HK137.lot144(i,j)==null)rect(0,0,3.82,3.82)
+   else{
+    rect(0,-1.61,4.76,1.54)
+    for(const t of [-1,1]){rect(t*2.31,0,.12,4.52);rect(t*1.54,2.29,1.65,.12)}
+   }
+   if(Math.abs(i)<4&&Math.abs(j)<4)rect(3.44,3.44,.2,.2)
+  }
+  for(const [a,b,c,d] of Tt.get(key)?.solid||[])block(a,b,c,d)
+ }
+ const index=(x,z)=>Math.round((z-Z)*4)*N+Math.round((x-X)*4)
+ const goals=new Map(targets.map(t=>[index(t.x,t.z),t]))
+ let head=0,tail=0
+ const start=index(h.x,h.z)
+ if(start<0||start>=cells.length)return
+ cells[start]=-2;queue[tail++]=start
+ while(head<tail){
+  const q=queue[head++]
+  if(goals.has(q)){
+   const path=[]
+   for(let k=q;k!==-2;k=cells[k]-1){
+    path.push([X+k%N/4,Z+Math.floor(k/N)/4])
+    if(k===start)break
+   }
+   return {...goals.get(q),path:path.reverse(),distance:(path.length-1)/4}
+  }
+  for(const k of [q-1,q+1,q-N,q+N]){
+   if(cells[k]!==0||k%N===0||k%N===N-1||k<N||k>=N*(N-1))continue
+   cells[k]=q+1;queue[tail++]=k
+  }
+ }
+}
+let memo31
 function pickup1430(){
  const job=h.jobs17?.active
- if(!job||job.loaded)return
- const p=jobs17[job.id]?.pickup
- if(!p)return
- const [i,j]=job.key.split(',').map(Number)
- return {x:(i+p.i)*8,z:(j+p.j)*8,label:p.label}
+ if(!job||h.noGuide31)return
+ const key=[job.key,job.loaded,job.done.join(';'),Math.round(h.x*4),Math.round(h.z*4),h.rise216||0,!!h.inside145].join('|')
+ if(memo31?.job===job&&memo31.key===key)return memo31.p
+ const choices=workTargets31(),local=local17()===job.key
+ let p=local&&!h.rise216&&!h.inside145&&route31(choices)
+ if(!p){
+  const dist=t=>Math.hypot(t.x-h.x,t.z-h.z)
+  p=choices.sort((a,b)=>dist(a)-dist(b))[0]
+  p.distance=dist(p);p.hint=!local?'Rejoindre le quartier':h.inside145||h.rise216?'Rejoindre le RDC':'À vol d’oiseau'
+ }
+ memo31={job,key,p};return p
+}
+function journal31(){
+ const job=h.jobs17?.active
+ if(!job)return 'Aucune mission en cours. Consultez les panneaux dans les halls de votre quartier.'
+ const spec=jobs17[job.id],next=pickup1430()
+ return [spec.title+' · '+spec.pay+' HK$',spec.employer+' · Kiosque · Wing Lok Road × Kam Tin Street',status17(job).split(' Suivez')[0],next?'Prochaine étape · '+next.address:'',...workTargets31().filter(t=>job.loaded&&job.done.length<4).map(t=>'□ '+t.address)].filter(Boolean).join('\n\n')
 }
 function pulse1430(){
  return performance.now()%1000<600?1:.32
 }
 function compass1430(){
  const dot=re('pickup1430'),p=pickup1430()
+ const panel=re('work31')
+ panel.hidden=!p||Xe!=='play'||!!h.outside||!!h.deep057
+ if(!panel.hidden){
+  const message=p.label+' · '+Math.ceil(p.distance)+' m\n'+(p.hint?p.hint+' · ':'')+p.address
+  if(panel.textContent!==message)panel.textContent=message
+ }
  dot.hidden=!p||!!h.deep057
  if(dot.hidden)return
  const x=p.x-h.x,z=p.z-h.z,k=26/Math.max(.05,Math.hypot(x,z))
@@ -18433,6 +18562,12 @@ function mark1430(c,mini=false){
  if(!p)return
  const scale=mini?155/30:Dt,x=p.x-h.x,z=p.z-h.z,d=Math.hypot(x,z)
  const k=mini?Math.min(1,27/Math.max(.01,d)):1
+ if(p.path?.length){
+  c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(h.x,h.z)
+  for(const [a,b] of p.path)c.lineTo(a,b)
+  c.strokeStyle='#053440';c.lineWidth=5/scale;c.stroke()
+  c.strokeStyle='#00eaff';c.lineWidth=2.6/scale;c.stroke();c.restore()
+ }
  c.save();c.translate(h.x+x*k,h.z+z*k);c.scale(1/scale,1/scale)
  c.strokeStyle='#062c39';c.lineWidth=2.5
  if(d*scale<24){
@@ -18603,6 +18738,8 @@ function drawPlan216(c,w,hgt,seen){
     c.fillRect(-1.45,-2.85,2.9,4.1)
     c.fillStyle='#334d52'
     for(let k=0;k<4;k++)c.fillRect(-1.12,-2.46+k*.93,2.24,.46)
+    c.rotate(p.turn*Math.PI/2);c.font='bold 2px sans-serif';c.textAlign='center'
+    c.fillStyle='#10383b';c.fillRect(-1.4,-1.4,2.8,2.8);c.fillStyle='white';c.fillText(number31(i,j),0,.7)
    }else if(!(i%2||j%2)){
     if(HK137.lot144(i,j)!=null&&!(h.rise216<0)){
      c.fillRect(-2.38,-2.38,4.76,4.76);c.fillStyle='#fff3cd'
@@ -18618,6 +18755,11 @@ function drawPlan216(c,w,hgt,seen){
     }
    }
    c.restore()
+  }
+  c.font='bold 1.15px sans-serif';c.textAlign='center';c.fillStyle='#133e42'
+  for(let k=-4;k<=4;k+=2){
+   c.fillText(street31(false,k),-8,k*8+.4,7.8)
+   c.save();c.translate(k*8,-8);c.rotate(-Math.PI/2);c.fillText(street31(true,k),0,.4,7.8);c.restore()
   }
   c.restore()
  }
