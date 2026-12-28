@@ -10,10 +10,10 @@ window.check065=async()=>{
   for(let k=0;k<count;k++){
    const a=room142(k)
    if(a.tv&&Math.abs(a.x-15.94)<.57&&Math.abs(a.z-4.63)<.53)throw Error('chair')
-   if(k===count-1&&quayFoot(19,5.7,quayY+3*k,count)!==null)throw Error('drop')
+   if(k===count-1&&quayFoot(19,6.78,quayY+3*k,count)!==null)throw Error('drop')
    if(k<count-1)for(let j=0;j<=100;j++){
     const y=quayY+3*k+.03*j
-    if(Math.abs(quayFoot(19,5.85+.043*j,y,count)-y)>.001)throw Error('stairs')
+    if(Math.abs(quayFoot(19,6.95+.032*j,y,count)-y)>.001)throw Error('stairs')
    }
   }
  }

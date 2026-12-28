@@ -5452,23 +5452,27 @@ function quayFoot(x,z,y,count){
   if(x>10.49&&x<12.29&&z>6.39&&z<8.23||x<10.34&&x>8.97&&z<5.62||x>12.46&&z<5.5||x<12.46&&x>9.49&&z>10.66)return null
   return quayY
  }
- if(z>5.53&&z<10.47){
+ if(x>=16.75&&z<6.12){
+  if(x>17.86&&x<18.58||x<=17.86&&(x<17.04||x>17.79||z<5.18||x<17.36&&z<5.46))return null
+ }
+ if(z>6.62&&z<10.47){
   if(x>17.72&&x<18.46)return null
   if(x>=18.46){
-   const rise=Math.max(0,Math.min(3,(z-5.85)*3/4.3))
+   const rise=Math.max(0,Math.min(3,(z-6.95)*3/3.2))
    const flight=Math.round((dy-rise)/3)
    if(flight<0&&ground&&z>9.55)return quayY
-   if(flight===count-1&&k===count-1&&z<5.85)return null
+   if(flight===count-1&&k===count-1&&z<6.95)return null
    return flight>=0&&flight<count-1&&Math.abs(dy-flight*3-rise)<.46?quayY+flight*3+rise:null
   }
  }
  if(k<0||k>=count||Math.abs(dy-3*k)>.46||x<14.42&&k)return null
- if(z<8.73&&x<17.08){
-  if(x>16.27&&(z<6.49||z>7.38)||z>7.94)return null
+ if(z<8.73&&x<17.04){
+  if(x>16.27&&(z<7.02||z>7.73)||z>7.94)return null
   const a=room142(k)
-  if(a.bed&&x<15.41&&z<6.91||a.tv&&x>15.29&&z<5.26||Math.abs(x-a.x)<.52&&Math.abs(z-a.z)<.54||z<4.54)return null
+  if(a.bed&&x<15.4&&z>4.84&&z<7.39||a.tv&&x>15.42&&z<5.32||Math.abs(x-a.x)<.52&&Math.abs(z-a.z)<.54||z<4.54)return null
  }
- if(z>10.98&&x<16.65)return null
+ if(z>11.05&&(!k||x<16.55))return null
+ if(k&&z>10.48&&x>16.03&&x<16.65)return null
  return quayY+k*3
 }
 function quayDraw(v,X,Z){
@@ -5539,22 +5543,44 @@ function quayDraw(v,X,Z){
  // C4 gallery, separate stairwell and split floor slabs
  const height=levels*3
  b(19.86,height/2,7.9,.16,height,7.8,stone)
- b(16.94,height/2,11.82,5.88,height,.14,cream)
+ b(16.94,1.5,11.82,5.88,3,.14,cream)
+ b(15.12,(height+3)/2,11.82,2.24,height-3,.14,cream)
  b(16.94,height/2,4.15,5.88,height,.14,stone)
  b(16.96,height,7.94,5.88,.18,7.8,stone)
  for(let k=0;k<levels;k++){
   const y=k*3,paint=[jade,0x7e4230,0x35506a][k%3]
-  if(!k)b(18.96,-.09,8,1.76,.18,4.30,stone,85)
+  if(!k)b(18.96,-.09,8.55,1.76,.18,3.20,stone,85)
   b(16.04,y-.09,7.92,4.08,.18,7.8,0xb5b2a2,85)
   // Landings stop at the first and last riser, including on the ground floor.
-  b(18.96,y-.09,4.99,1.76,.18,1.72,0xb5b2a2,85)
+  b(18.96,y-.09,5.54,1.76,.18,2.82,0xb5b2a2,85)
   b(18.96,y-.09,11,1.76,.18,1.70,0xb5b2a2,85)
   // No outgoing flight on the last floor. Close the drop behind the stair partition.
-  if(k===levels-1)b(18.96,y+1.455,5.79,1.64,2.91,.12,paint)
-  if(k>2)b(14,y+1.5,7.92,.16,3,7.8,cream,95)
-  else {b(14,y+1.5,6.31,.16,3,4.62,cream,95);b(14,y+1.5,11.38,.16,3,.84,cream,95);b(14,y+2.60,9.79,.16,.44,2.34,cream)}
-  for(const [z,d] of [[5.18,1.94],[8.02,.53]])b(16.68,y+1.45,z,.14,2.9,d,cream)
-  b(16.68,y+2.55,6.95,.14,.7,1.61,cream)
+  if(k===levels-1)b(18.96,y+1.455,6.89,1.64,2.91,.12,paint)
+  // C4: open the wall itself, with one glazed bay per studio.
+  b(14,y+1.41,4.4,.16,2.82,.8,cream,95)
+  b(14,y+1.41,7.39,.16,2.82,2.46,cream,95)
+  for(const [v,h] of [[.46,.92],[2.58,.48]])b(14,y+v,5.48,.16,h,1.36,cream)
+  for(const z of [4.82,5.48,6.14])b(14,y+1.63,z,.12,1.42,.05,iron)
+  for(const v of [.92,1.97,2.34])b(14,y+v,5.48,.13,.055,1.36,iron)
+  b(14,y+.88,5.48,.34,.07,1.46,cream)
+  if(k>2)b(14,y+1.41,10.22,.16,2.82,3.2,cream,95)
+  else {b(14,y+1.41,11.38,.16,2.82,.84,cream,95);b(14,y+2.60,9.79,.16,.44,2.34,cream)}
+  if(k){
+   b(18.06,y+.44,11.82,3.64,.88,.14,jade)
+   b(18.06,y+1.06,11.82,3.64,.06,.09,iron)
+   for(let i=0;i<6;i++)b(16.3+i*.7,y+.97,11.82,.04,.18,.05,iron)
+   b(16.24,y+1.41,11.22,.11,2.82,1.08,cream)
+   b(17.12,y+2.53,10.81,1.77,.58,.1,cream)
+   b(16.32,y+1.12,10.81,.1,2.24,.1,iron)
+  }
+  // Shared washroom opposite the lift, clear of the bottom stair landing.
+  b(18.22,y+1.41,5,.12,2.82,1.56,cream)
+  for(const x of [16.86,18.05])b(x,y+1.41,5.77,.29,2.82,.12,cream)
+  b(17.455,y+2.49,5.77,.9,.66,.12,cream)
+  lamp(17.46,y+2.72,5,.57)
+  b(16.68,y+1.41,5.45,.14,2.82,2.46,cream)
+  b(16.68,y+1.41,8.16,.14,2.82,.18,cream)
+  b(16.68,y+2.51,7.375,.14,.62,1.39,cream)
   b(15.35,y+1.46,8.32,2.7,2.92,.14,cream)
   const a=room142(k),wood=[0x81492d,0x314d46,0x653733][k%3],sg=a.z>6?1:-1
   if(a.tv)b(15.94,y+.38,4.63,.69,.76,.62,0x624434,4)
@@ -5566,23 +5592,23 @@ function quayDraw(v,X,Z){
   for(let j=0;j<2;j++)b(a.x,y+.73+j*.14,a.z+sg*.17,.36,.098,.032,wood,4)
   for(const z of [4.26,8.22])b(15.34,y+.05,z,2.52,.1,.036,wood)
   b(14.11,y+.05,6.24,.036,.1,3.95,wood)
-  b(16.58,y+1.19,5.98,.035,.13,.09,cream)
-  b(16.555,y+1.19,5.98,.018,.06,.04,iron)
+  b(16.58,y+1.19,6.49,.035,.13,.09,cream)
+  b(16.555,y+1.19,6.49,.018,.06,.04,iron)
 
   lamp(15.43,y+2.76,6.58,1.16);lamp(17.38,y+2.76,9.6,1.42)
   b(15.33,y+1.18,11.58,1.62,2.36,.22,iron)
   for(const side of [-1,1])b(15.33+side*.364,y+1.11,11.45,.71,2.21,.06,0x909694)
   for(let i=0;i<=k;i++)b(15.05+i*.11,y+2.31,11.45,.07,.06,.04,0xffc364,84)
-  for(let i=0;i<12;i++){
-   const x=16.42+i%3*.34,Y=y+.82+Math.floor(i/3)*.25
+  if(!k)for(let i=0;i<levels;i++){
+   const x=16.42+i%3*.34,Y=y+1.12+Math.floor(i/3)*.25
    b(x,Y,11.708,.34,.25,.02,0x231e19)
    for(const t of [-1,1]){
     b(x+t*.164,Y,11.615,.012,.25,.17,paint)
     b(x,Y+t*.119,11.615,.316,.012,.17,paint)
    }
   }
-  b(18.08,y+1.42,8,.13,2.84,4.3,paint)
-  if(k+1<levels)for(let i=0;i<18;i++)b(18.95,y+(i+.5)/6,5.85+(i+.5)*4.3/18,1.68,1/6,4.3/18,0xb2aa96,85)
+  b(18.08,y+1.42,8.55,.13,2.84,3.2,paint)
+  if(k+1<levels)for(let i=0;i<18;i++)b(18.95,y+(i+.5)/6,6.95+(i+.5)*3.2/18,1.68,1/6,3.2/18,0xb2aa96,85)
  }
 }
 function door623(ray){
@@ -5600,16 +5626,16 @@ function fan623(clock,ms){
 }
 let mail142=''
 function room142(k){
- return {bed:k%3!==1,tv:k%3!==2,x:[15.12,14.65,15.9,14.55,14.82,15.86][k],z:k%3===1?4.75:7.88}
+ return {bed:true,tv:true,x:14.57,z:4.63}
 }
 function aim142({origin:o,direction:d}){
  const p=h.bridge810
  if(!p)return
  const k=Math.round((p.y-quayY)/3),base=quayY+3*k,x=o.x-p.x,y=o.y-base,z=o.z-p.z
  if(k<0||k>=quayLevels(p.x,p.z)||Math.abs(p.y-base)>.32)return
- if(x>16.12&&x<18&&z>9.73&&d.z>.01){
-  const t=(11.525-z)/d.z,c=(x+d.x*t-16.42)/.34,r=(y+d.y*t-.82)/.25,i=Math.round(c),j=Math.round(r)
-  if(t>0&&t<1.8&&i>=0&&i<3&&j>=0&&j<4&&Math.abs(c-i)<.47&&Math.abs(r-j)<.46){
+ if(!k&&x>16.12&&x<18&&z>9.73&&d.z>.01){
+  const t=(11.525-z)/d.z,c=(x+d.x*t-16.42)/.34,r=(y+d.y*t-1.12)/.25,i=Math.round(c),j=Math.round(r)
+  if(t>0&&t<1.8&&i>=0&&i<3&&j>=0&&i+3*j<quayLevels(p.x,p.z)&&Math.abs(c-i)<.47&&Math.abs(r-j)<.46){
    const key=[p.x,p.z,k,i+3*j].join(',')
    return {kind:key===mail142?'close142':'open142',key}
   }
@@ -5625,7 +5651,7 @@ function aim142({origin:o,direction:d}){
  if(near>far)return
  if(x>16.61){
   const at=z+(16.68-x)*d.z/d.x
-  if(at<6.15||at>7.755)return
+  if(at<6.68||at>8.07)return
  }
  return {kind:'sit',seat142:{x:p.x+a.x,y:base+1.19,z:p.z+a.z},angle:a.z>6?0:Math.PI}
 }
@@ -5686,6 +5712,24 @@ function set624(panel,texture,X,Z,levels,root){
    if(a!==lid.angle){lid.angle=a;obj.rotation.z=a;obj.updateMatrixWorld(true)}
   }
  }
+ function fixture(id,x,y,z,w,height,d,angle){
+  const palette={wood:0xb07751,woodDark:0x72492d,metal:0xb9bcb6,metalLight:0xe7e8df,metalDark:0x383e3d,carpetWhite:0xfff9e8,_defaultMat:0xf5f1de}
+  const parts=HK137.models147[id],lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v)
+  for(const [,p] of parts)p.forEach((v,i)=>{const k=i%3;lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v)})
+  for(const [name,p,n,indices] of parts){
+   const g=new Ot(),c=[]
+   for(let i=0;i<n.length;i+=3){
+    const l=Math.max(.13,.58+.37*n[i+1]-.21*n[i+2]+.1*n[i])*(.72+.28*(p[i+1]-lo[1])/(hi[1]-lo[1]))
+    c.push(l,l,l)
+   }
+   g.setAttribute('position',new ut(new Float32Array(p),3));g.setAttribute('color',new ut(new Float32Array(c),3));g.setIndex(indices)
+   g.translate(-(lo[0]+hi[0])/2,-lo[1],-(lo[2]+hi[2])/2)
+   g.scale(w/(hi[0]-lo[0]),height/(hi[1]-lo[1]),d/(hi[2]-lo[2]))
+   g.rotateY(angle);
+   const o=new ot(g,new Ft({vertexColors:true,color:palette[name],side:2}))
+   o.position.set(X+x-8,quayY+y,Z+z-8);root.add(o)
+  }
+ }
  function tile(x,z,w,angle,base=0,h=2.91){
   for(const [dy,height,k] of [[0,Math.min(h,1.02),3],[1.02,h-1.02,2]]){
    if(height<=0)continue
@@ -5703,26 +5747,32 @@ function set624(panel,texture,X,Z,levels,root){
  tile(13.914,9.79,2.34,-R,2.385,.43)
  for(let k=0;k<levels;k++){
   const y=k*3,H=k===levels-1?2.91:2.82
-  for(const [x,z,w,r] of [[15.35,8.395,2.7,0],[16.94,11.735,5.86,2*R],[18.009,8,4.29,-R],[18.152,8,4.29,R],[19.772,7.9,7.76,-R],[18.2,4.238,3.14,0],[16.758,5.18,1.94,R],[16.758,8.02,.53,R]])
+  for(const [x,z,w,r] of [[15.35,8.395,2.7,0],[k?15.12:16.94,11.735,k?2.22:5.86,2*R],[18.009,8.55,3.19,-R],[18.152,8.55,3.19,R],[19.772,7.9,7.76,-R],[18.2,4.238,3.14,0],[16.758,5.45,2.46,R],[16.758,8.16,.18,R]])
    tile(x,z,w,r,y,x===18.009||x===18.152?2.84:H)
-  if(k===levels-1)tile(18.96,5.723,1.62,2*R,y,H)
+  if(k===levels-1)tile(18.96,6.823,1.62,2*R,y,H)
   if(k>2)tile(14.086,10.07,3.37,R,y,H)
   else if(k){
    tile(14.086,11.38,.83,R,y,H)
    tile(14.086,8.435,.36,R,y,H)
    tile(13.914,9.79,2.34,-R,y+2.385,.43)
   }
-  tile(16.758,6.95,1.61,R,y+2.2,H-2.2)
+  tile(16.758,7.375,1.39,R,y+2.2,H-2.2)
+  tile(18.153,4.99,1.5,-R,y,H)
+  tile(18.287,4.99,1.5,R,y,H)
+  fixture(0,17.79,y,4.62,.45,.83,.702,Math.PI)
+  fixture(1,16.95,y,4.93,.49,.97,.373,-R)
+  const pane=panel(new Gt(1.34,1.4),new Ft({color:0x94b9b7,transparent:true,opacity:.14,side:2,depthWrite:false}),6,quayY+y+1.63,-2.52,R)
+  pane.name='C4 glass'
   const pattern=[2,1,3,0,2,3][k]
-  for(const [x,z,w,r] of [[14.088,6.24,4.02,R],[16.602,5.18,1.94,-R],[16.602,8.02,.53,-R],[15.34,4.238,2.52,0],[15.34,8.241,2.52,2*R],[16.602,6.95,1.61,-R]]){
-   const low=w===1.61?2.2:0,g=new Gt(w,H-low),uv=g.attributes.uv
+  for(const [x,z,w,r] of [[14.088,4.52,.56,R],[14.088,7.2,2.08,R],[16.602,5.45,2.46,-R],[16.602,8.16,.18,-R],[15.34,4.238,2.52,0],[15.34,8.241,2.52,2*R],[16.602,7.375,1.39,-R]]){
+   const low=w===1.39?2.2:0,g=new Gt(w,H-low),uv=g.attributes.uv
    for(let i=0;i<4;i++)uv.setXY(i,uv.getX(i)*w/4,uv.getY(i)*(H-low)/H+low/H)
    surface(g,pattern,x,y+(H+low)/2,z,r,cache.get('walls'))
   }
-  for(let i=0;i<12;i++){
+  if(!k)for(let i=0;i<levels;i++){
    const g=new Gt(.316,.226),key=[X-8,Z-8,k,i].join(',')
    g.translate(0,.113,0)
-   const obj=surface(g,(k+(i===k?1:0))%4,16.42+i%3*.34,y+.707+Math.floor(i/3)*.25,11.525,2*R,cache.get('mail'))
+   const obj=surface(g,(k+(i===k?1:0))%4,16.42+i%3*.34,y+1.007+Math.floor(i/3)*.25,11.525,2*R,cache.get('mail'))
    obj.rotation.order='YXZ'
    obj.onBeforeRender=()=>{
     const target=mail142===key?1.72:0
@@ -6236,7 +6286,7 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
 }
 // C3 street partition. One seamless 12 by 16 running-bond tile, shared by both views.
 let masonry19
-function blocks19(panel,x,z,width,angle){
+function blocks19(panel,x,z,width,angle,height=9.46){
  if(!masonry19){
   const c=document.createElement('canvas');c.width=1536;c.height=1024
   const g=c.getContext('2d')
@@ -6265,9 +6315,9 @@ function blocks19(panel,x,z,width,angle){
   const map=new ui(c);map.colorSpace='srgb';map.wrapS=map.wrapT=1000;map.anisotropy=4;map.needsUpdate=true
   masonry19=new Ft({map,color:0xbab7af})
  }
- const geo=new Gt(width,9.46),uv=geo.attributes.uv
- for(let n=0;n<4;n++)uv.setXY(n,((angle?1-uv.getX(n):uv.getX(n))*width+x-width/2)/4.8,uv.getY(n)*9.46/3.2)
- panel(geo,masonry19,x,27.73,z,angle).name='C3 blocks'
+ const geo=new Gt(width,height),uv=geo.attributes.uv
+ for(let n=0;n<4;n++)uv.setXY(n,((angle?1-uv.getX(n):uv.getX(n))*width+x-width/2)/4.8,uv.getY(n)*height/3.2)
+ panel(geo,masonry19,x,23+height/2,z,angle).name='C3 blocks'
 }
 function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   props623(panel,quayLevels(X-8,Z-8),X,Z,root)
@@ -6283,11 +6333,16 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
    g.setAttribute('color',new ut(new Float32Array(colors),3))
    panel(g,material(4+id),x-8,20.46+base+rows*1.5,z-8,angle)
   }
+  // Enclosed light well behind the shared balconies.
+  elevation(18,16.9,4.4,0,8,2,Math.PI,1)
+  elevation(15.82,14.3,5.24,0,8,2,Math.PI/2,2)
+  elevation(20.18,14.3,5.24,0,8,2,-Math.PI/2,0)
+  panel(new Gt(4.38,5.24),material('sky'),10,44.44,6.3,0).rotation.x=Math.PI/2
+  panel(new Gt(4.38,5.24),steel068(0x454640),10,20.47,6.3,0).rotation.x=-Math.PI/2
   elevation(11.3,11.707,5.37,0,4,2,Math.PI,2)
   blocks19(panel,3.33,-3.8,5.34,0)
   panel(new vn(5.34,.04,.293),steel068(0x706f66),3.33,23.02,-3.9465,0)
-  elevation(13.904,6.38,4.4,3,2,2,-Math.PI/2,0)
-  elevation(13.904,7.95,7.55,9,1,3,-Math.PI/2,0)
+  elevation(13.904,9.01,2.44,9,1,1,-Math.PI/2,0)
   elevation(8.681,7.95,7.55,4,2,3,Math.PI/2,2)
   for(const d of [5.5,8.6,10.9]){
    panel(fittings068(0,false,null,true),utilityAtlas068(d!==5.5),-1.81,23.08,d-8,Math.PI/2)
@@ -6346,6 +6401,7 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   if(access&&j===0&&b===1&&(i===1||i===2)){
    const left=i===1?8.66:12,right=i===1?12:14
    blocks19(panel,(left+right)/2-i*8,3.907,right-left,Math.PI)
+   if(i===2)blocks19(panel,.94,3.907,5.88,Math.PI,quayLevels(X-16,Z)*3-2.54)
   }
   const bar=(u,y,r,w,h,d,color)=>panel(new vn(w,h,d),steel068(color),a*r-b*u,y,b*r+a*u,angle)
   bar(-3.89,50,3.91,.18,60,.22,0x494442)
@@ -17347,7 +17403,7 @@ if(M.classic)drawClassic620(M.classic,n,e,v,_,a,l,c,o);if(M.base812)drawBase812(
  }
  if(M.canyon?.[2]&&M.canyon[0]===1&&M.canyon[1]===1){
   for(const dx of [2.36,3.59])props810.push(haven810('painted_wooden_bench',r+dx,20.46,s+3.26,Math.PI))
-  for(let k=0;k<quayLevels(r-8,s-8);k++)if(room142(k).bed)props810.push(haven810('vintage_day_bed',r+6.68,20.46+k*3,s-2.36,Math.PI/2))
+  for(let k=0;k<quayLevels(r-8,s-8);k++)if(room142(k).bed)props810.push(haven810('vintage_day_bed',r+6.68,20.46+k*3,s-1.9,Math.PI/2))
  }
  for(const prop of props810)Ce.add(prop);if(M.crawl)crawlDepth068(Ce,M.crawl,s,leaves068.hatch);if(M.ap===i){Ce.userData.leaves068=leaves068;build068(Ce,i,r+4,s+4)}if(t&&Ce.add(L1(r+4,s+4)),Ce.userData.floor=N,P.length){let I=new Ot;I.setAttribute("position",new ut(P,3)),I.setAttribute("uv",new ut(W,2)),Ce.add(new ot(I,P1))}for(let I of h.paint?.[i]||[])jf(Ce,I);for(let I of h.ink?.[i]||[])Kf(Ce,I);if(M.canyon||M.hk||M.type===15&&M.lighting===1)HK137.draw(M,Ce,u,r,s,{Mesh:ot,Plane:Gt,Box:vn,Material:Ft,Texture:hkTexture812});if(goldWall){
      const art=new ot(new Gt(.72,1.08),new Ft({map:prizeMap068(asset068("poster"+(Q+1)+".webp")),side:2}))
