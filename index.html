@@ -8107,7 +8107,7 @@ function mini319(time){
  const el=re('mini319'),state=radar319
  const working=!!h.jobs17?.active
  if(state.working!==working){
-  state.working=working
+  state.working=working;state.last=-Infinity
   el.style.width=working?'clamp(200px,38vmin,336px)':'clamp(100px,19vmin,168px)'
  }
  const hide=Xe!=='play'||!!h.outside
@@ -19008,7 +19008,23 @@ function activate40(job){
  const book=h.jobs17
  if(!book?.pending?.includes(job)||!tenant17(h,job.key))return
  book.pending=all40(h).filter(j=>j!==job)
- book.active=job;memo31=null;mt()
+ book.active=job
+ refreshTracking68()
+}
+function deactivate68(job){
+ const book=h.jobs17
+ if(!job||book?.active!==job)return
+ book.pending=all40(h)
+ book.active=null
+ refreshTracking68()
+}
+function refreshTracking68(){
+ memo31=null
+ hold43=press44=null
+ compass1430()
+ markDoors57()
+ mini319(performance.now())
+ mt()
 }
 let tab40=0
 function inventory40(ix=tab40){
@@ -19053,7 +19069,11 @@ function inventory40(ix=tab40){
   const a=leases15(h).find(v=>zone15(h,v)===j.key)
   add(row,'strong',spec.employer+' · '+(a?address15(h,a):j.key))
   add(row,'p',status17(j))
-  if(!active)add(row,'button','Activer ce job').onclick=()=>{activate40(j);inventory40(4)}
+  add(row,'button',active?'Désactiver ce job':'Activer ce job').onclick=()=>{
+   if(active)deactivate68(j)
+   else activate40(j)
+   inventory40(4)
+  }
  }
  bag(jobs,true)
  re('book').scrollTop=0
