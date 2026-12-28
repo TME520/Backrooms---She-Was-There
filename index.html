@@ -16884,10 +16884,14 @@ function pay39(a){
  ;(h.jobs17.ratPaid??={})[key]=h.day17||0
  remove35(h,t=>t===j);mt();return true
 }
+function ratsLeft62(job,index){
+ const first=index*2
+ return Number(!job.done.includes(first))+Number(!job.done.includes(first+1))
+}
 function targets39(j){
  const [cx,cz]=j.key.split(',').map(Number),paidDue=j.done.length===6
  return j.sites.flatMap(([i,k],index)=>{
-  const left=[index*2,index*2+1].filter(id=>!j.done.includes(id)).length
+  const left=ratsLeft62(j,index)
   if(paidDue?index!==0:!left)return []
   const p=cityProfile216(i,k,[i-cx,k-cz])
   let x=.5,z=2.35
@@ -19988,7 +19992,15 @@ function markDoors57(){
  const fit=job?.id==='fit',pool=fit?fitDoors58:cleanDoors57
  for(const o of fit?cleanDoors57:fitDoors58)o.visible=false
  let n=0,entries=0
- if(job?.id==='press'&&job.loaded&&!h.noGuide31&&!h.inside145&&!h.deep04&&Math.abs(h.rise216)<1.6){
+ const street=!h.noGuide31&&!h.inside145&&!h.deep04&&Math.abs(h.rise216)<1.6
+ if(street&&job?.id==='rats'){
+  for(let k=0;k<job.sites.length;k++){
+   const [i,j]=job.sites[k],left=ratsLeft62(job,k)
+   if(left&&h.city216?.[i+','+j]&&Math.hypot(h.x-i*8,h.z-j*8)<45)
+    entrance60(entries++,{i,j},left===1?'SOUS-SOL · 1 RAT':'SOUS-SOL · 2 RATS')
+  }
+ }
+ if(street&&job?.id==='press'&&job.loaded){
   const [cx,cz]=job.key.split(',').map(Number)
   for(const stop of Object.keys(jobs17.press.stops)){
    if(job.done.includes(stop))continue
