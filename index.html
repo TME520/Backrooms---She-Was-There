@@ -6543,20 +6543,26 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
    const end=-i
    panel(new vn(.2,60,.2),steel068(0x48413e),end*3.94,50,b*3.94,0)
   }
-  // Remove only the street-level bays and the existing bridge doorway.
+  // Street side faces -Z, so local bay 0 is on the right in world X.
+  // Use the same whole-bay mask for the wall, glazing and mounted props.
+  const bays26=access&&j===0&&b===1&&i===1?[35,35,0]:
+   access&&j===0&&b===1&&i===2?[0,0,35]:null
+  if(bays26&&i===2)bays26[0]=bays26[1]=23+3*quayLevels(X-16,Z)
   const stairDoor=access&&j===-2&&a
   const arcade=access&&((Math.abs(i)===2&&a)||(Math.abs(j)===2&&b))
   face.setIndex(Array.from({length:tex.count},(_,n)=>n).filter(n=>{
    const bay=Math.floor(n/6)
+   if(bays26&&80-3*Math.floor(bay/3)<=bays26[bay%3])return false
    return !(bay>=57||i&&arcade&&bay>=54||i&&arcade&&bay===52)
   }))
-  if(!arcade&&Math.abs(j)!==2)panel(fittings068(45+7*i+11*j+3*a+b,!!(a&&i)),utilityAtlas068(),a*plane,0,b*plane,angle)
+  if(!arcade&&Math.abs(j)!==2)panel(fittings068(45+7*i+11*j+3*a+b,!!(a&&i),null,false,bays26),utilityAtlas068(),a*plane,0,b*plane,angle)
   face.setAttribute('color',new ut(new Float32Array(colors),3))
   panel(face,material(4+id),a*plane,50,b*plane,angle)
-  if(access&&j===0&&b===1&&(i===1||i===2)){
-   const left=i===1?8.66:12,right=i===1?12:14
-   blocks19(panel,(left+right)/2-i*8,3.907,right-left,Math.PI)
-   if(i===2)blocks19(panel,.94,3.907,5.88,Math.PI,quayLevels(X-16,Z)*3-2.54)
+  if(bays26)for(let start=0,end;start<3;start=end){
+   const top=bays26[start]
+   end=start+1
+   while(end<3&&bays26[end]===top)end++
+   if(top)blocks19(panel,4-(start+end)*4/3,plane,(end-start)*8/3,Math.PI,top-23)
   }
   const bar=(u,y,r,w,h,d,color)=>panel(new vn(w,h,d),steel068(color),a*r-b*u,y,b*r+a*u,angle)
   bar(-3.89,50,3.91,.18,60,.22,0x494442)
@@ -6609,7 +6615,7 @@ function utilityAtlas068(rotor=false){
  const tex=new ui(c);tex.colorSpace='srgb';tex.needsUpdate=true;tex.anisotropy=4
  const mat=new Ft({map:tex,vertexColors:true,side:2});utilityMaterials624.set(rotor,mat);return mat
 }
-function fittings068(seed,endWall,lines,unitOnly=false){
+function fittings068(seed,endWall,lines,unitOnly=false,bays26=null){
  const pts=[],uv=[],rgb=[]
  function quad(p,q,r,s,col,rect=[.75,.75,0,0]){
   const [x,y,w,h]=rect
@@ -6658,6 +6664,8 @@ function fittings068(seed,endWall,lines,unitOnly=false){
   const mix=seed+n*7
   if(mix%5===0)continue
   const x=((mix%3)-1)*2.56,y=20.85+n*3
+  // Reserve clearance for the longest hanging fabric and the AC brackets.
+  if(bays26&&y-1.25<=bays26[mix%3])continue
   if((endWall&&Math.abs(x)<1&&n===2)||(x>1&&n<5))continue
   if(mix%3===1||mix%7===2){
    // Leave the first three storeys clear, including the longest hems.
