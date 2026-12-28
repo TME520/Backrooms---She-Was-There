@@ -19951,7 +19951,35 @@ function homeCompass15(){
  dot.style.transform='translate('+x*k+'px,'+z*k+'px)'
 }
 const beacons15=[]
+const cleanDoors57=[]
+function markDoors57(){
+ const job=h.jobs17?.active
+ let n=0
+ if(job?.id==='clean'&&!h.noGuide31&&!h.inside145&&!h.deep04){
+  for(const a of job.sites){
+   if(!left43(job,a)||!h.city216?.[a.i+','+a.j]||Math.abs(h.rise216-3.2*a.floor)>2||Math.hypot(h.x-a.i*8,h.z-a.j*8)>6)continue
+   let o=cleanDoors57[n++]
+   if(!o){
+    const cv=document.createElement('canvas');cv.width=320;cv.height=640
+    const c=cv.getContext('2d')
+    c.strokeStyle='#473410';c.lineWidth=14;c.strokeRect(34,56,252,573)
+    c.strokeStyle='#ffdb72';c.lineWidth=9;c.strokeRect(34,56,252,573)
+    c.fillStyle='#ffdb72';c.fillRect(18,4,284,56)
+    c.fillStyle='#30200d';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText('À NETTOYER',160,44)
+    const map=new ui(cv);map.colorSpace='srgb'
+    o=new ot(new Gt(1.2,2.4),new Ft({map,transparent:true,depthWrite:false}))
+    pi.add(o);cleanDoors57.push(o)
+   }
+   const t=Et(a.i,a.j).turn*Math.PI/2,u=a.side*2.09,v=1.39
+   o.position.set(a.i*8+u*Math.cos(t)+v*Math.sin(t),3.2*a.floor+1.2,a.j*8-u*Math.sin(t)+v*Math.cos(t))
+   o.rotation.y=t;o.visible=true
+   o.material.opacity=.89+.11*Math.sin(performance.now()*.004)
+  }
+ }
+ for(;n<cleanDoors57.length;n++)cleanDoors57[n].visible=false
+}
 function homeSigns15(){
+ markDoors57()
  for(const o of beacons15)o.visible=false
  if(!h.lease145)return
  let n=0
