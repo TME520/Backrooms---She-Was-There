@@ -18424,10 +18424,11 @@ function effects40(r,now){
   o.visible=k==='flush145'?flush>0:!!flags[k]
   if(!o.visible)continue
   if(k==='tv145'){
-   o.material.color.setHSL(.56,.19,.56+.16*Math.sin(now*.027+o.id*13))
+   o.material.uniforms.time41.value=now*.001
   }else if(k==='flush145'){
    o.rotation.y=now*.008+o.id40*.63;o.scale.x=Math.max(.1,Math.min(1,flush/950))
-  }else o.scale.y=1+.09*Math.sin(now*.032+o.id)
+  }else if(k==='kTap145')o.scale.x=1+.09*Math.sin(now*.032+o.id)
+  else o.scale.y=1+.09*Math.sin(now*.032+o.id)
  }
  if(Xe!=='play'||now<(r.noise40||0))return
  r.noise40=now+183
@@ -18627,7 +18628,10 @@ function room145(a){
    const chrome=0xd7e1e6
    b(-.992,1.018,z+.039,.023,.028,.069,chrome)
    b(-.965,1.021,z+.073,.075,.019,.018,chrome)
-   lathe33(-.992,.95,0,[[.034,0],[.034,.015],[.017,.02],[.017,.18]],chrome)
+   // The sink's mounting shelf lies at 0.42 / 0.45 of the worktop height.
+   const deck41=.95*.42/.45
+   lathe33(-.979,deck41-.004,0,[[.039,0],[.039,.011],[.03,.016],[.03,.061],[.024,.068],[0,.068]],chrome)
+   lathe33(-.992,.942,0,[[.017,0],[.017,.188]],chrome)
    const g=new Ot(),pos=[],col=[],idx=[]
    for(let k=0;k<=24;k++){
     const a=k*Math.PI/24
@@ -18646,7 +18650,7 @@ function room145(a){
   }
   if(sink){
    tag40(start40,'kTap145')
-   effect40('kTap145',-.82,.966,z,.014,.25,.014,0xb6eaff)
+   effect40('kTap145',-.82,.878,z,.014,.43,.014,0xb6eaff)
   }
   if(i===1){
    const iron=0x252323
@@ -18715,7 +18719,26 @@ function room145(a){
  model('Television_01',.86,1.21,1.75,-s*Math.PI/2,.4,.57)
  hits.at(-1).scale.setScalar(.61);walls.pop()
  hits.at(-1).userData.act145='tv145'
- for(let i=0;i<24;i++)effect40('tv145',.726,1.803+i*.0076,1.21-s*.026,.006,.0075,.233,0xbdced2)
+ // Copy only the CRT glass from the original mesh, including its rounded corners.
+ const tv41=hits.at(-1),geo41=tv41.geometry,xyz41=geo41.attributes.position
+ const indices41=geo41.index.array,screen41=[]
+ function glass41(i){
+  const x=(xyz41.getX(i)+.2571)/.0426,y=(xyz41.getY(i)-.1141)/.03223,z=xyz41.getZ(i)
+  return z>.166&&z<.195&&Math.abs(x-Math.round(x))<.01&&Math.abs(y-Math.round(y))<.01
+ }
+ for(let i=0;i<indices41.length;i+=3){
+  const tri=indices41.subarray(i,i+3)
+  if(tri.every(glass41))for(const j of tri)screen41.push(xyz41.getX(j),xyz41.getY(j),xyz41.getZ(j)+.0008)
+ }
+ const glassGeo=new Ot()
+ glassGeo.setAttribute('position',new ut(new Float32Array(screen41),3))
+ const crt=new ot(glassGeo,new jt({
+  uniforms:{time41:{value:0}},side:2,
+  vertexShader:'varying vec2 crt41;void main(){crt41=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 crt41;uniform float time41;void main(){vec2 p=floor(crt41*580.);float grain=fract(sin(dot(p,vec2(17.14,45.8))+floor(time41*20.))*3571.);float v=.59+.22*grain+.065*sin(crt41.y*455.)+.07*sin(crt41.y*37.-time41*4.);gl_FragColor=vec4(v*.91,v*.97,v,1.);}'
+ }))
+ crt.position.copy(tv41.position);crt.rotation.copy(tv41.rotation);crt.scale.copy(tv41.scale)
+ crt.visible=false;crt.userData={pilot:true,fx40:'tv145'};scene.add(crt);fx40.push(crt)
  // Wall telephone beside the front door.
  const startPhone=hits.length,tx=0
  b(tx,1.43,D-.13,.39,.47,.19,0x271e18,-1,false,'phone145')
@@ -22965,7 +22988,23 @@ void main() {
  })
 }
 return{root:f,camera:r,make39}
-}function*Os(){let f=new Sn;f.background=new H(329221),f.fog=new Mn(1051915,.041);let t=457;function e(){return t=Math.imul(1664525,t)+1013904223>>>0,t/4294967296}let n=Math.PI*2,i=(S,T,I)=>Math.max(T,Math.min(S,I)),s=Float32Array.from({length:65536},e);function r(S,T,I){let P=Math.floor(S),N=Math.floor(T),B=S-P,W=T-N;B*=B*(3-2*B),W*=W*(3-2*W);let tt=(rt,ot)=>s[(rt&I-1)+256*(ot&I-1)];return(1-W)*((1-B)*tt(P,N)+B*tt(P+1,N))+W*((1-B)*tt(P,N+1)+B*tt(P+1,N+1))}function*o(S=!1){let T=document.createElement("canvas");T.width=T.height=512;let I=T.getContext("2d"),P=I.createImageData(512,512);for(let B=0;B<512;B++){B%24===0&&(yield);for(let W=0;W<512;W++){let tt=W/512,rt=B/512,ot=0,Fi=.46;for(let we=4;we<=256;we*=2)ot+=Fi*r(tt*we,rt*we,we),Fi*=.65;let Oi=Math.abs(Math.sin((rt*4+ot*1.58)*n)),Ye=S?W%32<2||B%32<2?52:95+94*ot:42+145*ot+26*Oi-52*Math.exp(-Oi*21);Ye+=e()*26-13,P.data.set([Ye*1.04,Ye,Ye*.93,255],4*(B*512+W))}}I.putImageData(P,0,0);let N=new Se(T);return N.wrapS=N.wrapT=xn,N.colorSpace=ht,N}let a=yield*o(),l=yield*o(!0);function c(S,T=null,I=.06){return new An({color:S,map:T,bumpMap:T,bumpScale:I,side:Ts,specular:1512468,shininess:12})}let h=c(14010809,a,.15),u=c(10326662,a,.085),d=c(10924198,l,.025),p=c(11314846,a,.025),g=c(12226375),_=c(4406838),x=c(16767649);function v(S,T,I=0,P=0,N=0){let B=new Me(S,T);return B.position.set(I,P,N),f.add(B),B}function M(S,T,I,P,N,B,W){let tt=new Fe(P,N,B),rt=tt.attributes.uv;if(W.map)for(let ot=0;ot<24;ot++)rt.setXY(ot,rt.getX(ot)*(ot<8?B:P)/2,rt.getY(ot)*(ot>=8&&ot<16?B:N)/2);return v(tt,W,S,T,I)}function y(S,T,I,P,N,B){let W=new Ge(P,N,B,1.8);return W.position.set(S,T,I),f.add(W),W}const ambient37=new Rn(9678788,7622974,.16);f.add(ambient37);let b=14.45,E=120,A=50,w=[],R=[],L=[];for(let S=0;S<=A;S++)for(let T=0;T<=E;T++){let I=T*n/E,P=S<=12?S*.22:2.64+(7-2.64)*Math.sin((S-12)/38*Math.PI/2),N=T%E,B=Math.sqrt(Math.max(0,1-((P-1.3)/5.7)**2)),W=.53*(r(N*.15,S*.16,256)-.5)+.25*(r(N*.41,S*.38,256)-.5)+.16*(e()-.5);N===0&&(W=0);let tt=B*(1+W*.22);w.push(7.5*Math.sin(I)*tt,P+(S===0?-.2:S===A?0:.18*(e()-.5)),b-6.5*Math.cos(I)*tt),T===E&&w.splice(w.length-3,3,...w.slice((E+1)*S*3,(E+1)*S*3+3)),R.push(T/E*15,S/A*4);let rt=S*(E+1)+T;T<E&&S<A&&!(S<12&&(T<3||T>=E-3))&&!(S<17&&(T>=26&&T<34||T>=86&&T<94))&&L.push(rt,rt+1,rt+E+1,rt+1,rt+E+2,rt+E+1)}let U=new pt;U.setAttribute("position",new q(w,3)),U.setAttribute("uv",new q(R,2)),U.setIndex(L),U.computeVertexNormals(),v(U,h);let D=new Oe(17,15,112,100);D.rotateX(-Math.PI/2);for(let S=0;S<D.attributes.position.count;S++){let T=D.attributes.position,I=T.getX(S),P=T.getZ(S);T.setY(S,-.03+.035*Math.sin(I*3+P)+e()*.038),D.attributes.uv.setXY(S,I*.46,P*.46)}D.computeVertexNormals(),v(D,u,0,0,b);function O(S,T,I,P,N,B){let W=new wn(1,0),tt=v(W,h,S,T,I);return tt.rotation.y=e()*n,tt.scale.set(P,N,B),tt}for(let S=0;S<350;S++){S%80===0&&(yield);let T=e()*n,I=.87+e()*.15;if(Math.cos(T)>.94||Math.abs(Math.cos(T))<.31)continue;let P=.045+e()**3*.58;O(7.5*I*Math.sin(T),-.04,b-6.5*I*Math.cos(T),P,P*(.35+e()),P*.8)}for(let S=0;S<140;S++){let T=e()*n,I=1+e()*4.8,P=.02+e()*.085;O(I*Math.sin(T),0,b-I*Math.cos(T),P,P*.45,P*.7)}for(let S=0;S<100;S++){let T=e()*n,I=e()*.74;O(7.5*I*Math.sin(T),1.3+5.7*Math.sqrt(1-I*I),b-6.5*I*Math.cos(T),.26+e()*.6,.4+e()*.88,.5)}for(let S of[-1,1]){M(1.68*S,5.95,1.5,.16,12.08,6.62,d),M(1.28*S,1.235,6.79,.35,2.65,3.94,h),M(1.355*S,1.235,4.73,.51,2.65,.18,d);for(let T=0;T<12;T++)O(S*1.34,e()*2.55,8.17,.36,.55,.51)}M(0,2.69,6.79,2.21,.26,3.94,h),M(0,-.10,6.70,2.55,.19,4,p),M(0,5.95,-1.83,3.4,12.08,.16,d),M(0,7.275,4.73,3.2,9.43,.18,d),M(0,5.95,1.515,.12,12.08,2.97,d);for(let S=0;S<56;S++){let T=.25+e()*5.7,I=(6-T)*.022;O((S%2?1:-1)*1.6,T,-1.4+e()*5.85,.045+I,.14+e()*.3,.15+e()*.24)}M(0,11.90,3.85,3.3,.18,1.7,p);let G=p.clone(),J=g.clone(),it=[],vt=new xt({color:16773837});for(let S=0;S<4;S++){let T=S*3;M(0,T-.095,3.85,3.3,.19,1.7,p),M(0,T+2.69,3.91,1.04,.06,.15,vt),y(0,T+2.53,3.85,16769453,5.2,4.6),M(0,T+1.4,-.86,3.2,.2,1.78,S===3?G:p),S<3&&M(0,T+4.11,-.84,1.04,.06,.15,vt),S<3&&y(0,T+3.98,-.8,16768682,5,4.8);for(let I=0;I<9;I++)for(let P of[-1,1]){let N=T+(P>0?18-I:I+1)/6,B=3-(I+.5)*.33;M(.83*P,N-.1,B,1.54,.2,.332,S===3?G:p),M(.83*P,N-.012,B-P*.139,1.54,.027,.043,S===3?J:g)}}let K=b+.5;O(0,.21,K,.78,.43,.66),O(.15,.045,K+.16,.96,.24,.85);function Y(S,T,I,P,N){return v(new Ve(T,I,P,32),N,0,S,K)}Y(.61,.36,.38,.085,_),Y(.78,.078,.092,.29,x),Y(.93,.009,.01,.058,_);let Z=v(new Tn(1,16,12),new xt({color:16770963}),0,1.005,K),st=y(0,1.09,K,16755542,21,11),yt=document.createElement("canvas");yt.width=yt.height=128;let Dt=yt.getContext("2d"),We=Dt.createRadialGradient(64,64,0,64,64,64);for(let[S,T]of[[0,"#ffffed"],[.08,"#ffb650bd"],[.32,"#ff761c44"],[1,"#ff700000"]])We.addColorStop(S,T);Dt.fillStyle=We,Dt.fillRect(0,0,128,128);let Xt=new En(new ke({map:new Se(yt),transparent:!0,blending:As,depthWrite:!1}));Xt.position.copy(Z.position),f.add(Xt);let Ee=new Pn(16774361,0,15,.42,.75,1.4);f.add(Ee,Ee.target);let Xe=document.createElement("canvas");Xe.width=512,Xe.height=256;let qt=Xe.getContext("2d");qt.fillStyle="#342820",qt.fillRect(0,0,512,256),qt.fillStyle="#e5c992",qt.textAlign="center",qt.font="italic 43px Georgia",qt.fillText("M\xEAme ici, la lumi\xE8re",256,108),qt.fillText("demeure.",256,173);let Ni=new Se(Xe);Ni.colorSpace=ht;let Ln=v(new Oe(.72,.36),new xt({map:Ni,side:2}),0,.68,K);Ln.rotation.x=-Math.PI/2,yield;let Bs=f.children.filter(S=>S.material===x||S.material===_);for(let S of[d,p,h,g,vt,G,J]){yield;let I=f.children.filter(P=>P.isMesh&&P.material===S).map(P=>{P.updateMatrix();let N=P.geometry.index?P.geometry.toNonIndexed():P.geometry.clone();return N.applyMatrix4(P.matrix),f.remove(P),P.geometry.dispose(),N});if(I.length){let P=v(Fs(I),S);(S===G||S===J)&&it.push(P)}}let qe=new Ge(16757603,0,6);f.add(qe);// Stone lining and timber sets share the same centre line as collision.
+}function*Os(){let f=new Sn;f.background=new H(329221),f.fog=new Mn(1051915,.041);let t=457;function e(){return t=Math.imul(1664525,t)+1013904223>>>0,t/4294967296}let n=Math.PI*2,i=(S,T,I)=>Math.max(T,Math.min(S,I)),s=Float32Array.from({length:65536},e);function r(S,T,I){let P=Math.floor(S),N=Math.floor(T),B=S-P,W=T-N;B*=B*(3-2*B),W*=W*(3-2*W);let tt=(rt,ot)=>s[(rt&I-1)+256*(ot&I-1)];return(1-W)*((1-B)*tt(P,N)+B*tt(P+1,N))+W*((1-B)*tt(P,N+1)+B*tt(P+1,N+1))}function*o(S=!1){let T=document.createElement("canvas");T.width=T.height=512;let I=T.getContext("2d"),P=I.createImageData(512,512);for(let B=0;B<512;B++){B%24===0&&(yield);for(let W=0;W<512;W++){let tt=W/512,rt=B/512,ot=0,Fi=.46;for(let we=4;we<=256;we*=2)ot+=Fi*r(tt*we,rt*we,we),Fi*=.65;let Oi=Math.abs(Math.sin((rt*4+ot*1.58)*n)),Ye=S?W%32<2||B%32<2?52:95+94*ot:42+145*ot+26*Oi-52*Math.exp(-Oi*21);Ye+=e()*26-13,P.data.set([Ye*1.04,Ye,Ye*.93,255],4*(B*512+W))}}I.putImageData(P,0,0);let N=new Se(T);return N.wrapS=N.wrapT=xn,N.colorSpace=ht,N}let a=yield*o(),l=yield*o(!0);function c(S,T=null,I=.06){return new An({color:S,map:T,bumpMap:T,bumpScale:I,side:Ts,specular:1512468,shininess:12})}let h=c(14010809,a,.15),u=c(10326662,a,.085),d=c(10924198,l,.025),p=c(11314846,a,.025),g=c(12226375),_=c(4406838),x=c(16767649);function v(S,T,I=0,P=0,N=0){let B=new Me(S,T);return B.position.set(I,P,N),f.add(B),B}function M(S,T,I,P,N,B,W){let tt=new Fe(P,N,B),rt=tt.attributes.uv;if(W.map)for(let ot=0;ot<24;ot++)rt.setXY(ot,rt.getX(ot)*(ot<8?B:P)/2,rt.getY(ot)*(ot>=8&&ot<16?B:N)/2);return v(tt,W,S,T,I)}function y(S,T,I,P,N,B){let W=new Ge(P,N,B,1.8);return W.position.set(S,T,I),f.add(W),W}const ambient37=new Rn(9678788,7622974,.16);f.add(ambient37);let b=14.45,E=120,A=50,w=[],R=[],L=[];for(let S=0;S<=A;S++)for(let T=0;T<=E;T++){let I=T*n/E,P=S<=12?S*.22:2.64+(7-2.64)*Math.sin((S-12)/38*Math.PI/2),N=T%E,B=Math.sqrt(Math.max(0,1-((P-1.3)/5.7)**2)),W=.53*(r(N*.15,S*.16,256)-.5)+.25*(r(N*.41,S*.38,256)-.5)+.16*(e()-.5);N===0&&(W=0);let tt=B*(1+W*.22);w.push(7.5*Math.sin(I)*tt,P+(S===0?-.2:S===A?0:.18*(e()-.5)),b-6.5*Math.cos(I)*tt),T===E&&w.splice(w.length-3,3,...w.slice((E+1)*S*3,(E+1)*S*3+3)),R.push(T/E*15,S/A*4);let rt=S*(E+1)+T;T<E&&S<A&&!(S<12&&(T<3||T>=E-3))&&!(S<17&&(T>=26&&T<34||T>=86&&T<94))&&L.push(rt,rt+1,rt+E+1,rt+1,rt+E+2,rt+E+1)}// Snap both cut edges to the exact end profiles of the stone lining.
+function rim41(x){
+ const width=1.4+.07*Math.sin(x*2.49),height=3.42+.08*Math.sin(x*3.81)
+ return [[-.14,-width],[2.78,-width],[height,-.85],[height,.85],[2.78,width],[-.14,width]]
+}
+for(const side of [-1,1]){
+ const x=side*7.5,profile=rim41(x),center=side>0?30:90
+ for(let col=-4;col<=4;col++){
+  for(let row=0;row<=17;row++){
+   if(Math.abs(col)!==4&&row!==17)continue
+   const j=3*(row*(E+1)+center+side*col)
+   const [y,z]=Math.abs(col)===4?[-.14+2.92*row/17,profile[col<0?1:4][1]]:[profile[2][0],.85*col/3]
+   w[j]=x;w[j+1]=y;w[j+2]=b+z
+  }
+ }
+}
+let U=new pt;U.setAttribute("position",new q(w,3)),U.setAttribute("uv",new q(R,2)),U.setIndex(L),U.computeVertexNormals(),v(U,h);let D=new Oe(17,15,112,100);D.rotateX(-Math.PI/2);for(let S=0;S<D.attributes.position.count;S++){let T=D.attributes.position,I=T.getX(S),P=T.getZ(S);T.setY(S,-.03+.035*Math.sin(I*3+P)+e()*.038),D.attributes.uv.setXY(S,I*.46,P*.46)}D.computeVertexNormals(),v(D,u,0,0,b);function O(S,T,I,P,N,B){let W=new wn(1,0),tt=v(W,h,S,T,I);return tt.rotation.y=e()*n,tt.scale.set(P,N,B),tt}for(let S=0;S<350;S++){S%80===0&&(yield);let T=e()*n,I=.87+e()*.15;if(Math.cos(T)>.94||Math.abs(Math.cos(T))<.31)continue;let P=.045+e()**3*.58;O(7.5*I*Math.sin(T),-.04,b-6.5*I*Math.cos(T),P,P*(.35+e()),P*.8)}for(let S=0;S<140;S++){let T=e()*n,I=1+e()*4.8,P=.02+e()*.085;O(I*Math.sin(T),0,b-I*Math.cos(T),P,P*.45,P*.7)}for(let S=0;S<100;S++){let T=e()*n,I=e()*.74;O(7.5*I*Math.sin(T),1.3+5.7*Math.sqrt(1-I*I),b-6.5*I*Math.cos(T),.26+e()*.6,.4+e()*.88,.5)}for(let S of[-1,1]){M(1.68*S,5.95,1.5,.16,12.08,6.62,d),M(1.28*S,1.235,6.79,.35,2.65,3.94,h),M(1.355*S,1.235,4.73,.51,2.65,.18,d);for(let T=0;T<12;T++)O(S*1.34,e()*2.55,8.17,.36,.55,.51)}M(0,2.69,6.79,2.21,.26,3.94,h),M(0,-.10,6.70,2.55,.19,4,p),M(0,5.95,-1.83,3.4,12.08,.16,d),M(0,7.275,4.73,3.2,9.43,.18,d),M(0,5.95,1.515,.12,12.08,2.97,d);for(let S=0;S<56;S++){let T=.25+e()*5.7,I=(6-T)*.022;O((S%2?1:-1)*1.6,T,-1.4+e()*5.85,.045+I,.14+e()*.3,.15+e()*.24)}M(0,11.90,3.85,3.3,.18,1.7,p);let G=p.clone(),J=g.clone(),it=[],vt=new xt({color:16773837});for(let S=0;S<4;S++){let T=S*3;M(0,T-.095,3.85,3.3,.19,1.7,p),M(0,T+2.69,3.91,1.04,.06,.15,vt),y(0,T+2.53,3.85,16769453,5.2,4.6),M(0,T+1.4,-.86,3.2,.2,1.78,S===3?G:p),S<3&&M(0,T+4.11,-.84,1.04,.06,.15,vt),S<3&&y(0,T+3.98,-.8,16768682,5,4.8);for(let I=0;I<9;I++)for(let P of[-1,1]){let N=T+(P>0?18-I:I+1)/6,B=3-(I+.5)*.33;M(.83*P,N-.1,B,1.54,.2,.332,S===3?G:p),M(.83*P,N-.012,B-P*.139,1.54,.027,.043,S===3?J:g)}}let K=b+.5;O(0,.21,K,.78,.43,.66),O(.15,.045,K+.16,.96,.24,.85);function Y(S,T,I,P,N){return v(new Ve(T,I,P,32),N,0,S,K)}Y(.61,.36,.38,.085,_),Y(.78,.078,.092,.29,x),Y(.93,.009,.01,.058,_);let Z=v(new Tn(1,16,12),new xt({color:16770963}),0,1.005,K),st=y(0,1.09,K,16755542,21,11),yt=document.createElement("canvas");yt.width=yt.height=128;let Dt=yt.getContext("2d"),We=Dt.createRadialGradient(64,64,0,64,64,64);for(let[S,T]of[[0,"#ffffed"],[.08,"#ffb650bd"],[.32,"#ff761c44"],[1,"#ff700000"]])We.addColorStop(S,T);Dt.fillStyle=We,Dt.fillRect(0,0,128,128);let Xt=new En(new ke({map:new Se(yt),transparent:!0,blending:As,depthWrite:!1}));Xt.position.copy(Z.position),f.add(Xt);let Ee=new Pn(16774361,0,15,.42,.75,1.4);f.add(Ee,Ee.target);let Xe=document.createElement("canvas");Xe.width=512,Xe.height=256;let qt=Xe.getContext("2d");qt.fillStyle="#342820",qt.fillRect(0,0,512,256),qt.fillStyle="#e5c992",qt.textAlign="center",qt.font="italic 43px Georgia",qt.fillText("M\xEAme ici, la lumi\xE8re",256,108),qt.fillText("demeure.",256,173);let Ni=new Se(Xe);Ni.colorSpace=ht;let Ln=v(new Oe(.72,.36),new xt({map:Ni,side:2}),0,.68,K);Ln.rotation.x=-Math.PI/2,yield;let Bs=f.children.filter(S=>S.material===x||S.material===_);for(let S of[d,p,h,g,vt,G,J]){yield;let I=f.children.filter(P=>P.isMesh&&P.material===S).map(P=>{P.updateMatrix();let N=P.geometry.index?P.geometry.toNonIndexed():P.geometry.clone();return N.applyMatrix4(P.matrix),f.remove(P),P.geometry.dispose(),N});if(I.length){let P=v(Fs(I),S);(S===G||S===J)&&it.push(P)}}let qe=new Ge(16757603,0,6);f.add(qe);// Stone lining and timber sets share the same centre line as collision.
 {
  const timber37=c(0x956037,a,.04),bands37=c(0x494239),rock37=c(0x82776a,a,.14)
  const groups=new Map()
@@ -22986,25 +23025,23 @@ return{root:f,camera:r,make39}
    idx.push(j,j+1,j+2,j,j+2,j+3)
   }
   function pt37(x,y,z){return [x,y,mineZ37(x)+z]}
-  for(let k=12;k<104;k++){
+  for(let k=15;k<104;k++){
    const x=dir*k*.5,X=x+dir*.5
    if(k>=17&&!gap37((x+X)/2)&&!gap37((x+X)/2+64))
     quad(pt37(x,-.012,-1.48),pt37(X,-.012,-1.48),pt37(X,-.012,1.48),pt37(x,-.012,1.48),1.49)
-   const profile=(n)=>{const w=1.4+.07*Math.sin(n*2.49),y=3.42+.08*Math.sin(n*3.81)
-    return [[-.14,-w],[2.78,-w],[y,-.85],[y,.85],[2.78,w],[-.14,w]]}
-   const l=profile(x),r=profile(X)
+   const l=rim41(x),r=rim41(X)
    for(let m=0;m<5;m++)quad(pt37(x,...l[m]),pt37(X,...r[m]),pt37(X,...r[m+1]),pt37(x,...l[m+1]),m===0||m===4?1.55:.72)
   }
   const geom=new pt()
   geom.setAttribute('position',new q(pos,3));geom.setAttribute('uv',new q(uv,2));geom.setIndex(idx);geom.computeVertexNormals()
   v(geom,rock37).name='gallery37'
-  for(let k=7;k<=51;k+=2){
+  for(let k=9;k<=51;k+=2){
    const x=dir*k,z=mineZ37(x)
    if(gap37(x)||gap37(x+64))continue
    beam37(x,3.04,z,.22,.24,2.82,timber37)
    for(const side of [-1,1]){
     beam37(x,1.45,z+side*1.19,.2,2.94,.21,timber37)
-    beam37(x,2.72,z+side*.95,.16,.72,.15,timber37,side*.78)
+    
     for(const y of [.23,2.79])beam37(x,y,z+side*1.19,.214,.085,.225,bands37)
    }
   }
