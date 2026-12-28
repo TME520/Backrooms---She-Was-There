@@ -5440,7 +5440,8 @@ float fall23(vec3 d){return 1./(1.+dot(d,d));}
 vec3 shade23(vec3 rgb, vec3 world){
  vec3 p=world-c4Origin;
  if(p.y<-.04||p.y>=18.||p.x<6.||p.x>19.8||p.z<4.18||p.z>11.76)return rgb;
- float k=floor((p.y+.09)/3.);
+ // Keep the lighting boundary inside the slab, clear of the top ceiling at 2.91 m.
+ float k=clamp(floor((p.y+.045)/3.),0.,5.);
  float y=p.y-3.*k;
  vec3 q=vec3(p.x,y,p.z);
  if(p.x<14.07){
