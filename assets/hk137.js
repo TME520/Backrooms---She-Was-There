@@ -985,7 +985,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    else shop144(open144,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box})
    masonry(x,z,w,d)
    // Recess the ground-floor core so even the trim stays inside the footprint.
-   if(open144==null)box(x,1.59,z,w-.08,3.18,d-.08,0xffffff,1+style)
+   if(open144==null)box(x,1.59,z,w-.08,3.18,d-.08,0xffffff,w===d?1+style:64)
    box(x,(H+3.18)/2,z,w,H-3.18,d,0xffffff,1+style)
    box(x,H+.08,z,w+.12,.16,d+.12,paint)
    // Masonry spans the slab top (+.16) to the underside of the steel cap (+.72).
@@ -1006,7 +1006,8 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     const bays=Math.max(1,Math.round(width/2.5))
     const wall=facade216(style,fx,fz,a,b,width,bays,3.18,H-3.18,levels-1,.44,.94)
     wall.rotation.y=Math.atan2(a,b);wall.position.set(X+fx,(H+3.18)/2,Z+fz);parent.add(wall)
-    if(open144!=null)continue
+    // Leave the narrow ends of rectangular shops in exposed masonry.
+    if(open144!=null||(a?d:w)<Math.max(w,d))continue
     width=a?d:w;fx=x+a*(w/2-.04);fz=z+b*(d/2-.04)
     function panel(y,depth,h,span,col,id){
      box(fx+a*depth/2,y,fz+b*depth/2,a?depth:span,h,a?span:depth,col,id,a>0?0:a<0?1:b>0?4:5)
