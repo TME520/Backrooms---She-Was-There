@@ -17217,9 +17217,16 @@ function build44(dt){
  press44=null
  const {j,i}=item
  j.done.push(a.id+'/'+i);j.carry=null;memo31=null
- if(!missing44(j,a).length)(h.furnished44??={})[a.id]=true
+ const complete=!missing44(j,a).length
+ if(complete)(h.furnished44??={})[a.id]=true
  mt();Ht(0,480,820,.08,.21)
- St(due44(j)?'27/27 · Appelez le propriétaire pour toucher 150 HK$.':pieces44[i]+' · '+j.done.length+'/27 · '+(missing44(j,a).length?'Retournez aux cartons.':'Appartement terminé.'),2600)
+ notice59(j,a,i,complete)
+}
+function notice59(j,a,i,complete){
+ const progress=' · '+j.done.length+'/27'
+ if(!complete)return St(pieces44[i]+progress+' · Retournez aux cartons.',2600)
+ const end=due44(j)
+ St('Appartement '+a.number+' entièrement aménagé !'+progress+(end?' · Appelez le propriétaire pour toucher 150 HK$.':''),end?5500:4000)
 }
 function signature44(a){
  const j=fitting44(a)
