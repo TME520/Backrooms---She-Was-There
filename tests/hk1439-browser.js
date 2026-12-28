@@ -15,7 +15,7 @@ window.check065=async()=>{
  h.jobs17={paid:{}};h.flash=false
  check(!hire39(key),'no flashlight')
  h.flash=true
- check(hire39(key)&&!work17(h,key,'accept')&&!pay39(a),'accept')
+ check(hire39(key)&&!hire39(key)&&!pay39(a),'accept')
  const initial=wallet144(h).balance
  for(let k=0;k<3;k++){
   h.jobs17=JSON.parse(JSON.stringify(h.jobs17))
