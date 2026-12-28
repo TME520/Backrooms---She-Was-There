@@ -5742,6 +5742,27 @@ function set624(panel,texture,X,Z,levels,root){
  }
  for(const key of ['mail','walls'])if(!cache.has(key))cache.set(key,texture('assets/quay623/'+key+'.webp'))
  const R=Math.PI/2
+ // Continuous worn ceramic cladding on the shaft, including the balcony reveal.
+ const xyz=[],st=[],indices=[]
+ function shaftStrip(x,z,dx,dz,bottom,height){
+  const width=Math.hypot(dx,dz),pitch=1.8
+  for(let v=0;v<height;v+=pitch)for(let u=0;u<width;u+=pitch){
+   const w=Math.min(pitch,width-u),h=Math.min(pitch,height-v),i=xyz.length/3
+   for(const [a,b] of [[0,0],[w,0],[w,h],[0,h]]){
+    xyz.push(x+dx*(u+a)/width,bottom+v+b,z+dz*(u+a)/width)
+    st.push(.009+.482*a/pitch,.509+.482*(1-b/pitch))
+   }
+   indices.push(i,i+1,i+2,i,i+2,i+3)
+  }
+ }
+ shaftStrip(15.82,16.92,0,-5.02,0,24)
+ shaftStrip(15.82,11.9,.48,0,3,levels*3-3)
+ shaftStrip(16.301,11.9,0,-1.22,3,levels*3-3)
+ const shaft=new Ot()
+ shaft.setAttribute('position',new ut(new Float32Array(xyz),3))
+ shaft.setAttribute('uv',new ut(new Float32Array(st),2))
+ shaft.setIndex(indices)
+ panel(shaft,mat,-8,quayY,-8,0).name='C4 tiled lift shaft'
  tile(14.086,11.38,.83,R)
  tile(14.086,8.435,.36,R)
  tile(13.914,9.79,2.34,-R,2.385,.43)
@@ -6335,7 +6356,6 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   }
   // Enclosed light well behind the shared balconies.
   elevation(18,16.9,4.4,0,8,2,Math.PI,1)
-  elevation(15.82,14.3,5.24,0,8,2,Math.PI/2,2)
   elevation(20.18,14.3,5.24,0,8,2,-Math.PI/2,0)
   panel(new Gt(4.38,5.24),material('sky'),10,44.44,6.3,0).rotation.x=Math.PI/2
   panel(new Gt(4.38,5.24),steel068(0x454640),10,20.47,6.3,0).rotation.x=-Math.PI/2
