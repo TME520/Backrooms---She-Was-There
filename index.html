@@ -5590,7 +5590,18 @@ function quayDraw(v,X,Z){
  b(10.06,6,11.82,8.04,12,.16,cream,95)
  b(8.59,7.85,7.92,.15,8.3,7.84,stone,95)
  b(11.33,7.55,4.12,5.34,9.1,.12,stone,95)
- b(11.31,12,7.95,5.55,.14,8,0x657789,84)
+ // Cathy: the reverse side of the sky is carpeted. The sky plane below stays intact.
+ b(11.31,12,7.95,5.55,.14,8,12034410,2)
+ if(levels>4){
+  // Screen the backs of street signs from the upper windows.
+  const top=levels*3+.28,high=top-12.07,mid=top-high/2
+  b(8.62,mid,7.95,.13,high,8,16769157,1)
+  b(11.3,mid,4.18,5.25,high,.1,16769157,1)
+  b(11.3,mid,11.78,5.25,high,.1,16769157,1)
+  b(11.3,top+.055,7.95,5.55,.11,8,0xc9c3a8,85)
+  for(const z of [4.25,11.71])b(11.3,12.13,z,5.25,.12,.035,0x574738)
+  b(8.706,12.13,7.98,.035,.12,7.5,0x574738)
+ }
  b(11.39,.75,7.31,1.12,.11,1.12,jade);b(11.39,.35,7.31,.35,.7,.35)
  for(let k=0;k<4;k++){
   const a=k*Math.PI/2,u=Math.cos(a),w=Math.sin(a)
@@ -6431,7 +6442,7 @@ function canyonFloor068([i,j,access],v,xe,solid,X,Z,tint,a,uv){
 }
 // C3 street partition. One seamless 12 by 16 running-bond tile, shared by both views.
 let masonry19
-function blocks19(panel,x,z,width,angle,height=9.46){
+function blocks19(panel,x,z,width,angle,height=9.46,base=23){
  if(!masonry19){
   const c=document.createElement('canvas');c.width=1536;c.height=1024
   const g=c.getContext('2d')
@@ -6462,7 +6473,7 @@ function blocks19(panel,x,z,width,angle,height=9.46){
  }
  const geo=new Gt(width,height),uv=geo.attributes.uv
  for(let n=0;n<4;n++)uv.setXY(n,((angle?1-uv.getX(n):uv.getX(n))*width+x-width/2)/4.8,uv.getY(n)*height/3.2)
- panel(geo,masonry19,x,23+height/2,z,angle).name='C3 blocks'
+ panel(geo,masonry19,x,base+height/2,z,angle).name=base===23?'C3 blocks':'C4 blocks'
 }
 function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   props623(panel,quayLevels(X-8,Z-8),X,Z,root)
@@ -6486,7 +6497,7 @@ function skyline068([i,j,access],root,X,Z,material){ if(access&&i===1&&j===1){
   elevation(11.3,11.707,5.37,0,4,2,Math.PI,2)
   blocks19(panel,3.33,-3.8,5.34,0)
   panel(new vn(5.34,.04,.293),steel068(0x706f66),3.33,23.02,-3.9465,0)
-  elevation(13.904,9.01,2.44,9,1,1,-Math.PI/2,0)
+  blocks19(panel,5.904,1.01,2.44,-Math.PI/2,3,quayY+9)
   elevation(8.681,7.95,7.55,4,2,3,Math.PI/2,2)
   for(const d of [5.5,8.6,10.9]){
    panel(fittings068(0,false,null,true),utilityAtlas068(d!==5.5),-1.81,23.08,d-8,Math.PI/2)
