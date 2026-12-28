@@ -18501,7 +18501,7 @@ re('guide31').onclick=()=>{
 function guideLabel31(){
  re('guide31').textContent='Guidage travail · '+(h?.noGuide31?'Non':'Oui')
 }
-function rt(n){if(n!=='play'&&placement45){if(n==='menu')placement45.hold=null;else cancel45()};if(n!=='play')hold43=press44=null;if(n!=='play')re('gps48').hidden=re('work31').hidden=true;guideLabel31();readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
+function rt(n){if(n!=='play')vtv52.stop();if(n!=='play'&&placement45){if(n==='menu')placement45.hold=null;else cancel45()};if(n!=='play')hold43=press44=null;if(n!=='play')re('gps48').hidden=re('work31').hidden=true;guideLabel31();readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
  const img=re('preview215'),frame=re('pan065'),controls=re('zoom065')
  let scale=1,x=0,y=0,drag=null
  const clamp=(v,max)=>Math.max(-max,Math.min(max,v))
@@ -18704,7 +18704,7 @@ function owner145(a){
  signed:[n,'C’est entendu. Le '+a.number+' est à vous. Bonne nuit !',{end:true}]}}
 }
 let local145=null,atlas145
-function release145(){
+function release145(){vtv52.stop();
  cancel45()
  if(!local145)return
  dispose148(local145);local145=null
@@ -18959,6 +18959,146 @@ function art146(a,b,scene,hits,selection){
  }
 }
 
+// Victoria Television. A broadcast day lasts 1800 game seconds, irrespective of tuning.
+const vtv52=(()=>{
+ const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
+ canvas.width=480;canvas.height=360
+ const texture=new ui(canvas),photo=new Image()
+ texture.generateMipmaps=false;texture.minFilter=texture.magFilter
+ photo.src='assets/vtv52/stills.webp'
+ const tracks={}
+ let last=-1,osd=-1
+ function stop(){for(const a of Object.values(tracks))a.pause();last=-1}
+ function sound(name,t,vol){
+  if(!vol||t<0){tracks[name]?.pause();return}
+  const a=tracks[name]??=new Audio('assets/vtv52/'+name+'.ogg')
+  a.volume=Math.min(1,vol)
+  if(a.readyState&&Math.abs(a.currentTime-t)>.24)a.currentTime=t
+  if(a.paused&&!a.busy52){
+   a.busy52=true;a.play().catch(()=>{}).finally(()=>a.busy52=false)
+  }
+ }
+ const shows={
+  open:['維港電視','VICTORIA TELEVISION',1,0],
+  news:['維港新聞','發現號 • 暫定四月二十五日升空',0,1,2],
+  sky:['天氣報告','香港天文台 • 觀測紀錄',1,3],
+  port:['早晨香港','中環   ↔   尖沙咀',1,4],
+  food:['家常小菜','番茄炒蛋',3,5,6],
+  ad:['金帆汽水','冰凍橙味   •   $3',4,7],
+  cat:['阿豆過海','小小船長',-1,8,9],
+  drama:['碼頭之約','第十三集　兩張戲飛',5,10,11],
+  stage:['維港舞台','星期五晚 • 星光匯演',6,12],
+  beach:['Weekend Guide','WU KAI SHA   •   烏溪沙',7,13,14],
+  close:['晚安香港','明早六時再見',8,15],
+  tea:['翠園茉莉茶','一杯清香　慢慢品嚐',1],
+  taxi:['城市夜曲','KOWLOON BY NIGHT',8],
+  bars:['維港電視','TEST CARD',-1],snow:['','',-1]
+ }
+ // 06:00 to 01:00, two features separated by a commercial each hour.
+ const grid=['port news','news food','cat port','beach cat','food beach','port food','news port','drama beach','food cat','beach port','cat food','cat drama','news stage','food drama','drama stage','stage drama','news sky','stage taxi','taxi sky']
+ function schedule(sec){
+  sec=sec%1800;const hour=Math.floor(sec/75),x=sec%75
+  if(hour>=1&&hour<6)return [sec<112.5?'bars':'snow',sec-75]
+  const [a,b]=grid[(hour+18)%24].split(' ')
+  if(hour===6&&x<8)return ['open',x]
+  if(!hour&&x>=67)return ['close',x-67]
+  if(x<32)return [a,x-(hour===6?8:0)]
+  if(x<43)return [hour%2?'tea':'ad',x-32]
+  return [b,x-43]
+ }
+ function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function label(str,x,y,size,color='#fff',width=435){
+  c.font='bold '+size+'px "Noto Sans CJK TC", sans-serif';c.fillStyle=color;c.textAlign='center'
+  c.fillText(str,x,y,width)
+ }
+ function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function still(i,t){
+  if(!photo.naturalWidth||i<0)return
+  const w=photo.naturalWidth/3,h=photo.naturalHeight/3,s=.94-.048*Math.sin(t*.21)
+  c.drawImage(photo,(i%3+(1-s)*(.5+.3*Math.sin(t*.3)))*w,(Math.floor(i/3)+(1-s)/2)*h,w*s,h*s,0,0,480,360)
+ }
+ function draw(sec,now,vol){
+  const [id,t]=schedule(sec),[title,sub,img,...voice]=shows[id],u=Math.floor(t/8)
+  const time=[Math.floor(sec/75),Math.floor(sec*.8)%60].map(k=>String(k).padStart(2,'0')).join(':')
+  rect(0,0,480,360,'#11284a')
+  if(id==='snow'){rect(0,0,480,360,'#595959')}
+  else if(id==='bars'){
+   ;['#eee','#ed3','#0dd','#2c3','#e3e','#e23','#25c','#111'].forEach((v,i)=>rect(i*60,0,60,360,v))
+   rect(0,130,480,103,'#141519');label('VTV   維港電視',240,178,36);label('13 APR 1990    '+time,240,211,20)
+  }else{
+   still(id==='news'&&u%3?2:img,t)
+   if(id==='cat'){
+    rect(0,0,480,215,'#93d4db');circle(390,80,42,'#ffdc72')
+    for(let i=0;i<18;i++)rect(i*30-20,160+Math.sin(i*4)*28,27,95,'#648699')
+    rect(0,210,480,150,'#276699')
+    for(let j=0;j<25;j++)rect((j*73+t*48)%520-40,220+j*4,34,4,'#91dfdc')
+    const x=218+90*Math.sin(t*.6),y=150+7*Math.sin(4*t)
+    c.fillStyle='#ef8e39';c.beginPath();c.moveTo(x-60,y);c.lineTo(x-53,y-75);c.lineTo(x,y-28);c.lineTo(x+53,y-75);c.lineTo(x+60,y);c.fill()
+    circle(x,y,60,'#ef8e39');circle(x,y+16,30,'#fff2d9')
+    for(const q of [-1,1])circle(x+q*23,y-6,7,'#302233')
+    circle(x,y+11,6,'#943842');rect(x-40,y+43,80,37,'#ec5445')
+    rect(x-98,y+76,196,30,'#fff4d9');rect(x-86,y+106,172,10,'#ba4834')
+    c.save();c.translate(t<8?480-t*56:x,54+15*Math.sin(t*2));c.rotate(.3*Math.cos(t));rect(-31,-14,62,29,'#ffeb88');label('船票',0,7,16,'#4a341e');c.restore()
+   }
+   if(id==='sky'){
+    rect(30,70,420,182,'#062657df');circle(109,137,40,'#ffce54')
+    for(let i=0;i<3;i++)circle(86+i*32+6*Math.sin(t),170-i%2*12,28,'#fff')
+    label('18.6 – 24.4 °C',302,141,35,'#ffde79',241)
+    label('雨量  0.0 mm',302,185,23);label('相對濕度 67%     日照 6 小時',240,229,21)
+   }
+   if(id==='stage')for(let i=0;i<32;i++)rect(i*15,277,10,-6-37*Math.abs(Math.sin(i+t*5)),'#ffdf86ba')
+   if(id==='tea'){
+    rect(0,0,480,360,'#11433385');circle(240,166,88,'#16493e');circle(240,166,82,'#f6d294');label('翠 園',240,184,47,'#1a4638')
+   }
+   if(id==='open'||id==='close'){
+    rect(0,0,480,360,'#06175280')
+    for(let j=0;j<3;j++)rect(112-j*4,195+j*8,256+j*8,6,['#ef434d','#ffdb53','#27cec1'][j])
+    label('VTV',240,184,94+5*Math.sin(t),'#fff9d2')
+   }
+   const lines={
+    news:['維港新聞','哈勃太空望遠鏡','美國太空總署','太空科學'],
+    food:['番茄切件　雞蛋打勻','先炒蛋　再炒番茄','加入滑蛋　輕輕炒勻','趁熱上碟'],
+    drama:['「我喺碼頭等你。」','「你仲記得？」','「七點半，兩張飛。」','「快啲啦！」'],
+    cat:['船飛去咗邊？','喺船長頂帽度！','阿豆上船喇！','下次再見！'],
+    beach:['Weekend Guide','烏溪沙','沙田一日遊','Weekend Guide']
+   }
+   const slide=Math.max(0,1-t*2)*360
+   rect(21-slide,267,438,67,id==='ad'||id==='drama'?'#821e32ee':'#071f53ee')
+   rect(21-slide,267,438,4,'#ffd766')
+   label(lines[id]?.[u]||title,240-slide,300,25,'#fff',400);label(sub,240-slide,325,18,'#ffe296',400)
+   rect(21,21,89,30,'#03143ac9');label(time,65,43,20)
+   label('VTV',416,47,29,'#fff7c8');rect(386,50,60,4,'#eb433c')
+   if(t<.28)rect(0,0,480,360*(1-t/.28),'#071e49')
+  }
+  if(now<osd){rect(64,110,352,52,'#000c');label('VOL  '+Math.round(vol*100)+' %',240,147,30,'#83ff90')}
+  texture.needsUpdate=true
+  return {id,t,line:voice[u]}
+ }
+ function play(now,flags){
+  if(Xe!=='play'){stop();return}
+  const sec=h.friday1414??600,frame=Math.floor(sec*20),vol=flags.volume52??.5
+  if(last===frame)return
+  last=frame
+  const {id,t,line}=draw(sec,now,vol),quiet=id==='snow'||id==='bars'
+  const level=vol*Math.min(1,1.65/Math.max(1,Math.hypot(kt.position.x-.86*h.inside145.side,kt.position.z-1.21)))
+  sound('voice',line==null?-1:line*8+t%8,level)
+  const cue=['drama','taxi'].includes(id)?0:id==='cat'?32:['food','beach','port','tea','ad'].includes(id)?64:-1
+  const gain=quiet?0:level*(line==null?.54:.16)
+  sound('cues',cue<0?-1:cue+t,gain)
+  sound('theme',cue>=0?-1:id==='news'?30+t%8:t,gain)
+  return id
+ }
+ window.addEventListener('keydown',e=>{
+  if(Xe!=='play'||!h.inside145||!['Minus','Equal','NumpadAdd','NumpadSubtract'].includes(e.code))return
+  const f=h.devices40?.[h.inside145.id]
+  if(!f?.tv145)return
+  e.preventDefault();e.stopImmediatePropagation()
+  f.volume52=Math.max(0,Math.min(10,Math.round((f.volume52??.5)*10)+(['Equal','NumpadAdd'].includes(e.code)?1:-1)))/10
+  osd=performance.now()+1800;last=-1;mt()
+ },true)
+ return {stop,texture,draw,play,schedule,canvas,tracks}
+})()
+
 const devices40={kTap145:'le robinet de cuisine',bTap145:'le robinet du lavabo',gas145:'le gaz',tv145:'la télé',flush145:'la chasse'}
 function label40(k){
  if(k==='gas145')return 'Cuisiner · Plaque à gaz'
@@ -18976,6 +19116,8 @@ function effects40(r,now){
   if(!o.visible)continue
   if(k==='tv145'){
    o.material.uniforms.time41.value=now*.001
+   o.material.uniforms.snow52.value=vtv52.schedule(h.friday1414??600)[0]==='snow'?1:0
+   if(h.inside145?.id===r.id)vtv52.play(now,flags)
   }else if(k==='flush145'){
    o.rotation.y=now*.008+o.id40*.63;o.scale.x=Math.max(.1,Math.min(1,flush/950))
   }else if(k==='kTap145')o.scale.x=1+.09*Math.sin(now*.032+o.id)
@@ -18985,7 +19127,7 @@ function effects40(r,now){
  r.noise40=now+183
  if(flags.kTap145||flags.bTap145)Ht(0,2700,2100,.047,.36,true,.071)
  if(flags.gas145)Ht(0,820,750,.019,.32,true,.06)
- if(flags.tv145)Ht(0,5600,4200,.026,.37,true,.068)
+ if(flags.tv145&&h.inside145?.id===r.id&&(flags.volume52??.5)>0)Ht(0,5600,4200,(vtv52.schedule(h.friday1414??600)[0]==='snow'?.11:.016)*(flags.volume52??.5),.37,true,.068)
 }
 function room145(a){
  if(local145?.id===a.id&&local145.sig44===signature44(a))return local145
@@ -19294,10 +19436,24 @@ function room145(a){
  }
  const glassGeo=new Ot()
  glassGeo.setAttribute('position',new ut(new Float32Array(screen41),3))
+ glassGeo.computeBoundingBox()
+ const {min:lo52,max:hi52}=glassGeo.boundingBox
  const crt=new ot(glassGeo,new jt({
-  uniforms:{time41:{value:0}},side:2,
-  vertexShader:'varying vec2 crt41;void main(){crt41=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec2 crt41;uniform float time41;void main(){vec2 p=floor(crt41*580.);float grain=fract(sin(dot(p,vec2(17.14,45.8))+floor(time41*20.))*3571.);float v=.59+.22*grain+.065*sin(crt41.y*455.)+.07*sin(crt41.y*37.-time41*4.);gl_FragColor=vec4(v*.91,v*.97,v,1.);}'
+  uniforms:{time41:{value:0},channel52:{value:vtv52.texture},snow52:{value:0},
+   lo52:{value:lo52},hi52:{value:hi52}},side:2,
+  vertexShader:'varying vec2 crt41;uniform vec3 lo52,hi52;void main(){crt41=(position.xy-lo52.xy)/(hi52.xy-lo52.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 crt41;uniform float time41,snow52;uniform sampler2D channel52;
+  void main(){
+   vec2 p=crt41;
+   float n=fract(sin(dot(floor(p*vec2(355.,265.)),vec2(17.14,45.8))+floor(time41*24.))*3571.);
+   p.x+=.0014*sin(p.y*48.+time41*9.);
+   vec3 col=texture2D(channel52,p).rgb;
+   col.r=texture2D(channel52,p+vec2(.0028,0.)).r;
+   col.b=texture2D(channel52,p-vec2(.0028,0.)).b;
+   col=mix(col+vec3(.054*(n-.5)),vec3(n*.83),snow52);
+   float scan=.95+.05*sin(p.y*690.);
+   gl_FragColor=vec4(col*scan*(1.04-.42*dot(p-.5,p-.5)),1.);
+  }`
  }))
  crt.position.copy(tv41.position);crt.rotation.copy(tv41.rotation);crt.scale.copy(tv41.scale)
  crt.visible=false;crt.userData={pilot:true,fx40:'tv145'};scene.add(crt);fx40.push(crt)
@@ -19458,6 +19614,7 @@ function use145(n){
    }else{
     const flags=(h.devices40??={})[a.id]??={}
     flags[k]=!flags[k];Ht(0,890,190,.073,.08)
+    if(k==='tv145'){vtv52.stop();if(flags[k])St('VTV · Volume − / +',2400)}
    }
    effects40(r,performance.now())
   }else if(n.kind==='switch145'){
