@@ -4294,7 +4294,7 @@ const sellers72=(()=>{
  ]
  let pending
  function load(){
-  return pending??=Promise.all(['walk71','mei','wai'].map(key=>new Promise((ok,no)=>{
+  return pending??=Promise.all(['walk71','mei','wai','people74'].map(key=>new Promise((ok,no)=>{
    const s=document.createElement('script')
    s.src=key+'.js';s.onload=()=>{s.remove();ok()};s.onerror=no;document.head.appendChild(s)
   }))).then(()=>window.walk71.load())
@@ -19031,8 +19031,9 @@ const crowd65=(()=>{
    const p=list[(Math.floor(seed*list.length)+n*73)%list.length]
    const d=Math.hypot(h.x-p.x,h.z-p.z)
    if(d<6||d>23||inView(p.x,p.z)||people.some(b=>Math.hypot(p.x-b.x,p.z-b.z)<1.1))continue
-   people.splice(slot,0,{id:slot,x:p.x,z:p.z,node:p,goal:p,seed,trip:0,angle:0,phase:seed*6.28,wait:0,
-    speed:.85+seed*.62,size:.91+seed*.15,coat:coats[Math.floor(seed*8)],stride:0})
+   const look74=window.hk74.profile(slot^(district74()&1),district74())
+   people.splice(slot,0,{look74,id:slot,x:p.x,z:p.z,node:p,goal:p,seed,trip:0,angle:0,phase:seed*6.28,wait:0,
+    speed:(1.06+seed*.46)*(1-.29*Math.max(0,(look74.age-45)/35)-.04*Math.abs(look74.build-1)),size:.91+seed*.15,coat:coats[Math.floor(seed*8)],stride:0})
    return
   }
  }
@@ -19072,7 +19073,7 @@ const crowd65=(()=>{
   p.angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*11)
   p.x=x;p.z=z;p.stride=Math.min(1,dist/(dt*.9))
   const old=Math.floor(p.phase/Math.PI)
-  p.phase+=dist*5.2
+  p.phase+=dist*(p.look74.f?6.34:5.33)/(p.look74.height/1.72*(1-.26*Math.max(0,(p.look74.age-46)/34)-.044*Math.abs(p.look74.build-1)))
   if(old!==Math.floor(p.phase/Math.PI)&&steps<=0&&Math.abs(h.rise216||0)<.6){
    const range=Math.hypot(x-h.x,z-h.z)
    if(range<6){Ht(0,590,170,.095,.04*(1-range/6),true);steps=.12}
@@ -19086,11 +19087,17 @@ const crowd65=(()=>{
   loading71=true
   sellers72.load().then(()=>ready71=true).catch(e=>{error71=true;console.error('HK71',e)})
  }
+ function district74(){return Math.floor(lt(city.cx,city.cz,74410)*100000)}
  function body(p){
   if(!ready71)return
   let o=actors[p.id]
-  if(!o){o=actors[p.id]=window.walk71.make(p.id);mesh.add(o)}
-  o.step(p,city.light)
+  if(!o||o.userData.district!==district74()){
+   if(o){mesh.remove(o);o.dispose74()}
+   o=actors[p.id]=window.hk74.create(p.look74)
+   o.userData.district=district74()
+   mesh.add(o)
+  }
+  o.step(p,city.light,Math.hypot(p.x-h.x,p.z-h.z))
  }
  function frame(n){
   const delta=(n-last)*.001;last=n;sample(delta)
@@ -19112,7 +19119,7 @@ const crowd65=(()=>{
   if(city?.live&&!h.inside145&&!h.deep04&&h.rise216>=-1){
    kt.updateMatrixWorld()
    steps-=dt;nextSpawn-=dt
-   if(dt&&cell&&nextSpawn<=0&&people.length<budget()){spawn();nextSpawn=.18}
+   if(ready71&&dt&&cell&&nextSpawn<=0&&people.length<budget()){spawn();nextSpawn=.18}
    for(let k=people.length-1;k>=0;k--){
     const p=people[k]
     if((people.length>budget()||Math.hypot(p.x-h.x,p.z-h.z)>31)&&!inView(p.x,p.z)){people.splice(k,1);continue}
@@ -19129,7 +19136,7 @@ const crowd65=(()=>{
   visible=seen
  }
  function hide(){if(mesh)mesh.visible=false;visible=0;last=0}
- function report(){return (error71?'Erreur modèles · ':loading71&&!ready71?'Chargement · ':'HK71 · ')+visible+' visibles / '+people.length+' simulés · '+modes[mode]}
+ function report(){return (error71?'Erreur modèles · ':loading71&&!ready71?'Chargement · ':'HK74 · ')+visible+' visibles / '+people.length+' simulés · '+modes[mode]}
  return {frame,hide,report,get state(){return {city,people,limit:budget(),mesh,mode}},sample}
 })()
 

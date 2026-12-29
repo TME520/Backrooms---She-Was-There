@@ -1,0 +1,1 @@
+Overlay for r73. From this folder with three@0.170.0 installed, run esbuild people.js --bundle --minify --outfile=../../people74.js. Generated faces and LOD data are included. prep.cjs documents the original offline generation with local paths and unmodified r73 inputs. Do not rerun on patched walk71.js.
