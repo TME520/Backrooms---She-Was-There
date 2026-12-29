@@ -5,7 +5,9 @@ def replace(a,b,r):
  global s
  i=s.index(a);j=s.index(b,i)
  s=s[:i]+r+s[j:]
-replace('const native063=', ' let revision=rev', '''const native063=true
+start=s.index('const native063=')
+s=s[:start]+'const native063=true'+s[s.index('\n',start):]
+replace('function disk063(){', ' let revision=rev', '''\
 function disk063(){
  const {slots,rev}=window.backrooms.initial()
 ''')
