@@ -1,5 +1,5 @@
 HK r88 — Passants. Modèles et animations.
-Les crédits Humanoit antérieurs restent applicables aux commerçants.
+Depuis la r89, les sept commerçants de HK et du Canyon utilisent également Alina et Wong.
 Alina et Wong : maillages simplifiés, déclinaisons vestimentaires, animations de marche procédurales et ajustements de silhouette, tongs d’Alina, textures réduites. Walk : maillage simplifié, coloris et accessoires, animation fournie. Préparation avec Three.js, meshoptimizer et Pillow.
 Alina Ip, realistic Asian woman (Animated) — Jungle Jim
 https://sketchfab.com/3d-models/alina-ip-realistic-asian-woman-animated-600d4d4aa71c4181b2567a3605ce8c57

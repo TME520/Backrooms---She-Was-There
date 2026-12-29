@@ -1,6 +1,6 @@
 # Hong Kong pedestrians · 0.6.14 r88
 
-Alina, Wong and Walk each have 24 profiles. The game loads all 72 profiles from the three bundled model files beside index.html. A missing Walk file leaves 48 available profiles. The Humanoit models still supply shopkeepers. Population settings and the F3 performance overlay remain available.
+Alina, Wong and Walk each have 24 profiles. The game loads all 72 profiles from the three bundled model files beside index.html. A missing Walk file leaves 48 available profiles. Since r89, seven Alina and Wong variants serve HK and Canyon shops. Their dialogue portraits are in sellers89.webp. Population settings and the F3 performance overlay remain available.
 
 The checked-in people88.js is the browser bundle. To rebuild from the repository root with Three.js 0.170.0 and esbuild installed, run
 

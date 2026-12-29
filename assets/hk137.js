@@ -848,6 +848,70 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
  }
 }
 
+function bamboo89(Mesh,Plane,Material){
+ const geo=new Plane(1,1),Attr=geo.attributes.position.constructor,P=[],C=[],idx=[],tau=Math.PI*2
+ function vertex(x,y,z,col,l){
+  P.push(x,y,z)
+  for(const k of [16,8,0])C.push(Math.pow(((col>>k)&255)/255,2.2)*l)
+ }
+ function strip(n,point){
+  let a=P.length/3
+  for(let i=0;i<=n;i++,a+=2){
+   point(tau*i/n,0);point(tau*i/n,1)
+   if(i<n)idx.push(a,a+1,a+2,a+1,a+3,a+2)
+  }
+ }
+ function band(x,z,y,h,r,R,col,light=1){
+  strip(36,(t,b)=>{let d=b?R:r
+   vertex(x+d*Math.cos(t),y+b*h,z+d*Math.sin(t),col,light*(h?.78+.23*Math.cos(t-1.95)+.06*Math.sin(t*13):1))
+  })
+ }
+ function bun(x,y,z,ang){
+  const levels=[[0,.034],[.014,.05],[.034,.046],[.051,.036],[.066,.021],[.071,.009],[.064,0]]
+  for(let j=0;j<6;j++)strip(32,(t,b)=>{
+   const [h,r]=levels[j+b],fold=Math.sin(8*t+j*.43),d=r*(1+.093*fold)
+   vertex(x+1.1*d*Math.cos(t+ang),y+h,z+.87*d*Math.sin(t+ang),0xffedc5,.56+.07*j+.12*fold+.08*Math.cos(t+ang-2))
+  })
+ }
+ for(const [x,z,r,count,lid] of [[.67,-.05,.24,3,true],[.13,.054,.255,2,false],[-.68,.023,.21,1,false]]){
+  for(let k=0;k<count;k++){
+   let h=k*.102
+   band(x,z,h,.102,r,r,0xd69547)
+   band(x,z,h,.102,r-.014,r-.014,0x865128)
+   for(const a of [0,.086]){
+    band(x,z,h+a,.015,r+.004,r+.004,0xae682c)
+    band(x,z,h+a+.004,.008,r+.005,r+.005,0xf0b865)
+   }
+   band(x,z,h+.102,0,r+.004,r-.014,0xf1c477)
+   for(let q=0;q<3;q++)band(x,z,h+.028+q*.019,.002,r+.001,r+.001,0xbf803d)
+  }
+  const y=.102*count
+  if(lid){
+   band(x,z,y,.038,r+.007,r+.007,0xe9b361)
+   band(x,z,y+.038,0,r+.007,0,0x95541d)
+   for(let i=-11;i<=11;i++){
+    const a=i*.019,d=Math.sqrt(r*r-a*a)-.008
+    for(let b=0;b<2;b++)strip(24,(t,v)=>{
+     const u=d*(t/Math.PI-1),w=a+.016*(v-.5)
+     vertex(x+(b?u:w),y+.044+.003*Math.cos(Math.PI*(u/.019+i+b)),z+(b?w:u),b?0xe2aa57:0xf2c57c,.93)
+    })
+   }
+   band(x,z,y+.038,.016,r+.007,r+.007,0xbf803a)
+   band(x,z,y+.054,0,r+.007,r-.019,0xeab667)
+   for(let k=0;k<2;k++)strip(16,(t,v)=>vertex(x+.065*Math.cos(t/2),y+.046+.05*Math.sin(t/2)+.006*v,z+.028*(v-.5),0xa6652a,1))
+  }else{
+   band(x,z,y-.025,0,r-.013,0,0xf1d6a0,.77)
+   const n=count===2?9:7
+   for(let i=0;i<n;i++){let t=tau*i/n;bun(x+(r-.08)*Math.sin(t),y-.024,z+(r-.08)*Math.cos(t),-t)}
+   if(n===9)for(let i=0;i<3;i++)bun(x+.064*Math.sin(i*tau/3),y-.024,z+.064*Math.cos(i*tau/3),i)
+   else bun(x,y-.024,z,1)
+  }
+ }
+ geo.deleteAttribute('uv');geo.deleteAttribute('normal')
+ geo.setAttribute('position',new Attr(P,3));geo.setAttribute('color',new Attr(C,3));geo.setIndex(idx)
+ const m=new Mesh(geo,new Material({vertexColors:true,side:2}));m.userData.owned068=true;return m
+}
+
 function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},material,batch){
  if(!cache.has('streetAtlas216')){
   const tex=new Texture(cityAtlas216());tex.colorSpace='srgb';tex.anisotropy=4
@@ -1308,25 +1372,13 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      const c=k%2?0xffe4b1:0xac331f,x=sx+(k-4.5)*.216
      box(x,2.275,3.65,.216,.07,.42,c);box(x,2.21,3.88,.216,.2,.04,c)
     }
-    // Bamboo steamer rims and folded dumplings.
-    if(!cache.has('basket46')){
-     const c=document.createElement('canvas');c.width=480;c.height=360
-     const a=c.getContext('2d')
-     for(let i=0;i<3;i++){
-      const y=250-i*94,g=a.createLinearGradient(0,0,480,0)
-      ;['#91532a','#edbf72','#d89548','#754322'].forEach((v,j)=>g.addColorStop(j/3,v))
-      a.fillStyle=g;a.fillRect(0,y,480,96);a.fillStyle='#774321';a.fillRect(0,y+7,480,6);a.fillRect(0,y+84,480,5)
-      for(let j=0;j<10;j++)a.fillRect(j*49+9,y+39,5,19)
-     }
-     for(let i=0;i<5;i++){
-      const x=48+i*96;a.fillStyle='#fff1cb';a.beginPath();a.ellipse(x,50,46,36,0,0,7);a.fill()
-      a.strokeStyle='#d4a977';a.lineWidth=4
-      for(let j=-2;j<=2;j++){a.beginPath();a.moveTo(x+j*8,19);a.lineTo(x+j*16,51);a.stroke()}
-     }
-     const map=new Texture(c);map.colorSpace='srgb';map.needsUpdate=true
-     cache.set('basket46',new Material({map,alphaTest:.5}))
-    }
-    for(const x of [.18,.68])front46('basket46',cache.get('basket46'),sx+x,1.143,3.32,.47,.3525)
+    // One vertex-coloured mesh for the entire bamboo display.
+    const [bu,bv]=rect(p,sx,3.15)
+    const display=bamboo89(Mesh,Plane,Material)
+    display.position.set(X+bu,.98,Z+bv);display.rotation.y=p.turn*Math.PI/2;parent.add(display)
+    box(sx,.845,3.45,2,.045,.036,0x502112)
+    for(let k=-9;k<=9;k++)box(sx+k*.104,.425,3.445,.096,.76,.025,k%2?0x8b3020:0x9e4025)
+
    }
    box(side*3.61,(top+6.02)/2,3.75,.085,top-.02,.085,0x65736a)
   }
