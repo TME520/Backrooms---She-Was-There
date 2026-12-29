@@ -215,6 +215,27 @@ function load(){return pending??=(async()=>{
   await new Promise(ok=>setTimeout(ok,0))
  }
 })()}
+function relaxed90(root){
+ const joints=[]
+ root.updateMatrixWorld(true)
+ for(const side of ['L','R']){
+  const bone={}
+  root.traverse(n=>{if(n.isBone&&n.name.startsWith('CC_Base_'+side+'_'))bone[n.name.split('_')[3]]=n})
+  if(!bone.Hand||!bone.Index1||!bone.Pinky1)continue
+  const world=n=>n.getWorldPosition(n.position.clone())
+  // Curl about the knuckle line in each phalanx's own bind frame.
+  const across=world(bone.Index1).sub(world(bone.Pinky1)).normalize().multiplyScalar(side==='L'?-1:1)
+  for(const [name,angles] of Object.entries({Index:[10,16,7],Mid:[13,21,9],Ring:[16,25,11],Pinky:[19,28,12],Thumb:[4,8,6]})){
+   angles.forEach((angle,i)=>{
+    const n=bone[name+(i+1)]
+    if(!n)return
+    const axis=across.clone().applyQuaternion(n.getWorldQuaternion(n.quaternion.clone()).invert())
+    joints.push([n,n.quaternion.clone(),n.quaternion.clone().setFromAxisAngle(axis,angle*Math.PI/180)])
+   })
+  }
+ }
+ return after=>{for(const [n,rest,delta] of joints)if(after)n.quaternion.multiply(delta);else n.quaternion.copy(rest)}
+}
 function create(p){
  const {id,index}=p,{scene,clip,box}=templates[id],root=clone(scene),o=new T.Group(),holder=new T.Group()
  const originals=new Set()
@@ -242,6 +263,7 @@ function create(p){
  const scale=p.height/(box.max.y-box.min.y)
  holder.scale.setScalar(scale);holder.position.y=-box.min.y*scale
  holder.add(root);o.add(holder)
+ const relax=id<2?relaxed90(root):null
  const mixer=new T.AnimationMixer(root),action=mixer.clipAction(clip).play()
  let prev=-10,lit=-1,detail=true
  o.userData.look=p
@@ -250,7 +272,7 @@ function create(p){
   if(lit!==l){for(const [,u] of mats)u.value=l;lit=l}
   if(detail!==(dist<8)){detail=dist<8;for(const m of far)m.visible=detail}
   const t=v.stride>.01?v.phase/(Math.PI*2):.25
-  if(Math.abs(t-prev)>(dist<6?0:dist<14?.04:.08)){mixer.setTime((t%1)*clip.duration);prev=t}
+  if(Math.abs(t-prev)>(dist<6?0:dist<14?.04:.08)){relax?.(false);mixer.setTime((t%1)*clip.duration);relax?.(true);prev=t}
  }
  o.dispose88=()=>{action.stop();mixer.uncacheRoot(root);for(const [mat] of mats)mat.dispose();geos.forEach(g=>g.dispose());skeletons.forEach(s=>s.dispose())}
  return o
