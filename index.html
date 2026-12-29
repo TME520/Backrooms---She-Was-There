@@ -19142,6 +19142,8 @@ function tickSchool101(a,r,dt){
  function sceneAdd(o){r.scene.add(o)}
  r.teacher.step({x:-.55,z:-5.84,stride:0,angle:.29*Math.sin(r.elapsed*.51)},.98,1)
  for(const [i,p] of r.pupils.entries()){
+  if(t<residents109(a.key).list[i].arrive){p.o.visible=false;p.sitting=false;continue}
+  p.o.visible=true
   const [x,z]=p.home,aisle=Math.sign(x)*(Math.abs(x)>2?1.93:0)
   if(p.pause!==pause){
    const path=[[x,z],[aisle,z],[aisle,.58],[0,.58],[0,1.58],p.yard]
@@ -19165,27 +19167,170 @@ function tickSchool101(a,r,dt){
  }
  return true
 }
-// Sample the same pedestrian graph analytically, even when a street is unloaded.
-function commute101(city,i,t){
- const school=city.school103,home=city.goals[25+i]
- const journey=city.journeys??=[]
- if(!journey[i]){
-  let n=home,length=0;const route=[]
-  while(n!==school&&route.length<city.nodes.length){
-   const end=city.nodes[school.next[n.k]];if(!end)return
-   const distance=Math.hypot(end.x-n.x,end.z-n.z)
-   route.push({n,end,distance,start:length});length+=distance;n=end
+// Fixed residents. Sample their journeys by Friday time, including unloaded staircases.
+let town109
+function residents109(key){
+ const unavailable=new Set(leases15(h).map(a=>a.id))
+ for(const job of all40(h))for(const site of job.sites||[])unavailable.add(site.id)
+ const sig=Array.from(unavailable).join(';')
+ if(town109?.key===key&&town109.world===h&&town109.sig===sig)return town109
+ const [cx,cz]=key.split(',').map(Number),net=streets65(cx,cz),list=[],byHome=new Map()
+ const seed=Math.floor(lt(cx,cz,74410)*100000)
+ const town=town109={world:h,key,sig,list,byHome,net,seed,cx,cz}
+ function road(line,from,to){
+  for(let n=from;n!==to;){
+   n=net.nodes[to.next[n.k]];if(!n)throw Error('HK route disconnected')
+   line.push({x:n.x,z:n.z,y:0})
   }
-  journey[i]={route,length}
  }
- const {route,length}=journey[i],out=t>=930
- const d=out?length-(t-930-i*.6)*1.68:(480-i*.55-t)*1.68
- if(d<0||d>=length)return
- const s=route.find(e=>e.start+e.distance>d),u=(d-s.start)/s.distance
- const dx=s.end.x-s.n.x,dz=s.end.z-s.n.z
- return {x:s.n.x+u*dx,z:s.n.z+u*dz,angle:Math.atan2(dx,dz)+(out?Math.PI:0),phase:d*(out?-5:5),stride:1}
+ function measure(line){
+  let d=0
+  line.forEach((p,i)=>{if(i){const a=line[i-1];d+=Math.hypot(p.x-a.x,p.z-a.z,p.y-a.y)}p.d=d})
+  return d
+ }
+ for(let id=0;id<48;id++){
+  const child=id<12,k=(id*5+seed)%16
+  const i=cx+2*Math.floor(k/4)-3,j=cz+2*(k%4)-3
+  const tower=cityProfile216(i,j,[i-cx,j-cz]),hall=net.goals[25+k]
+  let a
+  for(let n=0;n<tower.floors*2;n++){
+   const slot=(Math.floor(id/16)*3+seed+k+n)%(tower.floors*2)
+   a=flat145(i,j,1+Math.floor(slot/2),slot%2?1:-1)
+   if(!unavailable.has(a.id)&&!byHome.has(a.id))break
+  }
+  const line=[]
+  function point(x,z,y){
+   for(let t=0;t<tower.turn;t++)[x,z]=[z,-x]
+   line.push({x:x+i*8,z:z+j*8,y})
+  }
+  point(a.side*2.09,1.32,a.floor*3.2)
+  for(let f=a.floor;f>0;f--){
+   const y=f*3.2
+   point(.79,1.62,y);point(.79,1.1,y)
+   point(.79,-1.87,y-1.6);point(.79,-2.43,y-1.6)
+   point(-.79,-2.43,y-1.6);point(-.79,-1.87,y-1.6)
+   point(-.79,1.1,y-3.2);point(-.79,1.62,y-3.2)
+  }
+  line.push({x:hall.x,z:hall.z,y:0})
+  const stairs=measure(line)
+  if(child){
+   road(line,hall,net.school103)
+   for(const [x,z] of [[9.8,5],[6,4.45],[1.1,2],[0,1.6],[0,.58]])pointSchool(x,z)
+   function pointSchool(x,z){line.push({x:cx*8-27-z,z:cz*8-32+x,y:.035})}
+  }
+  else{
+   let node=hall
+   for(let n=0;n<7;n++){
+    const next=net.goals[(seed+id*7+n*11)%25]
+    road(line,node,next);node=next
+   }
+  }
+  const length=measure(line)
+  const p={id,child,a,hall,line,stairs,length,start:child?480:420,end:child?1141:1321,speed:child?1.54:1.45+.09*(id%5)}
+  p.arrive=p.start+length/p.speed
+  if(child){
+   const gate=line.findIndex(q=>q.y===.035)-1
+   const extra=[...line.filter(q=>q.y===.035).reverse().map(q=>({...q})),{...line[gate]}]
+   let from=net.school103
+   for(let j=0;j<3;j++){
+    const target=net.goals[(seed+id*3+j*7)%25]
+    road(extra,from,target);from=target
+   }
+   road(extra,from,hall)
+   extra.push(...line.slice(0,line.findIndex(q=>q.d===stairs)).reverse().map(q=>({...q})))
+   p.after=extra;p.returnLength=measure(extra)
+  }
+  list.push(p);byHome.set(a.id,p)
+ }
+ return town
 }
-
+function travel109(p,t){
+ if(t<p.start||t>=p.end)return null
+ const {length:L,stairs:S}=p;let line=p.line
+ let distance,dir=1
+ if(p.child){
+  if(t>=p.arrive&&t<930)return null
+  if(t<930)distance=(t-p.start)*p.speed
+  else{line=p.after;distance=p.returnLength*(t-930)/(p.end-930)}
+ }else{
+  const elapsed=t-p.start,total=p.end-p.start,span=L-S
+  const loops=Math.max(1,Math.round((total*p.speed/2-S)/span))
+  const d=(S+loops*span)*2/total
+  const u=Math.min(elapsed,total-elapsed)*d
+  const q=Math.max(0,u-S)%(span*2)
+  distance=u<S?u:S+Math.min(q,2*span-q)
+  dir=(elapsed<total/2?1:-1)*(q>span?-1:1)
+ }
+ let lo=1,hi=line.length-1
+ while(lo<hi){const m=(lo+hi)>>1;if(line[m].d<distance)lo=m+1;else hi=m}
+ const a=line[lo-1],b=line[lo],f=(distance-a.d)/Math.max(.00001,b.d-a.d)
+ const dx=b.x-a.x,dz=b.z-a.z
+ return {x:a.x+f*dx,z:a.z+f*dz,y:a.y+f*(b.y-a.y),angle:Math.atan2(dir*dx,dir*dz),stride:1,phase:distance*5.35*dir,p}
+}
+function look109(town,p){
+ if(p.child)return {...window.hk88.profile(p.id*3+(2-town.seed*17%3+3)%3,town.seed),height:1.27+p.id%5*.035}
+ const slot=p.id*3+(p.id%2-town.seed*17%3+3)%3
+ return window.hk88.profile(slot,town.seed)
+}
+function night109(town,p){
+ const group=new Gn(),look=look109(town,p),actor=window.hk88.create(look)
+ group.add(actor)
+ actor.step({x:0,z:0,stride:0,angle:0},1,1)
+ let head
+ actor.traverse(o=>{
+  if(o.isBone&&/^(CC_Base_Head|rig:?Head$)/.test(o.name))head=o
+  if(o.isMesh&&!/Head|Hair|Skullcap|Brow|face|brows|hair|Eye|Cornea|eyes|eyelash|mouth|teeth|caruncle/i.test(o.material.name))o.visible=false
+ })
+ actor.rotation.x=-Math.PI/2;actor.updateMatrixWorld(true)
+ const center=head?head.getWorldPosition(actor.position.clone()):actor.position.clone().set(0,0,-look.height+.12)
+ actor.position.add(actor.position.clone().set(0,.735,-.664).sub(center))
+ const size=Math.min(.956,look.height/1.81),shade=[0x5e91a9,0xc28186,0x669c91,0x8284b5][p.id%4]
+ const cream=0xffefcf,skin=0xe4b294
+ // Elliptical sections for a buttoned long-sleeve top, trousers and socks.
+ const pos=[],rgb=[],idx=[]
+ function garment(x,y,z,w,h,d,color){
+  const c=new Ft({color}),base=pos.length/3
+  for(let i=0;i<=12;i++)for(let j=0;j<16;j++){
+   const theta=j*Math.PI/8,phi=i*Math.PI/12
+   const f=v=>Math.sign(v)*Math.pow(Math.abs(v),.58)
+   const r=f(Math.sin(phi)),l=(.63+.34*Math.sin(theta)*r)*(color===shade?(.94+.06*Math.cos(134*(x+w*r*f(Math.cos(theta))))):1)
+   pos.push(size*(x+w*r*f(Math.cos(theta))),.578+size*(y+h*r*f(Math.sin(theta))),-.58+size*(z+d*f(Math.cos(phi))))
+   rgb.push(l*c.color.r,l*c.color.g,l*c.color.b)
+   if(i){const a=base+(i-1)*16+j,b=base+(i-1)*16+(j+1)%16;idx.push(a,b,a+16,b,b+16,a+16)}
+  }
+  c.dispose()
+ }
+ garment(0,.108,.063,.068,.061,.125,skin)
+ garment(0,.115,.385,.202,.126,.362,shade)
+ garment(0,.24,.364,.008,.005,.29,cream)
+ for(let i=0;i<4;i++)garment(.014,.245,.19+i*.13,.01,.005,.01,cream)
+ for(const s of [-1,1]){
+  garment(s*.17,.092,.163,.102,.086,.105,shade)
+  garment(s*.093,.11,.999,.091,.09,.415,shade)
+  garment(s*.098,.129,1.426,.066,.122,.084,cream)
+  garment(s*.235,.085,.358,.059,.067,.316,shade)
+  garment(s*.235,.085,.63,.061,.068,.016,cream)
+  garment(s*.235,.078,.721,.048,.04,.082,skin)
+  garment(s*.063,.197,.127,.047,.026,.067,cream)
+ }
+ const geo=new Ot()
+ geo.setAttribute('position',new ut(new Float32Array(pos),3));geo.setAttribute('color',new ut(new Float32Array(rgb),3));geo.setIndex(idx)
+ const clothes=new ot(geo,new Ft({vertexColors:true,side:2}));group.add(clothes)
+ group.position.set(.67*p.a.side,0,-1.32)
+ group.userData.free109=()=>{actor.dispose88();geo.dispose();clothes.material.dispose()}
+ return group
+}
+let ready109=false
+function sleep109(r){
+ const a=r.flat44
+ if(!a||a.large94||a.hall97||!a.floor)return
+ const key=zone15(h,a),town=residents109(key),p=town.byHome.get(a.id),t=schoolTime101().t
+ const sleeping=p&&(t<p.start||t>=p.end)&&crowd65.state.mode
+ if(r.sleeper&&(!sleeping||r.resident!==p)){r.scene.remove(r.sleeper);r.sleeper.userData.free109();r.sleeper=null}
+ if(!sleeping||r.sleeper)return
+ if(!ready109){if(!sleep109.loading)sleep109.loading=load89().then(()=>ready109=true);return}
+ r.resident=p;r.sleeper=night109(town,p);r.scene.add(r.sleeper)
+}
 function streets65(cx,cz){
  const nodes=[],by=new Map(),goals=[]
  function node(x,z){
@@ -19258,7 +19403,7 @@ const crowd65=(()=>{
   try{localStorage.setItem(key,String(mode))}catch{}
   if(!mode)reset()
  }
- function reset(){city=null;people=[];if(mesh)mesh.visible=false;nextSpawn=steps=0}
+ function reset(){clear109();city=null;people=[];if(mesh)mesh.visible=false;nextSpawn=steps=0}
  function budget(){const {t}=schoolTime101(),n=[0,4,8,12,limit][mode];return t>=1320||t<420?Math.floor(n/2):n}
  function sample(dt){
   if(Xe!=='play'||dt<=0||dt>1){elapsed=frames=0;return}
@@ -19271,88 +19416,22 @@ const crowd65=(()=>{
   if(fast>=5){limit=Math.min(12,limit+1);fast=0}
  }
  const eye=new kt.position.constructor()
- function inView(x,y){
-  eye.set(x,.92,y).applyMatrix4(kt.matrixWorldInverse)
+ function inView(x,y,height){
+  eye.set(x,height+.92,y).applyMatrix4(kt.matrixWorldInverse)
   const d=-eye.z,t=Math.tan(kt.fov*Math.PI/360)
   return d>-.9&&Math.abs(eye.x)<d*t*kt.aspect+1.5&&Math.abs(eye.y)<d*t+1.6
  }
- const coats=[0x52746c,0xe9d5ad,0x993831,0xb9cad5,0x424b63,0xb57851,0xe2e0d3,0x695574]
- function spawn(){
-  const id=people.findIndex((p,i)=>p.id!==i)
-  const slot=id<0?people.length:id
-  const seed=lt(city.cx,city.cz,65000+slot)
-  const list=city.nodes
-  for(let n=0;n<list.length;n++){
-   const p=list[(Math.floor(seed*list.length)+n)%list.length]
-   const d=Math.hypot(h.x-p.x,h.z-p.z)
-   if(d<6||d>23||inView(p.x,p.z)||people.some(b=>Math.hypot(p.x-b.x,p.z-b.z)<1.1))continue
-   const look74=window.hk88.profile(slot,district74())
-   people.splice(slot,0,{look74,id:slot,x:p.x,z:p.z,node:p,goal:p,seed,trip:0,angle:0,phase:seed*6.28,wait:0,
-    speed:(1.06+seed*.46)*look74.pace,size:.91+seed*.15,coat:coats[Math.floor(seed*8)],stride:0})
-   return
-  }
- }
- function move(p,dt){
-  if(p.wait>0){p.wait-=dt;p.stride=0;return}
-  const node=p.node
-  const dx=node.x-p.x,dz=node.z-p.z,d=Math.hypot(dx,dz)
-  if(d<.13||(d<.44&&p.from&&(node.x-p.from.x)*dx+(node.z-p.from.z)*dz<.05)){
-   if(node===p.goal){
-    const goals=city.goals
-    let k=Math.floor(lt(city.cx,city.cz,66000+p.id*4096+p.trip++)*goals.length)
-    if(goals[k]===node)k=(k+1)%goals.length
-    p.goal=goals[k];p.wait=p.trip===1?0:1+p.seed*2;p.stride=0
-   }
-   p.from=node;p.node=city.nodes[p.goal.next[node.k]]
-   return
-  }
-  const ux=dx/d,uz=dz/d
-  let vx=ux,vz=uz
-  function avoid(x,z,r,id){
-   const a=p.x-x,b=p.z-z,q=a*a+b*b
-   if(q>=r*r)return
-   const l=Math.sqrt(q)||.001,f=(1-l/r)
-   const side=a*uz-b*ux
-   const turn=Math.abs(side)<.07?1:Math.sign(side)
-   const force=id<0?2.35:1.6
-   vx+=f*(force*a/l+turn*uz);vz+=f*(force*b/l-turn*ux)
-  }
-  if(Math.abs(h.rise216||0)<.8)avoid(h.x,h.z,1.25,-1)
-  for(const q of people)if(p!==q)avoid(q.x,q.z,1.03,q.id)
-  const speed=p.speed*dt/Math.max(1,Math.hypot(vx,vz))
-  const a=p.from||node,cap=(v,x,y)=>Math.max(Math.min(x,y)-.26,Math.min(Math.max(x,y)+.26,v))
-  const x=cap(p.x+vx*speed,a.x,node.x),z=cap(p.z+vz*speed,a.z,node.z)
-  const dist=Math.hypot(x-p.x,z-p.z)
-  if(dist<.0001){p.stride=0;return}
-  const delta=Math.atan2(x-p.x,z-p.z)-p.angle
-  p.angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*Math.min(1,dt*11)
-  p.x=x;p.z=z;p.stride=Math.min(1,dist/(dt*.9))
-  const old=Math.floor(p.phase/Math.PI)
-  p.phase+=dist*2*Math.PI/p.look74.cycle
-  if(old!==Math.floor(p.phase/Math.PI)&&steps<=0&&Math.abs(h.rise216||0)<.6){
-   const range=Math.hypot(x-h.x,z-h.z)
-   if(range<6){Ht(0,590,170,.095,.04*(1-range/6),true);steps=.12}
-  }
- }
- const actors=[],students=[]
+ const actors=new Map()
  function init(){mesh=new pi.constructor();pi.add(mesh)}
  let ready71=false,loading71=false,error71=false
  function preload71(){
   if(loading71)return
   loading71=true
-  load89().then(()=>ready71=true).catch(e=>{error71=true;console.error('HK88',e)})
+  load89().then(()=>ready109=ready71=true).catch(e=>{error71=true;console.error('HK88',e)})
  }
- function district74(){return Math.floor(lt(city.cx,city.cz,74410)*100000)}
- function body(p){
-  if(!ready71)return
-  let o=actors[p.id]
-  if(!o||o.userData.district!==district74()){
-   if(o){mesh.remove(o);o.dispose88()}
-   o=actors[p.id]=window.hk88.create(p.look74)
-   o.userData.district=district74()
-   mesh.add(o)
-  }
-  o.step(p,city.light,Math.hypot(p.x-h.x,p.z-h.z))
+ function clear109(){
+  for(const o of actors.values()){mesh.remove(o);o.dispose88()}
+  actors.clear()
  }
  function frame(n){
   const delta=(n-last)*.001;last=n;sample(delta)
@@ -19364,36 +19443,35 @@ const crowd65=(()=>{
   if(!mode||h.deep057||h.outside||h.bridge810)reset()
   else if(cell){preload71()
    const cx=i-cell[0],cz=j-cell[1]
-   if(!city||cx!==city.cx||cz!==city.cz){
-    reset()
-    const live=lt(cx,cz,65501)<.8
-    city={cx,cz,live,...(live?streets65(cx,cz):{})}
-    slow=fast=0;limit=12
+   const next=residents109(cx+','+cz)
+   if(city!==next){
+    reset();city=next;people=city.list;city.live=true;slow=fast=0;limit=12
    }
-  }else if(city&&Math.max(Math.abs(city.cx*8-h.x),Math.abs(city.cz*8-h.z))>75)reset()
-  if(city?.live&&!h.inside145&&!h.deep04&&h.rise216>=-1){
+  }else reset()
+  if(city&&ready71&&!h.inside145&&!h.deep04&&(h.rise216||0)>=-1){
    kt.updateMatrixWorld()
-   steps-=dt;nextSpawn-=dt
-   if(ready71&&dt&&cell&&nextSpawn<=0&&people.length<budget()){spawn();nextSpawn=.18}
-   for(let k=people.length-1;k>=0;k--){
-    const p=people[k]
-    if((people.length>budget()||Math.hypot(p.x-h.x,p.z-h.z)>31)&&!inView(p.x,p.z)){people.splice(k,1);continue}
-    if(dt)move(p,dt)
+   const t=schoolTime101().t,cap=budget(),near=[]
+   for(const p of people){
+    const q=travel109(p,t)
+    if(!q||Math.abs(q.y-(h.rise216||0))>4)continue
+    q.range=Math.hypot(q.x-h.x,q.z-h.z)
+    if(q.range<31&&inView(q.x,q.z,q.y))near.push(q)
    }
-   for(const actor of actors)if(actor)actor.visible=false
-   city.light=district1414(city.cx,city.cz)?.60+.24*sun1414():.84
-   const {weekday,t}=schoolTime101(),travel=weekday&&(t>=420&&t<480||t>=930&&t<1020)
-   for(const o of students)if(o)o.visible=false
-   if(ready71&&travel)for(let i=0;i<12&&seen<budget();i++){
-    const q=commute101(city,i,t)
-    if(!q||Math.hypot(q.x-h.x,q.z-h.z)>24||!inView(q.x,q.z))continue
-    if(!mesh)init()
-    if(!students[i])mesh.add(students[i]=pupil101(i,city.cx+','+city.cz))
-    students[i].step(q,city.light,4);seen++
+   near.sort((a,b)=>a.range-b.range)
+   const light=district1414(city.cx,city.cz)?.60+.24*sun1414():.84
+   for(const actor of actors.values())actor.visible=false
+   for(const q of near.slice(0,cap)){
+    const p=q.p
+    let o=actors.get(p.id)
+    if(!o){
+     if(!mesh)init()
+     o=p.child?pupil101(p.id,city.key):window.hk88.create(look109(city,p))
+     actors.set(p.id,o);mesh.add(o)
+    }
+    o.step(q,light,q.range);o.position.y+=q.y;o.userData.last109=n;seen++
    }
-   for(const p of people)if(seen<budget()&&!(p.look74.id===2&&(t<420||t>=1140||weekday&&t<1020))&&inView(p.x,p.z)){
-    if(!mesh)init()
-    body(p);if(ready71)seen++
+   for(const [id,o] of actors)if(!o.visible&&(n-o.userData.last109>3000||actors.size>cap+3)){
+    mesh.remove(o);o.dispose88();actors.delete(id)
    }
    if(mesh)mesh.visible=seen>0
   }
@@ -19758,6 +19836,7 @@ function address15(save,a){
 function sign145(save,a){
  if(a.large94)return false
  const all=leases15(save)
+ if(save===h&&!a.large94&&residents109(zone15(h,a)).byHome.has(a.id))return false
  if(save.inside145?.id!==a.id||all.some(b=>zone15(save,b)===zone15(save,a)))return false
  const w=wallet144(save)
  if(!Number.isInteger(a.rent)||a.rent<=0||w.balance<a.rent)return false
@@ -19790,6 +19869,7 @@ function release145(){vtv52.stop();
  dispose148(local145);local145=null
 }
 function dispose148(r){
+ if(r.sleeper){r.scene.remove(r.sleeper);r.sleeper.userData.free109()}
  if(r.school101){
   r.sound?.pause()
   for(const o of [r.teacher,...r.pupils.map(p=>p.o)])if(o){r.scene.remove(o);o.dispose88()}
@@ -19853,6 +19933,7 @@ function tick1414(dt){
  HK137.sun1414(center?center[0]*8:0,center?center[1]*8:0,center?sun1414():1)
 }
 function lighting1414(r){
+ sleep109(r)
  const off=!!h.dark1414?.[r.id],sun=district1414(r.i,r.j)?sun1414():1
  const daylight=(sun+1)/2,open=r.panels.filter(o=>o.scale.x<(o.userData.half94||.51)*.78).length*(r.flat44?.vh97?2/Math.max(2,r.panels.length):1)
  const amount=off?.038+daylight*(.07+.118*open):.86+.14*daylight
@@ -21407,6 +21488,7 @@ function use145(n){
     h.target619={x:cx*8,z:cz*8-29.2};delete h.door94;mt()
     St('Signature à l’agence · Itinéraire orange à la sortie',3800);return true
    }
+   if(residents109(zone15(h,a)).byHome.has(a.id)){St('Cet appartement est déjà occupé.',2300);return true}
    talk055(owner145(a));return true
   }else if(n.kind==='bed145'||n.kind==='chair145'){
    const bed=n.kind==='bed145'
