@@ -48,3 +48,15 @@ if 'emeyr054.js' in s or 'passeur613.png' in s:
  assets=Path(sys.argv[2]).parent/'assets'
  assets.mkdir(parents=True,exist_ok=True)
  shutil.copyfile(Path(__file__).resolve().parents[1]/'assets'/'passeur613.png',assets/'passeur613.png')
+
+if 'window.hk88' in s:
+ import shutil
+ root=Path(__file__).resolve().parents[1]
+ dest=Path(sys.argv[2]).resolve().parent
+ if dest!=root:
+  for name in ('people88.js','Alina88.js','Wong88.js','CREDITS-r88.txt'):
+   shutil.copyfile(root/name,dest/name)
+  if (root/'Walk88.js').is_file():
+   shutil.copyfile(root/'Walk88.js',dest/'Walk88.js')
+  else:
+   (dest/'Walk88.js').unlink(missing_ok=True)

@@ -1,0 +1,61 @@
+HK r88 — Passants. Essai privé de performances.
+Les crédits Humanoit antérieurs restent applicables aux commerçants.
+Alina et Wong : maillages simplifiés, déclinaisons vestimentaires, animations de marche procédurales et ajustements de silhouette, tongs d’Alina, textures réduites. Walk : maillage simplifié, coloris et accessoires, animation fournie. Préparation avec Three.js, meshoptimizer et Pillow. Walk est fourni sous licence achetée selon le propriétaire du projet. Ne pas redistribuer sans vérifier les droits.
+Alina Ip, realistic Asian woman (Animated) — Jungle Jim
+https://sketchfab.com/3d-models/alina-ip-realistic-asian-woman-animated-600d4d4aa71c4181b2567a3605ce8c57
+137 650 → 22 457 triangles
+
+Wong- 3D Character Model (Rigged) — davisthegamelord
+https://sketchfab.com/3d-models/wong-3d-character-model-rigged-ab3eca7de3eb4ec38aaade89e73b4860
+57 699 → 19 989 triangles
+
+Les deux modèles ci-dessus sont crédités sous CC BY 4.0 dans les fichiers fournis.
+https://creativecommons.org/licenses/by/4.0/
+
+walk.glb — 157 935 → 19 973 triangles
+Fichier fourni par Sylvain, licence achetée selon son indication. Essai privé.
+
+Réduction avec meshoptimizer 1.0.1. Comparaison avec Three.js r170.
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+MIT License
+
+Copyright (c) 2016-2025 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+Reconstruction facultative depuis source sous Linux avec Node et Python 3 : npm install --prefix .. three@0.170.0 esbuild && mkdir -p HK-r87b && bash build87b. Copier ensuite Studio.html à côté de data.
