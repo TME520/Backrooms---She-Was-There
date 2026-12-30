@@ -11,6 +11,16 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
  try{
   const info=await c.executeJavaScript("document.getElementById('gpu128').textContent")
   assert.ok(info)
+  assert.ok(await c.executeJavaScript(`(()=>{
+   const p=document.getElementById('diagnostic131')
+   const key=()=>dispatchEvent(new KeyboardEvent('keydown',{code:'F6'}))
+   if(!p?.hidden)return false
+   key();if(p.hidden)return false
+   key();return p.hidden
+  })()`))
+  assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(20).fill(1))'))
+  const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r131.csv'),'utf8').trim().split('\n')
+  assert.deepEqual(csv.map(x=>x.split(',').length),[21,21])
   const data='1|{"test":128}'
   const raw=require('node:zlib').crc32(Buffer.from(data,'utf16le')).toString(16).padStart(8,'0')+'|'+data
   const rev=await c.executeJavaScript('window.backrooms.save(0,'+JSON.stringify(raw)+',window.backrooms.initial().rev)')
@@ -18,7 +28,7 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
   const store=await require('./store')(path.join(home,'Backrooms'))
   assert.equal(store.initial.slots[0],raw)
   assert.ok(await store.save(0,raw,rev))
-  fs.writeFileSync(path.join(__dirname,'smoke-ok.txt'),info+' save/read/replace OK')
+  fs.writeFileSync(path.join(__dirname,'smoke-ok.txt'),info+' F6/CSV/save/read/replace OK')
   app.exit(0)
  }catch(err){console.error(err);app.exit(1)}
 }))

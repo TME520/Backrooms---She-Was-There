@@ -20,6 +20,24 @@ app.whenReady().then(async()=>{
  const db=await require('./store')(path.join(app.getPath('home'),'Backrooms'))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
+ const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r131.csv')
+ let writing131=false,previous131=0
+ ipcMain.handle('diagnostic131',async(e,row)=>{
+  if(!allowed(e)||writing131||Date.now()-previous131<600||!Array.isArray(row)||row.length!==20||
+    !row.every((v,i)=>Number.isFinite(v)||(i===11&&v===null)))return false
+  previous131=Date.now();writing131=true
+  try{
+   await fsp.mkdir(path.dirname(diagnostic),{recursive:true})
+   const head='utc,mood,x,z,width,height,cap_fps,frames_window,fps_avg,fps_low_1pct,frame_ms,cpu_js_ms,gpu_ms,gpu_samples,draw_calls,triangles,shown_pedestrians,simulated_pedestrians,walk_animation_ms,movement_collision_ms,interaction_ms\n'
+   const file=await fsp.open(diagnostic,'a')
+   try{
+    const header=(await file.stat()).size?'':head
+    await file.appendFile(header+new Date().toISOString()+','+row.join(',')+'\n')
+   }finally{await file.close()}
+   return true
+  }catch(err){console.error(err.message);return false}
+  finally{writing131=false}
+ })
  let last=0,busy=false
  ipcMain.on('performance617',(e,row)=>{
   if(!allowed(e)||busy||!Array.isArray(row)||row.length!==11||!row.every(Number.isFinite)||Date.now()-last<800)return
@@ -39,11 +57,11 @@ app.whenReady().then(async()=>{
  await win.loadFile(file)
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
- console.log('[Backrooms r130] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ console.log('[Backrooms r131] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible",process.platform==='win32'?'Vérifie les pilotes AMD et NVIDIA et les paramètres graphiques de Windows.':"Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
 }).catch(e=>{dialog.showErrorBox('Backrooms',e.message);app.quit()})
 
-const current=130
+const current=131
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -108,7 +126,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r130 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r131 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})

@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r130<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r131<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -20949,7 +20949,7 @@ const crowd65=(()=>{
  }
  function hide(){if(mesh)mesh.visible=false;visible=0;last=0}
  function report(){return (error71?'Erreur modèles · ':loading71&&!ready71?'Chargement · ':'HK88 · ')+visible+' visibles / '+people.length+' simulés · '+modes[mode]}
- return {frame,hide,report,get state(){return {city,people,limit:budget(),mesh,mode}},sample}
+ return {frame,hide,report,stats131:()=>[visible,mesh?.visible||city&&!h.inside145&&!h.deep04?people.length:0],get state(){return {city,people,limit:budget(),mesh,mode}},sample}
 })()
 
 re('guide31').onclick=()=>{
@@ -28382,12 +28382,124 @@ capButton130.onclick=()=>{
  cap130=caps130[(caps130.indexOf(cap130)+1)%caps130.length];next130=0;label130()
  try{localStorage.setItem('swt.cap130',String(cap130))}catch{}
 }
+// Sample only frames accepted by the limiter. GPU queries are polled, never waited on.
+const diag131=(()=>{
+ const el=document.createElement('pre')
+ el.id='diagnostic131';el.hidden=true
+ el.style.cssText='position:fixed;right:14px;top:10px;z-index:24000;margin:0;pointer-events:none;padding:12px 15px;background:#071719ed;color:#e7f7f3;border-left:3px solid #64dac1;border-radius:3px;font:clamp(11px,1.06vw,15px)/1.45 monospace;font-variant-numeric:tabular-nums'
+ document.body.append(el)
+ const gl=Ro.getContext(),pending=[],history=[],sum=[0,0,0,0,0,0]
+ let enabled=false,active=false,ext=null,start=0,last=null,stamp=0,logged=0,count=0,gpu=0,samples=0,auto=true,csv='',query=null
+ const clock=()=>performance.now()
+ function reset(){
+  last=null;history.length=0;stamp=logged=count=gpu=samples=0;sum.fill(0)
+  for(const q of pending)gl.deleteQuery(q)
+  pending.length=0
+ }
+ function initGPU(){
+  ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+ }
+ Ro.domElement.addEventListener('webglcontextrestored',()=>{reset();if(enabled)initGPU()})
+ document.addEventListener('visibilitychange',()=>{if(enabled)reset()})
+ addEventListener('keydown',e=>{
+  if(e.code!=='F6'||e.ctrlKey||e.altKey||e.metaKey)return
+  e.preventDefault();e.stopImmediatePropagation()
+  if(e.repeat)return
+  enabled=!enabled;el.hidden=!enabled;reset()
+  if(enabled){
+   initGPU();csv=window.backrooms?.diag131?'CSV · en attente':'CSV · hors Electron'
+   el.textContent='F6   DIAGNOSTIC   /   Lance ou reprends la partie'
+  }
+ },true)
+ function poll(){
+  if(!ext||gl.isContextLost())return
+  if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
+   while(pending.length)gl.deleteQuery(pending.pop())
+   samples=gpu=0;return
+  }
+  while(pending.length&&gl.getQueryParameter(pending[0],gl.QUERY_RESULT_AVAILABLE)){
+   const q=pending.shift(),ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6
+   gl.deleteQuery(q)
+   if(Number.isFinite(ms)&&ms>0){samples++;gpu+=ms}
+  }
+  if(pending.length<8&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){
+   query=gl.createQuery()
+   if(query)gl.beginQuery(ext.TIME_ELAPSED_EXT,query)
+  }
+ }
+ function begin(t){
+  if(!enabled)return
+  if(Xe!=='play'||document.hidden){
+   if(last!==null){reset();el.textContent+='\nMesure suspendue'}
+   return
+  }
+  if(last===null)stamp=logged=t
+  else if(t>last)history.push([t,t-last])
+  last=t
+  auto=Ro.info.autoReset;Ro.info.autoReset=false;Ro.info.reset()
+  poll();active=true;start=clock()
+ }
+ function end(t){
+  if(!active)return
+  active=false
+  sum[0]+=clock()-start
+  Ro.info.autoReset=auto
+  if(query){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(query);query=null}
+  sum[4]+=Ro.info.render.calls;sum[5]+=Ro.info.render.triangles;count++
+  if(t-stamp<1000||!history.length)return
+  while(history.length>1&&history[0][0]<=t-10000)history.shift()
+  const times=history.map(v=>v[1]).sort((a,b)=>b-a)
+  const avg=a=>a.reduce((v,m)=>v+m,0)/a.length
+  const ms=avg(times),fps=1000/ms,low=1000/avg(times.slice(0,Math.ceil(times.length*.01)))
+  const [cpu,anim,coll,aim,calls,tris]=sum.map(x=>x/count),gpuMs=samples?gpu/samples:null
+  const [shown,total]=crowd65.stats131(),w=gl.drawingBufferWidth,H=gl.drawingBufferHeight
+  const zone=h.inside145?'Intérieur':h.deep04?'Sous-sol':local17()?'Hong Kong':'Autre'
+  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim]
+  if(t-logged>=1000&&window.backrooms?.diag131){
+   logged=t
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r131.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+  }
+  const f=v=>v.toFixed(2).padStart(6)
+  el.textContent=[
+   'F6   DIAGNOSTIC    /    '+zone,
+   w+' × '+H+'    Limite '+(cap130||'libre')+'    Cible 72 FPS',
+   'Moy. '+fps.toFixed(1)+' FPS    1 % low '+low.toFixed(1)+' FPS',
+   'Image '+f(ms)+' ms    Budget 13,89 ms',
+   'CPU JS'+f(cpu)+' ms    GPU '+(gpuMs===null?'n.d.':f(gpuMs)+' ms'),
+   '─────────────────────────────────────',
+   'Animation des passants '+f(anim)+' ms',
+   'Déplacement / collisions '+f(coll)+' ms',
+   'Ciblage interactions     '+f(aim)+' ms',
+   'Appels '+Math.round(calls)+'    Triangles '+Math.round(tris),
+   'Passants · '+shown+' affichés / '+total+' simulés',
+   csv
+  ].join('\n')
+  stamp=t;count=samples=gpu=0;sum.fill(0)
+ }
+ function measure(i,fn){
+  return function(...args){
+   if(!active)return fn.apply(this,args)
+   const t=clock()
+   try{return fn.apply(this,args)}finally{sum[i]+=clock()-t}
+  }
+ }
+ return {begin,end,measure}
+})()
+streetStep117=diag131.measure(1,streetStep117)
+cityMove216=diag131.measure(2,cityMove216)
+walk145=diag131.measure(2,walk145)
+avoid121=diag131.measure(2,avoid121)
+ov=diag131.measure(3,ov)
 function pu(n){
  if(cap130&&Xe==='play'){
   if(n+.25<next130){requestAnimationFrame(pu);return}
   const step=1000/cap130
   next130=(next130&&n-next130<step?next130:n)+step
  }else next130=0
+ diag131.begin(n)
+ try{frame131(n)}finally{diag131.end(n)}
+}
+function frame131(n){
  migrate112();(lamp121??=lantern121())();badges121(n);if(h.inside145||h.outside||voyage057){crowd65.hide()}if(perf617)sample617(n);frame067(n);let e=Math.min(.05,(n-du)/1e3);tick1414(Math.max(0,Math.min(1,(n-du)/1000)));update104(e);if(voyage057){du=n;render057(e,n);requestAnimationFrame(pu);return}
  checkBank06();musicU(e);humanity057();tick054(e);if(du=n,zn.value=n*.001,h.outside){Xe==="play"&&bv(e),requestAnimationFrame(pu);return}if(h.inside145){frame145(e);requestAnimationFrame(pu);return}if(local145)release145();if(h.deep04){if(Xe==="play"||Xe==="menu")caveTick04(n,e);requestAnimationFrame(pu);return}
 let input319=null,t=h.x,i=h.z;if(Xe==="play"){tickShaft620(e);crawlTick068(e);let s=p=>+Jt.has(p);Tu((s("ArrowRight")-s("ArrowLeft"))*e*1.75,(s("ArrowDown")-s("ArrowUp"))*e*1.3);let a=s("KeyD")-s("KeyA"),o=s("KeyW")-s("KeyS"),l=s("ShiftLeft")||s("ShiftRight"),c=(zt?0:e)*(h.crouch?1.24:l?4.44:2.22)/Math.max(1,Math.hypot(a,o));
