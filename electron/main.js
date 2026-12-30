@@ -31,6 +31,88 @@ app.whenReady().then(async()=>{
   return db[name](...args)
  })
  c.on('will-prevent-unload',()=>dialog.showMessageBox(win,{message:'Sauvegarde en cours. Réessaie de fermer dans un instant.'}))
+ updater125(win,allowed)
  await win.loadFile(file)
+ const gpu=app.getGPUFeatureStatus()
+ const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
+ console.log('[Backrooms r125] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible","Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
 }).catch(e=>{dialog.showErrorBox('Backrooms',e.message);app.quit()})
+
+const current=126
+const repo='TME520/Backrooms---She-Was-There'
+const fsp=require('node:fs/promises'),crypto=require('node:crypto')
+async function latest125(request=fetch){
+ const res=await request('https://api.github.com/repos/'+repo+'/releases?per_page=100',{headers:{'User-Agent':'Backrooms-Updater','Accept':'application/vnd.github+json'},signal:AbortSignal.timeout(18000),redirect:'error'})
+ if(!res.ok)throw Error('GitHub indisponible (HTTP '+res.status+'). Réessaie plus tard.')
+ let best=null
+ for(const release of await res.json()){
+  if(release.draft||release.prerelease)continue
+  for(const a of release.assets){
+   const match=/^Backrooms-(\d+)\.(\d+)\.(\d+)-Electron-r(\d+)-x86_64\.AppImage$/.exec(a.name)
+   if(!match||a.state!=='uploaded')continue
+   const version=match.slice(1).map(Number)
+   const newer=(v,w)=>{for(let i=0;i<4;i++)if(v[i]!==w[i])return v[i]>w[i];return false}
+   if(!newer(version,best?.version||[0,6,14,current]))continue
+   best={...a,version}
+  }
+ }
+ if(best&&(!/^sha256:[a-f0-9]{64}$/.test(best.digest)||!Number.isSafeInteger(best.size)||best.size<1048576||best.size>2147483648||!Number.isSafeInteger(best.id)))throw Error('Version sans empreinte SHA-256 ou taille valide. Installation annulée.')
+ return best
+}
+async function install125(file,asset,progress,request=fetch){
+ const temp=await fsp.mkdtemp(path.join(path.dirname(file),'.backrooms-'))
+ const dest=path.join(temp,'new.AppImage')
+ try{
+  const res=await request('https://api.github.com/repos/'+repo+'/releases/assets/'+asset.id,{headers:{'User-Agent':'Backrooms-Updater',Accept:'application/octet-stream'},signal:AbortSignal.timeout(1200000)})
+  if(!res.ok||!res.body||!res.url.startsWith('https://'))throw Error('Échec du téléchargement (HTTP '+res.status+').')
+  const sha=crypto.createHash('sha256')
+  let received=0,last=-1
+  await require('node:stream/promises').pipeline(res.body,async function*(chunks){
+   for await(const b of chunks){
+    received+=b.length
+    if(received>asset.size)throw Error('Taille incorrecte.')
+    sha.update(b)
+    const percent=Math.floor(received*100/asset.size)
+    if(percent!==last)progress(last=percent)
+    yield b
+   }
+  },require('node:fs').createWriteStream(dest,{flags:'wx',mode:0o600}))
+  if(received!==asset.size||'sha256:'+sha.digest('hex')!==asset.digest)throw Error('Fichier incomplet ou altéré. Réessaie.')
+  const handle=await fsp.open(dest,'r+')
+  try{
+   const head=Buffer.alloc(20);await handle.read(head,0,20,0)
+   if(head.readUInt32BE(0)!==0x7f454c46||head.toString('hex',8,11)!=='414902'||head.readUInt16LE(18)!==62)throw Error('Format AppImage x86-64 incorrect.')
+   await handle.chmod(0o755);await handle.sync()
+  }finally{await handle.close()}
+  const backup=file+'.r'+current+'.bak'
+  await fsp.copyFile(file,path.join(temp,'backup'))
+  await fsp.rename(path.join(temp,'backup'),backup)
+  await fsp.rename(dest,file)
+  return backup
+ }finally{await fsp.rm(temp,{recursive:true,force:true}).catch(()=>{})}
+}
+function updater125(win,allowed){
+ let busy=false,installed=false
+ ipcMain.handle('update125',async e=>{
+  if(!allowed(e)||busy)return
+  if(installed)return 'Mise à jour installée. Relance le jeu.'
+  busy=true
+  try{
+   const asset=await latest125()
+   if(!asset)return 'r126 · Aucune version stable plus récente sur GitHub.'
+   if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
+   const file=await fsp.realpath(process.env.APPIMAGE)
+   const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})
+   if(answer.response!==0)return 'Installation annulée.'
+   const backup=await install125(file,asset,p=>{
+    if(!win.isDestroyed()){win.setProgressBar(p/100);win.webContents.send('progress125',p)}
+   })
+   installed=true
+   await dialog.showMessageBox(win,{message:'Mise à jour installée',detail:'Relance le jeu depuis '+file+' pour jouer.\nAncienne version : '+backup,buttons:['Fermer le jeu']})
+   setImmediate(()=>app.quit())
+   return 'Mise à jour installée.'
+  }catch(err){return 'Mise à jour impossible · '+({EACCES:'Dossier non accessible en écriture.',EROFS:'Dossier en lecture seule.',ENOSPC:'Espace disque insuffisant.'}[err.code]|| (err.message==='fetch failed'?'Connexion à GitHub impossible.':err.message))}
+  finally{busy=false;if(!win.isDestroyed())win.setProgressBar(-1)}
+ })
+}

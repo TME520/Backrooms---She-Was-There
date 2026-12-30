@@ -56,9 +56,11 @@ if 'window.hk88' in s:
  root=Path(__file__).resolve().parents[1]
  dest=Path(sys.argv[2]).resolve().parent
  if dest!=root:
-  for name in ('people88.js','Alina88.js','Wong88.js','portraits119.png','CREDITS-r88.txt'):
+  for name in ('people88.js','Alina88.js','Wong88.js','portraits119.png','CREDITS-r88.txt','CREDITS-r120.txt',
+               'face121-1.png','face121-2.png','face121-3.png','face121-4.png'):
    shutil.copyfile(root/name,dest/name)
   if (root/'Walk88.js').is_file():
    shutil.copyfile(root/'Walk88.js',dest/'Walk88.js')
   else:
    (dest/'Walk88.js').unlink(missing_ok=True)
+

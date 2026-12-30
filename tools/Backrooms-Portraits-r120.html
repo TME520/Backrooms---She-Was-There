@@ -1,0 +1,28 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Backrooms · Expressions r120</title><style>
+body{background:#171a18;color:#f6ead6;margin:4vw auto;width:92%;max-width:1240px;font:16px system-ui}small,span{color:#e8b982;font:12px monospace;letter-spacing:.1em}h1{font:italic clamp(32px,5vw,62px) Georgia;margin:12px 0 20px}nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{border-block:1px solid #49524b;padding:16px 0;position:sticky;top:0;background:#171a18;z-index:2}button,select{background:#242c28;color:inherit;border:1px solid #555e56;border-radius:6px;padding:10px;font:inherit;cursor:pointer}select{max-width:100%}button:hover{border-color:#e8b982}h2{font:26px Georgia;margin:28px 0 12px}article{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}article button{padding:0 0 10px;overflow:hidden;font-size:14px}div{background-size:400% 200%;aspect-ratio:1;margin-bottom:9px}dialog{background:#171a18;color:inherit;border:1px solid #556055;width:min(95vw,950px);box-sizing:border-box}dialog::backdrop{background:#000c}section{display:flex;gap:10px;margin-bottom:12px}section div{flex:1}footer{justify-content:space-between}p{color:#b9c4b9;font-size:14px}body.alt article{grid-template-columns:repeat(4,1fr)}@media(max-width:720px){article,body.alt article{grid-template-columns:repeat(2,1fr)}nav{font-size:14px}dialog section{flex-direction:column;align-items:center}section div{width:min(32vh,90%);flex:auto}}
+</style>
+<small>BACKROOMS　 /　 HONG KONG　 /　 R120</small><h1>Visages de Kam Tin</h1>
+<nav><select id=mode aria-label=Classement><option>Par personnage</option><option>Par expression</option></select><select id=filter aria-label=Filtre></select><span id=count></span></nav>
+<p>Ouvre un portrait pour le comparer à la version neutre de la r119.</p><main></main>
+<dialog><footer><strong></strong><button onclick="dlg.close()">Fermer ×</button></footer><p id=labels></p><section></section><footer><button onclick="step(-1)">← Précédent</button><button onclick="step(1)">Suivant →</button></footer></dialog>
+<script>
+const sheets=["../portraits119.png", "../face121-1.png", "../face121-2.png", "../face121-3.png", "../face121-4.png"],people=['M. Lau','Mei','Mme Chan','Oncle Ho','Wai','M. Wong','La caissière','Ling'],feel=['Neutre','Joie','Tristesse','Surprise','Colère'],shops=['Kam Wah Café','Harbour Records','Tak Kee Grocery','Morning News','Star Photo','Dumplings','Harbour Mart','Caves et foyer']
+const $=s=>document.querySelector(s),dlg=$('dialog'),mode=$('#mode'),sel=$('#filter')
+let order=[],pos
+function pic(i,j){let d=document.createElement('div');d.style.backgroundImage='var(--s'+j+')';d.style.backgroundPosition=(i%4*100/3)+'% '+(i>3?100:0)+'%';return d}
+sheets.forEach((s,j)=>document.documentElement.style.setProperty('--s'+j,'url('+s+')'))
+function show(k){pos=k;let [i,j]=order[k];$('strong').textContent=people[i]+' · '+shops[i];$('#labels').textContent=j?'Neutre r119　 /　'+feel[j]+' r120':'Neutre r119';$('section').replaceChildren(...(j?[pic(i,0),pic(i,j)]:[pic(i,0)]));if(!dlg.open)dlg.showModal()}
+function step(n){show((pos+n+order.length)%order.length)}
+onkeydown=e=>{if(dlg.open&&['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)}
+function draw(reset){
+const alt=mode.selectedIndex,rows=alt?feel:people,cols=alt?people:feel
+document.body.classList.toggle('alt',!!alt)
+if(reset)sel.replaceChildren(...['Tout afficher',...rows].map(v=>new Option(v)))
+order=[];$('main').replaceChildren()
+rows.forEach((name,r)=>{
+if(sel.selectedIndex&&sel.selectedIndex!==r+1)return
+let h=document.createElement('h2'),a=document.createElement('article');h.textContent=name+(alt?'':' · '+shops[r]);$('main').append(h,a)
+cols.forEach((v,c)=>{let [i,j]=alt?[c,r]:[r,c],k=order.push([i,j])-1,b=document.createElement('button');b.append(pic(i,j),v);b.onclick=()=>show(k);a.append(b)})
+});$('#count').textContent=order.length+' PORTRAITS'}
+mode.onchange=()=>draw(true);sel.onchange=()=>draw(false);draw(true)
+</script></html>

@@ -126,7 +126,7 @@ const HK137 = (()=>{
     tex.needsUpdate=true
     return i=>{tex.offset.set(((i%cols)*w+.5)/canvas.width,((rows-1-Math.floor(i/cols))*h+.5)/canvas.height);tex.updateMatrix()}
   }
-  let sky,frames=[],last=-1,skyFrame319
+  let timings121=[],period121=0,sky,frames=[],last=-1,skyFrame319
   async function animate(img){
     if(!window.ImageDecoder)return
     try{
@@ -136,6 +136,7 @@ const HK137 = (()=>{
       const decoded=[]
       for(let i=0;i<decoder.tracks.selectedTrack.frameCount;i++){
         const {image}=await decoder.decode({frameIndex:i})
+        period121+=image.duration>0?image.duration/1000:100;timings121.push(period121)
         decoded.push(await createImageBitmap(image));image.close()
       }
       decoder.close()
@@ -259,9 +260,9 @@ const HK137 = (()=>{
   }
   function skyTick104(ms){
     if(!sky)return
-    const phase=(ms%48000)/48000
+    const phase=(ms%12000)/12000
     if(!frames.length){sky.offset.x=phase;return}
-    const i=Math.floor(phase*frames.length)
+    const i=timings121.findIndex(end=>end>ms%period121)
     if(last!==i){skyFrame319(i);last=i}
   }
   function paint(canvas,key){
@@ -508,6 +509,20 @@ function beam217(shader){
  shader.fragmentShader='varying vec3 cityEye217; uniform float cityTorch217;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
   vec3 albedo217=diffuseColor.rgb;
   #include <color_fragment>
+  vec3 face124=cross(dFdx(world14),dFdy(world14));
+  face124*=inversesqrt(max(dot(face124,face124),1.e-20));
+  float sun124=smoothstep(-.2,.82,sunH14);
+  float lit124=max(0.,dot(face124,vec3(-.51,.77,.38)));
+  float shade124=mix(.88,.68+.51*lit124,sun124);
+  vec2 local124=world14.xz-vec2(sunX14,sunZ14);
+  if(world14.y>=-.02 && world14.y<.25 && face124.y>.7 && max(abs(local124.x),abs(local124.y))<35.9){
+   vec2 block124=mod(local124,16.)-8.;
+   vec2 delta124=abs(block124-vec2(1.45,-1.08))-vec2(5.27,4.89);
+   float shadow124=1.-smoothstep(-.36,.36,max(delta124.x,delta124.y));
+   shade124*=1.-.36*sun124*shadow124;
+  }
+  float foot124=(1.-abs(face124.y))*(1.-smoothstep(.0,.65,abs(world14.y)));
+  diffuseColor.rgb*=shade124*(1.-.24*foot124);
   if(cityTorch217>.5){
    float radius217=length(cityEye217.xy)/max(.01,-cityEye217.z);
    float beam217=(1.-smoothstep(.16,.39,radius217))/(1.+.065*dot(cityEye217,cityEye217));
@@ -1711,6 +1726,15 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  g.setIndex(ix.concat(lining,market,returnsHK,tile98))
  if(tower)g.setAttribute('normal',new position.constructor(new Float32Array(faces04),3))
  const model=new Mesh(g,tower?materials.map(stairMat04):materials)
+ if(tower){
+  model.walls123=[]
+  function wall123(x,z,x2,z2){
+   const [a,b]=rect(p,x,z),[c,d]=rect(p,x2,z2),H=3.2*p.floors+3
+   model.walls123.push(a===c?['x','z',X+a,Z+Math.min(b,d),Z+Math.max(b,d),H]:['z','x',Z+b,X+Math.min(a,c),X+Math.max(a,c),H])
+  }
+  for(const s of [-1,1])wall123(s*3.93,-3.84,s*3.93,3.81)
+  wall123(-2.78,-3.93,2.78,-3.93)
+ }
  model.name=p.hk;model.position.set(X,0,Z);model.rotation.y=p.turn*Math.PI/2;parent.add(model)
  for(const ac of housings.values())ac.finish()
  unit.dispose()
