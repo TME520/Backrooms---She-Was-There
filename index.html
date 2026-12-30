@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r134<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r135<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -5319,7 +5319,7 @@ function tick068(b,dt,input){
  }
 }
 function build068(root,key,X,Z){rewards068(root,key,X,Z);
- const geo=new Gt(9.64,9.64,48,48);geo.rotateX(-Math.PI/2)
+ const geo=new Gt(9.634,9.634,48,48);geo.rotateX(-Math.PI/2)
  const mat=poolWater319()
  mat.fragmentShader=mat.fragmentShader.replace('length(p.xz)','max(abs(p.x),abs(p.z))').replaceAll('4.27','4.82').replace('4.16','4.71')
  const water=new ot(geo,mat);water.userData.owned068=true;water.position.set(X,-18.08,Z);root.add(water)
@@ -7842,14 +7842,21 @@ function draw628(room,key,mesh,box,tile,deep,X,Z){
   g.translate((x1+x2)/2,0,(z1+z2)/2);mesh(g,mat,0,y,0)
  }
  const water=poolWater319()
- water.fragmentShader=water.fragmentShader.replace('if(r>4.27)discard;','r=0.;')
+ water.fragmentShader=water.fragmentShader.replace('if(r>4.27)discard;','if(max(abs(p.x),abs(p.z))>4.197||min(p.x,p.z)>1.797)discard;r=0.;')
  for(const a of [[-4.2,4.2,-4.2,1.8],[-4.2,1.8,1.8,4.2]])rect(...a,-.08,water)
  for(const a of [[-8,8,-8,-4.2],[-8,8,4.2,8],[-8,-4.2,-4.2,4.2],[4.2,8,-4.2,4.2],[1.8,4.2,1.8,4.2]])rect(...a,0,tile)
  rect(-8,8,-8,8,3.01,tile)
  for(const x of [-5,0,5])for(const z of [-5,0,5])box(x,2.98,z,1.3,.05,.5,0xfff9d7)
  deep.uniforms.lamp628={value:[X,-1.95,Z-5.44]}
  deep.fragmentShader='uniform vec3 lamp628;'+deep.fragmentShader.replace('gl_FragColor=vec4(c,1.);','c+=vec3(1.,.81,.44)*1.6/(1.+dot(pt-lamp628,pt-lamp628)*2.);gl_FragColor=vec4(c,1.);')
- function solid(x1,x2,z1,z2,lo,hi){box((x1+x2)/2,(lo+hi)/2,(z1+z2)/2,x2-x1,hi-lo,z2-z1,deep)}
+ function solid(x1,x2,z1,z2,lo,hi){
+  if(hi===-.02)hi=0
+  const m=box((x1+x2)/2,(lo+hi)/2,(z1+z2)/2,x2-x1,hi-lo,z2-z1,deep)
+  if(hi===0){
+   const g=m.geometry,ids=Array.from(g.index.array),top=g.groups[2]
+   ids.splice(top.start,top.count);g.clearGroups();g.setIndex(ids)
+  }
+ }
  solid(-4.3,4.3,-7.7,4.3,-6.6,-6.42)
  solid(-4.3,-4.2,-7.6,4.2,-6.42,0)
  solid(4.2,4.3,-7.6,1.8,-6.42,0)
@@ -8105,9 +8112,11 @@ function poolRoom319(i,j,key){
   mesh(g,new Ft({color,side:2}),0,y,0)
  }
  ring(radius319,.004,.12,0x155268);ring(radius319+.16,.004,.036,0xf9f8cc)
- mesh(new Fr(radius319,radius319,.003,96,1,true),0xffffff,0,-.08,0)
+ mesh(new Fr(radius319-.003,radius319-.003,.003,96,1,true),0xffffff,0,-.08,0)
  const water=new Gt(radius319*2,radius319*2,48,48);water.rotateX(-Math.PI/2)
- mesh(water,poolWater319(),0,-.08,0)
+ const circular135=poolWater319()
+ circular135.fragmentShader=circular135.fragmentShader.replace('if(r>4.27)discard;','if(r>4.263)discard;')
+ mesh(water,circular135,0,-.08,0)
  // Outward-facing shell inset from the neighbouring cells. No bottom face.
  const casing=new vn(15.98,32.06,15.98)
  const faces=Array.from(casing.index.array)
@@ -8244,7 +8253,7 @@ function startJump217(){
   }
   return
  }
- if(h.inside145)return;if(h.shaft620)return;if(h.bridge810)return;if(h.inCrawl068||h.crawlTransit068)return;if(jumpPool319())return;
+ if(h.inside145)return jumpFlat135(h.inside145);if(h.shaft620)return;if(h.bridge810)return;if(h.inCrawl068||h.crawlTransit068)return;if(jumpPool319())return;
  if(zt||h.crouch||h.outside||jump217.speed||jump217.lift||!er(h.x,h.z,false))return
  jump217.speed=3.65
  if(!h.jumped217){h.jumped217=true;mt()}
@@ -19977,6 +19986,12 @@ function update104(dt){
   pi.add(scene);scene.updateMatrixWorld(true)
  }
  const r=campus104,a=r.a;r.family111=family;street111(r)
+ if(r.ready&&!r.teacher&&schoolTime101().inClassHours){
+  const staged=r.staged135??=[]
+  if(staged.length<(enroll101(a.key)?13:12)){
+   const o=pupil101(staged.length,a.key);staged.push(o);queue135(o)
+  }
+ }
  if(!r.scene.parent)pi.add(r.scene)
  a.x=h.z-Z;a.z=X-h.x
  const dist=Math.hypot(a.x-3,a.z-1)
@@ -20555,7 +20570,7 @@ function covered134(box,eye){
 }
 // Sorted world-space interval index. Preserve the original order for equal-distance hits.
 const picks133=new WeakMap()
-function pick133(items){
+function pick133(items,visibleOnly=false){
  let p=picks133.get(items)
  if(!p){p={entries:[],sorted:[],hits:[],list:[],end:kt.position.clone(),tick:0};picks133.set(items,p)}
  let dirty=p.entries.length!==items.length
@@ -20580,7 +20595,7 @@ function pick133(items){
   if(e.min>hi)break
   if(e.max>=lo&&(!e.box||Hn.ray.intersectsBox(e.box)))e.tick=p.tick
  }
- for(const e of p.entries)if(e.tick===p.tick)p.list.push(e.m)
+ for(const e of p.entries)if(e.tick===p.tick&&(!visibleOnly||e.m.visible))p.list.push(e.m)
  return Hn.intersectObjects(p.list,false,p.hits)[0]
 }
 let planeCount130=0
@@ -20617,6 +20632,229 @@ function occluded130(box,eye){
  for(let i=0;i<planeCount130;i++)if(blocked130(box,planes130[i],eye))return true
  return false
 }
+// A shared full-resolution atlas for compatible opaque surfaces only.
+// Keep the originals for pose queries, outfits and distance variants.
+const sheets135=new Map(),jobs135=[],actors135=new WeakMap(),swap135=[],hidden135=[]
+const perf135={prep:0,people:0,pick:0,peakCPU:0,peakDraw:0,peakGPU:0}
+const parts135=new Set(['Std_Tongue','Std_Skin_Head','Std_Skin_Leg','Std_Skin_Arm','Std_Nails','Std_Eye_L','Std_Eye_R','Std_Upper_Teeth','Std_Lower_Teeth','arms','eyes','face','legs','teeth','mouth'])
+function buildSkin135(list){
+ const first=list[0],maps=[...new Set(list.map(m=>m.material.map))]
+ const key=maps.map(t=>t.id).join('/')
+ let tex=sheets135.get(key)
+ if(!tex){
+  const canvas=document.createElement('canvas')
+  canvas.width=1024*maps.length;canvas.height=1024
+  const ctx=canvas.getContext('2d')
+  maps.forEach((m,i)=>ctx.drawImage(m.image,1024*i,0))
+  tex=new ui(canvas);tex.flipY=false;tex.colorSpace='srgb';tex.wrapS=tex.wrapT=1000
+  tex.anisotropy=maps[0].anisotropy;sheets135.set(key,tex)
+ }
+ const g=new Ot(),indices=[]
+ let count=0
+ for(const m of list){
+  for(const i of m.geometry.index.array)indices.push(i+count)
+  count+=m.geometry.attributes.position.count
+ }
+ for(const [name,a] of Object.entries(first.geometry.attributes)){
+  const arr=new a.array.constructor(count*a.itemSize)
+  let offset=0
+  for(const m of list){
+   const src=m.geometry.attributes[name]
+   arr.set(src.array,offset)
+   if(name==='uv'){
+    const tile=maps.indexOf(m.material.map),u=Math.floor(arr[offset])
+    for(let j=offset;j<offset+src.array.length;j+=2)arr[j]=(arr[j]-u+tile)/maps.length
+   }
+   offset+=src.array.length
+  }
+  g.setAttribute(name,new Yt(arr,a.itemSize,a.normalized))
+ }
+ g.setIndex(indices)
+ const mat=first.material.clone()
+ mat.map=tex;mat.onBeforeCompile=first.material.onBeforeCompile
+ const programKey=first.material.customProgramCacheKey();mat.customProgramCacheKey=()=>programKey
+ return {list,first,g,mat,source:list.map(m=>m.geometry)}
+}
+function queue135(o){
+ if(!o||actors135.has(o))return
+ const record={groups:[],o}
+ actors135.set(o,record)
+ const live=o.updateMatrixWorld
+ o.updateMatrixWorld=function(force){
+  if(this.visible)live.call(this,force)
+ }
+ const free=o.dispose88
+ o.dispose88=function(){
+  record.o=null
+  for(const b of record.groups){b.g.dispose();b.mat.dispose()}
+  actors135.delete(o)
+  return free.call(o)
+ }
+ jobs135.push(record)
+}
+function prepare135(){
+ const start=performance.now()
+ const rec=jobs135.shift()
+ if(!rec?.o||rec.o.low123){if(rec?.o)jobs135.push(rec);return}
+ const buckets=new Map()
+ rec.o.traverse(m=>{
+  if(!m.isSkinnedMesh||!m.geometry.index||m.morphTargetInfluences)return
+  const mat=m.material,t=mat.map,a=m.geometry.attributes
+  if(!parts135.has(mat.name)||mat.transparent||mat.alphaTest||!t||t.flipY||t.image?.width!==1024||t.image.height!==1024||!a.uv||!a.skinIndex||!a.skinWeight)return
+  const u=Math.floor(a.uv.getX(0))
+  for(let i=0;i<a.uv.count;i++)if(a.uv.getX(i)<u||a.uv.getX(i)>u+1)return
+  const k=[mat.customProgramCacheKey(),mat.color.getHex(),mat.side,mat.opacity,m.parent.id,Object.keys(a).join(),/Tongue|Teeth|teeth|mouth/.test(mat.name)].join(':')
+  if(!buckets.has(k))buckets.set(k,[])
+  const arr=buckets.get(k),ref=arr[0]
+  if(ref&&(!m.bindMatrix.equals(ref.bindMatrix)||!m.matrix.equals(ref.matrix)||!m.skeleton.bones.every((b,i)=>b===ref.skeleton.bones[i])))return
+  arr.push(m)
+ })
+ const limit=Math.min(4,Math.floor(Ro.capabilities.maxTextureSize/1024))
+ if(limit>=2)for(const arr of buckets.values())for(let i=0;i<arr.length-1;i+=limit){
+  const batch=arr.slice(i,i+limit)
+  // Limit GPU uploads to one new sheet per preparation job.
+  jobs135.push({o:rec.o,owner:rec,batch})
+ }
+ perf135.prep=Math.max(perf135.prep,performance.now()-start)
+}
+function pump135(){
+ const job=jobs135[0]
+ if(!job)return
+ if(!job.batch)return prepare135()
+ jobs135.shift()
+ if(!job.owner.o)return
+ if(job.o.low123){jobs135.push(job);return}
+ const start=performance.now()
+ const group=buildSkin135(job.batch)
+ job.owner.groups.push(group)
+ Ro.initTexture(group.mat.map)
+ perf135.prep=Math.max(perf135.prep,performance.now()-start)
+}
+function pose135(o,still){
+ if(!o||!!o.still135===still)return
+ o.still135=still
+ if(still)o.updateMatrixWorld(true)
+ o.traverse(m=>{
+  if(!m.isSkinnedMesh)return
+  const s=m.skeleton
+  if(still&&!s.live135){
+   s.live135=s.update;s.live135.call(s)
+   s.update=()=>{}
+  }else if(!still&&s.live135){s.update=s.live135;delete s.live135}
+ })
+}
+const actorBox135={min:kt.position.clone(),max:kt.position.clone()}
+// The school is rotated 90 degrees. Do not close the classroom doorway.
+const schoolBlockers135=[['x','z',7,-3.97,3.97],['z','x',3.98,-.97,6.97],['x','z',-1,-3.97,-.84],['x','z',-1,.84,3.97]]
+const wall135={}
+function schoolBlocked135(box,eye){
+ const r=campus104
+ if(!r?.scene.visible||eye.y<.05||box.min.y<.035)return false
+ const at=r.scene.position,w=wall135
+ for(const [axis,u,d,l,right] of schoolBlockers135){
+  const dist=at[axis]+d-eye[axis]
+  if(Math.abs(dist)<.09)continue
+  w.axis=axis;w.u=u;w.sign=Math.sign(dist);w.depth=Math.abs(dist)
+  w.l=at[u]+l-eye[u];w.r=at[u]+right-eye[u];w.top=3.35-eye.y
+  if(blocked130(box,w,eye))return true
+ }
+ return false
+}
+function drawActor135(o,local){
+ if(!o?.visible||!o.parent?.visible)return
+ const box=actorBox135,v=box.min.copy(o.position)
+ if(local)v.applyMatrix4(o.parent.matrixWorld)
+ const x=v.x,y=v.y,z=v.z
+ box.min.set(x-1.12,y-.52,z-1.12);box.max.set(x+1.12,y+2.32,z+1.12)
+ const outside=!view130.intersectsBox(box)
+ if(local&&o.parent===campus104?.scene)box.min.y=.035
+ if(outside||y>-.04&&kt.position.y>0&&(occluded130(box,kt.position)||schoolBlocked135(box,kt.position))){
+  hidden135.push(o);o.visible=false;return
+ }
+ if(o.low123)return
+ queue135(o)
+ for(const b of actors135.get(o).groups){
+  if(!b.list.every((m,i)=>m.visible&&m.geometry===b.source[i]))continue
+  b.original=b.first.material
+  b.first.material=b.mat;b.first.geometry=b.g;swap135.push(b)
+  for(let i=1;i<b.list.length;i++){hidden135.push(b.list[i]);b.list[i].visible=false}
+ }
+}
+function renderPeople135(){
+ for(const root of rooms130)for(const a of root.children)if(a.userData.seller72&&a.visible){
+  a.updateWorldMatrix(true,false)
+  drawActor135(a.userData.seller72,true)
+ }
+ const s=campus104
+ if(s?.scene.visible){
+  drawActor135(s.teacher,true)
+  for(const p of s.pupils)drawActor135(p.o,true)
+ }
+ drawActor135(s?.walk111,false)
+ for(const o of crowd65.state.mesh?.children||[])drawActor135(o,false)
+}
+function restore135(){
+ for(const b of swap135){b.first.material=b.original;b.first.geometry=b.source[0]}
+ for(const o of hidden135)o.visible=true
+ hidden135.length=swap135.length=0
+}
+// Broad phase for classroom walls and furniture. Reuse the visual vertex buffers.
+function campusPick135(r){
+ if(!r.pick135){
+  const items=r.pick135=[]
+  for(const m of r.hits){
+   const g=m.geometry,a=g.attributes.position
+   if(!m.material.vertexColors||g.index||a.count<300||m.userData.act145){items.push(m);continue}
+   const bins=new Map()
+   for(let i=0;i<a.count;i+=3){
+    const key=Math.floor(a.getX(i)/2)+','+Math.floor(a.getZ(i)/2)
+    if(!bins.has(key))bins.set(key,[])
+    bins.get(key).push(i,i+1,i+2)
+   }
+   for(const ids of bins.values()){
+    const sub=new Ot()
+    sub.setAttribute('position',a);sub.setIndex(ids)
+    const v=kt.position.clone(),box=walkerBox135.clone().makeEmpty()
+    for(const i of ids)box.expandByPoint(v.fromBufferAttribute(a,i))
+    sub.boundingBox=box
+    sub.computeBoundingSphere();box.getBoundingSphere(sub.boundingSphere)
+    const proxy=new ot(sub,m.material)
+    proxy.matrixWorld=m.matrixWorld;proxy.userData=m.userData;items.push(proxy)
+   }
+  }
+ }
+ return pick133(r.pick135,true)
+}
+const walkerBox135=(()=>{const g=new Gt();g.computeBoundingBox();return g.boundingBox})()
+function bedUsed135(r,b){
+ if(occupied121(r,b[0],b[1],true))return true
+ const a=h.inside145
+ return !!(a&&family111(a)&&Math.abs(b[0]-bed111(a)[0])<.05&&r.sleeper?.visible)
+}
+function bedFloor135(r,x,z){
+ for(const b of r.walls)if(b.bed135&&Math.abs(x-b[0])<b[2]/2+.035&&Math.abs(z-b[1])<b[3]/2+.035&&!bedUsed135(r,b))return .57
+ return 0
+}
+function jumpFlat135(a){
+ if(zt||h.crouch||a.hall97||a.school101)return
+ const r=room145(a),f=bedFloor135(r,a.x,a.z)
+ if(r.v135||Math.abs((r.y135??f)-f)>.02)return
+ r.y135=f;r.v135=3.65
+}
+function floorFlat135(r,a,dt){
+ if(zt){r.y135=r.v135=0;return 0}
+ const floor=bedFloor135(r,a.x,a.z)
+ let y=r.y135??floor,v=r.v135||0
+ if(y<floor&&v<=0){y=Math.min(floor,y+dt*3.6);v=0}
+ else if(v||y>floor){
+  y+=dt*(v-4.905*dt);v-=9.81*dt
+  const cap=1.10
+  if(y>=cap){y=cap;v=Math.min(0,v)}
+  if(y<=floor&&v<=0){y=floor;v=0}
+ }
+ r.v135=v;r.y135=y
+ return y
+}
 function render123(){
  if(!h.city216?.[Math.round(h.x/8)+','+Math.round(h.z/8)]||h.inside145||h.deep04||h.rise216<0)return Ro.render(pi,kt)
  const eye=kt.position,hidden=hidden130
@@ -20652,8 +20890,10 @@ function render123(){
    root.full134=root.children;root.children=show;pruned134.push(root)
   }
   pi.add(stage133)
+  pump135();renderPeople135()
   return Ro.render(pi,kt)
  }finally{
+  restore135()
   for(const root of pruned134){root.children=root.full134;root.full134=null;root.show134.length=0}
   pruned134.length=0
   pi.remove(stage133);stage133.clear();for(const m of hidden)m.visible=true;hidden.length=rooms130.length=0}
@@ -20746,14 +20986,14 @@ function tickSchool101(a,r,dt){
  if(!r.teacher){
   r.teacher=window.hk88.create({id:0,index:5,height:1.64});sceneAdd(r.teacher)
   for(let i=0;i<(enroll101(a.key)?13:12);i++){
-   const o=pupil101(i,a.key);sceneAdd(o)
+   const o=r.staged135?.[i]||pupil101(i,a.key);sceneAdd(o)
    const x=(i%4-1.5)*1.93,z=i===12?-5.16:-3.47+Math.floor(i/4)*1.69
    const yard=i===12?[.33,4.65]:[1.9+(i%4-1.5)*2.34,2.48+Math.floor(i/4)*1.66]
    r.pupils.push({o,x:pause?yard[0]:x,z:pause?yard[1]:z,home:[x,z],yard,phase:i,route:[],pause})
   }
  }
  function sceneAdd(o){r.scene.add(o)}
- teach122(r.teacher,t,pause)
+ teach122(r.teacher,t,pause);pose135(r.teacher,r.teacher.pose122===1)
  r.teacher.visible=t<990
  for(const [i,p] of r.pupils.entries()){
   const town=residents109(a.key),person=i===12?town.ling111:town.list[i]
@@ -20774,13 +21014,13 @@ function tickSchool101(a,r,dt){
    p.route.push([p.yard[0]+.67*Math.cos(theta),p.yard[1]+.53*Math.sin(theta)])
   }
   if(p.route.length){
-   const [tx,tz]=p.route[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*1.49)
+   const [tx,tz]=p.route[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),step=Math.min(d,Math.min(.06,dt)*1.22)
    p.x+=dx*step/(d||1);p.z+=dz*step/(d||1)
    p.phase+=step*5.25
-   p.o.step({x:p.x,z:p.z,phase:p.phase,stride:1,angle:Math.atan2(dx,dz)},1,1)
+   pose135(p.o,false);p.o.step({x:p.x,z:p.z,phase:p.phase,stride:1,angle:Math.atan2(dx,dz)},1,1)
    if(d<.065)p.route.shift()
   }else if(!p.sitting){
-   p.o.step({x,z,stride:0,angle:Math.PI},1,1);sit101(p.o);p.sitting=true
+   p.o.step({x,z,stride:0,angle:Math.PI},1,1);sit101(p.o);pose135(p.o,true);p.sitting=true
   }
  }
  school121(r,a.key,dt)
@@ -20953,36 +21193,24 @@ function plan117(town,p,road,measure,ling=false){
   add(Math.min(1320,1320+jitter),'pajamas','En pyjama')
  }
  add(1440,'sleep','Sommeil')
+ const pace=p.child?1.55:1.61+.055*(id%5)
+ // Plan backwards from bedtime. Earlier departures only consume slack in the preceding activities.
+ let until=1440
+ for(let i=agenda.length-1;i>=0;i--){
+  const trip=agenda[i]
+  const minimum=trip.kind==='walk'?trip.length/pace:Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'?3:1)
+  trip.end=until
+  trip.start=Math.min(trip.start,until-minimum)
+  until=trip.start
+ }
+ if(p.child){
+  const school=agenda.find(q=>q.kind==='school')
+  if(school){p.arrive=school.start;p.leave=school.end}
+ }
 }
 function activity117(p,t){return p.agenda.find(q=>t<q.end)||p.agenda.at(-1)}
-// Preserve the timetable and spend the available walking time near the observer.
-// The weights are fixed at departure, never re-evaluated halfway along a street.
 function sample117(p,segment,t){
- const {line,length,start,end}=segment,span=end-start
- const fraction=(t-start)/span
- if(length<=span*p.speed*1.1||!Number.isFinite(h.x+h.z))return fraction*length
- if(!segment.times||segment.day!==h.day17){
-  segment.day=h.day17
-  const parts=[],times=segment.times=[0]
-  let left=span,weight=0
-  for(let i=1;i<line.length;i++){
-   const a=line[i-1],b=line[i],d=b.d-a.d
-   const range=Math.hypot((a.x+b.x)*.5-h.x,(a.z+b.z)*.5-h.z,(a.y+b.y)*.5-(h.rise216||0))
-   const w=d/(1+(range/12)**4)
-   parts.push({i,d,w});weight+=w
-  }
-  parts.sort((a,b)=>b.w/b.d-a.w/a.d)
-  for(const q of parts){
-   const dt=Math.min(q.d/p.speed,left*q.w/weight)
-   times[q.i]=dt;left-=dt;weight-=q.w
-  }
-  for(let i=1;i<line.length;i++)times[i]+=times[i-1]
-  times[line.length-1]=span
- }
- const times=segment.times
- let i=1
- while(i<line.length-1&&times[i]<t-start)i++
- return line[i-1].d+(line[i].d-line[i-1].d)*(t-start-times[i-1])/(times[i]-times[i-1])
+ return segment.length*Math.max(0,Math.min(1,(t-segment.start)/(segment.end-segment.start)))
 }
 function travel109(p,t){
  const segment=activity117(p,t)
@@ -21145,6 +21373,8 @@ function night109(town,p){
  const up=actor.position.clone().set(0,1,0)
  function localUp(b){return up.clone().applyQuaternion(b.parent.getWorldQuaternion(b.quaternion.clone()).invert()).divide(b.parent.getWorldScale(up.clone()))}
  const chest=localUp(spine),counter=localUp(neck)
+ // Freeze local sleeping transforms except breathing joints. World transforms still follow their parents.
+ if(!p.awake116)actor.traverse(m=>{if(m.isBone&&m!==spine&&m!==neck){m.updateMatrix();m.matrixAutoUpdate=false}})
  group.userData.breathe116=t=>{
   if(p.awake116)return
   const u=.5-.5*Math.cos(t*(id===2?1.49:1.25)+p.id*.85)
@@ -21536,7 +21766,7 @@ function aim94({origin:o,direction:d}){
  if(!key)return
  const [cx,cz]=key.split(',').map(Number)
  if(campus104?.key===key&&campus104.scene.visible&&Math.abs(campus104.a.x)<13&&Math.abs(campus104.a.z)<12){
-  const hit=Hn.intersectObjects(campus104.hits.filter(o=>o.visible),false)[0]
+  const hit=campusPick135(campus104)
   if(hit?.object.userData.bench107&&hit.distance<2.3){
    const p=hit.object.position,seat=campus104.scene.localToWorld(p.clone())
    return {kind:'sit',seat142:{x:seat.x+Math.max(-.62,Math.min(.62,hit.point.x-seat.x)),y:1.22,z:seat.z},angle:p.x>0?0:Math.PI}
@@ -21732,6 +21962,7 @@ function dispose148(r){
  if(r.miel111){r.scene.remove(r.miel111);for(const m of r.miel111.children){m.geometry.dispose();m.material.dispose()}}
  if(r.sleeper){r.scene.remove(r.sleeper);r.sleeper.userData.free109()}
  if(r.school101){
+  if(!r.teacher)for(const o of r.staged135||[])o.dispose88()
   r.chairs135?.dispatchEvent({type:'dispose'})
   for(const p of r.pupils)if(p.lunch117)item117(p.lunch117,null)
   r.sound?.pause()
@@ -23038,7 +23269,7 @@ function room145(a){
  mark94()
  // HK single bed. Local coordinates in metres, mirrored with the apartment.
  start44();function makeBed95(bx,bz,flip){const begin=scene.children.length
- walls.push([s*bx,bz,.8,1.9])
+ walls.push(Object.assign([s*bx,bz,.8,1.9],{bed135:true}))
  function timber(x,y,z,w,H,d){
   b(bx+x,y,bz+z,w,H,d,0xe5bf91,7,false,'bed145')
  }
@@ -23231,7 +23462,14 @@ function walk145(a,x,z){
   return !room145(a).walls.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.21&&Math.abs(z-v)<d/2+.21)
  }
  if(Math.abs(x)>a.w-.22||z>a.d-.22||z< -a.d+.22&&(pent96(a)||medium95(a)||!a.large94||x<(a.k?.23:-a.w+1.66)+.22||z< -a.d-.86))return false
- return !room145(a).walls.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.21&&Math.abs(z-v)<d/2+.21)
+ const r=room145(a)
+ return !r.walls.some(b=>{
+  const [u,v,w,d]=b
+  if(Math.abs(x-u)>=w/2+.21||Math.abs(z-v)>=d/2+.21)return false
+  if(!b.bed135)return true
+  if(!bedUsed135(r,b))return false
+  return Math.hypot(x-u,z-v)<=Math.hypot(a.x-u,a.z-v)
+ })
 }
 function threshold106(a){
  return medium95(a)?Math.abs(a.z+1.78)<.36&&a.x>-.27&&a.x<1.97:Math.abs(a.z+.37)<.36&&a.x>3&&a.x<5.9
@@ -23273,8 +23511,9 @@ function frame145(dt){
   Os+=Math.hypot(u-a.x,b-a.z)
   if(Os>.91){Os-=.91;h.steps++;k1()}
  }
+ const lift135=floorFlat135(r,a,Xe==='play'?Math.min(.06,dt):0)
  if(zt)kt.position.set(zt.x,zt.y,zt.z)
- else kt.position.set(a.x,(h.crouch?.87:1.56),a.z)
+ else kt.position.set(a.x,(h.crouch?.87:1.56)+lift135,a.z)
  kt.rotation.set(h.pitch,h.yaw,0,'YXZ');kt.updateMatrixWorld()
  if(Xe==='play'){
   tick45(dt);scrub43(dt);build44(dt);compass1430()
@@ -28617,12 +28856,12 @@ function avoid121(town,list,dt){
   const tx=Math.cos(a.angle),tz=-Math.sin(a.angle),side=dx*tx+dz*tz
   const closing=dx*(Math.sin(a.angle)*a.stride-Math.sin(b.angle)*b.stride)+dz*(Math.cos(a.angle)*a.stride-Math.cos(b.angle)*b.stride)
   if(!pass&&closing<0&&Math.abs(side)<gap){
-   const k=(side<0?-1:1)*Math.min((gap-Math.abs(side))*.5,dt*1.9)
+   const k=(side<0?-1:1)*Math.min((gap-Math.abs(side))*.5,dt*.51)
    shift(a,tx*k,tz*k);shift(b,-tx*k,-tz*k)
   }else if(d<gap){
    if(d<.001||a.y>.01||b.y>.01){dx=tx*(side<0?-1:1);dz=tz*(side<0?-1:1)}
    else{dx/=d;dz/=d}
-   const k=(gap-d)*.51
+   const k=Math.min((gap-d)*.51,dt*.42)
    shift(a,dx*k,dz*k);shift(b,-dx*k,-dz*k)
   }
  }
@@ -28802,7 +29041,7 @@ const diag131=(()=>{
   if(e.code!=='F6'||e.ctrlKey||e.altKey||e.metaKey)return
   e.preventDefault();e.stopImmediatePropagation()
   if(e.repeat)return
-  enabled=!enabled;el.hidden=!enabled;reset()
+  enabled=!enabled;el.hidden=!enabled;reset();for(const k in perf135)perf135[k]=0
   if(enabled){
    initGPU();csv=window.backrooms?.diag131?'CSV · en attente':'CSV · hors Electron'
    el.textContent='F6   DIAGNOSTIC   /   Lance ou reprends la partie'
@@ -28817,7 +29056,7 @@ const diag131=(()=>{
   while(pending.length&&gl.getQueryParameter(pending[0],gl.QUERY_RESULT_AVAILABLE)){
    const q=pending.shift(),ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6
    gl.deleteQuery(q)
-   if(Number.isFinite(ms)&&ms>0){samples++;gpu+=ms}
+   if(Number.isFinite(ms)&&ms>0){samples++;gpu+=ms;perf135.peakGPU=Math.max(perf135.peakGPU,ms)}
   }
   if(pending.length<8&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){
    query=gl.createQuery()
@@ -28841,7 +29080,7 @@ const diag131=(()=>{
   if(!active)return
   active=false
   Ro.renderBufferDirect=direct
-  sum[0]+=clock()-start
+  const cost135=clock()-start;sum[0]+=cost135;perf135.peakCPU=Math.max(perf135.peakCPU,cost135)
   Ro.info.autoReset=auto
   if(query){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(query);query=null}
   sum[4]+=Ro.info.render.calls;sum[5]+=Ro.info.render.triangles;count++
@@ -28854,10 +29093,10 @@ const diag131=(()=>{
   const [shown,total]=crowd65.stats131(),w=gl.drawingBufferWidth,H=gl.drawingBufferHeight
   const zone=h.inside145?'Intérieur':h.deep04?'Sous-sol':local17()?'Hong Kong':'Autre'
   const calls134=Array.from(buckets,x=>x/count)
-  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134]
+  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r134.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r135.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -28869,7 +29108,9 @@ const diag131=(()=>{
    '─────────────────────────────────────',
    'Animation des passants '+f(anim)+' ms',
    'Déplacement / collisions '+f(coll)+' ms',
-   'Pic image '+f(peak)+' ms',
+   'Pic image '+f(peak)+' ms   JS '+f(perf135.peakCPU)+' ms',
+   'Pics rendu / GPU '+f(perf135.peakDraw)+' / '+f(perf135.peakGPU)+' ms',
+   'Pics préparation / PNJ / ciblage '+[perf135.prep,perf135.people,perf135.pick].map(f).join(' / '),
    'Appels · squelettes / tours / rues / détails / autres',
    calls134.map(Math.round).join(' / '),
    'Rendu JS '+f(submit)+' ms   Création cellules '+f(build)+' ms',
@@ -28878,18 +29119,27 @@ const diag131=(()=>{
    'Passants · '+shown+' affichés / '+total+' simulés',
    csv
   ].join('\n')
-  stamp=t;count=samples=gpu=0;sum.fill(0);buckets.fill(0);peak=0
+  stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);buckets.fill(0);peak=0
  }
  function measure(i,fn){
   return function(...args){
    if(!active)return fn.apply(this,args)
    const t=clock()
-   try{return fn.apply(this,args)}finally{sum[i]+=clock()-t}
+   try{return fn.apply(this,args)}finally{
+    const n=clock()-t;sum[i]+=n
+    if(i===6)perf135.peakDraw=Math.max(perf135.peakDraw,n)
+    if(i===3)perf135.pick=Math.max(perf135.pick,n)
+   }
   }
  }
  return {begin,end,measure}
 })()
 streetStep117=diag131.measure(1,streetStep117)
+const framePeople135=crowd65.frame
+crowd65.frame=function(n){
+ const t=performance.now()
+ try{return framePeople135.call(this,n)}finally{perf135.people=Math.max(perf135.people,performance.now()-t)}
+}
 cityMove216=diag131.measure(2,cityMove216)
 walk145=diag131.measure(2,walk145)
 avoid121=diag131.measure(2,avoid121)
