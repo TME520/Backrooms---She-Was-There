@@ -20091,14 +20091,27 @@ function school101(a,scene,b,hits,walls){
   b(x-.1,H+.045,z,.32,.028,.23,0x295468);b(x-.1,H+.065,z,.306,.014,.22,white);b(x+.14,H+.049,z,.02,.02,.18,0xffad23)
  }
  desk(2.89,-5.43,1.68,.82)
- block(2.89,.427,-6.38,.49,.05,.44,wood,2)
- b(2.89,.83,-6.61,.49,.24,.045,wood,2)
- for(const i of [-1,1])for(const j of [-1,1])b(2.89+i*.21,j<0?.46:.21,-6.3+j*.205,.035,j<0?.92:.42,.035,steel)
- for(let i=0;i<(enroll101(a.key)?13:12);i++){
+ const count=enroll101(a.key)?13:12
+ // Share the apartment dining chair. Its back is on local -Z, seat top at 46% height.
+ const [chairGeometry,chairMap]=seatAsset135('seat')
+ const chairs=r.chairs135=new ot(chairGeometry.clone(),new Ft({vertexColors:true,map:chairMap,side:2}))
+ chairs.name='classroom chairs';instance134(chairs,count+1);chairs.count=count+1
+ chairs.geometry.computeBoundingSphere()
+ chairs.boundingSphere=chairs.geometry.boundingSphere.clone()
+ chairs.boundingSphere.center.set(0,.5,-3.25);chairs.boundingSphere.radius=5
+ scene.add(chairs)
+ function chair135(i,x,z,adult){
+  const m=new Gn(),w=adult?.46:.39,d=adult?.49:.425
+  m.scale.set(w,adult?.98:.78,d)
+  m.position.set(x,0,z);m.rotation.y=adult?0:Math.PI;m.updateMatrix()
+  m.matrix.toArray(chairs.instanceMatrix.array,16*i)
+  walls.push([x,z,w,d])
+ }
+ chair135(0,2.89,-6.38,true)
+ for(let i=0;i<count;i++){
   const x=(i%4-1.5)*1.93,z=i===12?-5.71:-4.02+Math.floor(i/4)*1.69
   desk(x,z)
-  block(x,.33,z+.55,.49,.06,.44,wood,2);b(x,.72,z+.76,.5,.18,.05,wood,2)
-  for(const s of [-1,1])for(const t of [-1,1])b(x+s*.2,t>0?.4:.16,z+.55+t*.19,.035,t>0?.8:.32,.035,steel)
+  chair135(i+1,x,z+.55,false)
  }
  // Benches, planters, basketball and hopscotch
  decor107()
@@ -20182,7 +20195,7 @@ function sit101(o){
  const bones={}
  o.traverse(m=>{if(m.isBone)bones[m.name.replace(/^rig:?/,'')]=m})
  for(const side of ['Left','Right']){
-  for(const [part,next,direction] of [['UpLeg','Leg',[0,-.07,-1]],['Leg','Foot',[0,-1,-.08]],['Foot','ToeBase',[0,-.405,-1]],
+  for(const [part,next,direction] of [['UpLeg','Leg',[0,-.07,-1]],['Leg','Foot',[0,-1,-.08]],
   ['Arm','ForeArm',[side==='Left'?-.21:.21,-1,-.04]],['ForeArm','Hand',[side==='Left'?.54:-.54,-.18,-1]]]){
    const m=bones[side+part],end=bones[side+next];if(!m||!end)continue
    const v=end.position.clone().normalize().applyQuaternion(m.quaternion)
@@ -20191,10 +20204,53 @@ function sit101(o){
   }
  }
  for(const side of ['Left','Right']){
-  const toe=bones[side+'ToeBase']
-  if(toe)toe.quaternion.identity()
+  // Restore the model's neutral ankle and toe orientations independently of the walk cycle.
+  const foot=bones[side+'Foot'],toe=bones[side+'ToeBase']
+  if(!foot||!toe)continue
+  let rig
+  o.traverse(m=>{if(!rig&&m.isSkinnedMesh&&m.skeleton.bones.includes(foot))rig=m.skeleton})
+  if(!rig)continue
+  for(const joint of [foot,toe]){
+   const index=rig.bones.indexOf(joint)
+   if(index<0)continue
+   const bind=rig.boneInverses[index].clone().invert()
+   const q=joint.quaternion.clone().setFromRotationMatrix(bind.extractRotation(bind))
+   joint.quaternion.copy(joint.parent.getWorldQuaternion(q.clone()).invert()).multiply(o.getWorldQuaternion(q.clone())).multiply(q)
+   joint.updateMatrixWorld(true)
+  }
  }
- if(bones.Hips)o.position.y+=o.parent.position.y+.42-bones.Hips.getWorldPosition(o.position.clone()).y
+ if(!bones.Hips)return
+ const v=o.position.clone(),base=o.parent.getWorldPosition(v).y
+ o.position.y+=base+.42-bones.Hips.getWorldPosition(v).y
+ o.updateMatrixWorld(true)
+ // Adjust each knee to plant the sole without lifting the hips off the seat.
+ const axis=v.clone().set(1,0,0).applyQuaternion(o.parent.quaternion)
+ const mid=o.getWorldPosition(v.clone()),floor=[Infinity,Infinity]
+ o.traverse(m=>{
+  if(!m.isSkinnedMesh||!m.visible||!['legs','flipflops'].includes(m.material.name))return
+  for(let i=0;i<m.geometry.attributes.position.count;i++){
+   m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld).sub(mid)
+   const side=v.dot(axis)>0?1:0
+   floor[side]=Math.min(floor[side],v.y+mid.y-base)
+  }
+ })
+ for(const side of ['Left','Right']){
+  const thigh=bones[side+'UpLeg'],leg=bones[side+'Leg']
+  if(!thigh||!leg)continue
+  const low=floor[leg.getWorldPosition(v).sub(mid).dot(axis)>0?1:0]
+  if(!Number.isFinite(low))continue
+  const q=leg.getWorldQuaternion(leg.quaternion.clone())
+  const delta=leg.getWorldPosition(v).sub(thigh.getWorldPosition(v.clone()))
+  delta.y+=.003-low
+  const reach=leg.position.clone().applyMatrix4(thigh.matrixWorld).distanceTo(thigh.getWorldPosition(v.clone()))
+  delta.applyQuaternion(o.parent.quaternion.clone().invert())
+  delta.z=-Math.sqrt(Math.max(0,reach*reach-delta.y*delta.y-delta.x*delta.x))
+  delta.applyQuaternion(o.parent.quaternion).normalize().applyQuaternion(thigh.parent.getWorldQuaternion(q.clone()).invert())
+  thigh.quaternion.premultiply(q.clone().setFromUnitVectors(leg.position.clone().normalize().applyQuaternion(thigh.quaternion),delta))
+  thigh.updateMatrixWorld(true)
+  leg.quaternion.copy(thigh.getWorldQuaternion(q.clone()).invert()).multiply(q)
+  leg.updateMatrixWorld(true)
+ }
 }
 const reductions123=new WeakMap(), clocks123=new WeakMap()
 function reduce123(g){
@@ -21676,6 +21732,7 @@ function dispose148(r){
  if(r.miel111){r.scene.remove(r.miel111);for(const m of r.miel111.children){m.geometry.dispose();m.material.dispose()}}
  if(r.sleeper){r.scene.remove(r.sleeper);r.sleeper.userData.free109()}
  if(r.school101){
+  r.chairs135?.dispatchEvent({type:'dispose'})
   for(const p of r.pupils)if(p.lunch117)item117(p.lunch117,null)
   r.sound?.pause()
   for(const o of [r.teacher,...r.pupils.map(p=>p.o)])if(o){r.scene.remove(o);o.dispose88()}
@@ -22231,7 +22288,7 @@ function elevator97(a){
 // Poly Haven: dining_chair_02, plastic_monobloc_chair_01, sofa_02.
 // tevy.dev/models/sun-lounger/v1 (LOD0 geometry), white finish. CC0.
 const assets98=window.assets98,cache98=new Map()
-function seat98(scene,hits,walls,name,x,z,angle,w,H,d,rest){
+function seatAsset135(name){
  if(!cache98.has(name)){
   const [pos,uv,index,color,jpg]=assets98[name],geo=new Ot()
   const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
@@ -22241,7 +22298,10 @@ function seat98(scene,hits,walls,name,x,z,angle,w,H,d,rest){
   if(map){map.flipY=false;map.colorSpace='srgb';map.wrapS=map.wrapT=1000}
   cache98.set(name,[geo,map])
  }
- const [g,map]=cache98.get(name)
+ return cache98.get(name)
+}
+function seat98(scene,hits,walls,name,x,z,angle,w,H,d,rest){
+ const [g,map]=seatAsset135(name)
  const o=new ot(g,new Ft({vertexColors:true,map,side:2,color:name==='sun'?0xf6f4e9:0xffffff}))
  o.scale.set(w,H,d);o.position.set(x,name==='bath'?.045:name==='plastic'||name==='sun'?.036:0,z);o.rotation.y=angle
  o.userData={seat98:name,act145:name==='bath'?'bath145':'chair145',rest95:rest}
