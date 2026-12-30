@@ -284,7 +284,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r143<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r144<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -4638,7 +4638,7 @@ function disk063(){
    pending.delete(i);pending.set(i,data);send()
   }}
 }
-const metrics141={imageBytes:0,canvasBytes:0,videoBytes:0,boneBytes:0,otherBytes:0,freedBytes:0,deletes:0,posesSaved:0,warmed:0,lodChanges:0,warmMiss:0,transitions:0,cavePrograms:0,caveTextures:0}
+const metrics141={imageBytes:0,canvasBytes:0,videoBytes:0,boneBytes:0,otherBytes:0,freedBytes:0,deletes:0,posesSaved:0,warmed:0,lodChanges:0,warmMiss:0,transitions:0,cavePrograms:0,caveTextures:0,slowFrames:0,slowUploadMs:0,slowShaders:0,slowLod:0,slowTransitions:0,slowCpuMs:0,slowPrepMs:0,slowCalls:0,lodReady:0,lodDeferred:0}
 const bones141=new WeakSet(),images141=new WeakMap(),garments141=new Map(),restore141=[]
 function rig141(root){
  if(root.rig141)return
@@ -4725,14 +4725,14 @@ function warm141(a){
  pendingWarm141=true
  requestIdleCallback(()=>{
   pendingWarm141=false
-  if(blocked()||Xe!=='play'||!hall&&(Math.hypot(h.x-a.i*8,h.z-a.j*8)>8||Math.abs(h.rise216-a.floor*3.2)>3.25))return
+  if(blocked()||Xe!=='play'||!hall&&(Math.hypot(h.x-a.i*8,h.z-a.j*8)>8||Math.abs(h.rise216-a.floor*3.2)>3.47))return
   const prev=local145
   try{
    local145=null
    const r=room145(a,true)
    remember139(r)
    if(!rooms139.has(a.id)){metrics141.warmMiss++;return}
-   metrics141.warmed++
+   metrics141.warmed++;stream143(r.scene,r.scene,r)
    for(const o of r.scene.children){
     const t=o.material?.map
     if(t?.version&&!t.isVideoTexture&&!Ro.properties.get(t).__webglTexture)pending139.set(t,{mesh:r.scene,room141:r})
@@ -8491,7 +8491,7 @@ function turned113(rows,color){
  g.setAttribute('position',new ut(new Float32Array(xyz),3));g.setIndex(ix);g.computeVertexNormals()
  return new ot(g,new Ft({color,side:2}))
 }
-function props113(r){
+function* props113(r){
  const {root,blocks,lamps}=r
  r.chairs=[]
  const shadow=document.createElement('canvas');shadow.width=shadow.height=128
@@ -8551,8 +8551,9 @@ function props113(r){
   const g=new Ot();g.setAttribute('position',new ut(new Float32Array(pos),3));g.setAttribute('uv',new ut(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals()
   return new ot(g,new Ft({map,side:2}))
  }
- const boxes=[carton(false),carton(true)]
+ const boxes=[carton(false)];yield;boxes.push(carton(true));yield
  for(let i=0;i<6;i++){
+  yield
   const x=i%3*5-5,z=i<3?-11:-16,y=-3.2-(i%2?.49:.66)
   for(const model of [shadeModel,socket,bulb,cord]){
    const o=model.clone();o.position.set(x,y,z)
@@ -8743,7 +8744,21 @@ function light113(r){
  })
 }
 
-function build110(){
+let builder144
+function build110(force=true){
+ if(cellar110)return cellar110
+ builder144??=construct144()
+ do{
+  const result=builder144.next()
+  if(result.done){
+   builder144=null
+   const r=result.value;r.root.visible=false
+   if(caveWorld04)stream143(r.root,caveWorld04.scene)
+   return cellar110=r
+  }
+ }while(force)
+}
+function* construct144(){
  const root=new Gn(),blocks=[],lamps=[],rats=[],materials=new Map(),cube=new vn(1,1,1)
  const c=document.createElement('canvas');c.width=c.height=512
  const ctx=c.getContext('2d')
@@ -8757,6 +8772,7 @@ function build110(){
   for(let j=0;j<2;j++)ctx.fillRect(j*256+i%2*128,i*128,3,128)
  }
  const tile=new ui(c);tile.colorSpace='srgb';tile.wrapS=tile.wrapT=1000;tile.needsUpdate=true
+ yield
  const stone=0x827667
  function box(x,y,z,w,H,D,color,solid=false,parent=root){
   let mat=materials.get(color)
@@ -8813,11 +8829,12 @@ function build110(){
    box(d*Math.cos(a),k*.0009,d*.73*Math.sin(a),k%4?.13:.24,.012,k%4?.08:.15,[0x413328,0x241d16,0x716045,0xa39272][k%4],false,pile).rotation.y=k
   }
  }
- return finish110({root,blocks,lamps,rats,box,materials,cube,tile,dust120})
+ yield
+ return yield* finish110({root,blocks,lamps,rats,box,materials,cube,tile,dust120})
 }
-function finish110(r){
+function* finish110(r){
  const {root,box,rats}=r
- r.wallCount120=r.blocks.length;props113(r)
+ r.wallCount120=r.blocks.length;yield* props113(r);yield
  const wax113=turned113([[0,0],[.046,0],[.046,.216],[.038,.224],[0,.216]],0xf9d29a)
  wax113.position.set(5.53,-5.383,-17.83);root.add(wax113)
  r.flame=turned113([[0,-.48],[.02,-.22],[.017,.05],[0,.68]],0xffcf66)
@@ -8852,7 +8869,7 @@ function finish110(r){
     outgoingLight=(vMapUv.y>.60&&cloth.b-cloth.g<.052&&cloth.r<.65?vec3(.075,.086,.10):vec3(.28,.35,.32))*clamp(dot(cloth,vec3(.55,1.,.31)),.14,1.)*wear*shade88;
     #include <opaque_fragment>`)
    }
-  });root.add(o)
+  });root.add(o);if(caveWorld04)stream143(o,caveWorld04.scene)
  }).catch(console.error)
  return r
 }
@@ -8925,7 +8942,10 @@ function cave117(r,o,t,x,z,u){
  const drawing=t>=600&&t<720,play=t>=840&&t<960
  const seat=r.chairs[3]
  const occupied=zt?.under&&Math.hypot(zt.x-seat.x,zt.z-1.8-seat.z)<.5
- const sitting=(drawing||eating)&&!occupied
+ const near=(px,pz)=>Math.hypot(px-x,pz-z,h.deep04.y+6)<5
+ const atDesk=drawing||eating
+ const greet=atDesk&&near(seat.x,seat.z)
+ const sitting=atDesk&&!occupied&&!greet
  const was=r.seated117
  r.seated117=sitting?seat:null
  if(!r.desk117)r.desk117={scene:r.root}
@@ -8934,8 +8954,14 @@ function cave117(r,o,t,x,z,u){
  if(sitting){
   o.visible=true
   if(!was){
-   o.step({x:seat.x,z:seat.z,angle:-Math.PI/2,stride:0},.83,1)
-   rest117(o,true);o.position.y-=6
+   o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:0},.83,1)
+   rest117(o,true)
+   const hip=o.getObjectByName('rigHips')||o.getObjectByName('CC_Base_Hip')||o.getObjectByName('Hips')||o.getObjectByName('rig:Hips')
+   if(hip){
+    const center=r.root.worldToLocal(hip.getWorldPosition(o.position.clone()))
+    o.position.x+=seat.x-center.x;o.position.z+=seat.z-center.z
+   }
+   o.position.y-=6
   }
   return
  }
@@ -8952,8 +8978,8 @@ function cave117(r,o,t,x,z,u){
   const [X,Z]=route[i],[U,V]=route[i+1],q=Math.min(1,(f-i)*2.3)
   px=X+(U-X)*q;pz=Z+(V-Z)*q;angle=Math.atan2(U-X,V-Z);moving=q<1;phase=q*Math.hypot(U-X,V-Z)*5.4
  }
- if(Math.hypot(px-x,pz-z)<1.85&&!moving)angle=Math.atan2(x-px,z-pz)
- if(was)o.userData.idle117=true
+ if(!moving&&(near(px,pz)||greet)){angle=Math.atan2(x-px,z-pz);moving=false}
+ if(was)o.userData.idle117=false
  streetStep117(o,{x:px,z:pz,y:-6,angle,stride:+moving,phase},h.flash&&h.lit?.83:.58,1)
 }
 function aim110(){
@@ -9063,7 +9089,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r143]',stack)
+ console.error('[r144]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9089,7 +9115,7 @@ async function prime137(wait){
  for(const id of [0,1,2]){
   await wait()
   const o=id===2?pupil101(0,'0,0'):window.hk88.create({id,index:id?2:5,height:1.68})
-  pinned137.push(o)
+  pinned137.push(o);stageLod144(o)
   Ro.compile(o,kt,pi)
   await wait()
   fade136(o,{alpha:1,reach:0})
@@ -20696,9 +20722,38 @@ function reduce123(g){
  g.addEventListener('dispose',()=>{r.dispose();reductions123.delete(g)})
  return r
 }
+// Build each shared geometry once. A delayed switch always keeps full detail.
+const lodQueue144=new Set(),lodActors144=new WeakSet()
+let prep144=0,swaps144=0,tick144=0
+function stageLod144(o){
+ if(lodActors144.has(o))return
+ lodActors144.add(o)
+ o.traverse(m=>{
+  if(!m.isMesh)return
+  const g=m.full123||m.geometry
+  if(!g?.attributes.position||reductions123.has(g)||lodQueue144.has(g))return
+  if(g.attributes.position.count<350||g.groups.length||Object.keys(g.morphAttributes).length){reductions123.set(g,g);return}
+  lodQueue144.add(g)
+  g.addEventListener('dispose',cancelLod144)
+ })
+}
+function cancelLod144(e){lodQueue144.delete(e.target)}
+function prepLod144(){
+ const g=lodQueue144.values().next().value
+ if(!g)return
+ lodQueue144.delete(g);g.removeEventListener('dispose',cancelLod144)
+ if(!reductions123.has(g)){reductions123.set(g,reduce123(g));metrics141.lodReady++}
+}
 function detail123(o,d){
+ stageLod144(o)
  const low=d>(o.low123?12:14)
  if(low===!!o.low123)return
+ if(low){
+  let ready=swaps144<2
+  if(ready)o.traverse(m=>{if(m.isMesh&&!reductions123.has(m.full123||m.geometry))ready=false})
+  if(!ready){metrics141.lodDeferred++;return}
+  swaps144++
+ }
  o.low123=low;metrics141.lodChanges++;o.feet121=null
  o.traverse(m=>{if(m.isMesh){m.full123??=m.geometry;m.geometry=low?reduce123(m.full123):m.full123}})
 }
@@ -21123,7 +21178,7 @@ function prepare135(){
  perf135.prep=Math.max(perf135.prep,performance.now()-start)
 }
 function pump135(){
- if(spent139)return
+ if(spent139||cooldown144)return
  const job=jobs135[0]
  if(!job)return
  if(!job.batch)return prepare135()
@@ -21133,7 +21188,7 @@ function pump135(){
  const start=performance.now()
  const group=buildSkin135(job.batch)
  job.owner.groups.push(group)
- Ro.initTexture(group.mat.map)
+ upload144(group.mat.map);spent139=true
  perf135.prep=Math.max(perf135.prep,performance.now()-start)
 }
 function pose135(o,still){
@@ -22528,6 +22583,7 @@ function release145(cache=false){vtv52.stop();
  if(cache===true)remember139(local145);else dispose148(local145);local145=null
 }
 function dispose148(r){
+ r.disposed144=true
  for(const b of r.batch136||[])retire139(b.mesh.geometry)
  clear117(r);item117(r,null)
  if(r.walk111){pi.remove(r.walk111);r.walk111.dispose88()}
@@ -22622,10 +22678,11 @@ function batches136(r){
  const groups=new Map()
  for(const m of r.scene.children){
   const t=m.material,g=m.geometry
-  if(!m.visible||!m.isMesh||m.children.length||Object.keys(m.userData).some(k=>!['base1414','tube','side146','act145'].includes(k))||
-    !['BoxGeometry','BufferGeometry'].includes(g.type)||!g.index||!g.attributes.color||g.attributes.color.normalized||m.isSkinnedMesh||m.isInstancedMesh||m.morphTargetInfluences||!t.isMeshBasicMaterial||t.transparent||!t.vertexColors||
+  if(!m.visible||!m.isMesh||m.children.length||Object.keys(m.userData).some(k=>!['base1414','tube','side146','act145','rest95','seat98'].includes(k))||
+    !['BoxGeometry','BufferGeometry'].includes(g.type)||!g.index||g.attributes.color?.normalized||m.isSkinnedMesh||m.isInstancedMesh||m.morphTargetInfluences||!t.isMeshBasicMaterial||t.transparent||t.vertexColors&&!g.attributes.color||m.matrixAutoUpdate===false||m.scale.x*m.scale.y*m.scale.z<=0||
     ![0,2].includes(t.side)||t.opacity!==1||t.alphaTest||t.onBeforeCompile!==Ft.prototype.onBeforeCompile)continue
-  const key=[t.side,!!m.userData.tube,t.color.r,t.color.g,t.color.b,t.map?.id,Object.keys(g.attributes)].join('/')
+  if(m.userData.seat98&&Object.values(g.attributes).some(a=>a.normalized||a.isInterleavedBufferAttribute))continue
+  const key=[!!m.userData.rest95,!!m.userData.seat98,t.side,t.vertexColors,t.fog,t.toneMapped,t.depthWrite,t.depthTest,t.polygonOffset,t.polygonOffsetFactor,t.polygonOffsetUnits,m.renderOrder,!!m.userData.tube,t.color.r,t.color.g,t.color.b,t.map?.id,Object.keys(g.attributes)].join('/')
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push(m)
  }
@@ -22634,7 +22691,7 @@ function batches136(r){
   const b=make134(list,false),g=b.mesh.geometry
   let at=0
   for(const data of b.indices){g.index.array.set(data,at);at+=data.length}
-  b.mesh.frustumCulled=true;b.mesh.name='flat136'
+  b.mesh.frustumCulled=true;b.mesh.renderOrder=list[0].renderOrder;b.mesh.name='flat136'
   result.push(b)
  }
  return result
@@ -24651,8 +24708,8 @@ function landingView148(){
  const p=h.city216?.[i+','+j]&&Et(i,j)
  const key=!h.inside145&&p?.type===21&&floor>=1&&floor<=p.floors&&towerLocal216(p,h.x,h.z)[1]>.18?[i,j,floor].join(','):''
  if(h.rise216!==rise143){up143=h.rise216>rise143;rise143=h.rise216}
- if(!h.inside145&&p?.type===21&&rise143>.1){
-  const target=up143?Math.ceil(rise143/3.2):Math.floor(rise143/3.2)
+ if(!h.inside145&&p?.type===21&&rise143>=0){
+  const target=rise143===0?1:up143?Math.ceil((rise143+.24)/3.2):Math.floor((rise143-.24)/3.2)
   if(target>=1&&target<=p.floors&&(!key||target!==floor)){
    const side=towerLocal216(p,h.x,h.z)[0]<0?-1:1
    warm141(flat145(i,j,target,side))
@@ -29063,29 +29120,37 @@ function gate38(p){
  }
  return key===h.gate38
 }
-const queueCave143=[],seen143=new Set()
-function stream143(root,scene){
+const queueCave143=[],seen143=new Set(),queuedTextures144=new WeakSet()
+let cooldown144=0
+function upload144(t){
+ const start=performance.now()
+ Ro.initTexture(t)
+ const ms=performance.now()-start,pixels=(t.image?.width||0)*(t.image?.height||0)
+ cooldown144=Math.min(8,Math.max(Math.ceil(ms/2),pixels>=1048576?3:1))
+}
+function stream143(root,scene,room=null){
  root.traverse(m=>{
-  if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||Array.isArray(m.material)||!m.material)return
+  if(!m.isMesh||m.isInstancedMesh||Array.isArray(m.material)||!m.material)return
   const a=m.material
-  for(const t of Object.values(a))if(t?.isTexture&&!t.isVideoTexture&&!t.isRenderTargetTexture&&!seen143.has(t.uuid)){
-   seen143.add(t.uuid);queueCave143.push({t,n:0})
+  if(!room)for(const t of Object.values(a))if(t?.isTexture&&!t.isVideoTexture&&!t.isRenderTargetTexture&&!queuedTextures144.has(t)){
+   queuedTextures144.add(t);queueCave143.push({t,n:0})
   }
-  const key=[a.type,a.isShaderMaterial?a.uuid:a.customProgramCacheKey(),!!a.map,a.side,a.vertexColors,a.transparent,a.fog,scene.id].join('/')
-  if(!seen143.has(key)){seen143.add(key);queueCave143.push({m,scene})}
+  const key=[a.type,a.isShaderMaterial?a.uuid:a.customProgramCacheKey(),!!a.map,a.map?.colorSpace,a.map?.channel,a.side,a.vertexColors,a.transparent,a.fog,!!a.alphaTest,!!a.alphaMap,!!m.isSkinnedMesh,!!m.geometry.attributes.color,!!m.morphTargetInfluences,a.toneMapped,!!scene.fog].join('/')
+  if(!seen143.has(key)){seen143.add(key);queueCave143.push({m,scene,room,key})}
  })
 }
 function pumpCave143(){
  const task=queueCave143.shift()
  if(!task)return
- const {t,m,scene}=task
+ const {t,m,scene,room}=task
+ if(room?.disposed144){seen143.delete(task.key);return}
  try{
   if(t){
-   if(!t.image?.width||!t.version){if(++task.n<120)queueCave143.push(task);return}
-   if(Ro.properties.get(t).__version!==t.version){Ro.initTexture(t);metrics141.caveTextures++}
+   if(!t.image?.width||!t.version){if(++task.n<120)queueCave143.push(task);else queuedTextures144.delete(t);return}
+   if(Ro.properties.get(t).__version!==t.version){upload144(t);metrics141.caveTextures++}
   }else{
-   const proxy=new Gn();proxy.add(new ot(m.geometry,m.material))
-   Ro.compile(proxy,kt,scene);metrics141.cavePrograms++
+   const proxy=new Gn(),piece=new ot(m.geometry,m.material);if(m.isSkinnedMesh)piece.isSkinnedMesh=true;proxy.add(piece)
+   Ro.compile(proxy,kt,scene);if(!room)metrics141.cavePrograms++
   }
  }catch(e){metrics141.warmMiss++;console.warn('stream143',e)}
 }
@@ -29168,7 +29233,7 @@ function cellar04(){
  if(p.type===21)return p
 }
 function updateKit04(){if(h.cell110){if(kit04)kit04.root.visible=false;return}
- if(h.rise216< -.3&&!caveWorld04)prepare04()
+ if(h.rise216< -.05&&!caveWorld04)prepare04()
  const p=cellar04()
  if(!p){if(kit04)kit04.root.visible=false;return}
  prepare04()
@@ -29787,7 +29852,9 @@ const diag131=(()=>{
  el.style.cssText='position:fixed;right:14px;top:10px;z-index:24000;margin:0;pointer-events:none;padding:12px 15px;background:#071719ed;color:#e7f7f3;border-left:3px solid #64dac1;border-radius:3px;font:clamp(11px,1.06vw,15px)/1.45 monospace;font-variant-numeric:tabular-nums'
  document.body.append(el)
  const gl=Ro.getContext(),pending=[],history=[],sum=[0,0,0,0,0,0,0,0],buckets=new Float64Array(5)
- let over136=0,peak=0
+ let over136=0,peak=0,prior144=null,worst144=0
+ const mark144=()=>[perf139.uploadMs,perf139.shaders,metrics141.lodChanges,metrics141.transitions]
+ let start144=[]
  const direct=Ro.renderBufferDirect
  function profile134(camera,scene,g,mat,obj,group){
   const prior=Ro.info.render.calls
@@ -29840,6 +29907,15 @@ const diag131=(()=>{
    if(last!==null){reset();el.textContent+='\nMesure suspendue'}
    return
   }
+  if(last!==null&&t-last>30&&prior144){
+   metrics141.slowFrames++
+   if(t-last>worst144){
+    worst144=t-last
+    const m=metrics141
+    ;[m.slowUploadMs,m.slowShaders,m.slowLod,m.slowTransitions,m.slowCpuMs,m.slowPrepMs,m.slowCalls]=prior144
+   }
+  }
+  start144=mark144()
   if(last===null)stamp=logged=t
   else if(t>last){if(t-last>1000/72)over136++;history.push([t,t-last]);peak=Math.max(peak,t-last)}
   Ro.renderBufferDirect=profile134
@@ -29852,6 +29928,7 @@ const diag131=(()=>{
   active=false
   Ro.renderBufferDirect=direct
   const cost135=clock()-start;sum[0]+=cost135;perf135.peakCPU=Math.max(perf135.peakCPU,cost135)
+  prior144=[...mark144().map((v,i)=>v-start144[i]),cost135,prep144,Ro.info.render.calls]
   Ro.info.autoReset=auto
   if(query){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(query);query=null}
   sum[4]+=Ro.info.render.calls;sum[5]+=Ro.info.render.triangles;count++
@@ -29868,7 +29945,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r143.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r144.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -29879,7 +29956,9 @@ const diag131=(()=>{
    'Transferts textures '+perf139.uploads+' · shaders '+perf139.shaders+' · VRAM estimée '+Math.round(bytes139/1048576)+' Mio',
    'Mio image / canvas / vidéo / os / autres '+Object.values(metrics141).slice(0,5).map(n=>(n/1048576).toFixed(2)).join(' / '),
    'Libérations '+metrics141.deletes+' · '+(metrics141.freedBytes/1048576).toFixed(1)+' Mio · poses réutilisées '+metrics141.posesSaved,
-   'LOD / échecs préchargement / transitions / shaders / textures '+Object.values(metrics141).slice(-5).join(' / '),
+   'LOD / échecs préchargement / transitions / shaders / textures '+Object.values(metrics141).slice(9,14).join(' / '),
+   ' >30 ms '+metrics141.slowFrames+' · pire image CPU / prépa / transfert (ms) '+[metrics141.slowCpuMs,metrics141.slowPrepMs,metrics141.slowUploadMs].map(x=>x.toFixed(1)).join(' / '),
+   'Shaders / LOD / transitions / appels '+[metrics141.slowShaders,metrics141.slowLod,metrics141.slowTransitions,metrics141.slowCalls].join(' / '),
    'Images > 13,89 ms '+over136+' / '+count+' · lieu '+place136,
    'Rue / école / vendeurs / autres '+Array.from(counters136,n=>Math.round(n/count)).join(' / '),
    w+' × '+H+'    Limite '+(cap130||'libre')+'    Cible 72 FPS',
@@ -29900,7 +29979,7 @@ const diag131=(()=>{
    'Passants · '+shown+' affichés / '+total+' simulés',
    csv
   ].join('\n')
-  for(const k in metrics141)metrics141[k]=0;for(const k in perf139)perf139[k]=0;stats137.work=0;stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);counters136.fill(0);over136=0;buckets.fill(0);peak=0
+  worst144=0;for(const k in metrics141)metrics141[k]=0;for(const k in perf139)perf139[k]=0;stats137.work=0;stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);counters136.fill(0);over136=0;buckets.fill(0);peak=0
  }
  function measure(i,fn){
   return function(...args){
@@ -29952,6 +30031,7 @@ function retire139(resource){
 }
 let previous143
 function housekeeping139(now){
+ swaps144=0;tick144++;if(cooldown144>0)cooldown144--
  const level=h.cell110?'Ling':h.deep04?'deep':h.inside145?.id??Math.round((h.rise216||0)/3.2)
  if(previous143!==undefined&&previous143!==level)metrics141.transitions++
  previous143=level
@@ -29966,13 +30046,21 @@ function housekeeping139(now){
   if(performance.now()-frame139>budget139*.5)break
  }
  if(lost137)return
- if(dt<26&&queueCave143.length&&performance.now()-frame139<budget139){pumpCave143();spent139=true;return}
+ if(performance.now()-frame139>=budget139||dt>26&&tick144%6)return
+ if(!cellar110&&caveWorld04&&(h.deep04||h.rise216< -4)&&tick144%2===0){
+  build110(false);spent139=true;return
+ }
+ if(lodQueue144.size&&(tick144%3===0||!queueCave143.length&&!pending139.size)){
+  prepLod144();spent139=true;return
+ }
+ if(cooldown144)return
+ if(queueCave143.length&&(!pending139.size||tick144%3!==1)){pumpCave143();spent139=true;return}
  for(const [t,cell] of pending139){
   if(performance.now()-frame139>budget139)break
   pending139.delete(t)
   if((cell.room141?rooms139.get(cell.room141.id)?.r!==cell.room141:!cell.mesh.parent)||!t.image?.width||Ro.properties.get(t).__version===t.version)continue
   if(dt>24){pending139.set(t,cell);break}
-  Ro.initTexture(t);spent139=true;perf139.preloaded++;break
+  upload144(t);spent139=true;perf139.preloaded++;break
  }
 }
 function remember139(r){
@@ -30051,7 +30139,7 @@ function pu(n){
  try{
   pulse137(n)
   if(lost137)return
-  diag131.begin(n);housekeeping139(n)
+  diag131.begin(n);const then144=performance.now();housekeeping139(n);prep144=performance.now()-then144
   try{frame131(n)}finally{diag131.end(n)}
  }catch(error){fault137(error)}
  finally{requestAnimationFrame(pu)}
