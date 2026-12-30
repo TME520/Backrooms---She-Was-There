@@ -3601,7 +3601,7 @@ function finish137(builder){
  return part.value
 }
 function Xu(l){return finish137(build137(l))}
-function* build137(l){let{id:e,index:t}=l,{scene:n,clip:i,box:s}=Gr[e],r=yield* clone137(n),o=new it,a=new it,c=new Set;r.traverse(x=>{x.isMesh&&c.add(x.geometry)}),yield;_a[e].wardrobe(r)(t);yield;let h=[],u=new Set,d=new Set,f=[];r.traverse(x=>{if(!x.isMesh||(x.skeleton&&d.add(x.skeleton),c.has(x.geometry)||u.add(x.geometry),!x.visible))return;let S=x.material,T=x.material=S.isMeshBasicMaterial?S.clone():new Ue({color:S.color,side:S.side}),A=S.onBeforeCompile,M=S.customProgramCacheKey(),U={value:.84};T.customProgramCacheKey=()=>M+"hk88",T.onBeforeCompile=R=>{A.call(S,R),R.uniforms.street88=U,R.vertexShader=`varying float shade88;
+function* build137(l){let{id:e,index:t}=l,{scene:n,clip:i,box:s}=Gr[e],r=yield* clone137(n),o=new it,a=new it,c=new Set;r.traverse(x=>{x.isMesh&&c.add(x.geometry)}),yield;_a[e].wardrobe(r)(t);yield;let h=[],u=new Set,d=new Set,f=[];r.traverse(x=>{if(!x.isMesh||(x.skeleton&&d.add(x.skeleton),c.has(x.geometry)||u.add(x.geometry),!x.visible))return;let S=x.material,T=x.material=S.isMeshBasicMaterial?S.clone():new Ue({color:S.color,side:S.side}),A=S.onBeforeCompile,M=S.customProgramCacheKey(),U={value:.84};T.fabric141={base:S,light:U};T.customProgramCacheKey=()=>M+"hk88",T.onBeforeCompile=R=>{A.call(S,R),R.uniforms.street88=U,R.vertexShader=`varying float shade88;
 `+R.vertexShader.replace("#include <begin_vertex>",`shade88=.81+.24*dot(normalize(normalMatrix*normal),normalize(vec3(-.38,.83,.44)));
    #include <begin_vertex>`),R.fragmentShader=`varying float shade88;uniform float street88;
 `+R.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>

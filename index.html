@@ -284,7 +284,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r140<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r141<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -4638,6 +4638,139 @@ function disk063(){
    pending.delete(i);pending.set(i,data);send()
   }}
 }
+const metrics141={imageBytes:0,canvasBytes:0,videoBytes:0,boneBytes:0,otherBytes:0,freedBytes:0,deletes:0,posesSaved:0,warmed:0}
+const bones141=new WeakSet(),images141=new WeakMap(),garments141=new Map(),restore141=[]
+function rig141(root){
+ if(root.rig141)return
+ root.rig141=[]
+ const unique=[]
+ root.traverse(m=>{
+  if(!m.isSkinnedMesh)return
+  const t=m.material?.map,img=t?.image
+  if(img instanceof HTMLImageElement&&t.version>0&&!Ro.properties.get(t).__webglTexture){
+   const prior=images141.get(img)
+   if(prior)t.source=prior
+   else images141.set(img,t.source)
+  }
+  if(m.material?.fabric141)root.rig141.push(m)
+  const s=m.skeleton
+  if(unique.includes(s))return
+  const same=unique.find(a=>a.bones.length===s.bones.length&&a.bones.every((b,i)=>b===s.bones[i]&&a.boneInverses[i].equals(s.boneInverses[i])))
+  if(same){m.skeleton=same;return}
+  unique.push(s)
+  if(s.optimized141)return
+  s.optimized141=true
+  const update=s.update
+  let previous,texture
+  s.update=function(){
+   const tex=this.boneTexture
+   if(!tex)return update.call(this)
+   const data=this.boneMatrices,n=this.bones.length*16
+   // Three writes matrices in place and marks the texture dirty. Suppress only the
+   // redundant version increment, never an earlier upload still pending.
+   const version=tex.version,source=tex.source.version
+   update.call(this)
+   bones141.add(data.buffer)
+   if(tex!==texture||!previous||previous.length!==n){
+    previous=data.slice(0,n);texture=tex;return
+   }
+   for(let i=0;i<n;i++)if(previous[i]!==data[i]){
+    previous.set(data.subarray(0,n));return
+   }
+   tex.version=version;tex.source.version=source;metrics141.posesSaved++
+  }
+ })
+}
+// Share only for this draw. Wardrobe edits, lighting and fading retain actor ownership.
+function dress141(o){
+ if(o.fade136)return
+ for(const m of o.rig141){
+  const t=m.material,f=t.fabric141
+  if(!f||!m.visible||t.transparent)continue
+  const k=[f.base.id,f.light.value,t.map?.source.id,t.color.r,t.color.g,t.color.b,t.opacity,t.side,t.customProgramCacheKey()].join('/')
+  const prior=garments141.get(k)
+  if(!prior)garments141.set(k,t)
+  else if(prior!==t){restore141.push([m,t]);m.material=prior}
+ }
+}
+function bytes141(name,a){
+ const sub=name==='texSubImage2D',v=a.at(-1)
+ if(name==='compressedTexSubImage2D'){metrics141.otherBytes+=v?.byteLength||0;return}
+ const data=ArrayBuffer.isView(v)?v:ArrayBuffer.isView(a.at(-2))?a.at(-2):null
+ const fmt=a[6]
+ let size=0
+ if(data){
+  const channels=fmt===6408?4:fmt===6407?3:fmt===33319?2:1
+  size=a[sub?4:3]*a[sub?5:4]*channels*data.BYTES_PER_ELEMENT
+ }else if(v)size=(v.videoWidth||v.width||0)*(v.videoHeight||v.height||0)*4
+ const key=data?(bones141.has(data.buffer)?'boneBytes':'otherBytes'):v instanceof HTMLCanvasElement?'canvasBytes':v instanceof HTMLVideoElement?'videoBytes':'imageBytes'
+ metrics141[key]+=size||0
+}
+function limit141(){
+ const used=bytes139/1048576,heap=performance.memory
+ return used>1550||heap&&heap.usedJSHeapSize>heap.jsHeapSizeLimit*.7?1:used>1250?3:6
+}
+function trim141(){
+ const cap=limit141()
+ while(rooms139.size>cap){
+  const [key,c]=rooms139.entries().next().value
+  rooms139.delete(key);dispose148(c.r)
+ }
+}
+function warm141(a){
+ if(local145||rooms139.has(a.id)||h.jobs17?.active||fitting44(a)||pendingWarm141||landing148.some(r=>r.id===a.id))return
+ const world=h
+ pendingWarm141=true
+ requestIdleCallback(deadline=>{
+  pendingWarm141=false
+  if(world!==h||h.inside145||local145||Xe!=='play'||h.jobs17?.active||deadline.timeRemaining()<4||
+     rooms139.has(a.id)||landing148.some(r=>r.id===a.id)||Math.hypot(h.x-a.i*8,h.z-a.j*8)>8||Math.abs(h.rise216-a.floor*3.2)>2)return
+  const r=room145(a);local145=null
+  remember139(r)
+  if(rooms139.has(a.id)){
+   metrics141.warmed++
+   for(const o of r.scene.children){
+    const t=o.material?.map
+    if(t?.version&&!t.isVideoTexture&&!Ro.properties.get(t).__webglTexture)pending139.set(t,{mesh:r.scene,room141:r})
+   }
+  }
+ })
+}
+let pendingWarm141=false
+// Project the glazing with the local camera. Fall back to the complete panorama
+// on the balcony or when an aperture intersects the near plane.
+function vista141(a,cam){
+ if(a.hall97||a.school101||a.cell120||a.large94&&!a.vh97)return vista136(cam)
+ const d=a.d,s=a.side
+ const windows=pent96(a)?[[-5.3,-1,-d,.77,2.56],[1.63,2.65,-d,.77,2.56],[2.9,6,-.37,-.05,2.56],[2.99,3.01,-3,.76,2.56,-.57]]:
+ medium95(a)?[[-.34,3.9,-1.68,-.05,2.6],[-.29,-.25,-3.55,.75,2.6,-2.08]]:
+ [[s*.58-.57,s*.58+.57,-d,.8,2.64],[s*.37-.55,s*.37+.55,d,.88,2.28]]
+ if(a.vh97&&kt.position.z<(pent96(a)?-.18:-1.48))return vista136(cam)
+ let x0=1,y0=1,x1=-1,y1=-1
+ const v=kt.position.clone()
+ for(const [l,r,z,b,t,end=z] of windows){
+  let back=false,front=false
+  for(const x of [l,r])for(const y of [b,t])for(const depth of [z-.06,end+.06]){
+   v.set(x,y,depth).applyMatrix4(kt.matrixWorldInverse)
+   if(v.z>=-kt.near){back=true;continue}
+   front=true;v.applyMatrix4(kt.projectionMatrix)
+   x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)
+  }
+  if(back&&front)return vista136(cam)
+ }
+ Ro.clear()
+ if(x1<=-1||x0>=1||y1<=-1||y0>=1)return
+ const w=Ro.domElement.width/Ro.getPixelRatio(),hgt=Ro.domElement.height/Ro.getPixelRatio()
+ const l=Math.max(0,Math.floor((x0+1)*w/2)-3),b=Math.max(0,Math.floor((y0+1)*hgt/2)-3)
+ const right=Math.min(w,Math.ceil((x1+1)*w/2)+3),top=Math.min(hgt,Math.ceil((y1+1)*hgt/2)+3)
+ const test=Ro.getScissorTest(),old=Ro.getScissor({copy(q){return q.clone()}})
+ try{
+  Ro.setScissor(l,b,right-l,top-b);Ro.setScissorTest(true)
+  vista136(cam)
+ }finally{Ro.setScissor(old);Ro.setScissorTest(test)}
+}
+
+let bytes139=0
 const perf139={uploads:0,uploadMs:0,shaders:0,compileMs:0,hits:0,preloaded:0}
 const sources139=new WeakMap(),pending139=new Map(),dead139=[],rooms139=new Map()
 let budget139=1,previous139=0,spent139=false,frame139=0
@@ -8926,7 +9059,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r140]',stack)
+ console.error('[r141]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -20812,7 +20945,7 @@ const perf135={prep:0,people:0,pick:0,peakCPU:0,peakDraw:0,peakGPU:0}
 const parts135=new Set(['Std_Tongue','Std_Skin_Head','Std_Skin_Leg','Std_Skin_Arm','Std_Nails','Std_Eye_L','Std_Eye_R','Std_Upper_Teeth','Std_Lower_Teeth','arms','eyes','face','legs','teeth','mouth'])
 function buildSkin135(list){
  const first=list[0],maps=[...new Set(list.map(m=>m.material.map))]
- const key=maps.map(t=>t.id).join('/')
+ const key=maps.map(t=>[t.source.id,t.colorSpace,t.anisotropy].join(':')).join('/')
  let tex=sheets135.get(key)
  if(!tex){
   const canvas=document.createElement('canvas')
@@ -20850,6 +20983,7 @@ function buildSkin135(list){
 }
 function queue135(o){
  if(!o||actors135.has(o)||o.fade136)return
+ rig141(o)
  const record={groups:[],o}
  actors135.set(o,record)
  const live=o.updateMatrixWorld
@@ -20946,6 +21080,7 @@ function drawActor135(o,local,eye=kt.position,kind=3){
  if(outside||y>-.04&&eye.y>0&&(occluded130(box,eye)||schoolBlocked135(box,eye))){
   hidden135.push(o);o.visible=false;return
  }
+ rig141(o);dress141(o)
  if(o.low123||o.fade136)return
  queue135(o)
  for(const b of actors135.get(o).groups){
@@ -20971,6 +21106,8 @@ function renderPeople135(eye=kt.position){
 function restore135(){
  for(const b of swap135){b.first.material=b.original;b.first.geometry=b.source[0]}
  for(const o of hidden135)o.visible=true
+ for(const [m,t] of restore141)m.material=t
+ restore141.length=0;garments141.clear()
  hidden135.length=swap135.length=0
 }
 // Broad phase for classroom walls and furniture. Reuse the visual vertex buffers.
@@ -22365,15 +22502,15 @@ function batches136(r){
  const groups=new Map()
  for(const m of r.scene.children){
   const t=m.material,g=m.geometry
-  if(!m.visible||!m.isMesh||m.children.length||Object.keys(m.userData).some(k=>k!=='base1414')||
-    g.type!=='BoxGeometry'||!g.index||!g.attributes.color||!t.isMeshBasicMaterial||t.transparent||!t.vertexColors||
-    t.side!==0||t.opacity!==1||t.alphaTest||t.onBeforeCompile!==Ft.prototype.onBeforeCompile)continue
-  const key=[t.color.r,t.color.g,t.color.b,t.map?.id,Object.keys(g.attributes)].join('/')
+  if(!m.visible||!m.isMesh||m.children.length||Object.keys(m.userData).some(k=>!['base1414','tube','side146','act145'].includes(k))||
+    !['BoxGeometry','BufferGeometry'].includes(g.type)||!g.index||!g.attributes.color||g.attributes.color.normalized||m.isSkinnedMesh||m.isInstancedMesh||m.morphTargetInfluences||!t.isMeshBasicMaterial||t.transparent||!t.vertexColors||
+    ![0,2].includes(t.side)||t.opacity!==1||t.alphaTest||t.onBeforeCompile!==Ft.prototype.onBeforeCompile)continue
+  const key=[t.side,!!m.userData.tube,t.color.r,t.color.g,t.color.b,t.map?.id,Object.keys(g.attributes)].join('/')
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push(m)
  }
  const result=[]
- for(const list of groups.values())if(list.length>=3){
+ for(const list of groups.values())if(list.length>=2){
   const b=make134(list,false),g=b.mesh.geometry
   let at=0
   for(const data of b.indices){g.index.array.set(data,at);at+=data.length}
@@ -22471,7 +22608,7 @@ function draw146(a,r){
  try{
   const tower=(a.vh97||a.hall97)&&Tt.get(a.i+','+a.j)?.mesh?.children.find(o=>o.name==='hk_street5'),vis=tower?.visible
   if(tower)tower.visible=false
-  try{vista136(cam)}finally{if(tower)tower.visible=vis}
+  try{vista141(a,cam)}finally{if(tower)tower.visible=vis}
   Ro.autoClear=false;Ro.clearDepth()
   flatRender136(r);carry44()
  }finally{Ro.autoClear=clear}
@@ -22944,6 +23081,9 @@ function seat98(scene,hits,walls,name,x,z,angle,w,H,d,rest){
 }
 
 function timber100(s){
+ const pool=timber100.pool??=new Map()
+ const key=s<0?-1:1
+ if(pool.has(key))return pool.get(key)
  const board=document.createElement('canvas');board.width=448;board.height=1024
  const ink=board.getContext('2d')
  let grain=73
@@ -22964,6 +23104,7 @@ function timber100(s){
   ink.fillStyle='#d5a46c77';ink.fillRect(random33()*448,1024-random33()**3*125,1+random33()*5,1+random33()*3)
  }
  const finish=new ui(board);finish.colorSpace='srgb';finish.needsUpdate=true
+ finish.shared141=true;pool.set(key,finish)
  return finish
 }
 function decor107(){
@@ -24368,6 +24509,11 @@ function landingView148(){
  const i=Math.round(h.x/8),j=Math.round(h.z/8),floor=Math.round(h.rise216/3.2)
  const p=h.city216?.[i+','+j]&&Et(i,j)
  const key=!h.inside145&&p?.type===21&&floor>=1&&floor<=p.floors&&towerLocal216(p,h.x,h.z)[1]>.18?[i,j,floor].join(','):''
+ if(!key&&!h.inside145&&p?.type===21&&h.rise216>.6){
+  const [x,z]=towerLocal216(p,h.x,h.z)
+  const target=Math.max(1,Math.min(p.floors,Math.round(h.rise216/3.2)))
+  if(z<=.18)warm141(flat145(i,j,target,x<0?-1:1))
+ }
  if(key===(landing148[0]?.key||'')&&landing148.every(r=>r.sig44===signature44(r.flat44))){
   for(const r of landing148){lighting1414(r);effects40(r,performance.now());if(r.box44)r.box44.visible=!!pending44(r.flat44)}
   return
@@ -29539,10 +29685,10 @@ const diag131=(()=>{
   const zone=h.inside145?'Intérieur':h.deep04?'Sous-sol':local17()?'Hong Kong':'Autre'
   const calls134=Array.from(buckets,x=>x/count)
   const flat=h.inside145,place136=h.cell110?6:flat?.hall97?5:flat?.vh97?4:flat?3:h.deep04?2:campus104&&Math.abs(campus104.a.x-3)<4&&Math.abs(campus104.a.z)<4?7:local17()?1:0
-  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139]
+  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r140.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r141.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -29551,6 +29697,8 @@ const diag131=(()=>{
    'Mo JS / géométries / textures / programmes '+resources137().slice(5,9).map(Math.round).join(' / '),
    'Préparation différée '+f(stats137.work)+' ms · erreurs '+stats137.errors,
    'Transferts textures '+perf139.uploads+' · shaders '+perf139.shaders+' · VRAM estimée '+Math.round(bytes139/1048576)+' Mio',
+   'Mio image / canvas / vidéo / os / autres '+Object.values(metrics141).slice(0,5).map(n=>(n/1048576).toFixed(2)).join(' / '),
+   'Libérations '+metrics141.deletes+' · '+(metrics141.freedBytes/1048576).toFixed(1)+' Mio · poses réutilisées '+metrics141.posesSaved,
    'Images > 13,89 ms '+over136+' / '+count+' · lieu '+place136,
    'Rue / école / vendeurs / autres '+Array.from(counters136,n=>Math.round(n/count)).join(' / '),
    w+' × '+H+'    Limite '+(cap130||'libre')+'    Cible 72 FPS',
@@ -29571,7 +29719,7 @@ const diag131=(()=>{
    'Passants · '+shown+' affichés / '+total+' simulés',
    csv
   ].join('\n')
-  for(const k in perf139)perf139[k]=0;stats137.work=0;stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);counters136.fill(0);over136=0;buckets.fill(0);peak=0
+  for(const k in metrics141)metrics141[k]=0;for(const k in perf139)perf139[k]=0;stats137.work=0;stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);counters136.fill(0);over136=0;buckets.fill(0);peak=0
  }
  function measure(i,fn){
   return function(...args){
@@ -29619,13 +29767,14 @@ function preload139(cell){
  })
 }
 function retire139(resource){
- if(resource?.dispose)dead139.push(resource)
+ if(resource?.dispose&&!resource.shared141)dead139.push(resource)
 }
 function housekeeping139(now){
  const dt=previous139?now-previous139:16.7
  previous139=now;spent139=false;frame139=performance.now()
  budget139=Math.max(.25,Math.min(2,budget139+(dt>21?-.35:dt>17.5?-.08:.045)))
- for(const [key,c] of rooms139)if(c.world!==h||now-c.at>30000){rooms139.delete(key);dispose148(c.r)}
+ for(const [key,c] of rooms139)if(c.world!==h||now-c.at>(limit141()===1?15000:90000)){rooms139.delete(key);dispose148(c.r)}
+ trim141()
  const quota=dead139.length>256?48:12
  for(let i=0;i<quota&&dead139.length;i++){
   dead139.shift().dispose()
@@ -29635,7 +29784,7 @@ function housekeeping139(now){
  for(const [t,cell] of pending139){
   if(performance.now()-frame139>budget139)break
   pending139.delete(t)
-  if(!cell.mesh.parent||!t.image?.width||Ro.properties.get(t).__version===t.version)continue
+  if((cell.room141?rooms139.get(cell.room141.id)?.r!==cell.room141:!cell.mesh.parent)||!t.image?.width||Ro.properties.get(t).__version===t.version)continue
   if(dt>24){pending139.set(t,cell);break}
   Ro.initTexture(t);spent139=true;perf139.preloaded++;break
  }
@@ -29647,7 +29796,7 @@ function remember139(r){
  if(prev){rooms139.delete(a.id);if(prev.r!==r)dispose148(prev.r)}
  r.scene.position.set(0,0,0);r.scene.rotation.set(0,0,0);r.scene.updateMatrixWorld(true)
  rooms139.set(a.id,{world:h,at:performance.now(),r})
- if(rooms139.size>3){const [k,c]=rooms139.entries().next().value;rooms139.delete(k);dispose148(c.r)}
+ trim141()
 }
 function signature139(a){
  const lease=rented15(a)
@@ -29658,7 +29807,7 @@ function reuse139(a){
  if(!c)return null
  rooms139.delete(a.id)
  const r=c.r
- if(c.world!==h||r.signature139!==signature139(a)||h.jobs17?.active||performance.now()-c.at>30000){
+ if(c.world!==h||r.signature139!==signature139(a)||h.jobs17?.active||performance.now()-c.at>90000){
   dispose148(r);return null
  }
  r.flat44=a;r.last147=performance.now();r.lastLight=null
@@ -29667,13 +29816,14 @@ function reuse139(a){
  perf139.hits++;return r
 }
 // WebGL2 texture storage and buffer allocations observed since startup. No synchronous driver queries.
-let bytes139=0
+
 function counters139(){
  const gl=Ro.getContext()
  let sizes=new WeakMap(),unit=0
  const bound=new Map(),buffers=new Map()
  function allocated(obj,n){
   if(!obj||!Number.isFinite(n))return
+  if(n===0&&record137){metrics141.freedBytes+=sizes.get(obj)||0;metrics141.deletes++}
   bytes139+=n-(sizes.get(obj)||0);sizes.set(obj,n)
  }
  function wrap(name,hook){
@@ -29697,6 +29847,7 @@ function counters139(){
    if(!record137)return fn.apply(this,args)
    const start=performance.now()
    try{return fn.apply(this,args)}finally{
+    if(!shader)bytes141(name,args)
     perf139[shader?'shaders':'uploads']++
     perf139[shader?'compileMs':'uploadMs']+=performance.now()-start
    }
