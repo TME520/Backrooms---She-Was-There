@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-base=https://github.com/TME520/Backrooms---She-Was-There/releases/download/v0.6.14-r141
+base=https://github.com/TME520/Backrooms---She-Was-There/releases/download/v0.6.14-r141-2
 file=Backrooms-0.6.14-Electron-r141-x86_64.AppImage
 tmp=$(mktemp -d ./.backrooms-XXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
