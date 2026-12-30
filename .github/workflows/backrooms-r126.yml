@@ -13,9 +13,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /*.js
+            /*.png
+            /*.webp
+            /CREDITS-r*
+            /assets/
+            /electron/
+            /launcher/yt611/
+            /releases/0.6.14/r126.md
       - run: sudo apt-get update -qq && sudo apt-get install -y squashfs-tools
       - run: bash electron/package-r126.sh
       - name: Publish stable AppImage for the r125 updater

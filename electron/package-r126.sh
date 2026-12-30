@@ -12,7 +12,9 @@ url=https://github.com/electron/electron/releases/download/v45.8.2
  cd "$work"
  curl -fLsS --retry 3 "$url/$zip" -o "$zip"
  curl -fLsS --retry 3 "$url/SHASUMS256.txt" -o sums
- grep -F " $zip" sums | sha256sum -c -
+ expected=$(awk -v file="$zip" '{sub(/^\*/, "", $2);sub(/\r$/, "", $2);if ($2==file) print $1}' sums)
+ [[ "$expected" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "Missing checksum for $zip"; exit 1; }
+ printf '%s  %s\n' "$expected" "$zip" | sha256sum -c -
  unzip -q "$zip" -d "$root"
 )
 mkdir -p "$dest"
