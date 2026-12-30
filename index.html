@@ -298,7 +298,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r145<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r146<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -4739,7 +4739,7 @@ function warm141(a){
  pendingWarm141=true
  requestIdleCallback(()=>{
   pendingWarm141=false
-  if(blocked()||Xe!=='play'||!hall&&(Math.hypot(h.x-a.i*8,h.z-a.j*8)>8||Math.abs(h.rise216-a.floor*3.2)>3.47))return
+  if(blocked()||Xe!=='play'||!hall&&(Math.hypot(h.x-a.i*8,h.z-a.j*8)>8||Math.abs(h.rise216-a.floor*3.2)>6.45))return
   const prev=local145
   try{
    local145=null
@@ -4749,6 +4749,7 @@ function warm141(a){
    metrics141.warmed++;stream143(r.scene,r.scene,r)
    for(const o of r.scene.children){
     const t=o.material?.map
+    if(t)labelMap146(t,"Apartment")
     if(t?.version&&!t.isVideoTexture&&!Ro.properties.get(t).__webglTexture)pending139.set(t,{mesh:r.scene,room141:r})
    }
   }catch(e){metrics141.warmMiss++;console.warn('warm143',e)}finally{local145=prev}
@@ -4790,6 +4791,7 @@ function vista141(a,cam){
 
 let bytes139=0
 const perf139={uploads:0,uploadMs:0,shaders:0,compileMs:0,hits:0,preloaded:0}
+const shapes146=new Map(),finishes146=new Map(),labels146=new WeakMap()
 const sources139=new WeakMap(),pending139=new Map(),dead139=[],rooms139=new Map()
 let budget139=1,previous139=0,spent139=false,frame139=0
 const cache140=new WeakMap()
@@ -9114,7 +9116,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r145]',stack)
+ console.error('[r146]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9141,10 +9143,10 @@ async function prime137(wait){
   await wait()
   const o=id===2?pupil101(0,'0,0'):window.hk88.create({id,index:id?2:5,height:1.68})
   pinned137.push(o);stageLod144(o)
-  Ro.compile(o,kt,pi)
+  await compile146(o,pi)
   await wait()
   fade136(o,{alpha:1,reach:0})
-  try{Ro.compile(o,kt,pi)}finally{fade136(o,null)}
+  try{await compile146(o,pi)}finally{fade136(o,null)}
  }
 }
 function cacheFade137(o){
@@ -20393,10 +20395,25 @@ function schoolTime101(){
  return {t,weekday,open:true,inClassHours:t>=480&&t<1002,pause}
 }
 function enroll101(key){return h.enrollment101?.[key]||null}
-function builder104(scene,walls,hits,s,wood){
+// Cache immutable box buffers only. Materials that change with daylight stay local.
+
+function sharedFinish146(m){
+ const t=m.material
+ if(!t.isMeshBasicMaterial||t.transparent||t.opacity!==1||t.onBeforeCompile!==Ft.prototype.onBeforeCompile||!m.shape146||t.map&&t.map!==atlas145&&t.map!==atlas147)return t
+ const key=[t.color.r,t.color.g,t.color.b,t.map?.id,t.side,t.depthWrite,t.depthTest,t.toneMapped,t.fog,t.vertexColors,t.alphaTest,t.polygonOffset,t.polygonOffsetFactor,t.polygonOffsetUnits].join('/')
+ const old=finishes146.get(key)
+ if(old)return old
+ if(finishes146.size>=192)return t
+ const copy=t.clone();copy.shared141=true;finishes146.set(key,copy);return copy
+}
+function builder104(scene,walls,hits,s,wood,pool=false){
  function b(x,y,z,w,h,d,col,t=-1,solid=false,kind=''){
   if(col===wood&&t===-1){t=2;col=0xffdaa7}
-  const g=new vn(w,h,d),uv=g.attributes.uv,c=[]
+  const key=pool?[w,h,d,t,t===2&&y>0,col===0xfffbd9].join('/'):null
+  let g=key&&shapes146.get(key)
+  if(!g){
+  g=new vn(w,h,d)
+  const uv=g.attributes.uv,c=[]
   for(let i=0;i<uv.count;i++){
    if(t>=0)uv.setXY(i,(t%2)*.5+.006+.488*uv.getX(i),.506-.5*((t%4)>>1)+.488*uv.getY(i))
    if(t===4||t===5){
@@ -20408,7 +20425,10 @@ function builder104(scene,walls,hits,s,wood){
    c.push(lum,lum,lum)
   }
   g.setAttribute('color',new ut(new Float32Array(c),3))
+  if(key&&shapes146.size<384){g.shared141=true;shapes146.set(key,g)}
+  }
   const mesh=new ot(g,new Ft({color:col,map:t>=4?atlas147:t>=0?atlas145:null,vertexColors:true}))
+  mesh.shape146=!!key
   mesh.position.set(s*x,y,z);scene.add(mesh)
   if(solid&&y===1.4&&h===2.8&&!kind)mesh.partition136=true
   if(solid)walls.push([s*x,z,w,d])
@@ -21213,7 +21233,7 @@ function pump135(){
  const start=performance.now()
  const group=buildSkin135(job.batch)
  job.owner.groups.push(group)
- upload144(group.mat.map);spent139=true
+ labelMap146(group.mat.map,"NPC atlas");upload144(group.mat.map);spent139=true
  perf135.prep=Math.max(perf135.prep,performance.now()-start)
 }
 function pose135(o,still){
@@ -22721,10 +22741,19 @@ function batches136(r){
  }
  return result
 }
+// Preserve Three's opaque order on shared finishes, including coplanar trim.
+function sort146(a,b){
+ return a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||
+  (a.object.order146??a.material.id)-(b.object.order146??b.material.id)||a.z-b.z||a.id-b.id
+}
 function flatRender136(r){
  const active=r.active136??=[]
  try{
   for(const b of r.batch136??=batches136(r)){
+   const source=b.list[0].material;b.mesh.order146=source.id
+   if(!b.tint146||!b.tint146.equals(source.color)||b.mesh.material.map!==source.map){
+    b.mesh.material=sharedFinish146(b.list[0]);b.tint146=source.color.clone()
+   }
    const mat=b.mesh.material
    let valid=true
    for(let i=0;i<b.list.length;i++){
@@ -22738,8 +22767,10 @@ function flatRender136(r){
    r.scene.add(b.mesh);active.push(b)
   }
   partitions136(r)
+  Ro.setOpaqueSort(sort146)
   Ro.render(r.scene,kt)
  }finally{
+  Ro.setOpaqueSort(null)
   for(const o of r.mask136||[])o.visible=true
   if(r.mask136)r.mask136.length=0
   for(const b of active){r.scene.remove(b.mesh);for(const m of b.list)m.visible=true}
@@ -22757,10 +22788,24 @@ function vista136(cam,crop){
  view130.setFromProjectionMatrix(clip130)
  prepare130(cam.position)
  try{
-  if(crop)for(const root of rooms130)for(const m of root.children){
+  // Cull only fixed leaf meshes. Keep actors on their own visibility path.
+  const high=cam.position.y>8
+  if(crop||high)for(const root of rooms130)for(const m of root.children){
    if(!m.visible||!m.isMesh||m.children.length||m.isSkinnedMesh||!m.frustumCulled)continue
    m.updateWorldMatrix(true,false)
-   if(!view130.intersectsObject(m)){hidden135.push(m);m.visible=false}
+   let outside=!view130.intersectsObject(m)
+   if(!outside&&high&&!m.morphTargetInfluences&&!m.isInstancedMesh&&m.material?.isMeshBasicMaterial&&m.material.onBeforeCompile===Ft.prototype.onBeforeCompile){
+    const g=m.geometry
+    if(!g.boundingBox)g.computeBoundingBox()
+    let c=m.windowBounds146
+    const version=g.attributes.position?.version
+    if(!c||c.g!==g||version!==c.version||!c.matrix.equals(m.matrixWorld)){
+     if(c?.g===g&&version!==c.version)g.computeBoundingBox()
+     c=m.windowBounds146={g,version,matrix:m.matrixWorld.clone(),box:g.boundingBox.clone().applyMatrix4(m.matrixWorld).expandByScalar(.04)}
+    }
+    outside=!view130.intersectsBox(c.box)
+   }
+   if(outside){hidden135.push(m);m.visible=false}
   }
   crowd65.view139(h.inside145,cam);pump135();renderPeople135(cam.position)
   Ro.render(pi,cam)
@@ -23532,7 +23577,7 @@ function room145(a,preparing143=false){
  atlas147??=Nt.load(HK137.atlas147);atlas147.colorSpace='srgb'
  atlas145??=Nt.load(HK137.flat145);atlas145.colorSpace='srgb'
  const wood=[0x85513b,0x673f2f,0x96603c,0x684632][a.style],paint=[0x527974,0xa5523a,0x3b6179,0x747643][a.style],ivory=0xf2dcb5
- const b=builder104(scene,walls,hits,s,wood)
+ const b=builder104(scene,walls,hits,s,wood,!a.hall97)
  function model(name,x,z,y,angle,w,d,kind){
   const o=haven810(name,s*x,y,z,angle)
   scene.add(o);walls.push([s*x,z,w,d]);hits.push(o);o.userData.act145=kind
@@ -24739,6 +24784,16 @@ function landingView148(){
    const side=towerLocal216(p,h.x,h.z)[0]<0?-1:1
    warm141(flat145(i,j,target,side))
    if(limit141()>1)warm141(flat145(i,j,target,-side))
+   const next=target+(up143?1:-1)
+   if(limit141()>=6&&next>=1&&next<=p.floors&&next!==floor){
+    warm141(flat145(i,j,next,side));warm141(flat145(i,j,next,-side))
+   }
+  }
+ }
+ if(key&&limit141()>=6){
+  for(const adjacent of [floor+(up143?1:-1),floor+(up143?-1:1)]){
+   if(adjacent<1||adjacent>p.floors)continue
+   for(const side of [-1,1])warm141(flat145(i,j,adjacent,side))
   }
  }
  if(key===(landing148[0]?.key||'')&&landing148.every(r=>r.sig44===signature44(r.flat44))){
@@ -29146,6 +29201,58 @@ function gate38(p){
  return key===h.gate38
 }
 const queueCave143=[],seen143=new Set(),queuedTextures144=new WeakSet()
+const programs146=new Set()
+let gpuTime146=0,gpuStamp146=0
+function compile146(group,scene){
+ if(!Ro.compileAsync){Ro.compile(group,kt,scene);return Promise.resolve()}
+ const task=Ro.compileAsync(group,kt,scene).catch(err=>{
+  if(!lost137)Ro.compile(group,kt,scene)
+ }).finally(()=>programs146.delete(task))
+ programs146.add(task)
+ return task
+}
+function labelMap146(t,label){
+ if(t?.image&&typeof t.image==='object')labels146.set(t.image,label+' #'+t.id)
+}
+async function apartments146(wait){
+ atlas147??=Nt.load(HK137.atlas147);atlas147.colorSpace='srgb'
+ atlas145??=Nt.load(HK137.flat145);atlas145.colorSpace='srgb'
+ for(const [t,name] of [[atlas145,'HK flat'],[atlas147,'HK walls']]){
+  await wait();labelMap146(t,name)
+  if(t.image?.width)upload144(t)
+ }
+ const geo=new vn(1,1,1)
+ geo.setAttribute('color',new ut(new Float32Array(geo.attributes.position.count*3).fill(1),3))
+ const target=new pi.constructor()
+ for(const side of [0,2])for(const transparent of [false,true]){
+  await wait()
+  const variants=new Gn()
+  for(const vertexColors of [true,false])for(const map of [null,atlas145]){
+   const mat=new Ft({map,vertexColors,side,transparent})
+   variants.add(new ot(geo,mat))
+  }
+  await compile146(variants,target)
+ }
+}
+async function cellar146(wait){
+ // Build off scene in idle slices, including maps loaded after the initial pass.
+ while(!cellar110){await wait();build110(false)}
+ const root=cellar110.root
+ const textures=new Set()
+ root.traverse(m=>{
+  for(const mat of [].concat(m.material||[]))for(const t of Object.values(mat)){
+   if(!t?.isTexture||t.isVideoTexture||t.isRenderTargetTexture)continue
+   textures.add(t)
+  }
+ })
+ for(const t of textures){
+  await wait()
+  if(t.image?.decode)await t.image.decode().catch(()=>{})
+  labelMap146(t,'Ling')
+  if(t.image?.width&&t.version&&Ro.properties.get(t).__version!==t.version)upload144(t)
+ }
+ if(caveWorld04)stream143(root,caveWorld04.scene)
+}
 let cooldown144=0
 function upload144(t){
  const start=performance.now()
@@ -29158,7 +29265,7 @@ function stream143(root,scene,room=null){
   if(!m.isMesh||m.isInstancedMesh||Array.isArray(m.material)||!m.material)return
   const a=m.material
   if(!room)for(const t of Object.values(a))if(t?.isTexture&&!t.isVideoTexture&&!t.isRenderTargetTexture&&!queuedTextures144.has(t)){
-   queuedTextures144.add(t);queueCave143.push({t,n:0})
+   labelMap146(t,root===cellar110?.root?"Ling":"Underground");queuedTextures144.add(t);queueCave143.push({t,n:0})
   }
   const key=[a.type,a.isShaderMaterial?a.uuid:a.customProgramCacheKey(),!!a.map,a.map?.colorSpace,a.map?.channel,a.side,a.vertexColors,a.transparent,a.fog,!!a.alphaTest,!!a.alphaMap,!!m.isSkinnedMesh,!!m.geometry.attributes.color,!!m.morphTargetInfluences,a.toneMapped,!!scene.fog].join('/')
   if(!seen143.has(key)){seen143.add(key);queueCave143.push({m,scene,room,key})}
@@ -29175,7 +29282,9 @@ function pumpCave143(){
    if(Ro.properties.get(t).__version!==t.version){upload144(t);metrics141.caveTextures++}
   }else{
    const proxy=new Gn(),piece=new ot(m.geometry,m.material);if(m.isSkinnedMesh)piece.isSkinnedMesh=true;proxy.add(piece)
-   Ro.compile(proxy,kt,scene);if(!room)metrics141.cavePrograms++
+   if(programs146.size>=2){queueCave143.push(task);return}
+   compile146(proxy,scene).catch(e=>{seen143.delete(task.key);metrics141.warmMiss++;console.warn(e)})
+   if(!room)metrics141.cavePrograms++
   }
  }catch(e){metrics141.warmMiss++;console.warn('stream143',e)}
 }
@@ -29186,7 +29295,7 @@ function prepare04(force=false){
   const result=loader04.next()
   if(result.done){loader04=null;caveWorld04=result.value
    if(!kit04){kit04=Rewards04.basement();pi.add(kit04.root);kit04.root.visible=false}
-   stream143(kit04.root,pi);stream143(caveWorld04.scene,caveWorld04.scene)
+   stream143(kit04.root,pi);stream143(caveWorld04.scene,caveWorld04.scene);if(cellar110)stream143(cellar110.root,caveWorld04.scene)
    return caveWorld04}
  }while(force)
 }
@@ -29871,6 +29980,14 @@ capButton130.onclick=()=>{
  try{localStorage.setItem('swt.cap130',String(cap130))}catch{}
 }
 // Sample only frames accepted by the limiter. GPU queries are polled, never waited on.
+const resources146={shaders:new Set(),uploads:new Map()}
+function trace146(){
+ const el=document.getElementById('gpu128')
+ window.backrooms?.resources146?.({gpu:(el?.title||el?.textContent||'unknown').slice(0,240),
+  shaders:Array.from(resources146.shaders).slice(0,40),
+  transfers:Array.from(resources146.uploads.values()).sort((a,b)=>b.ms-a.ms).slice(0,12)})
+ resources146.uploads.clear();resources146.shaders.clear()
+}
 const diag131=(()=>{
  const el=document.createElement('pre')
  el.id='diagnostic131';el.hidden=true
@@ -29898,19 +30015,20 @@ const diag131=(()=>{
  function initGPU(){
   ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')
  }
- Ro.domElement.addEventListener('webglcontextrestored',()=>{reset();if(enabled)initGPU()})
+ Ro.domElement.addEventListener('webglcontextrestored',()=>{reset();initGPU()})
  document.addEventListener('visibilitychange',()=>{if(enabled)reset()})
  addEventListener('keydown',e=>{
   if(e.code!=='F6'||e.ctrlKey||e.altKey||e.metaKey)return
   e.preventDefault();e.stopImmediatePropagation()
   if(e.repeat)return
   enabled=!enabled;record137=enabled;traces137.length=0;el.hidden=!enabled;reset();for(const k in perf135)perf135[k]=0
+  resources146.uploads.clear();resources146.shaders.clear()
   if(enabled){
    initGPU();csv=window.backrooms?.diag131?'CSV · en attente':'CSV · hors Electron'
    el.textContent='F6   DIAGNOSTIC   /   Lance ou reprends la partie'
   }
  },true)
- function poll(){
+ function poll(sample=true){
   if(!ext||gl.isContextLost())return
   if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
    while(pending.length)gl.deleteQuery(pending.pop())
@@ -29919,15 +30037,19 @@ const diag131=(()=>{
   while(pending.length&&gl.getQueryParameter(pending[0],gl.QUERY_RESULT_AVAILABLE)){
    const q=pending.shift(),ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6
    gl.deleteQuery(q)
-   if(Number.isFinite(ms)&&ms>0){samples++;gpu+=ms;perf135.peakGPU=Math.max(perf135.peakGPU,ms)}
+   if(Number.isFinite(ms)&&ms>0){
+    gpuTime146=gpuTime146?gpuTime146*.75+Math.min(ms,40)*.25:ms;gpuStamp146=performance.now()
+    if(!enabled)continue
+    samples++;gpu+=ms;perf135.peakGPU=Math.max(perf135.peakGPU,ms)}
   }
-  if(pending.length<8&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){
+  if(sample&&pending.length<8&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){
    query=gl.createQuery()
    if(query)gl.beginQuery(ext.TIME_ELAPSED_EXT,query)
   }
  }
+ initGPU()
  function begin(t){
-  if(!enabled)return
+  if(!enabled){if(Xe==='play'&&!document.hidden&&(pending.length||tick144%12===0))poll(tick144%12===0);return}
   if(Xe!=='play'||document.hidden){
    if(last!==null){reset();el.textContent+='\nMesure suspendue'}
    return
@@ -29949,7 +30071,7 @@ const diag131=(()=>{
   poll();active=true;start=clock()
  }
  function end(t){
-  if(!active)return
+  if(!active){if(query){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(query);query=null}return}
   active=false
   Ro.renderBufferDirect=direct
   const cost135=clock()-start;sum[0]+=cost135;perf135.peakCPU=Math.max(perf135.peakCPU,cost135)
@@ -29969,11 +30091,12 @@ const diag131=(()=>{
   const flat=h.inside145,place136=h.cell110?6:flat?.hall97?5:flat?.vh97?4:flat?3:h.deep04?2:campus104&&Math.abs(campus104.a.x-3)<4&&Math.abs(campus104.a.z)<4?7:local17()?1:0
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
-   logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r145.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   logged=t;trace146()
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r146.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
+   document.getElementById('gpu128').textContent,
    'F6   DIAGNOSTIC    /    '+zone+' '+(flat?.number||'')+' · '+Xe,
    'PNJ créés / libérés / réutilisés / fondus '+resources137().slice(0,4).join(' / '),
    'Mo JS / géométries / textures / programmes '+resources137().slice(5,9).map(Math.round).join(' / '),
@@ -30048,7 +30171,7 @@ function preload139(cell){
  root.traverse(m=>{
   const t=m.material?.map
   if(!t?.isTexture||!t.version||t.isVideoTexture||t.isRenderTargetTexture||Ro.properties.has?.(t))return
-  pending139.set(t,cell)
+  labelMap146(t,'HK '+(m.name||'city'));pending139.set(t,cell)
  })
 }
 function retire139(resource){
@@ -30062,7 +30185,11 @@ function housekeeping139(now){
  previous143=level
  const dt=previous139?now-previous139:16.7
  previous139=now;spent139=false;frame139=performance.now()
- budget139=Math.max(.25,Math.min(2,budget139+(dt>21?-.35:dt>17.5?-.08:.045)))
+ const measured=performance.now()-gpuStamp146<1500&&gpuTime146>0
+ const spare=measured?1000/72-gpuTime146:10
+ const ceiling=Math.min(2,Math.max(.25,spare*.23))
+ budget139=Math.max(.25,Math.min(ceiling,budget139+(dt>21?-.35:dt>17.5?-.08:.045)))
+ if(spare<2&&tick144%4){spent139=true;return}
  for(const [key,c] of rooms139)if(c.world!==h||now-c.at>(limit141()===1?15000:90000)){rooms139.delete(key);dispose148(c.r)}
  trim141()
  const quota=dead139.length>256?48:12
@@ -30072,7 +30199,7 @@ function housekeeping139(now){
  }
  if(lost137)return
  if(performance.now()-frame139>=budget139||dt>26&&tick144%6)return
- if(!cellar110&&caveWorld04&&(h.deep04||h.rise216< -4)&&tick144%2===0){
+ if(!cellar110&&(h.deep04||h.rise216< -.05)&&tick144%2===0){
   build110(false);spent139=true;return
  }
  if(lodQueue144.size&&(tick144%3===0||!queueCave143.length&&!pending139.size)){
@@ -30140,15 +30267,39 @@ function counters139(){
  wrap('bindBuffer',(target,b)=>buffers.set(target,b))
  wrap('bufferData',(target,v,usage,offset,len)=>allocated(buffers.get(target),typeof v==='number'?v:len?len*v.BYTES_PER_ELEMENT:v?.byteLength))
  wrap('deleteBuffer',b=>allocated(b,0))
+ const shaderNames=new WeakMap(),ids=new WeakMap()
+ let seq=0
+ wrap('shaderSource',(shader,source)=>{
+  if(!record137)return
+  let hash=2166136261
+  for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619)
+  const kind=source.includes('gl_Position')?'vert':'frag'
+  const name=source.match(/#define SHADER_TYPE +([A-Za-z0-9_]+)/)?.[1]||'custom'
+  shaderNames.set(shader,name+'/'+kind+'/'+(hash>>>0).toString(16))
+ })
  for(const name of ['texImage2D','texSubImage2D','compressedTexSubImage2D','compileShader']){
   const fn=gl[name],shader=name==='compileShader'
   if(fn)gl[name]=function(...args){
    if(!record137)return fn.apply(this,args)
    const start=performance.now()
    try{return fn.apply(this,args)}finally{
-    if(!shader)bytes141(name,args)
+    const elapsed=performance.now()-start
+    if(shader)resources146.shaders.add(shaderNames.get(args[0])||'unknown')
+    else{
+     bytes141(name,args)
+     const image=args[args.length-1],handle=bound.get(unit)
+     if(handle&&!ids.has(handle))ids.set(handle,++seq)
+     const id=ids.get(handle)||0
+     const w=image?.width||args[name==='texImage2D'?3:4],hgt=image?.height||args[name==='texImage2D'?4:5]
+     const label=labels146.get(image)||image?.constructor?.name||name
+     const key=id+'/'+label
+     if(resources146.uploads.has(key)||resources146.uploads.size<256||elapsed>1){
+      const row=resources146.uploads.get(key)||{id,label,w:Number(w)||0,h:Number(hgt)||0,ms:0,n:0}
+      row.ms+=elapsed;row.n++;resources146.uploads.set(key,row)
+     }
+    }
     perf139[shader?'shaders':'uploads']++
-    perf139[shader?'compileMs':'uploadMs']+=performance.now()-start
+    perf139[shader?'compileMs':'uploadMs']+=elapsed
    }
   }
  }
@@ -30247,6 +30398,8 @@ async function warm214(){
  }
  await waitMenu()
  await prime137(waitMenu).catch(fault137)
+ apartments146(waitMenu).catch(fault137)
+ cellar146(waitMenu).catch(fault137)
  const variants=new Gn(),plane=new Gt(1,1)
  for(const material of [Zr,P1,storm319(),poolSurface319(0),poolWater319(),new Ft({map:gu,side:2}),new Ft(),new Ft({map:gu}),new Ft({map:gu,transparent:true,depthWrite:false}),new Ft({map:gu,side:fn,transparent:true})]){
   variants.add(new ot(plane,material))
@@ -30254,7 +30407,7 @@ async function warm214(){
  try{
   await compile(variants)
   await waitMenu()
-  Ro.compile(pi,kt)
+  await compile(pi)
   const textures=new Set()
   pi.traverse(obj=>{
    for(const mat of [].concat(obj.material||[])){
