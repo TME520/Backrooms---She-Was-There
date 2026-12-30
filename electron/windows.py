@@ -11,7 +11,7 @@ for f in (zipname,'SHASUMS256.txt'):
 digest=hashlib.sha256(Path(zipname).read_bytes()).hexdigest()
 if not any(line.split()==[digest,'*'+zipname] or line.split()==[digest,zipname] for line in Path('SHASUMS256.txt').read_text().splitlines()):
     raise ValueError('Electron checksum mismatch')
-root=Path('Backrooms-r132')
+root=Path('Backrooms-r133')
 run('7z','x','-bd','-bso0','-o'+str(root),zipname)
 exe=root/'Backrooms.exe'
 (root/'electron.exe').rename(exe)
@@ -40,7 +40,7 @@ try:
     report.unlink()
 finally:
     main.write_bytes(original)
-out='Backrooms-0.6.14-Electron-r132-Windows-x64.zip'
+out='Backrooms-0.6.14-Electron-r133-Windows-x64.zip'
 run('7z','a','-tzip','-mx=3','-bd','-bso0',out,str(root))
 run('7z','t','-bd','-bso0',out)
 with open(out,'rb') as f: sha=hashlib.file_digest(f,'sha256').hexdigest()
