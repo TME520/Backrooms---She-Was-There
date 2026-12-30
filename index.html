@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r127</div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r128<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -28456,6 +28456,21 @@ async function warm214(){
  }
  for(const tex of [gu,...au])await upload(tex)
 }
+function showGPU128(){
+ const label=document.getElementById('gpu128')
+ if(!label)return
+ let name=''
+ try{
+  const gl=Ro.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
+  if(info)name=gl.getParameter(info.UNMASKED_RENDERER_WEBGL)||''
+ }catch{}
+ label.title=name
+ const software=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(name)
+ const clean=name.replace(/^ANGLE \([^,]+,\s*/,'').replace(/,\s*(OpenGL|Vulkan|D3D|Direct3D).*$/i,'').replace(/ NVIDIA \d+\.\d+.*$/,'')
+ label.textContent=software?'Rendu logiciel · '+(name.match(/swiftshader|llvmpipe|softpipe/i)?.[0]||'CPU'):'GPU · '+(clean||'non identifié')
+}
+showGPU128()
+Ro.domElement.addEventListener('webglcontextrestored',showGPU128)
 bu();ready611();pu(du);warmPools06().catch(console.warn);warm214().catch(err=>console.warn('Préchargement',err));})();
 /*! Bundled license information:
 

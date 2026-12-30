@@ -5,4 +5,13 @@ mkdir -p "$HOME/Backrooms" || exit 1
 if [ "$1" = "--software" ]; then
     exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron" --enable-unsafe-swiftshader
 fi
+# Select the proprietary driver before Electron creates its GPU process.
+if [ "$1" != "--system-gpu" ] && [ -z "${DRI_PRIME:-}" ] &&
+   [ -z "${__NV_PRIME_RENDER_OFFLOAD:-}" ] && [ -z "${LIBGL_ALWAYS_SOFTWARE:-}" ] &&
+   [ -r /proc/driver/nvidia/version ] && [ -w /dev/nvidiactl ] &&
+   [ -w /dev/nvidia0 ] && [ -e /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 ]; then
+    export __NV_PRIME_RENDER_OFFLOAD=1
+    export __GLX_VENDOR_LIBRARY_NAME=nvidia
+    export __VK_LAYER_NV_optimus=NVIDIA_only
+fi
 exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron"
