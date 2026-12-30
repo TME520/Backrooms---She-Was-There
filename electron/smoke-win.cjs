@@ -4,13 +4,22 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const home=fs.mkdtempSync(path.join(app.getPath('temp'),'br-test-'))
 app.setPath('home',home)
 app.setPath('userData',home)
+const trace=(text)=>fs.appendFileSync(path.join(__dirname,'smoke-log.txt'),new Date().toISOString()+' '+String(text).slice(0,600)+'\n')
+trace('start')
+process.on('uncaughtException',err=>{trace(err.stack);process.exit(3)})
+require('electron').dialog.showErrorBox=(title,detail)=>{trace(title+' '+detail);process.exit(4)}
+app.on('web-contents-created',(_,c)=>{
+ trace('window')
+ c.on('render-process-gone',(_,info)=>trace(JSON.stringify(info)))
+ c.on('console-message',(_,msg)=>{if(msg.level==='error')trace(msg.message)})
+})
 let done=false
 app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
  if(done||!c.getURL().endsWith('/game.html'))return
- done=true
+ done=true;trace("game loaded")
  try{
   const info=await c.executeJavaScript("document.getElementById('gpu128').textContent")
-  assert.ok(info)
+  trace(info);assert.ok(info)
   assert.ok(await c.executeJavaScript(`(()=>{
    const p=document.getElementById('diagnostic131')
    const key=()=>dispatchEvent(new KeyboardEvent('keydown',{code:'F6'}))
@@ -19,7 +28,7 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
    key();return p.hidden
   })()`))
   assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(58).fill(1))'))
-  const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r137.csv'),'utf8').trim().split('\n')
+  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r137.csv'),'utf8').trim().split('\n')
   assert.deepEqual(csv.map(x=>x.split(',').length),[59,59])
   const data='1|{"test":128}'
   const raw=require('node:zlib').crc32(Buffer.from(data,'utf16le')).toString(16).padStart(8,'0')+'|'+data
@@ -29,7 +38,7 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
   assert.equal(store.initial.slots[0],raw)
   assert.ok(await store.save(0,raw,rev))
   fs.writeFileSync(path.join(__dirname,'smoke-ok.txt'),info+' F6/CSV/save/read/replace OK')
-  app.exit(0)
- }catch(err){console.error(err);app.exit(1)}
+  trace("passed");app.exit(0)
+ }catch(err){trace(err.stack);console.error(err);app.exit(1)}
 }))
-setTimeout(()=>app.exit(2),90000)
+setTimeout(()=>{trace('timeout');process.exit(2)},120000)

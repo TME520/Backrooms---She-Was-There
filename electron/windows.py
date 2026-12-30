@@ -34,12 +34,16 @@ main=dest/'main.js'
 original=main.read_bytes()
 main.write_bytes(b'{\n'+Path('electron/smoke-win.cjs').read_bytes()+b'\n}\n'+original)
 try:
-    run(str(exe),'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',timeout=120)
+    run(str(exe),'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',timeout=150)
     report=dest/'smoke-ok.txt'
     print(report.read_text(encoding='utf8'))
     report.unlink()
 finally:
     main.write_bytes(original)
+    trace=dest/'smoke-log.txt'
+    if trace.exists():
+        print(trace.read_text(encoding='utf8',errors='replace')[-3000:].encode('ascii','replace').decode())
+        trace.unlink()
 out='Backrooms-0.6.14-Electron-r137-Windows-x64.zip'
 run('7z','a','-tzip','-mx=3','-bd','-bso0',out,str(root))
 run('7z','t','-bd','-bso0',out)
