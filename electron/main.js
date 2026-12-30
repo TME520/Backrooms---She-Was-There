@@ -57,11 +57,11 @@ app.whenReady().then(async()=>{
  await win.loadFile(file)
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
- console.log('[Backrooms r131] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ console.log('[Backrooms r132] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible",process.platform==='win32'?'Vérifie les pilotes AMD et NVIDIA et les paramètres graphiques de Windows.':"Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
 }).catch(e=>{dialog.showErrorBox('Backrooms',e.message);app.quit()})
 
-const current=131
+const current=132
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -126,7 +126,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r131 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r132 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})

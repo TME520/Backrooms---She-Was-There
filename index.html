@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r131<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r132<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -17756,6 +17756,32 @@ function farm16(save,key,slot,op,id){
  }
  return false
 }
+// Use the same 22.5 cm player clearance as the stair solids (divider and side wall).
+function roofPass132(a,b){
+ return b>.75&&a>=.06+.225-1e-7&&a<=1.60-.225+1e-7
+}
+function recover132(manual=false){
+ if(!(h.rise216>0)||h.inside145||h.bridge810||h.deep04||h.shaft620||h.outside)return false
+ const i=Math.round(h.x/8),j=Math.round(h.z/8),cell=h.city216?.[i+','+j]
+ if(!cell||!(cell[0]%2&&cell[1]%2))return false
+ const p=cityProfile216(i,j,cell),roof=(p.floors+1)*3.2
+ if(h.rise216<roof-.45||h.rise216>roof+.01)return false
+ const [a,b]=towerLocal216(p,h.x,h.z)
+ if(a<-.24||a>1.91||b<.25||b>1.65)return false
+ // Leave good saves alone. Only repair a position embedded at the threshold.
+ if(!manual&&(b>=1.4||b<=.75||roofPass132(a,b)&&Math.abs(h.rise216-(roof-Math.max(0,1.1-b)*1.6/2.97))<.01))return false
+ const deck=h.rise216>=roof-.001
+ let x=.83,z=deck?1.58:.64
+ h.rise216=deck?roof:roof-(1.1-z)*1.6/2.97
+ for(let k=0;k<p.turn;k++)[x,z]=[z,-x]
+ h.x=i*8+x;h.z=j*8+z
+ return true
+}
+addEventListener('keydown',e=>{
+ if(e.code!=='F8'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||Xe!=='play'||zt||!recover132(true))return
+ e.preventDefault();e.stopImmediatePropagation()
+ land217();scheduleSave064();St('Passage du toit dégagé',1800)
+},true)
 function restoreRoof31(){
  migrate97()
  if(!h.city216||h.rise216||h.inside145)return
@@ -19345,7 +19371,7 @@ function Vs(){if(override617!=null)return override617;if(h.deep057)return 9;if(h
   }
   for(const k of h.readShelves)q.notes[k]=1
  }
- h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);restoreRoof31();if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1||f.ap&&h.oasis630?.[f.ap])return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
+ h.exitArmed=false;h.exitDoor=null;delete h.exitAt;restoreVille217(h);restoreRoof31();recover132();if(h.cityGoal216?.arrived)h.cityGoal216.entry051??=h.steps;if(H1(),h.clos??={},h.pits??={},h.moods??={},!h.legacyDesk294){h.legacyDesk294={};for(let n of new Set([...Object.keys(h.moods),...h.seen,...h.polars||[]])){let[e,t]=n.split(",").map(Number),i=lt(e,t,7);i>=.15&&i<.165&&(h.legacyDesk294[n]=!0)}}if(h.noteWalls??={},h.noteDeck??=[],h.noteCount??=0,h.steps??=0,h.exitArmed??=!1,h.zones??={},!h.beforeAtrium){h.beforeAtrium={};for(let n of Object.keys(h.zones)){let[e,t]=n.split(",").map(Number);h.beforeAtrium[Math.floor(e/2)*2+","+Math.floor(t/2)*2]=!0}}if(!h.terrain229){for(let n in h.zones)h.zones[n]===5&&(h.zones[n]=4);h.terrain229=!0}for(let n of h.seen){let[e,t]=n.split(",").map(Number);h.zones[Math.floor(e/2)+","+Math.floor(t/2)]??=0}if(!h.polars){h.polars=[];for(let n=0;n<4;n++){let e=[];for(let t=1;t<28;t++)for(let i=1;i<28;i++){let r=n&1?-t:t,s=n&2?-i:i,a=lt(r,s,8);!En(r,s)&&(a>=.52&&a<.61||a>=.95)&&e.push([r+","+s,Math.hypot(r,s)+lt(r,s,612)*6])}h.polars.push(e.sort((t,i)=>t[1]-i[1])[0][0])}}}If();function Ls(n,e,t,i={}){if(h.classic620?.[n+","+e])return;if(h.canyon068?.[n+","+e]||crawlAt068(n+","+e))return;if(h.deep057)return;if(styxRow051(n,e)>=-width052())return;let r=n+","+e,s=lt(n,e,8),a=null,o=h.relics?.[r],l=!En(n,e)&&(s>=.48&&s<.52||s>=.7&&s<.78)&&h.moods[r]!==1&&h.readShelves.length>=10&&lt(n,e,2970)<.5,c=null,u=r===h.camp||!En(n,e)&&(s>=.52&&s<.61||s>=.95);function d(p,v,M,b){if(p===-4&&M<.4&&n%2!==0){let P=v-b/2,W=v+b/2;if(e%2===0&&Et(n,e-1).type===14&&(P=Math.max(P,-2.8)),e%2!==0&&Et(n,e+1).type===14&&(W=Math.min(W,2.8)),W<=P)return;v=(P+W)/2,b=W-P}if(t(p,v,M,b),v===-4&&b<.4&&(l||o===4)){let P=Math.max(p-M/2+.06,-3.46),W=Math.min(p+M/2-.06,3.46);W-P>=(l?2.15:.9)&&(!c||W-P>c.len)&&(c={x:(P+W)/2,z:v+b/2,len:W-P})}if(!f.type&&v===-4&&b<=.4&&En(n,e)&&!y&&r!==h.camp){let P=Math.max(-3.48,p-M/2+.04),W=Math.min(3.48,p+M/2-.04);W-P>=1.65&&W-P>(i.len||0)&&Object.assign(i,{x:(P+W)/2,z:v+b/2+.42,len:W-P})}if(!u||a||f.type)return;let O=p===-4&&M<.4;if(!O&&!(v===-4&&b<.4))return;let T=O?v:p,D=(O?b:M)/2,N=Math.max(-3.38,T-D+.04),w=Math.min(3.38,T+D-.04);if(w-N<1.46)return;let S=(N+w)/2;a=O?{x:p+M/2+.045,z:S,side:!0}:{x:S,z:v+b/2+.045}}let f=Et(n,e),m=f.wide,x=f.type;if(f.spent613){spentWalls613(f,t);return}if(f.room){walls810(n,e,f,t);if(!f.fill613&&!f.entry613&&!f.base812&&lateDesk319(r))Object.assign(i,{x:0,z:-2.65});return}if(x){let p=n-f.bx,v=e-f.bz;if(x===14){d(p?3.79:-3.79,0,.28,8);return}if(x===5&&d(0,0,1.08,1.08),x===6)for(let M of[-1.32,1.32])d(M,0,.22,v>0&&v<3?8:5);x===9&&!p&&!v&&d(4,4,3.3,3.3),x===11&&!p&&!v&&(d(4,-1,11,.19),d(.5,7,5,.18),d(7.5,7,5,.18))}if(f.city||f.pool1||f.ap&&h.oasis630?.[f.ap])return;if(x>=16){HK137.layout(f,t);return}if(f.landing){
   if(f.link){
    const flip=lt(n,e,21503)<.5?1:-1
    for(const sign of [-1,1]){
@@ -19769,7 +19795,7 @@ var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e?.pool1){pi.remove(e.mesh);e.
     if(Math.abs(a)>3.5||Math.abs(b)>3.5)return false
     if(Math.abs(a)>2.51&&b>-3.75&&b<(a<0?1.77:1.83))return false
     if(b>=1.4||Math.abs(a)>1.91)return true
-    return a>.3&&a<1.3&&b>.75
+    return roofPass132(a,b)
    }
   }
  }
