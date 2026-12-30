@@ -284,7 +284,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r141<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r142<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9059,7 +9059,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r141]',stack)
+ console.error('[r142]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9249,24 +9249,114 @@ function lights127(r,night,off){
   delete records[id];scheduleSave064()
  }
 }
+// Route time uses the district clock. Leave the existing fade and bedtime intact.
+function arrival142(a,ling,dark){
+ const ph=ling&&pent96(a),s=a.side,route=[]
+ let pos=[(ling?(ph?-5.18:2.86):-.66*s)+.101*s,a.d-.482],end=0,dist=0
+ function add(kind,duration,angle,to=pos){
+  const len=Math.hypot(to[0]-pos[0],to[1]-pos[1])
+  route.push({kind,start:end,end:end+=duration,from:pos,to,angle,len,dist})
+  pos=to;dist+=len
+ }
+ function walk(...points){
+  for(const to of points){
+   const x=to[0]-pos[0],z=to[1]-pos[1]
+   if(Math.hypot(x,z)>.001)add('walk',Math.hypot(x,z)/1.42,Math.atan2(x,z),to)
+  }
+ }
+ add('entry',1,Math.PI)
+ if(dark){
+  if(ph)walk([-5.4,2.24])
+  else if(ling)walk([.08,3.38],[.08,-.68],[-.43,-.8],[-3.35,-.8])
+  else walk([-.66*s,1.59])
+  add('light',.52,-s*Math.PI/2)
+ }
+ if(ph)walk([-5.32,.12],[-1.36,.12],[-1.36,1.26],[-1.04,1.26])
+ else if(ling){
+  if(dark)walk([-.22,-.8],[.07,-.52])
+  walk([.07,3.4],[-3.02,3.37])
+ }else walk([-.18*s,1.37],[-.17*s,.05],[-.29*s,-.68],[-.33*s,-1.15])
+ const change=end
+ add('basin',1,(ph?1:-s)*Math.PI/2)
+ if(ph)walk([-1.36,1.26],[-1.36,.12],[.04,.12],[.04,1.91])
+ else if(ling)walk([-.18,3.4],[-.18,1.95],[-.97,1.95])
+ else walk([-.26*s,-.6],[-.09*s,.04],[.28*s,.54])
+ const beside=pos,chair=ph?[.58,1.91]:ling?[-1.49,1.95]:[.79*s,.54]
+ add('beside',1,0)
+ add('lower',.46,0,chair)
+ add('sit',Infinity,0)
+ return {route,change,beside,light:route.find(q=>q.kind==='light'),duration:route.at(-1).start}
+}
+function returning142(r,p,a,state,ling,t){
+ if(state.kind!=='home'&&state.kind!=='pajamas')return
+ let i=p.agenda.indexOf(state)
+ while(i>0&&['home','pajamas'].includes(p.agenda[i-1].kind))i--
+ const trip=p.agenda[i-1]
+ if(!trip?.in136)return
+ const elapsed=t-trip.end-.64
+ if(elapsed<0)return
+ const key=[h.day17||0,p.id,trip.end].join('/')
+ const records=h.arrivals142??={}
+ let memo=records[a.id]
+ if(elapsed<1){
+  if(!r.entry142)r.entry142=arrival142(a,ling,false).route[0]
+  return {q:r.entry142,elapsed,changed:false,chair:r.entry142.to}
+ }
+ if(memo?.key!==key){
+  memo=records[a.id]={key,dark:!!h.dark1414?.[a.id]}
+  scheduleSave064()
+ }
+ if(r.return142?.key!==key)r.return142={key,...arrival142(a,ling,memo.dark)}
+ const plan=r.return142
+ if(plan.light&&!memo.on&&elapsed>=plan.light.end-.13){
+  memo.on=true
+  if(h.dark1414?.[a.id]){
+   h.dark1414[a.id]=false
+   if(elapsed<plan.light.end+.2&&h.inside145?.id===a.id)Ht(0,820,180,.035,.05)
+  }
+  scheduleSave064()
+ }
+ let q=plan.route.find(v=>elapsed<v.end)
+ const chair=plan.route.at(-1).to
+ if((q.kind==='lower'||q.kind==='sit')&&h.inside145?.id===a.id&&zt&&Math.hypot(zt.x-chair[0],zt.z-chair[1])<.65)q=plan.route.at(-3)
+ return {q,elapsed,changed:elapsed>=plan.change,chair}
+}
 function evening127(r,town,p,a,state,ling){
  const t=schoolTime101().t,night=(h.day17||0)-(t<720?1:0)
  const plan=r.plan127??=bedtime127(a,ling)
- const elapsed=plan.duration+t-state.end
+ let elapsed=plan.duration+t-state.end
  lights127(r,night,state.kind==='sleep'||state.kind==='pajamas'&&elapsed>=plan.off)
- if(state.kind!=='pajamas'||!ready109)return false
- const q=plan.route.find(k=>elapsed<k.end)||plan.route.at(-1)
+ if(!ready109)return false
+ const arrival=state.kind==='pajamas'&&elapsed>=0?null:returning142(r,p,a,state,ling,t)
+ if(!arrival&&state.kind!=='pajamas')return false
+ if(arrival)elapsed=arrival.elapsed
+ const q=arrival?.q||plan.route.find(k=>elapsed<k.end)||plan.route.at(-1)
+ const clothes=arrival?(arrival.changed?'night':'day'):'bed'
+ const label=state.label,atTable=arrival&&q.kind==='sit'
+ if(arrival){
+  const [tx,tz]=arrival.chair
+  item117(r,atTable?(['Petit-déjeuner','Dîner','Goûter'].includes(label)?'meal':/Lecture|Devoirs/.test(label)?label:null):null,tx,ling?.77:.78,tz+.6)
+  if(ling&&r.miel111){
+   const [bx,bz]=bed111(a)
+   if(atTable&&label==='Lecture avec Miel')r.miel111.position.set(tx+.37,.77,tz+.62)
+   else r.miel111.position.set(bx+.229,.57,bz+.65)
+  }
+ }
  const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)
  const x=q.from[0]+(q.to[0]-q.from[0])*k,z=q.from[1]+(q.to[1]-q.from[1])*k
  const walk=q.kind==='walk'&&elapsed>=0,angle=elapsed<0?0:q.angle
- if(!r.awake117?.userData.bed127){
-  clear117(r);item117(r,null)
-  const o=r.awake117=night109(town,{...p,a,look110:ling?look111:look109(town,p),awake116:true})
-  r.scene.add(o);o.userData.bed127=true
+ if(r.awake117?.userData.bed127!==clothes){
+  clear117(r);if(!arrival)item117(r,null)
+  const look=ling?look111:look109(town,p)
+  const o=r.awake117=clothes==='day'?new Gn():night109(town,{...p,a,look110:look,awake116:true})
+  if(clothes==='day'){
+   const day=window.hk88.create(look);o.add(day);o.userData.free109=()=>day.dispose88()
+  }
+  r.scene.add(o);o.userData.bed127=clothes
   const actor=o.children[0]
   actor.rotation.set(0,0,0);actor.position.set(0,.012,0)
   track121(o,ling?ling121():person121(town.key,p),actor.userData.look.height)
-  if(ling&&r.miel111){const [bx,bz]=bed111(a);r.miel111.position.set(bx+.229,.57,bz+.65)}
+  if(!arrival&&ling&&r.miel111){const [bx,bz]=bed111(a);r.miel111.position.set(bx+.229,.57,bz+.65)}
  }
  const o=r.awake117,actor=o.children[0]
  o.position.set(x,0,z);o.rotation.y=angle
@@ -9282,12 +9372,16 @@ function evening127(r,town,p,a,state,ling){
    const before=[]
    actor.traverse(b=>{if(b.isBone)before.push([b,b.quaternion.clone()])})
    rest117(actor,true,true)
-   actor.position.y+=.152
+   if(arrival)soles121(actor);else actor.position.y+=.152
    if(q.kind==='lower'){
     for(const [b,rot] of before)b.quaternion.slerp(rot,1-u)
     actor.position.y=.012+(actor.position.y-.012)*u
    }
   }else soles121(actor)
+ }
+ if(q.kind==='light'){
+  if(o.prev127!==q)actor.rig136=null
+  hand136(actor,r.rocker.getWorldPosition(actor.position.clone()),Math.sin(Math.PI*k))
  }
  o.prev127=q
  if(q.kind==='lie'){
@@ -21511,7 +21605,7 @@ function plan117(town,p,road,measure,ling=false){
  let until=1440
  for(let i=agenda.length-1;i>=0;i--){
   const trip=agenda[i]
-  const minimum=trip.kind==='walk'?trip.length/pace+(trip.out136?.64:0)+(trip.in136?1.52:0):Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'?3:1)
+  const minimum=trip.kind==='walk'?trip.length/pace+(trip.out136?.64:0)+(trip.in136?1.52:0):Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'&&agenda[i-1]?.in136?(ling?24:12):trip.kind==='home'?3:1)
   trip.end=until
   trip.start=Math.min(trip.start,until-minimum)
   until=trip.start
@@ -22344,7 +22438,14 @@ function remove35(s,match){
  if(book.pending)book.pending=book.pending.filter(t=>!match(t))
 }
 function leases15(save){
- return save.lease145?[save.lease145,...(save.other145||[])]:[]
+ const all=save.lease145?[save.lease145,...(save.other145||[])]:[]
+ for(const a of all)if(!a.large94&&a.floor==null){
+  const parts=String(a.id).split(',')
+  const floor=Number(parts[2])||parseInt(a.number,10)
+  if(Number.isInteger(floor)&&floor>0)a.floor=floor
+  if(Math.abs(Number(parts[3]))===1)a.side=Number(parts[3])
+ }
+ return all
 }
 function zone15(save,a){
  const [i,j]=save.city216?.[a.i+','+a.j]||[0,0]
@@ -22381,7 +22482,7 @@ function sign145(save,a){
  if(!Number.isInteger(a.rent)||a.rent<=0||w.balance<a.rent)return false
  w.balance-=a.rent
  save.other145=all
- save.lease145={id:a.id,i:a.i,j:a.j,number:a.number,rent:a.rent}
+ save.lease145={id:a.id,i:a.i,j:a.j,floor:a.floor,side:a.side,number:a.number,rent:a.rent}
  return true
 }
 function owner145(a){
@@ -24226,6 +24327,15 @@ function workTargets31(job=h.jobs17?.active){
   return [{...(home94.vh97?{x:home94.i*8,z:home94.j*8-3.90}:{x:home94.i*8,z:home94.j*8+2.85}),address:home94.address94,label:'Paie · Téléphone du logement'}]
  if(job.id==='fit')return targets44(job)
  if(job.id==='clean')return targets43(job)
+ if(job.id==='rats'&&job.done.length===6){
+  const a=leases15(h).find(v=>v.id===job.home)
+  if(a){
+   const p=cityProfile216(a.i,a.j,[a.i-cx,a.j-cz])
+   let x=.5,z=2.35
+   for(let t=0;t<p.turn;t++)[x,z]=[z,-x]
+   return [{x:a.i*8+x,z:a.j*8+z,flat43:a,address:address15(h,a)+' · étage '+a.floor+' · porte '+a.number,label:'Paie · Téléphone du logement'}]
+  }
+ }
  if(job.id==='rats')return targets39(job)
  if(job.id==='veg'){
   const ready=job.done.length===3
@@ -24323,7 +24433,7 @@ function pickup1430(){
  }
  if(p.flat43&&local&&Math.round(h.x/8)===p.flat43.i&&Math.round(h.z/8)===p.flat43.j){
   const a=p.flat43
-  p.hint=h.inside145?.id===a.id?(job.id==='fit'?(due44(job)?'Téléphone':job.carry?'Maintenez E · 2 s':'Cartons sur le palier'):(job.done.length===12?'Téléphone':'Maintenez E · 2 s')):h.inside145?'Sortez du logement':Math.abs(h.rise216-a.floor*3.2)<.02?'Porte '+a.number:'Rejoignez l’étage '+a.floor
+  p.hint=h.inside145?.id===a.id?(job.id==='rats'?'Téléphone':job.id==='fit'?(due44(job)?'Téléphone':job.carry?'Maintenez E · 2 s':'Cartons sur le palier'):(job.done.length===12?'Téléphone':'Maintenez E · 2 s')):h.inside145?'Sortez du logement':Math.abs(h.rise216-a.floor*3.2)<.02?'Porte '+a.number:'Rejoignez l’étage '+a.floor
  }
  if(job.id==='rats'&&local&&p.site39===Math.round(h.x/8)+','+Math.round(h.z/8)){
   p.hint=job.done.length===6?'Appelez le propriétaire':h.rise216===-15?'Lampe F · Visez puis E':'Descendez à −15 m'
@@ -29688,7 +29798,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r141.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r142.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
