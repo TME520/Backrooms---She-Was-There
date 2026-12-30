@@ -23,6 +23,8 @@ async function atomic(f,data){
   try{await fd.writeFile(data);await fd.sync()}finally{await fd.close()}
   if(!data.equals(await read(tmp)))throw Error('Verification')
   await fs.rename(tmp,f)
+  // Windows cannot flush a directory handle via Node. The file was synced above.
+  if(process.platform==='win32')return
   const dir=await fs.open(path.dirname(f),'r')
   try{await dir.sync()}finally{await dir.close()}
  }finally{await fs.rm(tmp,{force:true})}

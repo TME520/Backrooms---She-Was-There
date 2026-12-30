@@ -2,6 +2,10 @@ const {app,BrowserWindow,Menu,ipcMain,dialog}=require('electron')
 const path=require('node:path'),{pathToFileURL}=require('node:url')
 const file=path.join(__dirname,'game.html')
 let win
+if(process.platform==='win32'){
+ if(!app.requestSingleInstanceLock())app.exit(0)
+ app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.focus()}})
+}
 app.on('window-all-closed',()=>app.quit())
 app.whenReady().then(async()=>{
  Menu.setApplicationMenu(null)
@@ -36,7 +40,7 @@ app.whenReady().then(async()=>{
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
  console.log('[Backrooms r128] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
- if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible","Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
+ if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible",process.platform==='win32'?'Vérifie les pilotes AMD et NVIDIA et les paramètres graphiques de Windows.':"Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
 }).catch(e=>{dialog.showErrorBox('Backrooms',e.message);app.quit()})
 
 const current=128
@@ -99,6 +103,10 @@ function updater125(win,allowed){
   if(installed)return 'Mise à jour installée. Relance le jeu.'
   busy=true
   try{
+   if(process.platform==='win32'){
+    await require('electron').shell.openExternal('https://github.com/'+repo+'/releases')
+    return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
+   }
    const asset=await latest125()
    if(!asset)return 'r128 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
