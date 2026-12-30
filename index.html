@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r135<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r136<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -8473,7 +8473,7 @@ function target120(){
  const d=r.care120
  lowCam04.updateMatrixWorld()
  Hn.setFromCamera(Qi.set(0,0),lowCam04)
- const hit=Hn.intersectObjects(r.pick120,false).find(v=>v.object.visible)
+ const hit=pick133(r.pick120,true)
  const dist=hit?.distance??Infinity
  if(!placement45){
   for(const [i,o] of r.rats.entries()){
@@ -8868,13 +8868,101 @@ function rest117(o,seated=false,school=false){
  o.rotation.y=yaw
  if(seated)o.position.y+=.505-(get(b.Hips||b.Hip).y-(o.parent?.getWorldPosition(v.clone()).y||0))
 }
+// Absolute Friday time, shared between the room and landing even after loading a save.
+function door136(seconds,arriving){
+ const reach=Math.min(1,Math.max(0,(seconds-.5)/.6))
+ const fade=Math.min(1,Math.max(0,(seconds-1.1)/.8))
+ return {reach:arriving?reach:0,alpha:arriving?1-fade:Math.min(1,seconds/.8),turn:Math.min(1,seconds/.5)}
+}
+function hand136(o,target,amount){
+ let rig=o.rig136
+ if(!rig){
+  const bones={}
+  o.traverse(b=>{if(b.isBone)bones[b.name.replace(/^CC_Base_|^rig:?/,'').replace(/_\d+$/,'')]=b})
+  const right=target.clone().sub(o.getWorldPosition(o.position.clone())).applyQuaternion(o.getWorldQuaternion(o.quaternion.clone()).invert()).x<0
+  const get=(a,b)=>bones[(right?'R_':'L_')+a]||bones[(right?'Right':'Left')+b]
+  const arm=get('Upperarm','Arm'),elbow=get('Forearm','ForeArm'),hand=get('Mid1','HandMiddle1')||get('Hand','Hand')
+  if(!arm||!elbow||!hand)return
+  rig=o.rig136={arm,elbow,hand,base:[arm.quaternion.clone(),elbow.quaternion.clone(),hand.parent.quaternion.clone()]}
+ }
+ const {arm,elbow,hand,base}=rig
+ arm.quaternion.copy(base[0]);elbow.quaternion.copy(base[1]);hand.parent.quaternion.copy(base[2])
+ const v=o.position.clone(),goal=hand.getWorldPosition(v.clone()).lerp(target,amount)
+ // Solve in parent space. Only the two arm joints rotate, never stretch the skeleton.
+ for(let n=0;n<14;n++)for(const joint of [hand.parent,elbow,arm]){
+  const origin=joint.getWorldPosition(v),from=hand.getWorldPosition(v.clone()).sub(origin).normalize()
+  const delta=joint.quaternion.clone().setFromUnitVectors(from,goal.clone().sub(origin).normalize())
+  const parent=joint.parent.getWorldQuaternion(delta.clone())
+  if(joint===hand.parent)delta.rotateTowards(o.quaternion.clone().identity(),Math.max(0,delta.angleTo(o.quaternion.clone().identity())-.035))
+  joint.quaternion.premultiply(parent.clone().invert().multiply(delta).multiply(parent))
+ }
+}
+function fade136(o,d,target){
+ if(!d){
+  if(o.fade136){
+   for(const [m,base,copy] of o.fade136){m.material=base;copy.dispose()}
+   o.fade136=null;o.rig136=null;o.userData.idle117=false
+  }
+  return
+ }
+ if(!o.fade136){
+  o.fade136=[]
+  const release=o.dispose88
+  if(!o.free136){o.free136=true;o.dispose88=()=>{fade136(o,null);release.call(o)}}
+  o.traverse(m=>{
+   if(!m.isMesh)return
+   const base=m.material,copy=base.clone(),key=base.customProgramCacheKey()
+   copy.onBeforeCompile=base.onBeforeCompile;copy.customProgramCacheKey=()=>key
+   copy.transparent=true;copy.depthWrite=false
+   o.fade136.push([m,base,copy]);m.material=copy
+  })
+ }
+ for(const [,base,copy] of o.fade136)copy.opacity=base.opacity*d.alpha
+ if(d.reach)hand136(o,target,d.reach)
+}
+function homeDoor136(r,town,p,a,ling,hall=false){
+ const t=schoolTime101().t
+ for(const trip of p.agenda){
+  if(!trip.out136&&!trip.in136)continue
+  const leaving=!!trip.out136,time=(t-(leaving?trip.start:trip.end))/.8
+  const reach=leaving!==hall
+  const seconds=reach?time+1.9:time
+  if(seconds<0||seconds>=(reach?1.9:.8))continue
+  if(!ready109)return false
+  const d=door136(seconds,reach)
+  const handle=hall?null:r.hits.find(m=>m.userData.act145==='exit145'&&Math.abs(m.position.y-1)<.01&&Math.abs(m.position.z-a.d+.142)<.01)
+  if(!hall&&!handle)return false
+  const target=hall?kt.position.clone().set(2.426,1.05,-.555):handle.position.clone()
+  const x=target.x+(hall?.16:-a.side*.16),z=target.z+(hall?.34:-.34)
+  if(!r.awake117?.door136){
+   clear117(r);item117(r,null)
+   const actor=r.awake117=window.hk88.create(ling?look111:look109(town,p))
+   actor.door136=true;r.scene.add(actor)
+  }
+  const o=r.awake117,angle=(hall?Math.PI:0)+(reach?(1-d.turn)*.55:Math.PI)
+  o.step({x,z,angle,stride:0},.93,1)
+  if(!o.userData.idle117){rest117(o);o.userData.idle117=true}
+  fade136(o,d,r.scene.localToWorld(target))
+  return true
+ }
+ return false
+}
+function hallDoor136(a,r){
+ if(h.family111?.home==='VH97:'+a.key+':'+a.floor){
+  const town=residents109(a.key)
+  if(homeDoor136(r,town,town.ling111,a,true,true))return
+ }
+ if(r.awake117?.door136)clear117(r)
+}
 function streetStep117(o,q,light,d){
+ if(!q.door136&&o.fade136)fade136(o,null)
  if(q.stride&&o.userData.idle117)o.step({...q,phase:q.phase+Math.PI},light,d)
  o.step(q,light,d)
  if(!q.stride&&!o.userData.idle117)rest117(o)
  o.userData.idle117=!q.stride
  o.position.y+=q.y
  if(q.stair121)tread121(o,q)
+ if(q.door136)fade136(o,q.door136,q.target136)
 }
 function clear117(r){
  if(!r.awake117)return
@@ -9025,6 +9113,7 @@ function evening127(r,town,p,a,state,ling){
  return true
 }
 function homeAwake117(r,town,p,a,state,ling){
+ if(p&&homeDoor136(r,town,p,a,ling))return
  if(p&&evening127(r,town,p,a,state,ling))return
  const inside=state.kind==='home'||state.kind==='pajamas'
  if(!inside){clear117(r);item117(r,null);return}
@@ -9063,7 +9152,7 @@ function homeAwake117(r,town,p,a,state,ling){
 }
 function canTalkHome117(){
  const a=h.inside145,r=local145,o=r?.awake117
- if(!family111(a)||r?.id!==a.id||!o||zt)return false
+ if(!family111(a)||r?.id!==a.id||!o||o.fade136||zt)return false
  const dx=o.position.x-a.x,dz=o.position.z-a.z,d=Math.hypot(dx,dz)
  if(d>2.25||-dx*Math.sin(h.yaw)-dz*Math.cos(h.yaw)<.68*d)return false
  return !r.walls.some(([x,z,w,l])=>{
@@ -9113,6 +9202,7 @@ function street111(r){
  if(!r.family111||!r.ready||h.inside145||h.deep04||h.rise216||atHome111())return
  const town=residents109(r.key),t=schoolTime101().t
  const q=travel109(town.ling111,t)
+ if(q?.door136)return // Ling is on the private landing at this instant.
  if(!q||Math.hypot(q.x-h.x,q.z-h.z)>35)return
  const o=r.walk111??=pupil101(12,r.key)
  if(!o.parent)pi.add(o)
@@ -18315,7 +18405,7 @@ function grime43(a,r){
 function sync43(a,r){
  const j=h.jobs17?.active,here=j?.id==='clean'&&j.sites.some(v=>v.id===a.id)
  if(here&&!r.grime)r.grime=grime43(a,r)
- const visible=[]
+ const visible=r.clean136??=[];visible.length=0
  for(const o of r.grime||[]){
   o.visible=!!here&&!j.done.includes(a.id+'/'+o.userData.cleanIndex)
   if(!o.visible)continue
@@ -18328,7 +18418,7 @@ function sync43(a,r){
  return visible
 }
 function cleanAim43(a,r,hit){
- const pick=Hn.intersectObjects(sync43(a,r),false)[0]
+ const pick=pick133(sync43(a,r))
  if(!pick||pick.distance>2.25||(hit&&hit.distance+.015<pick.distance))return
  const i=pick.object.userData.cleanIndex
  return {kind:'clean43',i,key:a.id+'/'+i}
@@ -18427,7 +18517,7 @@ function pending44(a){
 }
 function boxAim44(){
  for(const r of landing148)if(r.box44?.visible){
-  const j=pending44(r.flat44),hit=Hn.intersectObjects(r.box44.children,false)[0]
+  const j=pending44(r.flat44),hit=pick133(r.box44.children)
   if(j&&hit&&hit.distance<2.3&&(!j.carry||j.carry.id===r.id))return {kind:'box44',a:r.flat44,j}
  }
 }
@@ -18465,7 +18555,7 @@ function ghost44(a,r){
 function aim44(a,r,hit){
  const g=ghost44(a,r)
  if(!g)return
- const pick=Hn.intersectObjects(g.meshes,false)[0]
+ const pick=pick133(g.meshes)
  if(pick&&pick.distance<2.6&&(!hit||hit.distance+.025>=pick.distance))return {kind:'place44',i:g.i}
 }
 function build44(dt){
@@ -18814,7 +18904,7 @@ function nearby115(now=performance.now()){
  const near=[]
  if(Xe!=='play'||document.querySelector('dialog[open]'))return near
  for(const [o,t] of labels121){
-  if(!o.parent||!o.visible||now-t.time>210||t.height<.8)continue
+  if(o.fade136||!o.parent||!o.visible||now-t.time>210||t.height<.8)continue
   let root=o
   while(root&&root.visible)root=root.parent
   if(root)continue
@@ -19962,6 +20052,7 @@ function builder104(scene,walls,hits,s,wood){
   g.setAttribute('color',new ut(new Float32Array(c),3))
   const mesh=new ot(g,new Ft({color:col,map:t>=4?atlas147:t>=0?atlas145:null,vertexColors:true}))
   mesh.position.set(s*x,y,z);scene.add(mesh)
+  if(solid&&y===1.4&&h===2.8&&!kind)mesh.partition136=true
   if(solid)walls.push([s*x,z,w,d])
   if(kind)mesh.userData.act145=kind
   hits.push(mesh);return mesh
@@ -19989,7 +20080,7 @@ function update104(dt){
  if(r.ready&&!r.teacher&&schoolTime101().inClassHours){
   const staged=r.staged135??=[]
   if(staged.length<(enroll101(a.key)?13:12)){
-   const o=pupil101(staged.length,a.key);staged.push(o);queue135(o)
+   const o=pupil101(staged.length,a.key);staged.push(o);queue135(o);warmActor136(o)
   }
  }
  if(!r.scene.parent)pi.add(r.scene)
@@ -20599,8 +20690,8 @@ function pick133(items,visibleOnly=false){
  return Hn.intersectObjects(p.list,false,p.hits)[0]
 }
 let planeCount130=0
-function prepare130(){
- const eye=kt.position,rooms=rooms130
+function prepare130(eye=kt.position){
+ const rooms=rooms130
  const oldCount=planeCount130;planeCount130=0;rooms.length=0
 
  for(const room of Tt.values()){
@@ -20676,7 +20767,7 @@ function buildSkin135(list){
  return {list,first,g,mat,source:list.map(m=>m.geometry)}
 }
 function queue135(o){
- if(!o||actors135.has(o))return
+ if(!o||actors135.has(o)||o.fade136)return
  const record={groups:[],o}
  actors135.set(o,record)
  const live=o.updateMatrixWorld
@@ -20695,7 +20786,7 @@ function queue135(o){
 function prepare135(){
  const start=performance.now()
  const rec=jobs135.shift()
- if(!rec?.o||rec.o.low123){if(rec?.o)jobs135.push(rec);return}
+ if(!rec?.o||rec.o.low123||rec.o.fade136){if(rec?.o)jobs135.push(rec);return}
  const buckets=new Map()
  rec.o.traverse(m=>{
   if(!m.isSkinnedMesh||!m.geometry.index||m.morphTargetInfluences)return
@@ -20723,9 +20814,10 @@ function pump135(){
  if(!job.batch)return prepare135()
  jobs135.shift()
  if(!job.owner.o)return
- if(job.o.low123){jobs135.push(job);return}
+ if(job.o.low123||job.o.fade136){jobs135.push(job);return}
  const start=performance.now()
  const group=buildSkin135(job.batch)
+ warmActor136(job.o)
  job.owner.groups.push(group)
  Ro.initTexture(group.mat.map)
  perf135.prep=Math.max(perf135.prep,performance.now()-start)
@@ -20760,15 +20852,16 @@ function schoolBlocked135(box,eye){
  }
  return false
 }
-function drawActor135(o,local){
+function drawActor135(o,local,eye=kt.position,kind=3){
  if(!o?.visible||!o.parent?.visible)return
+ tag136(o,kind)
  const box=actorBox135,v=box.min.copy(o.position)
  if(local)v.applyMatrix4(o.parent.matrixWorld)
  const x=v.x,y=v.y,z=v.z
  box.min.set(x-1.12,y-.52,z-1.12);box.max.set(x+1.12,y+2.32,z+1.12)
  const outside=!view130.intersectsBox(box)
  if(local&&o.parent===campus104?.scene)box.min.y=.035
- if(outside||y>-.04&&kt.position.y>0&&(occluded130(box,kt.position)||schoolBlocked135(box,kt.position))){
+ if(outside||y>-.04&&eye.y>0&&(occluded130(box,eye)||schoolBlocked135(box,eye))){
   hidden135.push(o);o.visible=false;return
  }
  if(o.low123)return
@@ -20780,18 +20873,18 @@ function drawActor135(o,local){
   for(let i=1;i<b.list.length;i++){hidden135.push(b.list[i]);b.list[i].visible=false}
  }
 }
-function renderPeople135(){
+function renderPeople135(eye=kt.position){
  for(const root of rooms130)for(const a of root.children)if(a.userData.seller72&&a.visible){
   a.updateWorldMatrix(true,false)
-  drawActor135(a.userData.seller72,true)
+  drawActor135(a.userData.seller72,true,eye,2)
  }
  const s=campus104
  if(s?.scene.visible){
-  drawActor135(s.teacher,true)
-  for(const p of s.pupils)drawActor135(p.o,true)
+  drawActor135(s.teacher,true,eye,1)
+  for(const p of s.pupils)drawActor135(p.o,true,eye,1)
  }
- drawActor135(s?.walk111,false)
- for(const o of crowd65.state.mesh?.children||[])drawActor135(o,false)
+ drawActor135(s?.walk111,false,eye,0)
+ for(const o of crowd65.state.mesh?.children||[])drawActor135(o,false,eye,0)
 }
 function restore135(){
  for(const b of swap135){b.first.material=b.original;b.first.geometry=b.source[0]}
@@ -20995,8 +21088,9 @@ function tickSchool101(a,r,dt){
  function sceneAdd(o){r.scene.add(o)}
  teach122(r.teacher,t,pause);pose135(r.teacher,r.teacher.pose122===1)
  r.teacher.visible=t<990
+ const town136=residents109(a.key)
  for(const [i,p] of r.pupils.entries()){
-  const town=residents109(a.key),person=i===12?town.ling111:town.list[i]
+  const town=town136,person=i===12?town.ling111:town.list[i]
   if(t<person.arrive||t>=person.leave){p.o.visible=false;p.sitting=false;p.route=[];p.delay=0;p.new117=true;continue}
   if(p.new117){p.new117=false;p.pause=pause;p.x=1.1;p.z=2.05;p.route=pause?[p.yard]:[[0,1.58],[0,.58],[Math.sign(p.home[0])*(Math.abs(p.home[0])>2?1.93:0),.58],[Math.sign(p.home[0])*(Math.abs(p.home[0])>2?1.93:0),p.home[1]],p.home]}
   if(!p.lunch117){p.lunch117={scene:r.scene};item117(p.lunch117,'meal',p.home[0],.757,p.home[1]-.55)}
@@ -21062,7 +21156,7 @@ function residents109(key){
    for(let t=0;t<tower.turn;t++)[x,z]=[z,-x]
    line.push({x:x+i*8,z:z+j*8,y})
   }
-  point(a.side*2.09,1.32,a.floor*3.2)
+  point(a.side*2.09,1.635,a.floor*3.2)
   for(let f=a.floor;f>0;f--){
    const y=f*3.2
    point(.79,1.62,y);point(.79,1.1,y)
@@ -21125,7 +21219,7 @@ function plan117(town,p,road,measure,ling=false){
   line.push(...(dest.tail||[]).map(q=>({...q})))
   const path=line.filter((q,i)=>!i||Math.hypot(q.x-line[i-1].x,q.z-line[i-1].z,q.y-line[i-1].y)>.001)
   const length=measure(path)
-  if(length>.001)add(exact?limit:Math.min(limit,time+length/p.speed),'walk',label,{line:path,length})
+  if(length>.001)add(exact?limit:Math.min(limit,time+length/p.speed),'walk',label,{line:path,length,out136:!!where.home,in136:!!dest.home})
   where=dest
  }
  function stop(until,label,hidden=false){
@@ -21198,7 +21292,7 @@ function plan117(town,p,road,measure,ling=false){
  let until=1440
  for(let i=agenda.length-1;i>=0;i--){
   const trip=agenda[i]
-  const minimum=trip.kind==='walk'?trip.length/pace:Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'?3:1)
+  const minimum=trip.kind==='walk'?trip.length/pace+(trip.out136?.64:0)+(trip.in136?1.52:0):Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'?3:1)
   trip.end=until
   trip.start=Math.min(trip.start,until-minimum)
   until=trip.start
@@ -21208,14 +21302,31 @@ function plan117(town,p,road,measure,ling=false){
   if(school){p.arrive=school.start;p.leave=school.end}
  }
 }
-function activity117(p,t){return p.agenda.find(q=>t<q.end)||p.agenda.at(-1)}
+function activity117(p,t){
+ const a=p.agenda
+ let i=p.slot136||0
+ if(!a[i]||t<a[i].start)i=0
+ while(i+1<a.length&&t>=a[i].end)i++
+ p.slot136=i;return a[i]
+}
 function sample117(p,segment,t){
- return segment.length*Math.max(0,Math.min(1,(t-segment.start)/(segment.end-segment.start)))
+ const start=segment.start+(segment.out136?.64:0),end=segment.end-(segment.in136?1.52:0)
+ return segment.length*Math.max(0,Math.min(1,(t-start)/(end-start)))
 }
 function travel109(p,t){
  const segment=activity117(p,t)
  if(segment.kind==='wait')return {x:segment.x,z:segment.z,y:segment.y,angle:segment.angle,stride:0,phase:0,p}
  if(segment.kind!=='walk')return null
+ const out=segment.out136&&t<segment.start+.64,arrive=segment.in136&&t>=segment.end-1.52
+ if(out||arrive){
+  const point=segment.line[out?0:segment.line.length-1],a=p.a
+  const yaw=a?Et(a.i,a.j).turn*Math.PI/2:Math.PI
+  const d=door136(Math.max(0,(t-(out?segment.start:segment.end-1.52))/.8),arrive)
+  const side=a?.side||1,u=side*.261,v=a?-.36:.34
+  const target136=kt.position.clone().set(point.x+u*Math.cos(yaw)+v*Math.sin(yaw),point.y+1,point.z-u*Math.sin(yaw)+v*Math.cos(yaw))
+  const prev=segment.line.at(-2),from=Math.atan2(point.x-prev.x,point.z-prev.z),to=yaw+Math.PI
+  return {...point,p,door136:d,target136,angle:out?yaw:from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*d.turn,stride:0,phase:0}
+ }
  const line=segment.line,distance=sample117(p,segment,t),dir=1
  let lo=1,hi=line.length-1
  while(lo<hi){const m=(lo+hi)>>1;if(line[m].d<distance)lo=m+1;else hi=m}
@@ -21521,8 +21632,14 @@ const crowd65=(()=>{
   }else reset()
   if(city&&ready71&&!h.inside145&&!h.deep04&&(h.rise216||0)>=-1){
    kt.updateMatrixWorld()
-   const t=schoolTime101().t,cap=budget(),near=[]
+   const t=schoolTime101().t,cap=budget(),near=city.near136??=[]
+   near.length=0
+   // Stagger background samples. Recheck a camera turn or time skip immediately.
+   city.phase136=((city.phase136||0)+1)%6
    for(const p of people){
+    const prev=clocks123.get(p)
+    if(prev&&p.id%6!==city.phase136&&t>=prev.t&&t-prev.t<.12&&
+       (!prev.q||prev.q.range>8&&!inView(prev.q.x,prev.q.z,prev.q.y)))continue
     const q=sample123(p,t,n,inView)
     if(!q||Math.abs(q.y-(h.rise216||0))>4)continue
     q.range=Math.hypot(q.x-h.x,q.z-h.z)
@@ -21539,6 +21656,17 @@ const crowd65=(()=>{
    const light=district1414(city.cx,city.cz)?.60+.24*sun1414():.84
    for(const actor of actors.values())actor.visible=false
    if(near.length)prepare130()
+   // Pre-stage one approaching actor before it enters the visible set.
+   if(dt&&actors.size<cap+3&&n>nextSpawn){
+    for(let j=0;j<people.length;j++){
+     const p=people[(j+city.phase136*8)%people.length],q=clocks123.get(p)?.q
+     if(!q||actors.has(p.id)||q.range==null||q.range>=34||q.range<31||Math.abs(q.y-(h.rise216||0))>4)continue
+     if(!mesh)init()
+     const o=p.child?pupil101(p.id,city.key):window.hk88.create(look109(city,p))
+     o.userData.local115=p.id;o.visible=false;o.userData.last109=n;actors.set(p.id,o);mesh.add(o)
+     queue135(o);warmActor136(o);nextSpawn=n+350;break
+    }
+   }
    for(const q of near){
     // Preserve simulation and greetings. Only skip drawing fully hidden pedestrians.
     if(q.range>6&&Math.abs(q.y)<.01&&kt.position.y>0){
@@ -21957,6 +22085,7 @@ function release145(){vtv52.stop();
  dispose148(local145);local145=null
 }
 function dispose148(r){
+ for(const b of r.batch136||[])b.mesh.geometry.dispose()
  clear117(r);item117(r,null)
  if(r.walk111){pi.remove(r.walk111);r.walk111.dispose88()}
  if(r.miel111){r.scene.remove(r.miel111);for(const m of r.miel111.children){m.geometry.dispose();m.material.dispose()}}
@@ -22045,9 +22174,104 @@ function lighting1414(r){
  r.rocker.rotation.z=(off?1:-1)*.19
  r.pilot.material.color.setHex(off?0xff943d:0x60412c)
 }
+// Only fixed, unadorned boxes. Preserve original meshes for rays, lighting and edits.
+function batches136(r){
+ const groups=new Map()
+ for(const m of r.scene.children){
+  const t=m.material,g=m.geometry
+  if(!m.visible||!m.isMesh||m.children.length||Object.keys(m.userData).some(k=>k!=='base1414')||
+    g.type!=='BoxGeometry'||!g.index||!g.attributes.color||!t.isMeshBasicMaterial||t.transparent||!t.vertexColors||
+    t.side!==0||t.opacity!==1||t.alphaTest||t.onBeforeCompile!==Ft.prototype.onBeforeCompile)continue
+  const key=[t.color.r,t.color.g,t.color.b,t.map?.id,Object.keys(g.attributes)].join('/')
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(m)
+ }
+ const result=[]
+ for(const list of groups.values())if(list.length>=3){
+  const b=make134(list,false),g=b.mesh.geometry
+  let at=0
+  for(const data of b.indices){g.index.array.set(data,at);at+=data.length}
+  b.mesh.frustumCulled=true;b.mesh.name='flat136'
+  result.push(b)
+ }
+ return result
+}
+function flatRender136(r){
+ const active=r.active136??=[]
+ try{
+  for(const b of r.batch136??=batches136(r)){
+   const mat=b.mesh.material
+   let valid=true
+   for(let i=0;i<b.list.length;i++){
+    const m=b.list[i]
+    m.updateMatrix()
+    if(!m.visible||m.parent!==r.scene||m.material!==b.materials[i]||!m.matrix.equals(b.matrices[i])||
+       !m.material.color.equals(mat.color)||m.material.map!==mat.map||m.material.transparent){valid=false;break}
+   }
+   if(!valid)continue
+   for(const m of b.list)m.visible=false
+   r.scene.add(b.mesh);active.push(b)
+  }
+  partitions136(r)
+  Ro.render(r.scene,kt)
+ }finally{
+  for(const o of r.mask136||[])o.visible=true
+  if(r.mask136)r.mask136.length=0
+  for(const b of active){r.scene.remove(b.mesh);for(const m of b.list)m.visible=true}
+  active.length=0
+ }
+}
+const warm136=new Set()
+function warmActor136(o){
+ if(!Ro.compileAsync)return
+ const key=o.userData.look?.id
+ if(key==null||warm136.has(key))return
+ warm136.add(key)
+ Ro.compileAsync(o,kt,pi).catch(()=>warm136.delete(key))
+}
+function vista136(cam){
+ cam.updateMatrixWorld()
+ view130.setFromProjectionMatrix(clip130.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ prepare130(cam.position)
+ try{
+  pump135();renderPeople135(cam.position)
+  Ro.render(pi,cam)
+ }finally{restore135();rooms130.length=0}
+}
+const counters136=new Float64Array(4)
+function tag136(o,k){
+ if(!o||o.category136===k)return
+ o.category136=k;o.traverse(m=>{if(m.isSkinnedMesh)m.category136=k})
+}
+// A whole conservative bounding box must project inside an opaque partition.
+function partitions136(r){
+ const eye=kt.position,mask=r.mask136??=[]
+ const walls=r.occluders136??=r.scene.children.filter(m=>m.partition136)
+ if(!walls.length)return mask
+ const candidates=r.candidates136??=r.scene.children.filter(m=>m.isMesh&&!m.children.length&&!m.isSkinnedMesh&&!m.isInstancedMesh&&!m.morphTargetInfluences&&!m.partition136&&m.geometry?.attributes.position)
+ for(const m of walls){
+  if(!m.visible||m.material.transparent||m.parent!==r.scene||m.rotation.x||m.rotation.y||m.rotation.z||m.scale.y!==1)continue
+  const g=m.geometry.parameters,axis=g.width<g.depth?'x':'z',u=axis==='x'?'z':'x'
+  const depth=m.position[axis]-eye[axis],span=(axis==='x'?g.depth:g.width)*m.scale[u]/2-.02
+  if(Math.abs(depth)<.1)continue
+  const w={axis,u,depth:Math.abs(depth),sign:Math.sign(depth),l:m.position[u]-eye[u]-span,r:m.position[u]-eye[u]+span,top:2.78-eye.y}
+  for(const o of candidates){
+   if(!o.visible||o.parent!==r.scene||!o.geometry.attributes.position)continue
+   o.updateMatrix()
+   let c=o.cull136
+   if(!c||c.g!==o.geometry||!c.mat.equals(o.matrix)){
+    const g=o.geometry
+    if(!g.boundingBox)g.computeBoundingBox()
+    c=o.cull136={g,mat:o.matrix.clone(),box:g.boundingBox.clone().applyMatrix4(o.matrix)}
+   }
+   if(blocked130(c.box,w,eye)){mask.push(o);o.visible=false}
+  }
+ }
+ return mask
+}
 function draw146(a,r){
  HK137.skyTick104(performance.now())
- if(a.hall97&&a.floor!==11){Ro.render(r.scene,kt);return}
+ if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
  effects40(r,performance.now())
  homeSigns15()
  lighting1414(r)
@@ -22069,9 +22293,9 @@ function draw146(a,r){
  try{
   const tower=(a.vh97||a.hall97)&&Tt.get(a.i+','+a.j)?.mesh?.children.find(o=>o.name==='hk_street5'),vis=tower?.visible
   if(tower)tower.visible=false
-  try{Ro.render(pi,cam)}finally{if(tower)tower.visible=vis}
+  try{vista136(cam)}finally{if(tower)tower.visible=vis}
   Ro.autoClear=false;Ro.clearDepth()
-  Ro.render(r.scene,kt);carry44()
+  flatRender136(r);carry44()
  }finally{Ro.autoClear=clear}
 }
 function rented15(a){if(a?.cell120)return h.cell110?care120():null;return h.lease145?.id===a.id?h.lease145:h.other145?.find(b=>b.id===a.id)}
@@ -22139,7 +22363,7 @@ function aim45(a,r,hit){
  const p=placement45
  if(!p||p.room!==r||!rented15(a)){cancel45();return null}
  const {art,nodes,obstacles}=p,[back,pic]=nodes
- const wall=a.cell120?hit:Hn.intersectObjects(r.hits.filter(o=>o.userData.side146),false)[0]
+ const wall=a.cell120?hit:pick133(r.sides136??=r.hits.filter(o=>o.userData.side146))
  const show=!!wall&&wall.distance<=2.25
  for(const o of nodes)o.visible=show
  const bad=reason=>{p.hold=null;return {kind:'wall45',label:reason+' · Échap pour annuler'}}
@@ -28824,11 +29048,12 @@ function greet121(key,a,b){
  scheduleSave064()
 }
 function avoid121(town,list,dt){
- const walkers=[]
+ const walkers=town.walkers136??=[];walkers.length=0
  for(const q of list){
   const p=q.p
   if(!p.tag121||p.id===48&&!p.tag121.address.startsWith('Victoria'))p.tag121=p.id===48?ling121():person121(town.key,p)
   q.rawX=q.x;q.rawZ=q.z
+  if(q.door136){p.last121=null;walkers.push(q);continue}
   const last=p.last121
   if(last&&Math.hypot(last.x-q.x,last.z-q.z)<1.2&&last.y===q.y){
    const decay=Math.exp(-dt*4);q.x+=last.dx*decay;q.z+=last.dz*decay
@@ -28836,6 +29061,7 @@ function avoid121(town,list,dt){
   walkers.push(q)
  }
  function shift(q,x,z){
+  if(q.door136)return
   if(q.y>.01){
    const a=Math.cos(q.angle),b=-Math.sin(q.angle),s=x*a+z*b
    x=a*s;z=b*s
@@ -28865,7 +29091,10 @@ function avoid121(town,list,dt){
    shift(a,dx*k,dz*k);shift(b,-dx*k,-dz*k)
   }
  }
- for(const q of walkers)q.p.last121={x:q.rawX,z:q.rawZ,y:q.y,dx:q.x-q.rawX,dz:q.z-q.rawZ}
+ for(const q of walkers)if(!q.door136){
+  const last=q.p.last121??={}
+  last.x=q.rawX;last.z=q.rawZ;last.y=q.y;last.dx=q.x-q.rawX;last.dz=q.z-q.rawZ
+ }
 }
 const labels121=new Map()
 function track121(o,person,height){
@@ -28897,7 +29126,7 @@ function badges121(now){
  const points=[],standing=[],salute126=nearby115(now).find(a=>a.front)?.o
  for(const [o,t] of labels121){
   if(now-t.time>210||!o.parent){labels121.delete(o);continue}
-  if(hud121.hidden||!o.visible)continue
+  if(hud121.hidden||!o.visible||o.fade136)continue
   const p=t.person,v=o.getWorldPosition(o.position.clone()),d=v.distanceTo(t.cam.position)
   if(o.step&&o.userData.local115==null)detail123(o,d)
   if(distance126(v,t.cam,t.height)>=5)continue
@@ -29017,18 +29246,19 @@ const diag131=(()=>{
  el.style.cssText='position:fixed;right:14px;top:10px;z-index:24000;margin:0;pointer-events:none;padding:12px 15px;background:#071719ed;color:#e7f7f3;border-left:3px solid #64dac1;border-radius:3px;font:clamp(11px,1.06vw,15px)/1.45 monospace;font-variant-numeric:tabular-nums'
  document.body.append(el)
  const gl=Ro.getContext(),pending=[],history=[],sum=[0,0,0,0,0,0,0,0],buckets=new Float64Array(5)
- let peak=0
+ let over136=0,peak=0
  const direct=Ro.renderBufferDirect
  function profile134(camera,scene,g,mat,obj,group){
   const prior=Ro.info.render.calls
   direct.call(this,camera,scene,g,mat,obj,group)
   const i=obj.isSkinnedMesh?0:obj.name==='hk_tower5'?1:obj.name==='hk_street5'?2:formats134.has(obj.name)||obj.name==='facade134'?3:4
   buckets[i]+=Ro.info.render.calls-prior
+  if(!i)counters136[obj.category136??3]+=Ro.info.render.calls-prior
  }
  let enabled=false,active=false,ext=null,start=0,last=null,stamp=0,logged=0,count=0,gpu=0,samples=0,auto=true,csv='',query=null
  const clock=()=>performance.now()
  function reset(){
-  Ro.renderBufferDirect=direct;buckets.fill(0);peak=0;last=null;history.length=0;stamp=logged=count=gpu=samples=0;sum.fill(0)
+  Ro.renderBufferDirect=direct;counters136.fill(0);over136=0;buckets.fill(0);peak=0;last=null;history.length=0;stamp=logged=count=gpu=samples=0;sum.fill(0)
   for(const q of pending)gl.deleteQuery(q)
   pending.length=0
  }
@@ -29070,7 +29300,7 @@ const diag131=(()=>{
    return
   }
   if(last===null)stamp=logged=t
-  else if(t>last){history.push([t,t-last]);peak=Math.max(peak,t-last)}
+  else if(t>last){if(t-last>1000/72)over136++;history.push([t,t-last]);peak=Math.max(peak,t-last)}
   Ro.renderBufferDirect=profile134
   last=t
   auto=Ro.info.autoReset;Ro.info.autoReset=false;Ro.info.reset()
@@ -29093,14 +29323,17 @@ const diag131=(()=>{
   const [shown,total]=crowd65.stats131(),w=gl.drawingBufferWidth,H=gl.drawingBufferHeight
   const zone=h.inside145?'Intérieur':h.deep04?'Sous-sol':local17()?'Hong Kong':'Autre'
   const calls134=Array.from(buckets,x=>x/count)
-  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135)]
+  const flat=h.inside145,place136=h.cell110?6:flat?.hall97?5:flat?.vh97?4:flat?3:h.deep04?2:campus104&&Math.abs(campus104.a.x-3)<4&&Math.abs(campus104.a.z)<4?7:local17()?1:0
+  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r135.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r136.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
-   'F6   DIAGNOSTIC    /    '+zone,
+   'F6   DIAGNOSTIC    /    '+zone+' '+(flat?.number||'')+' · '+Xe,
+   'Images > 13,89 ms '+over136+' / '+count+' · lieu '+place136,
+   'Rue / école / vendeurs / autres '+Array.from(counters136,n=>Math.round(n/count)).join(' / '),
    w+' × '+H+'    Limite '+(cap130||'libre')+'    Cible 72 FPS',
    'Moy. '+fps.toFixed(1)+' FPS    1 % low '+low.toFixed(1)+' FPS',
    'Image '+f(ms)+' ms    Budget 13,89 ms',
@@ -29119,7 +29352,7 @@ const diag131=(()=>{
    'Passants · '+shown+' affichés / '+total+' simulés',
    csv
   ].join('\n')
-  stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);buckets.fill(0);peak=0
+  stamp=t;count=samples=gpu=0;for(const k in perf135)perf135[k]=0;sum.fill(0);counters136.fill(0);over136=0;buckets.fill(0);peak=0
  }
  function measure(i,fn){
   return function(...args){
