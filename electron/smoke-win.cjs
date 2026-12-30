@@ -18,9 +18,9 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
    key();if(p.hidden)return false
    key();return p.hidden
   })()`))
-  assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(22).fill(1))'))
-  const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r133.csv'),'utf8').trim().split('\n')
-  assert.deepEqual(csv.map(x=>x.split(',').length),[23,23])
+  assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(28).fill(1))'))
+  const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r134.csv'),'utf8').trim().split('\n')
+  assert.deepEqual(csv.map(x=>x.split(',').length),[29,29])
   const data='1|{"test":128}'
   const raw=require('node:zlib').crc32(Buffer.from(data,'utf16le')).toString(16).padStart(8,'0')+'|'+data
   const rev=await c.executeJavaScript('window.backrooms.save(0,'+JSON.stringify(raw)+',window.backrooms.initial().rev)')

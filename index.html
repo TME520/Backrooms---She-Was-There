@@ -265,7 +265,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r133<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r134<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -19746,7 +19746,7 @@ function next214(){
  if(!pending214.length)T1(e,t)
  
 }
-var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e)release133(e.mesh);if(e?.pool1){pi.remove(e.mesh);e.mesh.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose()});Tt.delete(n);return}if(e){e.mesh.userData.release23?.();clearTimeout(e.serviceTimer144);j1(e),pi.remove(e.mesh);for(let t of e.mesh.children)sellers72.release(t),t.userData.lid624&&lids624.delete(t.userData.lid624),t.userData.spent613&&(t.material.map.dispose(),t.material.dispose()),!t.userData.haven810&&t.geometry!==go&&t.geometry.dispose(),t.userData.owned068&&t.material.dispose(),(t.material.map===gu||au.includes(t.material.map))&&t.material.dispose(),e.printSlots?.includes(t)&&(e.dropPhoto?.(),t.material.dispose()),t.userData.reply&&t.material.dispose(),t.userData.ink&&(t.material.map.dispose(),t.material.dispose());e.mesh.geometry.dispose(),Tt.delete(n)}}function O1(n,e){let t=n+","+e,i=!n&&!e,r=h.camp===t;if(Vs()>=3&&h.moods[t]===void 0&&!i&&!r&&!h.clos[t]&&!h.polars.includes(t)&&!Object.hasOwn(h.open,t)){let s=Math.floor(n/2)+","+Math.floor(e/2);h.zones[s]??=I1(h.steps),h.pits[s]??=!1,Et(n,e).type||(h.moods[t]=Vs()===10?8:Vs())}}function nn(n=!1,reset319=false){discover051();HK137.space(h);let e=Math.round(h.x/8),t=Math.round(h.z/8),i=e+","+t;if(Gs===i&&!n&&!(Vs()===5&&!h.cityGoal216&&h.cityAttempt217!==i)){next214();return}else{pending214.length=0;Gs=i;if(Vs()===10)planSpent613(e,t);planOasis630(e,t);planCanyon068(e,t);plan319(e,t);planCrawl068(e,t);planClassic620(e,t);meshPlan810(e,t);if(Vs()===4)townPlan215(h,e,t);if(Vs()===5&&!h.cityGoal216){h.cityAttempt217=i;planCity216(h,e,t)}h.inCrawl068||h.crawlTransit068||h.seen.includes(i)||h.seen.push(i);const cityView=h.city216?.[i]
+var Gs="",ru=[];function Hs(n){let e=Tt.get(n);if(e)release134(e.mesh);if(e?.pool1){pi.remove(e.mesh);e.mesh.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose()});Tt.delete(n);return}if(e){e.mesh.userData.release23?.();clearTimeout(e.serviceTimer144);j1(e),pi.remove(e.mesh);for(let t of e.mesh.children)sellers72.release(t),t.userData.lid624&&lids624.delete(t.userData.lid624),t.userData.spent613&&(t.material.map.dispose(),t.material.dispose()),!t.userData.haven810&&t.geometry!==go&&t.geometry.dispose(),t.userData.owned068&&t.material.dispose(),(t.material.map===gu||au.includes(t.material.map))&&t.material.dispose(),e.printSlots?.includes(t)&&(e.dropPhoto?.(),t.material.dispose()),t.userData.reply&&t.material.dispose(),t.userData.ink&&(t.material.map.dispose(),t.material.dispose());e.mesh.geometry.dispose(),Tt.delete(n)}}function O1(n,e){let t=n+","+e,i=!n&&!e,r=h.camp===t;if(Vs()>=3&&h.moods[t]===void 0&&!i&&!r&&!h.clos[t]&&!h.polars.includes(t)&&!Object.hasOwn(h.open,t)){let s=Math.floor(n/2)+","+Math.floor(e/2);h.zones[s]??=I1(h.steps),h.pits[s]??=!1,Et(n,e).type||(h.moods[t]=Vs()===10?8:Vs())}}function nn(n=!1,reset319=false){discover051();HK137.space(h);let e=Math.round(h.x/8),t=Math.round(h.z/8),i=e+","+t;if(Gs===i&&!n&&!(Vs()===5&&!h.cityGoal216&&h.cityAttempt217!==i)){next214();return}else{pending214.length=0;Gs=i;if(Vs()===10)planSpent613(e,t);planOasis630(e,t);planCanyon068(e,t);plan319(e,t);planCrawl068(e,t);planClassic620(e,t);meshPlan810(e,t);if(Vs()===4)townPlan215(h,e,t);if(Vs()===5&&!h.cityGoal216){h.cityAttempt217=i;planCity216(h,e,t)}h.inCrawl068||h.crawlTransit068||h.seen.includes(i)||h.seen.push(i);const cityView=h.city216?.[i]
  const goal217=h.cityGoal216
  if(cityView&&goal217&&!goal217.arrived&&8*(e-cityView[0])===goal217.x&&8*(t-cityView[1])===goal217.z){
   goal217.arrived=true;goal217.entry051=h.steps
@@ -20248,72 +20248,254 @@ const lastClip133=clip130.clone(),stage133=new Gn()
 function static133(m){
  return m.isMesh&&!m.children.length&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.geometry.type==='PlaneGeometry'&&m.geometry.attributes.position.count===4&&m.geometry.index?.count===6&&!m.material.transparent&&!Array.isArray(m.material)&&(m.name==='rear50'||(!m.name&&m.geometry.attributes.color))
 }
-// Keep original meshes for picking. Batch only the surviving quads in each HK cell.
-function build133(root){
- const groups=new Map(),out=[]
- for(const m of root.children)if(static133(m)){
-  const key=m.name+':'+m.material.id
-  if(!groups.has(key))groups.set(key,[])
-  groups.get(key).push(m)
- }
- for(const list of groups.values()){
-  if(list.length<2)continue
-  const first=list[0],inst=first.name==='rear50',n=list.length
-  const g=inst?first.geometry.clone():new Ot(),mesh=new ot(g,first.material)
-  mesh.matrixAutoUpdate=false;mesh.frustumCulled=false
-  for(const m of list)m.updateMatrix()
-  if(inst){
-   // The bundled renderer supports the InstancedMesh protocol but omits its constructor.
-   mesh.isInstancedMesh=true;mesh.instanceColor=mesh.morphTexture=null
-   const a=mesh.instanceMatrix=new ut(new Float32Array(n*16),16)
-   a.isInstancedBufferAttribute=true;a.meshPerAttribute=1
-  }else{
-   for(const [name,attr] of Object.entries(first.geometry.attributes)){
-    const a=new ut(new attr.array.constructor(attr.array.length*n),attr.itemSize,attr.normalized)
-    list.forEach((m,i)=>{
-     const src=m.geometry.attributes[name]
-     const v=name==='position'?src.clone().applyMatrix4(m.matrix):name==='normal'?src.clone().transformDirection(m.matrix):src
-     a.array.set(v.array,i*v.array.length)
-    })
-    g.setAttribute(name,a)
-   }
-   g.setIndex(Array(n*6).fill(0))
+const sectors134=new Map(),pruned134=[],formats134=new Set(['rear50','vending46','enamel31','notice17','sign46','grating','window AC','HK drying racks'])
+function fixed134(m){
+ return m.isMesh&&!m.children.length&&!m.isSkinnedMesh&&!m.isInstancedMesh&&m.geometry.index&&!Array.isArray(m.material)&&!m.material.transparent&&(formats134.has(m.name)||static133(m))
+}
+// Use the original beam uniforms. The beam computes lighting in world space.
+const primed134=new WeakMap()
+function instance134(mesh,n){
+ const mat=mesh.material,fn=mat.onBeforeCompile
+ if(fn.toString().includes('cityEye217')){
+  const copy=mesh.material=primed134.get(mat)||mat.clone()
+  primed134.delete(mat)
+  mesh.owned134=true
+  copy.customProgramCacheKey=()=>mat.customProgramCacheKey()+'-instance134'
+  copy.onBeforeCompile=(s,r)=>{
+   fn.call(mat,s,r)
+   s.vertexShader=s.vertexShader.replace('modelMatrix*vec4(position,1.)','modelMatrix*instanceMatrix*vec4(position,1.)')
   }
-  out.push({list,mesh,inst,mask:new Uint8Array(n),matrices:list.map(m=>m.matrix.clone())})
+ }
+ mesh.isInstancedMesh=true;mesh.instanceColor=mesh.morphTexture=null
+ const a=mesh.instanceMatrix=new ut(new Float32Array(n*16),16)
+ a.isInstancedBufferAttribute=true;a.meshPerAttribute=1
+}
+function identical134(a,b){
+ if(a===b)return true
+ function same(x,y){
+  if(x.length!==y.length)return false
+  for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false
+  return true
+ }
+ for(const k in a.attributes)if(!same(a.attributes[k].array,b.attributes[k].array))return false
+ return same(a.index.array,b.index.array)
+}
+// Full resolution plates. Extend the solid border around every tile for linear filtering.
+function sheet134(list){
+ const canvas=document.createElement('canvas'),tiles=new Map(),cols=list.length
+ canvas.width=cols*640;canvas.height=112
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#0b4842';ctx.fillRect(0,0,canvas.width,canvas.height)
+ for(const m of list){
+  const img=m.material.map.image
+  if(tiles.has(img))continue
+  const x=tiles.size*640+64,y=0
+  ctx.drawImage(img,x,y);tiles.set(img,[x,y])
+ }
+ const map=new ui(canvas);map.colorSpace='srgb'
+ return {map,tiles}
+}
+function make134(list,inst){
+ const first=list[0],n=list.length,g=inst?first.geometry.clone():new Ot(),mesh=new ot(g,first.material)
+ mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;mesh.name=first.name||'facade134'
+ for(const m of list)m.updateMatrix()
+ const offsets=[],indices=[]
+ if(inst)instance134(mesh,n)
+ else{
+  const atlas=first.name==='enamel31'?sheet134(list):null
+  if(atlas){
+   mesh.material=first.material.clone();mesh.material.map=atlas.map
+   mesh.owned134=mesh.sheet134=true
+  }
+  mesh.position.copy(first.position);mesh.updateMatrix()
+  let vertices=0,size=0
+  for(const m of list){
+   offsets.push(vertices);vertices+=m.geometry.attributes.position.count;size+=m.geometry.index.count
+  }
+  for(const [name,a] of Object.entries(first.geometry.attributes)){
+   const dst=new ut(new Float32Array(vertices*a.itemSize),a.itemSize)
+   list.forEach((m,i)=>{
+    const src=m.geometry.attributes[name]
+    let v=src
+    if(name==='position'){
+     const local=m.matrix.clone().setPosition(m.position.clone().sub(mesh.position))
+     v=src.clone().applyMatrix4(local)
+    }else if(name==='normal')v=src.clone().transformDirection(m.matrix)
+    else if(name==='uv'&&atlas){
+     const [x,y]=atlas.tiles.get(m.material.map.image),c=atlas.map.image
+     v=src.clone()
+     for(let j=0;j<v.count;j++)v.setXY(j,(x+512*v.getX(j))/c.width,1-(y+112*(1-v.getY(j)))/c.height)
+    }
+    dst.array.set(v.array,offsets[i]*a.itemSize)
+   })
+   g.setAttribute(name,dst)
+  }
+  g.setIndex(vertices>65534?new Yt(new Uint32Array(size),1):Array(size).fill(0))
+  list.forEach((m,i)=>{
+   const src=m.geometry.index.array,dst=new g.index.array.constructor(src.length)
+   for(let j=0;j<src.length;j++)dst[j]=src[j]+offsets[i]
+   indices.push(dst)
+  })
+ }
+ return {list,mesh,inst,indices,mask:new Uint8Array(n),matrices:list.map(m=>m.matrix.clone()),materials:list.map(m=>m.material)}
+}
+// Street cells include shop fronts, pavement, painted shutters and curbs.
+// Keep material boundaries and the exact per-cell visibility mask.
+function streets134(list){
+ const g=new Ot(),first=list[0],mesh=new ot(g,first.material)
+ mesh.name='hk_street5';mesh.position.copy(first.position);mesh.updateMatrix()
+ mesh.frustumCulled=mesh.matrixAutoUpdate=false
+ const offsets=[],pieces=first.material.map(()=>[])
+ let vertices=0,size=0
+ for(const m of list){
+  m.updateMatrix();offsets.push(vertices);vertices+=m.geometry.attributes.position.count
+  for(const part of m.geometry.groups)size+=part.count
+ }
+ for(const [key,a] of Object.entries(first.geometry.attributes)){
+  const dst=new ut(new Float32Array(vertices*a.itemSize),a.itemSize)
+  list.forEach((m,i)=>{
+   let v=m.geometry.attributes[key]
+   if(key==='position')v=v.clone().applyMatrix4(m.matrix.clone().setPosition(m.position.clone().sub(mesh.position)))
+   dst.array.set(v.array,offsets[i]*a.itemSize)
+  })
+  g.setAttribute(key,dst)
+ }
+ g.setIndex(new Yt(new Uint32Array(size),1))
+ list.forEach((m,i)=>{
+  for(const {start,count,materialIndex} of m.geometry.groups)if(count){
+   const data=new Uint32Array(count),src=m.geometry.index.array
+   for(let j=0;j<count;j++)data[j]=src[start+j]+offsets[i]
+   pieces[materialIndex].push({i,data})
+  }
+ })
+ return {list,mesh,pieces,mask:new Uint8Array(list.length),matrices:list.map(m=>m.matrix.clone()),materials:list.map(m=>m.material)}
+}
+function refresh134(mesh,pieces,mask){
+ const g=mesh.geometry
+ let k=0
+ g.clearGroups()
+ pieces.forEach((group,j)=>{
+  const start=k
+  for(const {i,data} of group)if(mask[i]){g.index.array.set(data,k);k+=data.length}
+  if(k>start)g.addGroup(start,k-start,j)
+ })
+ g.setDrawRange(0,k);g.index.needsUpdate=true
+}
+function build134(roots){
+ const buckets=new Map(),out=[]
+ for(const root of roots)for(const m of root.children)if(m.name==='hk_street5'&&Array.isArray(m.material)&&m.geometry.index&&!m.material.some(mat=>mat.transparent)){
+  const key='street'+m.material.map(mat=>mat.id).join(',')
+  if(!buckets.has(key))buckets.set(key,[])
+  buckets.get(key).push(m)
+ }else if(fixed134(m)){
+  const key=m.name==='enamel31'?m.name:m.name+':'+m.material.id+':'+Object.keys(m.geometry.attributes)
+  if(!buckets.has(key))buckets.set(key,[])
+  buckets.get(key).push(m)
+ }
+ for(const list of buckets.values()){
+  if(list.length<2)continue
+  if(list[0].name==='hk_street5'){out.push(streets134(list));continue}
+  if(list[0].name==='enamel31'){
+   // A single row preserves the native 112 -> 56 -> 28 -> 14 -> 7 mip chain.
+   const limit=Math.floor(Ro.capabilities.maxTextureSize/640)
+   if(limit>=2)for(let i=0;i<list.length-1;i+=limit)out.push(make134(list.slice(i,i+limit),false))
+   continue
+  }
+  const unique=[],sets=[]
+  for(const m of list){
+   if(!m.name){unique.push(m);continue}
+   const set=sets.find(s=>identical134(s[0].geometry,m.geometry))
+   if(set)set.push(m);else sets.push([m])
+  }
+  for(const set of sets)if(set.length>1)out.push(make134(set,true));else unique.push(set[0])
+  if(unique.length>1)out.push(make134(unique,false))
  }
  return out
 }
-function release133(root){
- for(const {mesh} of root?.groups133||[]){
+function drop134(s){
+ for(const {mesh} of s.groups){
   mesh.dispatchEvent({type:'dispose'});mesh.geometry.dispose()
+  if(mesh.sheet134)mesh.material.map.dispose()
+  if(mesh.owned134)mesh.material.dispose()
  }
- if(root)delete root.groups133
+ s.groups=[]
 }
-function stageCell133(root){
- const groups=root.groups133??=build133(root)
- for(const {list,mesh,inst,mask,matrices} of groups){
-  let changed=false,count=0
-  for(let i=0;i<list.length;i++){
-   const m=list[i]
-   if(m.parent!==root||m.material!==mesh.material||!matrices[i].equals(m.matrix)){changed=true;mask[i]=0;continue}
-   const on=+m.visible
-   if(mask[i]!==on){mask[i]=on;changed=true}
-   count+=on
+function release134(root){
+ const s=sectors134.get(root?.sector134)
+ if(s){drop134(s);sectors134.delete(root.sector134)}
+}
+function stage134(){
+ for(const s of sectors134.values())s.next.length=0
+ for(const root of rooms130){
+  if(root.sector134===undefined){
+   const base=root.children.find(m=>m.name==='hk_tower5'||m.name==='hk_street5')
+   if(!base)continue
+   root.sector134=Math.floor(base.position.x/32)+','+Math.floor(base.position.z/32)
   }
-  if(!count)continue
-  let k=0
-  for(let i=0;i<list.length;i++)if(mask[i]){
-   const m=list[i]
-   if(changed){
-    if(inst)m.matrix.toArray(mesh.instanceMatrix.array,16*k)
-    else for(let j=0;j<6;j++)mesh.geometry.index.array[6*k+j]=4*i+m.geometry.index.array[j]
-   }
-   k++;hidden130.push(m);m.visible=false
-  }
-  if(inst){mesh.count=k;if(changed)mesh.instanceMatrix.needsUpdate=true}
-  else{mesh.geometry.setDrawRange(0,k*6);if(changed)mesh.geometry.index.needsUpdate=true}
-  stage133.add(mesh)
+  const key=root.sector134
+  if(!sectors134.has(key))sectors134.set(key,{next:[],roots:[],groups:[]})
+  sectors134.get(key).next.push(root)
  }
+ let built=false
+ for(const [id,s] of sectors134){
+  const a=s.next,b=s.roots
+  if(a.length!==b.length||a.some((r,i)=>r!==b[i])){
+   drop134(s)
+   if(!a.length){sectors134.delete(id);continue}
+   // Defer incomplete sectors. Originals remain visible until the batch is ready.
+   if(pending214.length||built)continue
+   built=true
+   s.roots=a;s.next=b;s.groups=build134(a)
+  }
+  for(const {list,mesh,inst,indices,pieces,mask,matrices,materials} of s.groups){
+   let changed=false,count=0
+   for(let i=0;i<list.length;i++){
+    const m=list[i],close=m.name==='grating'&&m.position.distanceToSquared(kt.position)<100
+    const on=+(!close&&!!m.parent&&m.visible&&m.material===materials[i]&&matrices[i].equals(m.matrix))
+    if(mask[i]!==on){mask[i]=on;changed=true}
+    count+=on
+   }
+   if(!count)continue
+   let k=0
+   for(let i=0;i<list.length;i++)if(mask[i]){
+    const m=list[i]
+    if(changed&&!pieces){
+     if(inst)m.matrix.toArray(mesh.instanceMatrix.array,16*k++)
+     else{mesh.geometry.index.array.set(indices[i],k);k+=indices[i].length}
+    }
+    hidden130.push(m);m.visible=false
+   }
+   if(changed){
+    if(pieces)refresh134(mesh,pieces,mask)
+    else if(inst){mesh.count=count;mesh.instanceMatrix.needsUpdate=true}
+    else{mesh.geometry.setDrawRange(0,k);mesh.geometry.index.needsUpdate=true}
+   }
+   stage133.add(mesh)
+  }
+ }
+}
+// Join the angular coverage of parallel walls only where both cover the full height.
+function covered134(box,eye){
+ if(box.min.y<.02)return false
+ for(let k=0;k<2;k++){
+  const axis=k?'z':'x',u=axis==='x'?'z':'x',sign=box.min[axis]>eye[axis]?1:-1
+  const near=sign*((sign>0?box.min:box.max)[axis]-eye[axis]),far=sign*((sign>0?box.max:box.min)[axis]-eye[axis])
+  if(near<=.31)continue
+  const l=box.min[u]-eye[u],r=box.max[u]-eye[u],t=box.max.y-eye.y
+  let edge=l/(l<0?near:far),end=r/(r>0?near:far)
+  for(let j=0;j<planeCount130;j++){
+   let next=edge
+   for(let i=0;i<planeCount130;i++){
+    const w=planes130[i]
+    if(w.axis!==axis||w.sign!==sign||near<=w.depth+.06||t*w.depth/(t>0?near:far)>=w.top-.01)continue
+    if(w.l+.01<edge*w.depth)next=Math.max(next,(w.r-.01)/w.depth)
+   }
+   if(next===edge)break
+   if(next>end)return true
+   edge=next
+  }
+ }
+ return false
 }
 // Sorted world-space interval index. Preserve the original order for equal-distance hits.
 const picks133=new WeakMap()
@@ -20393,21 +20575,32 @@ function render123(){
    if(!b||b.g!==m.geometry||!b.pos.equals(m.position)||!b.rot.equals(m.quaternion)||!b.scale.equals(m.scale)){
     if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
     if(!m.matrixAutoUpdate)m.updateMatrix()
-    m.updateWorldMatrix(true,false)
+    m.matrixWorldAutoUpdate=true;m.updateWorldMatrix(true,false)
     b={g:m.geometry,pos:m.position.clone(),rot:m.quaternion.clone(),scale:m.scale.clone(),box:m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)}
     bounds123.set(m,b)
-    if(m.name==='hk_tower5'||m.name==='hk_street5'||static133(m))m.matrixAutoUpdate=false
+    if(m.name==='hk_tower5'||m.name==='hk_street5'||fixed134(m)){
+     m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false
+    }
    }
-   if(b.epoch!==epoch133){b.hidden=!view130.intersectsBox(b.box)||occluded130(b.box,eye);b.epoch=epoch133}
+   if(b.epoch!==epoch133){b.hidden=!view130.intersectsBox(b.box)||occluded130(b.box,eye)||(m.name&&formats134.has(m.name)&&covered134(b.box,eye));b.epoch=epoch133}
    if(b.hidden){
     hidden.push(m);m.visible=false
    }
   }
-   stageCell133(root)
+  }
+  stage134()
+  for(const root of rooms130){
+   const show=root.show134??=[]
+   show.length=0
+   for(const m of root.children)if(m.visible)show.push(m)
+   root.full134=root.children;root.children=show;pruned134.push(root)
   }
   pi.add(stage133)
   return Ro.render(pi,kt)
- }finally{pi.remove(stage133);stage133.clear();for(const m of hidden)m.visible=true;hidden.length=rooms130.length=0}
+ }finally{
+  for(const root of pruned134){root.children=root.full134;root.full134=null;root.show134.length=0}
+  pruned134.length=0
+  pi.remove(stage133);stage133.clear();for(const m of hidden)m.visible=true;hidden.length=rooms130.length=0}
 }
 function school123(a,r,dt){
  const c=r.scene.localToWorld(kt.position.clone().set(3,1,1)).applyMatrix4(kt.matrixWorldInverse)
@@ -28524,11 +28717,19 @@ const diag131=(()=>{
  el.id='diagnostic131';el.hidden=true
  el.style.cssText='position:fixed;right:14px;top:10px;z-index:24000;margin:0;pointer-events:none;padding:12px 15px;background:#071719ed;color:#e7f7f3;border-left:3px solid #64dac1;border-radius:3px;font:clamp(11px,1.06vw,15px)/1.45 monospace;font-variant-numeric:tabular-nums'
  document.body.append(el)
- const gl=Ro.getContext(),pending=[],history=[],sum=[0,0,0,0,0,0,0,0]
+ const gl=Ro.getContext(),pending=[],history=[],sum=[0,0,0,0,0,0,0,0],buckets=new Float64Array(5)
+ let peak=0
+ const direct=Ro.renderBufferDirect
+ function profile134(camera,scene,g,mat,obj,group){
+  const prior=Ro.info.render.calls
+  direct.call(this,camera,scene,g,mat,obj,group)
+  const i=obj.isSkinnedMesh?0:obj.name==='hk_tower5'?1:obj.name==='hk_street5'?2:formats134.has(obj.name)||obj.name==='facade134'?3:4
+  buckets[i]+=Ro.info.render.calls-prior
+ }
  let enabled=false,active=false,ext=null,start=0,last=null,stamp=0,logged=0,count=0,gpu=0,samples=0,auto=true,csv='',query=null
  const clock=()=>performance.now()
  function reset(){
-  last=null;history.length=0;stamp=logged=count=gpu=samples=0;sum.fill(0)
+  Ro.renderBufferDirect=direct;buckets.fill(0);peak=0;last=null;history.length=0;stamp=logged=count=gpu=samples=0;sum.fill(0)
   for(const q of pending)gl.deleteQuery(q)
   pending.length=0
  }
@@ -28570,7 +28771,8 @@ const diag131=(()=>{
    return
   }
   if(last===null)stamp=logged=t
-  else if(t>last)history.push([t,t-last])
+  else if(t>last){history.push([t,t-last]);peak=Math.max(peak,t-last)}
+  Ro.renderBufferDirect=profile134
   last=t
   auto=Ro.info.autoReset;Ro.info.autoReset=false;Ro.info.reset()
   poll();active=true;start=clock()
@@ -28578,6 +28780,7 @@ const diag131=(()=>{
  function end(t){
   if(!active)return
   active=false
+  Ro.renderBufferDirect=direct
   sum[0]+=clock()-start
   Ro.info.autoReset=auto
   if(query){gl.endQuery(ext.TIME_ELAPSED_EXT);pending.push(query);query=null}
@@ -28590,10 +28793,11 @@ const diag131=(()=>{
   const [cpu,anim,coll,aim,calls,tris,submit,build]=sum.map(x=>x/count),gpuMs=samples?gpu/samples:null
   const [shown,total]=crowd65.stats131(),w=gl.drawingBufferWidth,H=gl.drawingBufferHeight
   const zone=h.inside145?'Intérieur':h.deep04?'Sous-sol':local17()?'Hong Kong':'Autre'
-  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build]
+  const calls134=Array.from(buckets,x=>x/count)
+  const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r133.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r134.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -28605,13 +28809,16 @@ const diag131=(()=>{
    '─────────────────────────────────────',
    'Animation des passants '+f(anim)+' ms',
    'Déplacement / collisions '+f(coll)+' ms',
+   'Pic image '+f(peak)+' ms',
+   'Appels · squelettes / tours / rues / détails / autres',
+   calls134.map(Math.round).join(' / '),
    'Rendu JS '+f(submit)+' ms   Création cellules '+f(build)+' ms',
    'Ciblage interactions     '+f(aim)+' ms',
    'Appels '+Math.round(calls)+'    Triangles '+Math.round(tris),
    'Passants · '+shown+' affichés / '+total+' simulés',
    csv
   ].join('\n')
-  stamp=t;count=samples=gpu=0;sum.fill(0)
+  stamp=t;count=samples=gpu=0;sum.fill(0);buckets.fill(0);peak=0
  }
  function measure(i,fn){
   return function(...args){
@@ -28748,6 +28955,17 @@ async function warm214(){
   try{
    const p=type===22?cityProfile216(0,0,[0,1]):type===21?cityProfile216(0,0,[1,1]):type===15?{type,h:8,lighting:1}:HK137.profile(type,0,0,()=>.12,0)
    HK137.draw(p,group,[],0,0,{Mesh:ot,Plane:Gt,Box:vn,Material:Ft,Texture:hkTexture812})
+   if(type===21||type===22){
+    const variants=new Gn(),seen=new Set()
+    for(const m of group.children)if(fixed134(m)&&m.name&&!seen.has(m.name)){
+     seen.add(m.name)
+     const sample=new ot(m.geometry,m.material)
+     instance134(sample,1);sample.source134=m.material;variants.add(sample)
+    }
+    try{await compile(variants)}finally{
+     for(const m of variants.children)if(m.owned134)primed134.set(m.source134,m.material)
+    }
+   }
    await compile(group)
    for(const child of group.children)for(const mat of [].concat(child.material||[]))await upload(mat.map)
   }catch(err){console.warn('Préchargement',type,err)}
