@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('backrooms',{
+ gpu138:mode=>ipcRenderer.invoke("gpu138",mode),
  update:()=>ipcRenderer.invoke('update125'),
  progress:fn=>ipcRenderer.on('progress125',(_,p)=>fn(p)),
  pulse137:frames=>ipcRenderer.send('pulse137',frames),

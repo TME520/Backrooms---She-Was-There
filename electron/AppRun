@@ -1,17 +1,36 @@
 #!/bin/sh
 base="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
 unset ELECTRON_RUN_AS_NODE NODE_OPTIONS
-mkdir -p "$HOME/Backrooms" || exit 1
-if [ "$1" = "--software" ]; then
-    exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron" --enable-unsafe-swiftshader
+dir="$HOME/Backrooms"
+mkdir -p "$dir" || exit 1
+mode=system
+if [ -f "$dir/gpu-linux.txt" ]; then
+    IFS= read -r mode < "$dir/gpu-linux.txt" || mode=system
 fi
-# Select the proprietary driver before Electron creates its GPU process.
-if [ "$1" != "--system-gpu" ] && [ -z "${DRI_PRIME:-}" ] &&
-   [ -z "${__NV_PRIME_RENDER_OFFLOAD:-}" ] && [ -z "${LIBGL_ALWAYS_SOFTWARE:-}" ] &&
-   [ -r /proc/driver/nvidia/version ] && [ -w /dev/nvidiactl ] &&
-   [ -w /dev/nvidia0 ] && [ -e /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 ]; then
-    export __NV_PRIME_RENDER_OFFLOAD=1
-    export __GLX_VENDOR_LIBRARY_NAME=nvidia
-    export __VK_LAYER_NV_optimus=NVIDIA_only
-fi
-exec flock -n -o "$HOME/Backrooms/.game.lock" "$base/electron"
+case "${1:-}" in
+    --system-gpu) mode=system ;;
+    --nvidia) mode=nvidia ;;
+    --software) mode=software ;;
+esac
+run_game() (
+    case "$mode" in
+        nvidia)
+            export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
+            ;;
+        software)
+            set -- --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
+            ;;
+        *) mode=system ;;
+    esac
+    export BACKROOMS_GPU="$mode"
+    exec flock -n -o "$dir/.game.lock" "$base/electron" "$@"
+)
+while :; do
+    run_game
+    status=$?
+    case "$mode:$status" in
+        nvidia:81) mode=system ;;
+        system:82) mode=software ;;
+        *) exit "$status" ;;
+    esac
+done

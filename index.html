@@ -235,6 +235,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type=radio name=mode611 value=normal>Normal<small>Visuels d’origine.</small></label>
 <label><input type=radio name=mode611 value=yt>YT<small>Visuels adaptés, sans pieds nus.</small></label>
 <small>Changer de mode recharge l’écran-titre.</small>
+<div id=linux138 hidden><label>Processeur graphique
+<select id=gpu138 style="display:block;width:100%;background:#211c16;color:#ffe7bf;padding:8px;margin-top:8px;font:16px Georgia">
+<option value=system>Automatique (Linux)</option><option value=nvidia>NVIDIA (PRIME)</option><option value=software>Logiciel (dépannage)</option>
+</select><small id=active138></small><small>Le changement prend effet au prochain lancement.</small></label></div>
 <footer><button id=cancel611>Retour</button><button id=apply611>Appliquer</button></footer>
 <div role=status id=error611></div></dialog>
 <script>
@@ -247,13 +251,28 @@ function photo611(kind,id,src){
 function ready611(){
  const get=id=>document.getElementById(id),dlg=get('opts611')
  get('load611').hidden=true
+ let gpuConfig=null
+ const gpu=get('gpu138')
+ window.backrooms?.gpu138?.().then(config=>{
+  if(!config)return
+  gpuConfig=config;gpu.value=config.saved
+  get('active138').textContent='Mode actif · '+[...gpu.options].find(o=>o.value===config.current).text
+  get('linux138').hidden=false
+ }).catch(console.warn)
  get('menu611').onclick=()=>{
+  if(gpuConfig)gpu.value=gpuConfig.saved
+  get('error611').textContent=''
   dlg.querySelector(yt611?'[value=yt]':'[value=normal]').checked=true
   dlg.showModal()
  }
  get('cancel611').onclick=()=>dlg.close()
- get('apply611').onclick=()=>{
-  const value=dlg.querySelector(':checked').value
+ get('apply611').onclick=async()=>{
+  const value=dlg.querySelector('input:checked').value
+  if(gpuConfig&&gpu.value!==gpuConfig.saved){
+   const chosen=gpu.value
+   try{await window.backrooms.gpu138(chosen);gpuConfig.saved=chosen}
+   catch{get('error611').textContent='Impossible de mémoriser le réglage graphique.';return}
+  }
   if((value==='yt')===yt611)return dlg.close()
   try{localStorage.setItem(modeKey611,value);location.reload()}
   catch{get('error611').textContent='Impossible de mémoriser le mode.'}
@@ -265,7 +284,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r137<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r138<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -8903,7 +8922,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r137]',stack)
+ console.error('[r138]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -29431,7 +29450,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137()]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r137.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r138.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

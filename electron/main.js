@@ -20,14 +20,14 @@ app.whenReady().then(async()=>{
  const db=await require('./store')(path.join(app.getPath('home'),'Backrooms'))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
- const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r137.csv')
+ const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r138.csv')
  // Keep the watchdog in the main process so a hung renderer cannot stop it.
- const folder137=path.dirname(diagnostic),file137=path.join(folder137,'stability-r137.jsonl')
- let stamp137=0,stalled137=false,lastError137=0,writing137=Promise.resolve()
+ const folder138=path.dirname(diagnostic),file137=path.join(folder138,'stability-r138.jsonl')
+ let stamp137=0,stalled137=false,lastError138=0,writing137=Promise.resolve()
  function event137(type,detail=''){
   const line=JSON.stringify({utc:new Date().toISOString(),type,detail})+'\n'
   writing137=writing137.then(async()=>{
-   await fsp.mkdir(folder137,{recursive:true})
+   await fsp.mkdir(folder138,{recursive:true})
    const size=await fsp.stat(file137).then(s=>s.size,()=>0)
    if(size>4194304)await fsp.rename(file137,file137+'.1')
    await fsp.appendFile(file137,line)
@@ -40,8 +40,8 @@ app.whenReady().then(async()=>{
   if(frames.length)event137('frames_ms',frames)
  })
  ipcMain.on('fault137',(e,msg)=>{
-  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError137<300)return
-  lastError137=Date.now();event137('renderer',msg.slice(0,6000))
+  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError138<300)return
+  lastError138=Date.now();event137('renderer',msg.slice(0,6000))
  })
  const watch137=setInterval(()=>{
   if(!stamp137||c.isDestroyed()||win.isMinimized()||!win.isVisible()){stamp137=0;return}
@@ -84,15 +84,44 @@ app.whenReady().then(async()=>{
   return db[name](...args)
  })
  c.on('will-prevent-unload',()=>dialog.showMessageBox(win,{message:'Sauvegarde en cours. Réessaie de fermer dans un instant.'}))
+ const mode138=process.platform==='linux'&&['system','nvidia','software'].includes(process.env.BACKROOMS_GPU)?process.env.BACKROOMS_GPU:null
+ const config138=path.join(app.getPath('home'),'Backrooms','gpu-linux.txt')
+ async function save138(mode){
+  const tmp=config138+'.'+process.pid
+  await fsp.writeFile(tmp,mode+'\n',{mode:0o600})
+  await fsp.rename(tmp,config138)
+ }
+ ipcMain.handle('gpu138',async(e,mode)=>{
+  if(!mode138||!allowed(e))return null
+  if(mode===undefined){
+   const saved=await fsp.readFile(config138,'utf8').then(s=>s.trim(),()=>null)
+   return {current:mode138,saved:['system','software','nvidia'].includes(saved)?saved:'system'}
+  }
+  if(!['system','software','nvidia'].includes(mode))throw Error('Mode GPU')
+  await save138(mode)
+  return true
+ })
  updater125(win,allowed)
  await win.loadFile(file)
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
- console.log('[Backrooms r137] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
- if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')"))dialog.showErrorBox("WebGL 2 indisponible",process.platform==='win32'?'Vérifie les pilotes AMD et NVIDIA et les paramètres graphiques de Windows.':"Vérifie le pilote graphique ou relance cette AppImage avec --software pour tester le rendu logiciel hors ligne.")
+ console.log('[Backrooms r138] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')")){
+  if(mode138==='nvidia'){
+   await save138('system').catch(console.warn)
+   app.exit(81)
+  }else if(mode138==='system'){
+   const choice=await dialog.showMessageBox(win,{type:'warning',title:'WebGL 2 indisponible',message:'Linux n’a pas pu initialiser WebGL 2.',detail:'Le rendu logiciel utilise le processeur et peut ralentir le jeu. Ce choix vaut pour cette session.',buttons:['Essayer le rendu logiciel','Quitter'],cancelId:1,defaultId:0})
+   app.exit(choice.response===0?82:0)
+  }else{
+   if(mode138==='software')await save138('system').catch(console.warn)
+   dialog.showErrorBox('WebGL 2 indisponible','Vérifie les pilotes graphiques puis relance le jeu.')
+   app.exit(1)
+  }
+ }
 }).catch(e=>{dialog.showErrorBox('Backrooms',e.message);app.quit()})
 
-const current=137
+const current=138
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -157,7 +186,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r137 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r138 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})
