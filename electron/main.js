@@ -20,7 +20,7 @@ if(process.platform==='win32'){
 }
 app.on('window-all-closed',()=>app.quit())
 app.whenReady().then(async()=>{
- trace140('Démarrage r142',process.platform+' '+process.arch+' Electron '+process.versions.electron)
+ trace140('Démarrage r143',process.platform+' '+process.arch+' Electron '+process.versions.electron)
  Menu.setApplicationMenu(null)
  win=new BrowserWindow({width:1280,height:800,backgroundColor:'#120f0a',title:'Backrooms — She Was There',
  icon:path.join(__dirname,'../../backrooms.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -38,15 +38,15 @@ app.whenReady().then(async()=>{
  trace140('Sauvegardes',db.initial.slots.map(v=>v===null?'absente':v?'valide':'invalide').join(', '))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
- const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r142.csv')
+ const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r143.csv')
  // Keep the watchdog in the main process so a hung renderer cannot stop it.
- const folder142=path.dirname(diagnostic),file137=path.join(folder142,'stability-r142.jsonl')
- let stamp137=0,stalled137=false,lastError142=0,writing137=Promise.resolve()
+ const folder143=path.dirname(diagnostic),file137=path.join(folder143,'stability-r143.jsonl')
+ let stamp137=0,stalled137=false,lastError143=0,writing137=Promise.resolve()
  function event137(type,detail=''){
   if(type!=='frames_ms')trace140(type,typeof detail==='object'?JSON.stringify(detail):detail)
   const line=JSON.stringify({utc:new Date().toISOString(),type,detail})+'\n'
   writing137=writing137.then(async()=>{
-   await fsp.mkdir(folder142,{recursive:true})
+   await fsp.mkdir(folder143,{recursive:true})
    const size=await fsp.stat(file137).then(s=>s.size,()=>0)
    if(size>4194304)await fsp.rename(file137,file137+'.1')
    await fsp.appendFile(file137,line)
@@ -59,11 +59,11 @@ app.whenReady().then(async()=>{
   if(frames.length)event137('frames_ms',frames)
  })
  ipcMain.on('fault137',(e,msg)=>{
-  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError142<300)return
-  lastError142=Date.now();event137('renderer',msg.slice(0,6000))
+  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError143<300)return
+  lastError143=Date.now();event137('renderer',msg.slice(0,6000))
  })
  const watch137=setInterval(()=>{
-  if(!stamp137||c.isDestroyed()||win.isMinimized()||!win.isVisible()){stamp137=0;return}
+  if(!stamp137||!win||win.isDestroyed()||c.isDestroyed()||win.isMinimized()||!win.isVisible()){stamp137=0;return}
   if(!stalled137&&Date.now()-stamp137>5000){stalled137=true;event137('frame-timeout',Date.now()-stamp137)}
  },1000)
  c.on('unresponsive',()=>event137('unresponsive'))
@@ -73,12 +73,12 @@ app.whenReady().then(async()=>{
  app.on('child-process-gone',(_,info)=>{if(info.type==='GPU')event137('gpu-gone',info)})
  let writing131=false,previous131=0
  ipcMain.handle('diagnostic131',async(e,row)=>{
-  if(!allowed(e)||writing131||Date.now()-previous131<600||!Array.isArray(row)||row.length!==75||
+  if(!allowed(e)||writing131||Date.now()-previous131<600||!Array.isArray(row)||row.length!==80||
     !row.every((v,i)=>Number.isFinite(v)||(i===11&&v===null)))return false
   previous131=Date.now();writing131=true
   try{
    await fsp.mkdir(path.dirname(diagnostic),{recursive:true})
-   const head='utc,mood,x,z,width,height,cap_fps,frames_window,fps_avg,fps_low_1pct,frame_ms,cpu_js_ms,gpu_ms,gpu_samples,draw_calls,triangles,shown_pedestrians,simulated_pedestrians,walk_animation_ms,movement_collision_ms,interaction_ms,render_submit_ms,cell_build_ms,peak_frame_ms,calls_skinned,calls_towers,calls_streets,calls_details,calls_other,peak_prepare_ms,peak_people_ms,peak_interaction_ms,peak_cpu_ms,peak_submit_ms,peak_gpu_ms,place_id,floor,side,local_x,local_z,yaw,playing,frames_over_72_budget,interval_frames,skin_street,skin_school,skin_seller,skin_other,npc_created,npc_disposed,npc_reused,active_fades,errors,js_heap_mib,geometries,textures,programs,peak_idle_prepare_ms,queued_skin_jobs,texture_uploads,upload_submit_ms,shader_compiles,compile_submit_ms,room_cache_hits,preloaded,estimated_gpu_mib,prep_budget_ms,image_bytes,canvas_bytes,video_bytes,bone_bytes,other_bytes,freed_bytes,gl_deletes,unchanged_poses,rooms_warmed\n'
+   const head='utc,mood,x,z,width,height,cap_fps,frames_window,fps_avg,fps_low_1pct,frame_ms,cpu_js_ms,gpu_ms,gpu_samples,draw_calls,triangles,shown_pedestrians,simulated_pedestrians,walk_animation_ms,movement_collision_ms,interaction_ms,render_submit_ms,cell_build_ms,peak_frame_ms,calls_skinned,calls_towers,calls_streets,calls_details,calls_other,peak_prepare_ms,peak_people_ms,peak_interaction_ms,peak_cpu_ms,peak_submit_ms,peak_gpu_ms,place_id,floor,side,local_x,local_z,yaw,playing,frames_over_72_budget,interval_frames,skin_street,skin_school,skin_seller,skin_other,npc_created,npc_disposed,npc_reused,active_fades,errors,js_heap_mib,geometries,textures,programs,peak_idle_prepare_ms,queued_skin_jobs,texture_uploads,upload_submit_ms,shader_compiles,compile_submit_ms,room_cache_hits,preloaded,estimated_gpu_mib,prep_budget_ms,image_bytes,canvas_bytes,video_bytes,bone_bytes,other_bytes,freed_bytes,gl_deletes,unchanged_poses,rooms_warmed,lod_changes,room_warm_failures,level_transitions,cave_programs,cave_textures\n'
    const file=await fsp.open(diagnostic,'a')
    try{
     const header=(await file.stat()).size?'':head
@@ -128,7 +128,7 @@ app.whenReady().then(async()=>{
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
  trace140('WebGL2',(gpu.webgl2??gpu.webgl??'')+' '+renderer)
- console.log('[Backrooms r142] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ console.log('[Backrooms r143] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')")){
   if(mode138==='nvidia'){
    await save138('system').catch(console.warn)
@@ -146,7 +146,7 @@ app.whenReady().then(async()=>{
  await trace140('Écran titre prêt')
 }).catch(async e=>{await trace140('Échec du démarrage',e);dialog.showErrorBox('Backrooms',e.message+'\nJournal : '+journal140);app.quit()})
 
-const current=142
+const current=143
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -211,7 +211,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r142 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r143 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})
