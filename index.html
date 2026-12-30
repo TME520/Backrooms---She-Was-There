@@ -255,8 +255,22 @@ function ready611(){
  const gpu=get('gpu138')
  window.backrooms?.gpu138?.().then(config=>{
   if(!config)return
+  if(config.windows){
+   gpu.replaceChildren(new Option('Haute performance (par défaut)','high'),new Option('Laisser Windows choisir','system'),new Option('Économie d’énergie','eco'))
+  }
   gpuConfig=config;gpu.value=config.saved
   get('active138').textContent='Mode actif · '+[...gpu.options].find(o=>o.value===config.current).text
+  if(config.windows){
+   const active=get('active138')
+   active.textContent='Préférence au démarrage · '+[...gpu.options].find(o=>o.value===config.current).text
+   if(config.notice)active.textContent+=' · '+config.notice
+   const device=document.createElement('small');active.after(device)
+   const renderer=get('gpu128')
+   if(renderer){
+    const refresh=()=>device.textContent=renderer.textContent
+    refresh();new MutationObserver(refresh).observe(renderer,{childList:true,characterData:true,subtree:true})
+   }
+  }
   get('linux138').hidden=false
  }).catch(console.warn)
  get('menu611').onclick=()=>{
@@ -284,7 +298,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r144<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r145<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -4782,7 +4796,7 @@ const cache140=new WeakMap()
 const saves062=vault062(()=>native063?disk063():window.localStorage,$i,report062)
 
 h=saves062.load()||h;
-h.intact??=Object.keys(h.ink||{});h.posters??=[];h.tapes??=[];h.player??=!1;h.readShelves??=[];h.open??={};h.closed??={};h.outside&&!h.endingDone&&(h.outside=!1,h.discovered=!1,h.songTime=0,h.exitDoor=null,h.exitArmed=!1,h.beforeField&&([h.yaw,h.pitch]=h.beforeField));for(let n in h.blue213)h.blue213[n]=-20;h.completed=!!h.endingDone;h.exitArmed??=!1;var _i=!!h.completed||!!h.deep057,A1=0;try{_i=_i||localStorage.getItem($i+"_finished211")==="1"}catch{}function mt(){clearTimeout(pendingSave064);saves062.save(h);}addEventListener("pagehide",mt);document.addEventListener("visibilitychange",()=>{if(document.hidden)mt()});setInterval(mt,3500);function lt(n,e,t=0){let i=Math.imul(n,971239)^Math.imul(e,198491317)^Math.imul(t,9973)^h.seed;return i=Math.imul(i^i>>>16,2146121005),i=Math.imul(i^i>>>15,2221713035),((i^i>>>16)>>>0)/4294967296}var Ro;try{Ro=new Wa({canvas:On,antialias:!1})}catch(n){throw re("warn").textContent="WebGL 2 indisponible. Active l\u2019acc\xE9l\xE9ration graphique.",n}var pi=new ys,kt=new an(66,1,.035,116),Nt=new Rs,vf=Nt.load(art611('022',ALBUM)),w1=Nt.load(art611('portrait',GIRL));pi.background=new _e(2432272);var Wr=720;try{const saved=Number(localStorage.getItem('resolution133'));if([480,720,1080].includes(saved))Wr=saved}catch{}re("res").textContent=Wr+"p";re("res").onclick=()=>{Wr=Wr===720?1080:Wr===1080?480:720;try{localStorage.setItem('resolution133',Wr)}catch{}re("res").textContent=Wr+"p",onresize()};onresize=()=>{kt.aspect=innerWidth/innerHeight,kt.updateProjectionMatrix(),Ro.setSize(Math.round(Wr*kt.aspect),Wr,!1)};onresize();var yo=document.createElement("canvas");yo.width=yo.height=1152;var hi=yo.getContext("2d"),Js=new ui(yo),yf=new Me;Js.flipY=!1;Js.generateMipmaps=!1;Js.minFilter=xn;var Hr=new Uint8Array(324*4),Mo=new Za(Hr,18,18);Mo.magFilter=Mo.minFilter=on;function E1(n,e){let t=Array.from({length:324},()=>[]),i=n*8-36,r=e*8-36;for(let s of Tt.values())for(let a of s.ceilingBlocks){let[o,l,c,u]=a;for(let d=Math.max(0,Math.floor((c-r)/4));d<=Math.min(17,Math.floor((u-r)/4));d++)for(let f=Math.max(0,Math.floor((o-i)/4));f<=Math.min(17,Math.floor((l-i)/4));f++)t[d*18+f].push(a)}Hr.fill(0);for(let s=0;s<324;s++){let a=i+4*(s%18)+2,o=r+4*Math.floor(s/18)+2,l=Tt.get(Math.round(a/8)+","+Math.round(o/8));l?.steady&&(Hr[s*4+3]=l.lighting===1?85:l.lighting===2?170:255);for(let[c,u]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){let d=a+c*.8,f=o+u*.8;if(!t[s].some(([m,x,y,g])=>d+.96>m&&d-.96<x&&f+.56>y&&f-.56<g)){Hr[s*4]=c+1,Hr[s*4+1]=u+1,Hr[s*4+2]=255;break}}}Mo.needsUpdate=!0}function T1(n,e){E1(n,e),yf.set(n*8,e*8),hi.fillStyle="white",hi.fillRect(0,0,1152,1152);for(let t of[9,3,1]){hi.shadowBlur=t,hi.shadowColor=t===9?"#0009":"#0006",hi.shadowOffsetX=1500,hi.fillStyle="#000";for(let i of Tt.values())for(let[r,s,a,o]of i.solid){let l=s-r,c=o-a;t===1&&l<2&&c<2||hi.fillRect(576+(r-n*8)*16-1500,576+(a-e*8)*16,l*16,c*16)}}hi.shadowBlur=0,hi.shadowOffsetX=0,Js.needsUpdate=!0;}var Do=document.createElement("canvas");Do.width=2048;Do.height=1536;var Mf=new ui(Do);function bf(n,e){function t(){Do.getContext("2d").drawImage(n,e,0,1024,1536),Mf.needsUpdate=!0}n.complete&&n.naturalWidth?t():n.addEventListener("load",t,{once:!0})}var Sf=new Image;Sf.src=art611('portrait',PORTRAIT);bf(Sf,0);var Af=new Image;Af.src=art611('wave',WAVE223);bf(Af,1024);var zn={value:0},Zr=new jt({uniforms:{styx052:{value:new z(0,0,9999)},fixtureMap:{value:Mo},memories:{value:Nt.load(MEMORIES)},april:{value:Nt.load(APRIL)},mural:{value:Nt.load(MURAL)},portrait:{value:Mf},letterTex:{value:Nt.load(LETTER)},futureTex:{value:Nt.load(kSheets061[0])},art:{value:Nt.load(kSheets061[1])},gazette:{value:Nt.load(kSheets061[2])},spin:{value:0},motor:{value:0},torch:{value:0},clock:zn,atlas:{value:Nt.load(SURFACE)},mask:{value:Js},center:{value:yf},film:{value:vf},extra:{value:Nt.load(art611('020',EXTRA))},paper:{value:Nt.load(PAPER)},polTex:{value:Nt.load(POL)},hintTex:{value:Nt.load(HINT)}},vertexShader:`
+h.intact??=Object.keys(h.ink||{});h.posters??=[];h.tapes??=[];h.player??=!1;h.readShelves??=[];h.open??={};h.closed??={};h.outside&&!h.endingDone&&(h.outside=!1,h.discovered=!1,h.songTime=0,h.exitDoor=null,h.exitArmed=!1,h.beforeField&&([h.yaw,h.pitch]=h.beforeField));for(let n in h.blue213)h.blue213[n]=-20;h.completed=!!h.endingDone;h.exitArmed??=!1;var _i=!!h.completed||!!h.deep057,A1=0;try{_i=_i||localStorage.getItem($i+"_finished211")==="1"}catch{}function mt(){clearTimeout(pendingSave064);saves062.save(h);}addEventListener("pagehide",mt);document.addEventListener("visibilitychange",()=>{if(document.hidden)mt()});setInterval(mt,3500);function lt(n,e,t=0){let i=Math.imul(n,971239)^Math.imul(e,198491317)^Math.imul(t,9973)^h.seed;return i=Math.imul(i^i>>>16,2146121005),i=Math.imul(i^i>>>15,2221713035),((i^i>>>16)>>>0)/4294967296}var Ro;try{Ro=new Wa({canvas:On,antialias:!1,powerPreference:window.backrooms?.power145||"default"})}catch(n){throw re("warn").textContent="WebGL 2 indisponible. Active l\u2019acc\xE9l\xE9ration graphique.",n}var pi=new ys,kt=new an(66,1,.035,116),Nt=new Rs,vf=Nt.load(art611('022',ALBUM)),w1=Nt.load(art611('portrait',GIRL));pi.background=new _e(2432272);var Wr=720;try{const saved=Number(localStorage.getItem('resolution133'));if([480,720,1080].includes(saved))Wr=saved}catch{}re("res").textContent=Wr+"p";re("res").onclick=()=>{Wr=Wr===720?1080:Wr===1080?480:720;try{localStorage.setItem('resolution133',Wr)}catch{}re("res").textContent=Wr+"p",onresize()};onresize=()=>{kt.aspect=innerWidth/innerHeight,kt.updateProjectionMatrix(),Ro.setSize(Math.round(Wr*kt.aspect),Wr,!1)};onresize();var yo=document.createElement("canvas");yo.width=yo.height=1152;var hi=yo.getContext("2d"),Js=new ui(yo),yf=new Me;Js.flipY=!1;Js.generateMipmaps=!1;Js.minFilter=xn;var Hr=new Uint8Array(324*4),Mo=new Za(Hr,18,18);Mo.magFilter=Mo.minFilter=on;function E1(n,e){let t=Array.from({length:324},()=>[]),i=n*8-36,r=e*8-36;for(let s of Tt.values())for(let a of s.ceilingBlocks){let[o,l,c,u]=a;for(let d=Math.max(0,Math.floor((c-r)/4));d<=Math.min(17,Math.floor((u-r)/4));d++)for(let f=Math.max(0,Math.floor((o-i)/4));f<=Math.min(17,Math.floor((l-i)/4));f++)t[d*18+f].push(a)}Hr.fill(0);for(let s=0;s<324;s++){let a=i+4*(s%18)+2,o=r+4*Math.floor(s/18)+2,l=Tt.get(Math.round(a/8)+","+Math.round(o/8));l?.steady&&(Hr[s*4+3]=l.lighting===1?85:l.lighting===2?170:255);for(let[c,u]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){let d=a+c*.8,f=o+u*.8;if(!t[s].some(([m,x,y,g])=>d+.96>m&&d-.96<x&&f+.56>y&&f-.56<g)){Hr[s*4]=c+1,Hr[s*4+1]=u+1,Hr[s*4+2]=255;break}}}Mo.needsUpdate=!0}function T1(n,e){E1(n,e),yf.set(n*8,e*8),hi.fillStyle="white",hi.fillRect(0,0,1152,1152);for(let t of[9,3,1]){hi.shadowBlur=t,hi.shadowColor=t===9?"#0009":"#0006",hi.shadowOffsetX=1500,hi.fillStyle="#000";for(let i of Tt.values())for(let[r,s,a,o]of i.solid){let l=s-r,c=o-a;t===1&&l<2&&c<2||hi.fillRect(576+(r-n*8)*16-1500,576+(a-e*8)*16,l*16,c*16)}}hi.shadowBlur=0,hi.shadowOffsetX=0,Js.needsUpdate=!0;}var Do=document.createElement("canvas");Do.width=2048;Do.height=1536;var Mf=new ui(Do);function bf(n,e){function t(){Do.getContext("2d").drawImage(n,e,0,1024,1536),Mf.needsUpdate=!0}n.complete&&n.naturalWidth?t():n.addEventListener("load",t,{once:!0})}var Sf=new Image;Sf.src=art611('portrait',PORTRAIT);bf(Sf,0);var Af=new Image;Af.src=art611('wave',WAVE223);bf(Af,1024);var zn={value:0},Zr=new jt({uniforms:{styx052:{value:new z(0,0,9999)},fixtureMap:{value:Mo},memories:{value:Nt.load(MEMORIES)},april:{value:Nt.load(APRIL)},mural:{value:Nt.load(MURAL)},portrait:{value:Mf},letterTex:{value:Nt.load(LETTER)},futureTex:{value:Nt.load(kSheets061[0])},art:{value:Nt.load(kSheets061[1])},gazette:{value:Nt.load(kSheets061[2])},spin:{value:0},motor:{value:0},torch:{value:0},clock:zn,atlas:{value:Nt.load(SURFACE)},mask:{value:Js},center:{value:yf},film:{value:vf},extra:{value:Nt.load(art611('020',EXTRA))},paper:{value:Nt.load(PAPER)},polTex:{value:Nt.load(POL)},hintTex:{value:Nt.load(HINT)}},vertexShader:`
 attribute vec4 tint;varying vec4 col;varying vec3 p,n;varying vec2 v;
 void main(){col=tint;p=(modelMatrix*vec4(position,1.)).xyz;n=normal;v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 styx052;
 
@@ -8852,6 +8866,12 @@ function* finish110(r){
  light113(r)
  load89().then(()=>{
   const o=r.girl=window.hk88.create({id:2,index:23,height:1.31});o.visible=false;o.position.set(5,-6,-16.1)
+  // Capture the original lower body before the walk clip and seated IK.
+  r.base145=[]
+  o.traverse(b=>{
+   if(b.isBone&&/^rig(Hips|(Right|Left)(UpLeg|Leg|Foot|ToeBase))$/.test(b.name))
+    r.base145.push([b,b.position.clone(),b.quaternion.clone()])
+  })
   if(h.cell110)track121(o,ling121(),1.31)
   o.traverse(m=>{
    if(!m.isMesh)return
@@ -8954,6 +8974,7 @@ function cave117(r,o,t,x,z,u){
  if(sitting){
   o.visible=true
   if(!was){
+   o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:1,phase:0},.83,1)
    o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:0},.83,1)
    rest117(o,true)
    const hip=o.getObjectByName('rigHips')||o.getObjectByName('CC_Base_Hip')||o.getObjectByName('Hips')||o.getObjectByName('rig:Hips')
@@ -8981,6 +9002,10 @@ function cave117(r,o,t,x,z,u){
  if(!moving&&(near(px,pz)||greet)){angle=Math.atan2(x-px,z-pz);moving=false}
  if(was)o.userData.idle117=false
  streetStep117(o,{x:px,z:pz,y:-6,angle,stride:+moving,phase},h.flash&&h.lit?.83:.58,1)
+ if(!moving){
+  for(const [bone,pos,rot] of r.base145){bone.position.copy(pos);bone.quaternion.copy(rot)}
+  o.updateMatrixWorld(true)
+ }
 }
 function aim110(){
  const r=cellar110,o=r?.girl
@@ -9089,7 +9114,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r144]',stack)
+ console.error('[r145]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -29945,7 +29970,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r144.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r145.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

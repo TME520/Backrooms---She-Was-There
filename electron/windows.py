@@ -11,7 +11,7 @@ for f in (zipname,'SHASUMS256.txt'):
 digest=hashlib.sha256(Path(zipname).read_bytes()).hexdigest()
 if not any(line.split()==[digest,'*'+zipname] or line.split()==[digest,zipname] for line in Path('SHASUMS256.txt').read_text().splitlines()):
     raise ValueError('Electron checksum mismatch')
-root=Path('Backrooms-r144')
+root=Path('Backrooms-r145')
 run('7z','x','-bd','-bso0','-o'+str(root),zipname)
 exe=root/'Backrooms.exe'
 (root/'electron.exe').rename(exe)
@@ -25,9 +25,7 @@ for pattern in ['mei.js','wai.js','walk71.js','sellers72.webp','sellers89.webp',
 game=dest/'game.html'
 run(sys.executable,'electron/build.py','index.html',game)
 html=game.read_bytes()
-key=b'Ro=new Wa({canvas:On,antialias:!1})'
-if html.count(key)!=1:raise ValueError('Renderer missing')
-game.write_bytes(html.replace(key,b'Ro=new Wa({canvas:On,antialias:!1,powerPreference:"high-performance"})'))
+if b'powerPreference:window.backrooms?.power145' not in html:raise ValueError('Renderer preference missing')
 for f in ['Walk88.js','assets/photos126.js','assets/hk137.js','face121-4.png']:
     if not (dest/f).stat().st_size:raise ValueError(f)
 main=dest/'main.js'
@@ -44,7 +42,7 @@ finally:
     if trace.exists():
         print(trace.read_text(encoding='utf8',errors='replace')[-3000:].encode('ascii','replace').decode())
         trace.unlink()
-out='Backrooms-0.6.14-Electron-r144-Windows-x64.zip'
+out='Backrooms-0.6.14-Electron-r145-Windows-x64.zip'
 run('7z','a','-tzip','-mx=3','-bd','-bso0',out,str(root))
 run('7z','t','-bd','-bso0',out)
 with open(out,'rb') as f: sha=hashlib.file_digest(f,'sha256').hexdigest()

@@ -36,8 +36,23 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
    key();return p.hidden
   })()`))
   assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(90).fill(1))'))
-  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r144.csv'),'utf8').trim().split('\n')
+  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r145.csv'),'utf8').trim().split('\n')
   assert.deepEqual(csv.map(x=>x.split(',').length),[91,91])
+  if(process.platform==='win32'){
+   const check=await c.executeJavaScript(`(async()=>{
+    const api=window.backrooms
+    if(api.power145!=='high-performance')return 'preference'
+    for(let i=0;i<50&&document.getElementById('linux138').hidden;i++)await new Promise(r=>setTimeout(r,30))
+    const menu=document.getElementById('gpu138')
+    if(menu.value!=='high'||menu.options.length!==3)return 'menu'
+    for(const choice of ['eco','system','high']){
+     await api.gpu138(choice)
+     if((await api.gpu138()).saved!==choice)return 'save'
+    }
+    return 'ok'
+   })()`)
+   assert.equal(check,'ok');trace('GPU selector passed')
+  }
   const data='1|{"test":128}'
   const raw=require('node:zlib').crc32(Buffer.from(data,'utf16le')).toString(16).padStart(8,'0')+'|'+data
   const rev=await c.executeJavaScript('window.backrooms.save(0,'+JSON.stringify(raw)+',window.backrooms.initial().rev)')

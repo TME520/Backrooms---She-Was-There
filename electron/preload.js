@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('backrooms',{
+ power145:process.platform==='win32'?({'--br-gpu=high':'high-performance','--br-gpu=eco':'low-power'}[process.argv.find(v=>v.startsWith('--br-gpu='))]||'default'):'default',
  gpu138:mode=>ipcRenderer.invoke("gpu138",mode),
  update:()=>ipcRenderer.invoke('update125'),
  progress:fn=>ipcRenderer.on('progress125',(_,p)=>fn(p)),
