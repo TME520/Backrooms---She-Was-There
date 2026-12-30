@@ -37,7 +37,15 @@ jobs:
           set -euo pipefail
           file=Backrooms-0.6.14-Electron-r136-x86_64.AppImage
           sha256sum "$file" > "$file.sha256"
-          gh release create v0.6.14-r136 --target "$GITHUB_SHA" --title 'Backrooms 0.6.14 r136' --notes-file releases/0.6.14/r136.md "$file" "$file.sha256" releases/0.6.14/Backrooms-r136.sh
+          tag=v0.6.14-r136
+          ref="repos/$GITHUB_REPOSITORY/git"
+          # Only refresh this build if it still refers to the initial r136.
+          old=$(gh api "$ref/ref/tags/$tag" --jq .object.sha)
+          [[ "$old" == 7db996b4bd074b87d0e2844c24e05b343249c06e || "$old" == "$GITHUB_SHA" ]]
+          gh release upload "$tag" "$file" "$file.sha256" releases/0.6.14/Backrooms-r136.sh --clobber
+          if [[ "$old" != "$GITHUB_SHA" ]]; then
+            gh api -X PATCH "$ref/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=false --jq .object.sha | grep -Fx "$GITHUB_SHA"
+          fi
           gh api repos/"$GITHUB_REPOSITORY"/releases/tags/v0.6.14-r136 --jq '.assets[] | select(.name|endswith(".AppImage")) | .digest' | grep -Fx "sha256:$(sha256sum "$file" | cut -d' ' -f1)"
   windows:
     needs: release
@@ -72,5 +80,5 @@ jobs:
         run: |
           set -euo pipefail
           file=Backrooms-0.6.14-Electron-r136-Windows-x64.zip
-          gh release upload v0.6.14-r136 "$file" "$file.sha256"
+          gh release upload v0.6.14-r136 "$file" "$file.sha256" --clobber
           gh api repos/"$GITHUB_REPOSITORY"/releases/tags/v0.6.14-r136 --jq '.assets[] | select(.name|endswith("Windows-x64.zip")) | .digest' | grep -Fx "sha256:$(sha256sum "$file" | cut -d' ' -f1)"

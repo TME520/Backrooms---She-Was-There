@@ -20864,7 +20864,7 @@ function drawActor135(o,local,eye=kt.position,kind=3){
  if(outside||y>-.04&&eye.y>0&&(occluded130(box,eye)||schoolBlocked135(box,eye))){
   hidden135.push(o);o.visible=false;return
  }
- if(o.low123)return
+ if(o.low123||o.fade136)return
  queue135(o)
  for(const b of actors135.get(o).groups){
   if(!b.list.every((m,i)=>m.visible&&m.geometry===b.source[i]))continue
@@ -22223,11 +22223,11 @@ function flatRender136(r){
 }
 const warm136=new Set()
 function warmActor136(o){
- if(!Ro.compileAsync)return
+ if(!Ro.compile)return
  const key=o.userData.look?.id
  if(key==null||warm136.has(key))return
  warm136.add(key)
- Ro.compileAsync(o,kt,pi).catch(()=>warm136.delete(key))
+ Ro.compile(o,kt,pi)
 }
 function vista136(cam){
  cam.updateMatrixWorld()
