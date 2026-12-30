@@ -38,7 +38,7 @@ function windowsGpu145(mode){
  if(result.status!==0)throw Error('Écriture GPU Windows')
  return true
 }
-function prefer146(){
+function prefer147(){
  try{
   const saved=require('node:fs').readFileSync(config145,'utf8').trim()
   if(options145.includes(saved))mode145=saved
@@ -55,12 +55,12 @@ function prefer146(){
 let win
 if(process.platform==='win32'){
  if(!app.requestSingleInstanceLock())app.exit(0)
- else prefer146()
+ else prefer147()
  app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.focus()}})
 }
 app.on('window-all-closed',()=>app.quit())
 app.whenReady().then(async()=>{
- trace140('Démarrage r146',process.platform+' '+process.arch+' Electron '+process.versions.electron)
+ trace140('Démarrage r147',process.platform+' '+process.arch+' Electron '+process.versions.electron)
  Menu.setApplicationMenu(null)
  win=new BrowserWindow({width:1280,height:800,backgroundColor:'#120f0a',title:'Backrooms — She Was There',
  icon:path.join(__dirname,'../../backrooms.png'),webPreferences:{additionalArguments:win145?['--br-gpu='+mode145]:[],preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -78,15 +78,15 @@ app.whenReady().then(async()=>{
  trace140('Sauvegardes',db.initial.slots.map(v=>v===null?'absente':v?'valide':'invalide').join(', '))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
- const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r146.csv')
+ const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r147.csv')
  // Keep the watchdog in the main process so a hung renderer cannot stop it.
- const folder146=path.dirname(diagnostic),file137=path.join(folder146,'stability-r146.jsonl')
- let stamp137=0,stalled137=false,lastError146=0,writing137=Promise.resolve()
+ const folder147=path.dirname(diagnostic),file137=path.join(folder147,'stability-r147.jsonl')
+ let stamp137=0,stalled137=false,lastError147=0,writing137=Promise.resolve()
  function event137(type,detail=''){
   if(type!=='frames_ms')trace140(type,typeof detail==='object'?JSON.stringify(detail):detail)
   const line=JSON.stringify({utc:new Date().toISOString(),type,detail,resources:type==='frames_ms'?detail146:undefined})+'\n'
   writing137=writing137.then(async()=>{
-   await fsp.mkdir(folder146,{recursive:true})
+   await fsp.mkdir(folder147,{recursive:true})
    const size=await fsp.stat(file137).then(s=>s.size,()=>0)
    if(size>4194304)await fsp.rename(file137,file137+'.1')
    await fsp.appendFile(file137,line)
@@ -104,8 +104,8 @@ app.whenReady().then(async()=>{
   if(frames.length){event137('frames_ms',frames);detail146=undefined}
  })
  ipcMain.on('fault137',(e,msg)=>{
-  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError146<300)return
-  lastError146=Date.now();event137('renderer',msg.slice(0,6000))
+  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError147<300)return
+  lastError147=Date.now();event137('renderer',msg.slice(0,6000))
  })
  const watch137=setInterval(()=>{
   if(!stamp137||!win||win.isDestroyed()||c.isDestroyed()||win.isMinimized()||!win.isVisible()){stamp137=0;return}
@@ -118,12 +118,12 @@ app.whenReady().then(async()=>{
  app.on('child-process-gone',(_,info)=>{if(info.type==='GPU')event137('gpu-gone',info)})
  let writing131=false,previous131=0
  ipcMain.handle('diagnostic131',async(e,row)=>{
-  if(!allowed(e)||writing131||Date.now()-previous131<600||!Array.isArray(row)||row.length!==90||
+  if(!allowed(e)||writing131||Date.now()-previous131<600||!Array.isArray(row)||row.length!==95||
     !row.every((v,i)=>Number.isFinite(v)||(i===11&&v===null)))return false
   previous131=Date.now();writing131=true
   try{
    await fsp.mkdir(path.dirname(diagnostic),{recursive:true})
-   const head='utc,mood,x,z,width,height,cap_fps,frames_window,fps_avg,fps_low_1pct,frame_ms,cpu_js_ms,gpu_ms,gpu_samples,draw_calls,triangles,shown_pedestrians,simulated_pedestrians,walk_animation_ms,movement_collision_ms,interaction_ms,render_submit_ms,cell_build_ms,peak_frame_ms,calls_skinned,calls_towers,calls_streets,calls_details,calls_other,peak_prepare_ms,peak_people_ms,peak_interaction_ms,peak_cpu_ms,peak_submit_ms,peak_gpu_ms,place_id,floor,side,local_x,local_z,yaw,playing,frames_over_72_budget,interval_frames,skin_street,skin_school,skin_seller,skin_other,npc_created,npc_disposed,npc_reused,active_fades,errors,js_heap_mib,geometries,textures,programs,peak_idle_prepare_ms,queued_skin_jobs,texture_uploads,upload_submit_ms,shader_compiles,compile_submit_ms,room_cache_hits,preloaded,estimated_gpu_mib,prep_budget_ms,image_bytes,canvas_bytes,video_bytes,bone_bytes,other_bytes,freed_bytes,gl_deletes,unchanged_poses,rooms_warmed,lod_changes,room_warm_failures,level_transitions,cave_programs,cave_textures,frames_over_30ms,worst_upload_ms,worst_shaders,worst_lod,worst_transitions,worst_cpu_ms,worst_prep_ms,worst_calls,lod_ready,lod_deferred\n'
+   const head='utc,mood,x,z,width,height,cap_fps,frames_window,fps_avg,fps_low_1pct,frame_ms,cpu_js_ms,gpu_ms,gpu_samples,draw_calls,triangles,shown_pedestrians,simulated_pedestrians,walk_animation_ms,movement_collision_ms,interaction_ms,render_submit_ms,cell_build_ms,peak_frame_ms,calls_skinned,calls_towers,calls_streets,calls_details,calls_other,peak_prepare_ms,peak_people_ms,peak_interaction_ms,peak_cpu_ms,peak_submit_ms,peak_gpu_ms,place_id,floor,side,local_x,local_z,yaw,playing,frames_over_60_plus_0_5ms,interval_frames,skin_street,skin_school,skin_seller,skin_other,npc_created,npc_disposed,npc_reused,active_fades,errors,js_heap_mib,geometries,textures,programs,peak_idle_prepare_ms,queued_skin_jobs,texture_uploads,upload_submit_ms,shader_compiles,compile_submit_ms,room_cache_hits,preloaded,estimated_gpu_mib,prep_budget_ms,image_bytes,canvas_bytes,video_bytes,bone_bytes,other_bytes,freed_bytes,gl_deletes,unchanged_poses,rooms_warmed,lod_changes,room_warm_failures,level_transitions,cave_programs,cave_textures,frames_over_30ms,worst_upload_ms,worst_shaders,worst_lod,worst_transitions,worst_cpu_ms,worst_prep_ms,worst_calls,lod_ready,lod_deferred,missed_refreshes_60_est,frames_over_100ms,cpu_over_16_67ms,cpu_over_100ms,prep_deferred\n'
    const file=await fsp.open(diagnostic,'a')
    try{
     const header=(await file.stat()).size?'':head
@@ -174,7 +174,7 @@ app.whenReady().then(async()=>{
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
  trace140('WebGL2',(gpu.webgl2??gpu.webgl??'')+' '+renderer)
- console.log('[Backrooms r146] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ console.log('[Backrooms r147] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')")){
   if(mode138==='nvidia'){
    await save138('system').catch(console.warn)
@@ -192,7 +192,7 @@ app.whenReady().then(async()=>{
  await trace140('Écran titre prêt')
 }).catch(async e=>{await trace140('Échec du démarrage',e);dialog.showErrorBox('Backrooms',e.message+'\nJournal : '+journal140);app.quit()})
 
-const current=146
+const current=147
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -257,7 +257,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r146 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r147 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})

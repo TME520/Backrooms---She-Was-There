@@ -35,9 +35,9 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
    key();if(p.hidden)return false
    key();return p.hidden
   })()`))
-  assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(90).fill(1))'))
-  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r146.csv'),'utf8').trim().split('\n')
-  assert.deepEqual(csv.map(x=>x.split(',').length),[91,91])
+  assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(95).fill(1))'))
+  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r147.csv'),'utf8').trim().split('\n')
+  assert.deepEqual(csv.map(x=>x.split(',').length),[96,96])
   if(process.platform==='win32'){
    const check=await c.executeJavaScript(`(async()=>{
     const api=window.backrooms
