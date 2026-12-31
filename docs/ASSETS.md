@@ -61,3 +61,6 @@ Les comptoirs réutilisent vendorLook165 et les meshes originaux de hk88 à moin
 
 ### r171
 K7 et mini-carte conservent leurs ressources. Les vendeurs utilisent la pose debout du modèle hk88 au centre du comptoir.
+
+### r172 • Extensions
+draw172 utilise les boîtes, collisions, façades, enseignes et ciel de cityDraw216. Les espaces publics partagent le banc de HK137.details et parkSeat. Aucune nouvelle ressource externe.

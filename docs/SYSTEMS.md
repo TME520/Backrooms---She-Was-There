@@ -72,3 +72,6 @@ sellers72.ensure vérifie le chargement et évite les doublons. tick165 rétabli
 
 ### r171
 mini319 partage sa largeur avec nowPlaying jusqu’au paiement. follow171 utilise path152 pour rejoindre le trajet depuis la position effective en cave. step171 borne les corrections de déplacement de avoid121. Test electron/motion171.cjs.
+
+### r172 • Parcelles de surface
+Depuis openPlan216 ou office94, plan172 prévisualise la grille. check172 contrôle le voisinage orthogonal et les exclusions. buy172 valide de nouveau le quartier et wallet144. commit172 invalide les cinq cellules concernées avant nn et mt. Et lit plots172 avant la génération ordinaire. Tester avec node electron/urban172.cjs.

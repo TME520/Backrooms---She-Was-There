@@ -51,3 +51,6 @@ Le rendu proche des vendeurs ne dépend plus du volume calculé lors de la premi
 
 ### r171
 La mission suivie détermine le zoom pendant le retour au payeur. Conserver les transitions aux portes et ne jamais mémoriser les détours image par image dans la sauvegarde.
+
+### r172 • Périmètre souterrain
+Étendre city216 ouvrirait également les limites de B5 et modifierait les parcours des habitants. Les parcelles de 8 m sont donc dans plots172, indexées par coordonnées absolues et rattachées au centre d’origine. Seules les façades de surface adjacentes sont adaptées. Les murs souterrains restent en place.

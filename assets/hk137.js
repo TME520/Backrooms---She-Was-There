@@ -1038,7 +1038,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  const skyPanel=new Mesh(new Plane(8.01,8.01),cache.get('citySky14'))
  const skyUV=skyPanel.geometry.attributes.uv
- for(let j=0;j<4;j++)skyUV.setXY(j,(p.i+4+skyUV.getX(j))/9,(p.j+4+skyUV.getY(j))/9)
+ for(let j=0;j<4;j++)skyUV.setXY(j,(((p.i+4)%9+9)%9+skyUV.getX(j))/9,(((p.j+4)%9+9)%9+skyUV.getY(j))/9)
  skyPanel.rotation.x=Math.PI/2;skyPanel.position.set(X,p.h-.01,Z);parent.add(skyPanel)
  const unit=new Box(),{position,uv}=unit.attributes
  const xyz=[],rgb=[],st=[],ix=[],faces04=[]
@@ -1153,7 +1153,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  }
  // Distance to the nearest shop wall. The same lot coordinates drive AC clearance.
  const lots=[]
- if(!tower)streetLots(p.i,p.j,(x,z,w,d)=>lots.push([x,z,w/2,d/2]))
+ if(!tower&&!p.plot172)streetLots(p.i,p.j,(x,z,w,d)=>lots.push([x,z,w/2,d/2]))
  function pool(x,z){
   const edge=Math.max(0,1-Math.max(Math.abs(x),Math.abs(z))/4)
   let gap=2
@@ -1268,6 +1268,12 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   box(x,-1.5-recess/2,z,w,3-recess,d,0xffffff,64)
   for(let n=1;n<5;n++)box(x,-1.5-3*n,z,w,3,d,0xffffff,64)
  }
+ if(p.plot172){
+  p.draw172(p,box,solid,(x,z,a,b,w,base,H)=>{
+   const face=facade216(p.style%3,x,z,a,b,w,2,base,H,5,.52,.94)
+   face.rotation.y=Math.atan2(a,b);face.position.set(X+x,base+H/2,Z+z);parent.add(face)
+  },enamel31)
+ }else{
  floor217()
  if(p.type===22){
   if(!(p.i%2||p.j%2)&&Math.abs(p.i)<4&&Math.abs(p.j)<4)box(3.44,-7.565,3.44,.2,14.87,.2,0x445554)
@@ -1312,7 +1318,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  if(p.type===22){
   // Recessed high-rise elevations above the low entrances back to the maze.
   for(const [ix,iz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   if(p.i*ix!==4&&p.j*iz!==4)continue
+   if(p.i*ix!==4&&p.j*iz!==4||p.links172?.includes(ix+","+iz))continue
    const school=campus103(p.i,p.j),height=school?p.h-3.56:28+(p.style%3)*2
    if(school){
     box(ix*3.94,1.78,iz*3.94,ix?.12:8,3.56,iz?.12:8,0xfff9ef,98)
@@ -1698,6 +1704,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   box(0,roof+2.49,-1.36,3.62,.16,5.32,paint)
   box(.79,roof+2.32,1.1,1.5,.28,.14,0xffffff,63)
   box(.75,roof+2.32,-.62,.88,.04,.16,0xffefac)
+ }
  }
  const g=new Box();g.deleteAttribute('normal');g.clearGroups()
  for(const [key,data,size] of [['position',xyz,3],['color',rgb,3],['uv',st,2]])g.setAttribute(key,new position.constructor(new Float32Array(data),size))
