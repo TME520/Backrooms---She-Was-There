@@ -1,0 +1,35 @@
+# Catalogue des ressources réutilisables
+
+Repères r163. Chercher le nom de la fonction dans index.html avant d’importer un modèle. Les ressources encodées sont souvent chargées par un script dans assets/. Conserver le cache, les crédits et les licences à la source.
+
+## Modèles et interactions
+
+| Besoin | Accès | Exemple ou précaution |
+|---|---|---|
+| Chaise de salle à manger | seat98 avec seat | 0,434 × 0,97 × 0,54 m |
+| Chaise blanche de balcon | seat98 avec plastic | 0,64 × 0,88 × 0,62 m |
+| Transat blanc | seat98 avec sun | 0,66 × 0,84 × 1,92 m au penthouse, sur le toit et à B1 |
+| Canapé et fauteuil | seat98 avec couch, variante lobby97.arm108 | Le fauteuil modifie une copie du maillage |
+| Baignoire | seat98 avec bath | Interaction bath145 |
+| Plantes en pot et pierre | decor107, lobby97.decor100 | Plante Poly Haven potted_plant_02 et marbre marble_01 |
+| Jardinières | gardenMesh155, pot155 | Conserver les volumes de collision des pots |
+| Ville | assets/hk137.js, HK137.signs144 et HK137.staff144 | Associer enseigne et vendeur par le même indice |
+
+seatAsset135 décode et met en cache les géométries. Pour une assise, passer à seat98 la scène, les cibles, les obstacles, le modèle, la position, la rotation, les dimensions puis la pose du joueur. Vérifier la sortie du siège et le contrôle d’occupation. Pour un nouveau matériau, éviter de modifier un maillage partagé.
+
+## Personnages, surfaces et sons
+
+| Besoin | Accès | Usage |
+|---|---|---|
+| Visage et modèle | look109, window.hk88.create | Identité stable quand le jour change |
+| Tenues | uniform154, pupil101, night109 | Uniforme, pyjama et correction des pieds avec feet157 |
+| Postures | rest117, pose135, bedtime127 | Repos, chaise, coucher |
+| Portraits | face121, showFace121, face121-1.png à face121-4.png | Expressions en dialogue |
+| Marbre veiné et acier | lobby97.marble155, lobby97.steel102 | Toit privé et portes d’ascenseur |
+| Bois et mobilier | timber100, builder104, assets/interiors99.js | Vérifier les UV et le sens de la façade |
+| Eau animée | poolWater319 | Géométrie horizontale XZ, horloge zn |
+| Photos et souvenirs | assets/photos126.js, assets/swh_memories_11.js | Conserver les références de sauvegarde |
+| Sons | assets/sounds.js, Ht, assets/swh_mattress_taps_7.js | Vérifier les niveaux et la répétition avant d’ajouter un son |
+| Audio d’Emeyr | assets/emeyr054.m4a et assets/emeyr054.mp3 | Conserver les variantes de lecture |
+
+Les jours r163 réutilisent les modèles, vêtements, poses, destinations et sons existants. Aucun nouvel asset binaire.

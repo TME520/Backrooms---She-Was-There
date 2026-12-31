@@ -1,0 +1,42 @@
+# Systèmes du jeu
+
+Point de départ r163. Les symboles ci-dessous se trouvent dans index.html sauf indication contraire. Rechercher leur nom dans le code, les numéros de ligne changent à chaque révision.
+
+| Besoin | Référence à réutiliser | Contrôle utile |
+|---|---|---|
+| Population et adresses HK | residents109, streets65, cityProfile216 | 48 habitants par quartier, éviter les appartements indisponibles |
+| Agendas et déplacements | plan117, activity117, sample117, travel109 | Trajets mesurés, escaliers et temps des fondus aux portes |
+| École et proches | schoolTime101, profile154, escort163, uniform154, school121 | Réserver le même segment temporel à l’enfant et à son accompagnant |
+| Vie sociale et sorties | friends163, rooftop163, visit et meal dans plan117 | Positions opposées au café, accès au toit par les escaliers |
+| Retour et sommeil | returning142, arrival142, evening127, bedtime127, night109 | Tenue, lumière et lit occupé |
+| Ling | lingAgenda117, indoor151, path152, bond148, tier148, requirements148, poster148 | Tester avant et après adoption |
+| Dialogues et commerces | merchants144, purchase144, face121, showFace121 | Vérifier identité, expression, inventaire et monnaie |
+| Petites annonces | notices159, all40, offer157, aim157, finish157, panels157 | Contrôler la mission active, celles en attente et la reprise |
+| Sièges | seat98, occupied121, aim145, use145 | Assise, orientation, collision et retour debout |
+| Appartements | room145, builder104, walk145, frame145, lobby97 | Distinguer les coordonnées intérieures de celles de la ville |
+| Nage | swimVector319, launch319, integrate319, poolWater319, poolHud319 | Bassin rond et B1 partagent la physique. lip319 et lip162 gèrent les bords. tick628 gère la géométrie immergée du second bassin |
+| Escaliers et sous-sol | towerLocal216, surface216, cityMove216, b5Clear160, recover160 | Tester les quatre orientations et la sortie vers la caverne |
+| Lumière | lightState160, lantern121, beam217 dans assets/hk137.js | Distinguer possession, émission et éclairage réel des surfaces |
+| Paquet et mises à jour | electron/main.js, latest125, install125, updater125 | Vérifier le numéro courant et la somme du binaire |
+
+## Horaires HK
+
+Une seconde réelle représente 0,8 minute de jeu. Les agendas couvrent [0, 1440[. Les enfants sont planifiés avant les adultes. À chaque changement de day17, renew151 recalcule les agendas. Les parcours prennent en compte 0,64 minute à la sortie et 1,52 minute à l’entrée. La vitesse de marche se mesure sur le temps restant.
+
+Les profils masculins sont salarié, commerçant, indépendant et sans emploi. Les commerçants résidents travaillent selon leur agenda. Les vendeurs interactifs ont leur propre système. Les livraisons sont des étapes de trajet, sans transaction automatique.
+
+## Vérification et publication Linux
+
+Exécuter depuis la racine avec Node.js et Bash.
+
+```bash
+set -e
+node --check electron/main.js
+for suite in men163 women156 children154 ling148 warm150 civic158 light160 pool161 swim162; do
+  node "electron/$suite.cjs"
+done
+bash -n electron/package-r163.sh
+bash -n releases/0.6.14/Backrooms-r163.sh
+```
+
+Pour la révision suivante, adapter les noms des fichiers de version et conserver les tests ciblés. Le workflow .github/workflows/backrooms-r163.yml illustre le déclenchement par modification du fichier de workflow sur br-swt-0.6.14. Il construit l’AppImage x86_64, publie le tag v0.6.14-r163, le binaire, son SHA-256 et le script Bash, puis compare le digest distant. Vérifier la conclusion du job avant d’annoncer la publication.

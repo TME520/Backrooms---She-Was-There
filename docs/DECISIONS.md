@@ -1,0 +1,23 @@
+# Décisions techniques
+
+Chaque entrée conserve le contexte, le choix, les limites et le test de référence. Ajouter une nouvelle entrée quand un choix change ou qu’une variante exige une implémentation distincte.
+
+## r163 — Agendas masculins
+
+Le quartier se reconstruit à partir de l’identité, du quartier et du jour simulé. Recalculer tous les agendas dans renew151, enfants en premier. Conserver la profession et deux préférences par homme. Varier les sorties, les rencontres et les horaires sans ajouter de champs de sauvegarde obligatoires.
+
+Réutiliser plan117 et ses parcours. Les adultes partagent friends163, rooftop163 et escort163. Les hommes concernés suivent le trajet de l’enfant jusqu’à son immeuble, puis rejoignent leur propre logement. L’association est un rôle d’accompagnement pour les sorties directes, sans création d’un état civil familial. Le travail utilise les étapes existantes de type work. Aucune simulation de stock ou d’atelier.
+
+Les longs parcours peuvent faire avancer le départ quand on planifie à rebours. Préserver le réveil et le départ, puis absorber les retards dans les créneaux suivants. Plafond de 1,5 m/s pour les trajets masculins planifiés. Tests dans electron/men163.cjs, women156.cjs et children154.cjs.
+
+## r162 — Piscines
+
+Le bassin privé avait un contrôle de plongée distinct. Partager la nage, le saut, l’eau et la jauge. Garder des sorties spécifiques à la géométrie ronde ou rectangulaire. Le bassin avec passage immergé conserve son plafond et sa réserve propres. Tests dans electron/swim162.cjs et pool161.cjs.
+
+## r161 — Géométrie du penthouse
+
+Exprimer les limites de nage et le dallage à partir de basin161. Depuis l’ascenseur, la gauche correspond à +X. Réutiliser le transat sun et le marbre de lobby97. Test dans electron/pool161.cjs.
+
+## r160 — Éclairage et palier B5
+
+Distinguer la possession de la lanterne de son émission pour garder le bonus d’Humanité. Calculer l’éclairage des lampes dans le matériau de la ville à partir de la progression des travaux. Les collisions se calculent dans le repère de chaque tour. Test dans electron/light160.cjs.
