@@ -229,6 +229,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #opts611 button{padding:10px 14px;font:14px monospace;color:#f7e7c8;border:1px solid #82745d;background:transparent;cursor:pointer}
 #opts611 button:last-child{background:#ebce95;color:#231c13}
 </style>
+<style>
+#gate150{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 30% 70%,#352b1c,#110f0c 76%);color:#faeac5;display:grid;place-items:center;cursor:auto}
+#gate150[hidden]{display:none}
+#gate150 article{width:min(78vw,560px);text-align:left;font:14px monospace}
+#gate150 h2{font:italic clamp(32px,6vw,68px) Georgia;margin:12px 0 36px}
+#gate150 small{letter-spacing:.23em;color:#dbb477}
+#gate150 progress{display:block;width:100%;height:5px;appearance:none;border:none;margin:16px 0 32px}
+#gate150 progress::-webkit-progress-bar{background:#514637}
+#gate150 progress::-webkit-progress-value{background:#ebc17c}
+#gate150 button{cursor:pointer;font:13px monospace;color:inherit;border:1px solid #89795f;background:transparent;padding:10px}
+</style>
+<section hidden id="gate150" aria-label="Chargement de Hong Kong"><article>
+<small>HONG KONG　/　13 AVRIL 1990</small><h2>She Was There<span style="color:#cb573c">.</span></h2>
+<span id="percent150" style="float:right"></span><span id="step150" role="status"></span>
+<progress id="bar150" max="100" value="0" aria-label="Préchargement"></progress>
+<button id="cancel150">Retour au titre</button></article></section>
 <div id="load611" role="status">Initialisation du jeu…</div>
 <dialog id="opts611" aria-labelledby="settings611">
 <h2 id="settings611">Options</h2>Mode
@@ -298,7 +314,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r149<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r150<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9240,7 +9256,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r149]',stack)
+ console.error('[r150]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9281,6 +9297,7 @@ async function prime137(wait,upload){
   await wait()
   fade136(o,{alpha:1,reach:0})
   try{await both(o)}finally{fade136(o,null)}
+  progress150(8,'Personnages · '+(id+1)+'/3')
  }
 }
 function cacheFade137(o){
@@ -30309,7 +30326,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r149.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r150.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -30628,22 +30645,37 @@ async function primeBank06(){
  }
 }
 
-// The first click can arrive before the first animation frame. Keep the
-// menu responsive and bound the wait even if image decoding never resolves.
-let warm149=null,waiting149=false
+let warm149=null,waiting149=false,units150=0
+function progress150(n,label){
+ units150=Math.min(100,units150+n)
+ re('bar150').value=units150
+ re('percent150').textContent=units150+' %'
+ re('step150').textContent=label
+}
+async function fence150(){
+ const gl=Ro.getContext()
+ if(!gl.fenceSync||gl.isContextLost())return
+ const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+ if(!fence)return
+ try{
+  gl.flush()
+  while(!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)
+   await new Promise(done=>requestAnimationFrame(done))
+ }finally{gl.deleteSync(fence)}
+}
 async function resume149(){
  if(!canContinue062()||waiting149)return
- const button=re('resume210'),caption=button.textContent
  if(warm149&&local17()){
   waiting149=true
-  const panel=re('title210')
-  panel.inert=true
-  button.textContent='Préparation de Hong Kong…'
-  let timeout
+  const panel=re('title210'),screen=re('gate150'),back=re('cancel150')
+  panel.inert=true;screen.hidden=false;back.focus()
   try{
-   await Promise.race([warm149,new Promise(done=>{timeout=setTimeout(done,5000)})])
+   const cancel=new Promise(resolve=>{back.onclick=()=>resolve(false)})
+   if(!await Promise.race([warm149.then(()=>true),cancel]))return
+   await new Promise(done=>requestAnimationFrame(done))
   }finally{
-   clearTimeout(timeout);waiting149=false;button.textContent=caption;panel.inert=false
+   back.onclick=null;screen.hidden=true;panel.inert=false;waiting149=false
+   if(Xe==='title210')re('resume210').focus()
   }
  }
  if(Xe==='title210'&&canContinue062())rt('play')
@@ -30696,6 +30728,8 @@ async function warm214(done149){
   })
   for(const t of maps)await upload(t)
  }catch(err){console.warn('Scène initiale',err)}
+ progress150(10,'Scène initiale')
+ let sector150=0
  for(const type of [21,22,16,19,18,20,17,15]){
   await waitMenu()
   const group=new Gn()
@@ -30717,14 +30751,12 @@ async function warm214(done149){
    for(const child of group.children)for(const mat of [].concat(child.material||[]))await upload(mat.map,'HK cell '+type)
   }catch(err){console.warn('Préchargement',type,err)}
   finally{for(const child of group.children)child.geometry.dispose()}
+  progress150(5,'Décors · '+(++sector150)+'/8')
  }
  await people
  await waitMenu()
- done149()
- await new Promise(done=>requestAnimationFrame(done))
- await waitMenu()
- apartments146(waitMenu).catch(fault137)
- cellar146(waitMenu).catch(fault137)
+ await apartments146(waitMenu).catch(fault137)
+ progress150(8,'Appartements')
  const variants=new Gn(),plane=new Gt(1,1)
  for(const material of [Zr,P1,storm319(),poolSurface319(0),poolWater319(),new Ft({map:gu,side:2}),new Ft(),new Ft({map:gu}),new Ft({map:gu,transparent:true,depthWrite:false}),new Ft({map:gu,side:fn,transparent:true})]){
   variants.add(new ot(plane,material))
@@ -30744,6 +30776,7 @@ async function warm214(done149){
   for(const uniform of Object.values(Zr.uniforms))await upload(uniform.value)
   for(const tex of textures)await upload(tex)
   await waitMenu()
+  progress150(8,'Textures et éclairage')
   // Prime buffers and the driver with a tiny draw behind the title.
   if(Xe==='title210'){
    kt.position.set(h.x,1.56,h.z);kt.rotation.set(h.pitch,h.yaw,0,"YXZ")
@@ -30754,6 +30787,12 @@ async function warm214(done149){
  }catch(err){console.warn('Préparation du rendu',err)}
  finally{plane.dispose()}
 
+ progress150(5,'Finalisation du rendu')
+ await fence150()
+ done149()
+ await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+ await waitMenu()
+ cellar146(waitMenu).catch(fault137)
  for(const tex of [gu,...au])await upload(tex)
 }
 function showGPU128(){
@@ -30775,7 +30814,8 @@ Ro.domElement.addEventListener('webglcontextrestored',showGPU128)
 bu();ready611();pu(du)
 let finish149
 warm149=new Promise(resolve=>{finish149=resolve})
-const ready149=()=>{if(warm149){warm149=null;finish149()}}
+progress150(0,'Préparation de la ville…')
+const ready149=()=>{if(warm149){progress150(100,'Prêt');warm149=null;finish149()}}
 warm214(ready149).catch(err=>console.warn('Préchargement',err)).finally(ready149)
 warmPools06().catch(console.warn)
 })();
