@@ -57,3 +57,6 @@ La mission suivie détermine le zoom pendant le retour au payeur. Conserver les 
 
 ### r173 • Statue
 Les boîtes de cityDraw216 ne décrivent pas le feuillage ni les profils circulaires. Utiliser des géométries partagées. Figer la pose existante de Ling une fois après load89 et libérer le personnage temporaire. Le matériau blanc utilise des veines neutres pour éviter la teinte beige de la terrasse.
+
+### r174 • Visites et recettes
+Le téléchargement du modèle présélectionné contenait une plaque d’avertissement. Les jeux sont modélisés avec des pivots indépendants pour synchroniser les enfants. Une vente nécessite une attente au comptoir pendant les heures d’ouverture. Chaque parcelle conserve ses tickets du jour, ses ventes, la part du vendeur et la part disponible. Le retrait ne modifie pas le total historique. Aucune recette forfaitaire pendant les absences.

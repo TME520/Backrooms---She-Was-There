@@ -78,3 +78,6 @@ Depuis openPlan216 ou office94, plan172 prévisualise la grille. check172 contr�
 
 ### r173 • Jardin et place
 draw172 enregistre props173 avec les collisions. Après HK137.draw, parks173 installe les modèles en coordonnées locales. Tester avec node electron/urban172.cjs, puis vérifier Ling sur la place en jeu.
+
+### r174 • Commerces et jeux de plein air
+Les identifiants 4 à 6 complètent lots172 sans renuméroter les achats. roads174 prolonge streets65 par les couloirs périphériques. visit174 réserve les places et plan117 ajoute les trajets. ride174 est commun aux personnages et aux sièges. tick174 traite les passages effectifs au comptoir quand le quartier est simulé. Les séances de jeu restent après l’école. Tests dans trade174.cjs, urban172.cjs et feet167.cjs.

@@ -32,10 +32,20 @@ async function test(){
  streetStep117(o,{...q,stride:1,phase:1.1},1,1)
  assert(read()[3].angleTo(neutral[3])>.03)
  streetStep117(o,q,1,1);check('stop')
+ for(const seat of [0,1,2]){
+  const a={x:seat===2?1.68:-2,z:2.55,start:0,end:14,site174:{seat}}
+  for(let t=0;t<14;t+=.2){
+   const frame=ride174(a,t,{id:48})
+   streetStep117(o,frame,1,1)
+   o.updateMatrixWorld(true)
+   assert(joints.every(b=>b.matrixWorld.elements.every(Number.isFinite)))
+  }
+ }
+ streetStep117(o,q,1,1)
  o.dispose88()
  console.log('Ling r167 OK')
 }
 const s=fs.readFileSync('index.html','utf8')
 const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)))
 eval(fs.readFileSync('people88.js','utf8').replace('for(let[l,e]of ga.entries())','for(let[l,e]of [[2,"Walk"]])').replace('Gr.push({scene:i,clip:o,box:r})','Gr[2]={scene:i,clip:o,box:r}').replace('window.hk88={','window.Group=it;window.hk88={'))
-eval(part('function step164','function actor164')+part('function plant167','const stats137')+part('function streetStep117','function clear117')+part('function feet157','function night109')+test.toString()+';test()')
+eval(part('function ride174','function tick174')+part('function step164','function actor164')+part('function plant167','const stats137')+part('function streetStep117','function clear117')+part('function feet157','function night109')+test.toString()+';test()')

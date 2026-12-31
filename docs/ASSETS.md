@@ -67,3 +67,6 @@ draw172 utilise les boîtes, collisions, façades, enseignes et ciel de cityDraw
 
 ### r173 • Mobilier public
 parks173 partage les maillages originaux de lampadaire et d’arbre et les textures procédurales de pelouse et marbre. Les sommets de la statue proviennent de look111 en pose rest117, sans modifier l’avatar. Aucun fichier externe supplémentaire.
+
+### r174 • Aire de jeux et boutiques
+build174 réutilise les volumes et enseignes de cityDraw216, le gazon de parks173 et les vendeurs de vendorLook165. install174 construit et partage les éléments mobiles de la balançoire, le toboggan, les gobelets et les accessoires. Géométries originales. L’atelier utilise les mêmes fonctions pour la balançoire et le toboggan.

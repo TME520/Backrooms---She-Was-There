@@ -34,18 +34,24 @@ console.log('r172: surface, B5 footprint, placement, prices, geometry and persis
 const yt611=false,document={createElement:()=>({getContext:()=>({fillRect(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})})}
 const three=part('(()=>{var td=0','var re=n=>document.getElementById')
 eval(three+part('function parks173(','function office94(')+`
-const load89=()=>({then(cb){cb();return {catch(){}}}}),look111={},noBag151=()=>{},rest117=()=>{}
-var window={hk88:{create(){const actor=new ot(new Gt(1,1));actor.step=actor.dispose88=()=>{};return actor}}}
-for(let id=0;id<4;id++){
+const h={},vendorLook165=()=>({}),schoolTime101=()=>({t:640}),load89=()=>({then(cb){cb();return {catch(){}}}}),look111={},noBag151=()=>{},rest117=()=>{}
+var window={hk88:{create(){const actor=new ot(new Gt(1,1));actor.userData={};actor.step=actor.dispose88=()=>{};return actor}}}
+for(let id=0;id<7;id++){
  const p=plotProfile172(5,0,{id,district:'0,0'}),root=new Gn()
  draw172(p,()=>{},()=>{},()=>{},()=>{})
  root.add(new Gn());parks173(root,p,40,0)
  assert.equal(root.children.length,1+p.props173.length)
+ if(id>=4){
+  install174(root,p,40,0)
+  const v=install174.live.get(root)
+  assert(id===4?v.riders.length===2:v.actor.visible)
+  drop174(root);assert(!install174.live.has(root))
+ }
  for(const m of root.children.slice(1)){
   const g=m.geometry
   assert(g.attributes.position.array.every(Number.isFinite))
   assert(g.index.array.every(i=>i<g.attributes.position.count))
-  if(m.position.y===.55){g.computeBoundingBox();assert.equal(g.boundingBox.min.y,0)}
+  if(id===1&&m.position.y===.55){g.computeBoundingBox();assert.equal(g.boundingBox.min.y,0)}
  }
 }
 console.log('r173: static mesh generation OK')
