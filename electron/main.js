@@ -38,7 +38,7 @@ function windowsGpu145(mode){
  if(result.status!==0)throw Error('Écriture GPU Windows')
  return true
 }
-function prefer147(){
+function prefer148(){
  try{
   const saved=require('node:fs').readFileSync(config145,'utf8').trim()
   if(options145.includes(saved))mode145=saved
@@ -55,12 +55,12 @@ function prefer147(){
 let win
 if(process.platform==='win32'){
  if(!app.requestSingleInstanceLock())app.exit(0)
- else prefer147()
+ else prefer148()
  app.on('second-instance',()=>{if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.focus()}})
 }
 app.on('window-all-closed',()=>app.quit())
 app.whenReady().then(async()=>{
- trace140('Démarrage r147',process.platform+' '+process.arch+' Electron '+process.versions.electron)
+ trace140('Démarrage r148',process.platform+' '+process.arch+' Electron '+process.versions.electron)
  Menu.setApplicationMenu(null)
  win=new BrowserWindow({width:1280,height:800,backgroundColor:'#120f0a',title:'Backrooms — She Was There',
  icon:path.join(__dirname,'../../backrooms.png'),webPreferences:{additionalArguments:win145?['--br-gpu='+mode145]:[],preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -78,15 +78,15 @@ app.whenReady().then(async()=>{
  trace140('Sauvegardes',db.initial.slots.map(v=>v===null?'absente':v?'valide':'invalide').join(', '))
  const allowed=e=>e.sender===c&&e.senderFrame===c.mainFrame&&e.senderFrame.url===pathToFileURL(file).href
  const fs=require('node:fs'),log=path.join(app.getPath('home'),'Backrooms','performance.csv')
- const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r147.csv')
+ const diagnostic=path.join(app.getPath('home'),'Backrooms','diagnostic-r148.csv')
  // Keep the watchdog in the main process so a hung renderer cannot stop it.
- const folder147=path.dirname(diagnostic),file137=path.join(folder147,'stability-r147.jsonl')
- let stamp137=0,stalled137=false,lastError147=0,writing137=Promise.resolve()
+ const folder148=path.dirname(diagnostic),file137=path.join(folder148,'stability-r148.jsonl')
+ let stamp137=0,stalled137=false,lastError148=0,writing137=Promise.resolve()
  function event137(type,detail=''){
   if(type!=='frames_ms')trace140(type,typeof detail==='object'?JSON.stringify(detail):detail)
   const line=JSON.stringify({utc:new Date().toISOString(),type,detail,resources:type==='frames_ms'?detail146:undefined})+'\n'
   writing137=writing137.then(async()=>{
-   await fsp.mkdir(folder147,{recursive:true})
+   await fsp.mkdir(folder148,{recursive:true})
    const size=await fsp.stat(file137).then(s=>s.size,()=>0)
    if(size>4194304)await fsp.rename(file137,file137+'.1')
    await fsp.appendFile(file137,line)
@@ -104,8 +104,8 @@ app.whenReady().then(async()=>{
   if(frames.length){event137('frames_ms',frames);detail146=undefined}
  })
  ipcMain.on('fault137',(e,msg)=>{
-  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError147<300)return
-  lastError147=Date.now();event137('renderer',msg.slice(0,6000))
+  if(!allowed(e)||typeof msg!=='string'||Date.now()-lastError148<300)return
+  lastError148=Date.now();event137('renderer',msg.slice(0,6000))
  })
  const watch137=setInterval(()=>{
   if(!stamp137||!win||win.isDestroyed()||c.isDestroyed()||win.isMinimized()||!win.isVisible()){stamp137=0;return}
@@ -174,7 +174,7 @@ app.whenReady().then(async()=>{
  const gpu=app.getGPUFeatureStatus()
  const renderer=await c.executeJavaScript("(()=>{const g=document.querySelector('canvas')?.getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()").catch(()=>'unknown')
  trace140('WebGL2',(gpu.webgl2??gpu.webgl??'')+' '+renderer)
- console.log('[Backrooms r147] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
+ console.log('[Backrooms r148] WebGL2',gpu.webgl2,'WebGL',gpu.webgl,'GPU',renderer)
  if(!await c.executeJavaScript("!!document.querySelector('canvas')?.getContext('webgl2')")){
   if(mode138==='nvidia'){
    await save138('system').catch(console.warn)
@@ -192,7 +192,7 @@ app.whenReady().then(async()=>{
  await trace140('Écran titre prêt')
 }).catch(async e=>{await trace140('Échec du démarrage',e);dialog.showErrorBox('Backrooms',e.message+'\nJournal : '+journal140);app.quit()})
 
-const current=147
+const current=148
 const repo='TME520/Backrooms---She-Was-There'
 const fsp=require('node:fs/promises'),crypto=require('node:crypto')
 async function latest125(request=fetch){
@@ -257,7 +257,7 @@ function updater125(win,allowed){
     return 'Windows · Télécharge la dernière archive Windows x64 et extrais-la dans un nouveau dossier.'
    }
    const asset=await latest125()
-   if(!asset)return 'r147 · Aucune version stable plus récente sur GitHub.'
+   if(!asset)return 'r148 · Aucune version stable plus récente sur GitHub.'
    if(!process.env.APPIMAGE) return 'Lance le jeu depuis son AppImage pour installer la mise à jour.'
    const file=await fsp.realpath(process.env.APPIMAGE)
    const answer=await dialog.showMessageBox(win,{type:'question',title:'Mise à jour',message:asset.name,detail:'Télécharger '+Math.ceil(asset.size/1e6)+' Mo et remplacer '+file+' ? Une copie de la version actuelle sera conservée.',buttons:['Installer','Annuler'],defaultId:0,cancelId:1})
