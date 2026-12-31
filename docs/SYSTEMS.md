@@ -40,3 +40,11 @@ bash -n releases/0.6.14/Backrooms-r163.sh
 ```
 
 Pour la révision suivante, adapter les noms des fichiers de version et conserver les tests ciblés. Le workflow .github/workflows/backrooms-r163.yml illustre le déclenchement par modification du fichier de workflow sur br-swt-0.6.14. Il construit l’AppImage x86_64, publie le tag v0.6.14-r163, le binaire, son SHA-256 et le script Bash, puis compare le digest distant. Vérifier la conclusion du job avant d’annoncer la publication.
+
+## r164 — Premier trajet de Ling
+
+- adopt111 conserve les conditions et le gain de réputation. begin164 part de la position courante. ask164 utilise talk055. Reporter le départ permet de relancer la question avec E.
+- route164 assemble les trajets locaux de path152, les volées de la tour et le graphe streets65 via town.road164. Le trajet utilise les coordonnées de la racine de cave, puis celles de HK et enfin celles du hall.
+- advance164 fait progresser un seul itinéraire par sauvegarde, même hors champ. position164 et step164 servent les scènes. Suspendre la routine habituelle et la présence à l’école durant cette transition.
+- Après le fondu dans l’ascenseur, sleep111 reprend le point de toilette de wash164. L’agenda ordinaire reprend à la sortie de la première visite du logement.
+- Vérifier avec node electron/ling148.cjs et node electron/adoption164.cjs. Pour publier, voir .github/workflows/backrooms-r164.yml.

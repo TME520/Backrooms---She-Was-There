@@ -33,3 +33,7 @@ seatAsset135 décode et met en cache les géométries. Pour une assise, passer �
 | Audio d’Emeyr | assets/emeyr054.m4a et assets/emeyr054.mp3 | Conserver les variantes de lecture |
 
 Les jours r163 réutilisent les modèles, vêtements, poses, destinations et sons existants. Aucun nouvel asset binaire.
+
+## r164 — Ling et Miel
+
+Réutiliser look111 (modèle 2, tenue 23, taille 1,31 m), noBag151 et streetStep117. L’animation de joie dans step164 part de rest117 et emploie hand136 avec deux chaînes articulaires indépendantes. La traversée basse utilise les jambes du même squelette et ancre les orteils sur les marches. Les transitions emploient door136 et fade136. L’ours CC0 Brown Teddy Bear de Mint reste construit par bear111. Sa visibilité dépend de la prise de Miel et de l’arrivée au logement. Aucun nouveau modèle requis.

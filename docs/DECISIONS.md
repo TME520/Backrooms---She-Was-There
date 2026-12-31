@@ -21,3 +21,9 @@ Exprimer les limites de nage et le dallage à partir de basin161. Depuis l’asc
 ## r160 — Éclairage et palier B5
 
 Distinguer la possession de la lanterne de son émission pour garder le bonus d’Humanité. Calculer l’éclairage des lampes dans le matériau de la ville à partir de la progression des travaux. Les collisions se calculent dans le repère de chaque tour. Test dans electron/light160.cjs.
+
+## r164 — Adoption et voyage entre scènes
+
+L’adoption est acquise à la confirmation. La réponse suivante détermine uniquement le départ. Reporter ou fermer la question laisse Ling dans sa cachette, sans deuxième bonus. Le champ facultatif family111.trip164 porte les étapes, leur durée et la progression. Les adoptions antérieures sans ce champ poursuivent leur routine.
+
+Deux minutes en jeu représentent 2,5 secondes de jeu actif. L’attente à l’ascenseur dure une seconde réelle hors pause. Le joueur peut précéder ou suivre Ling. Maintenir la première pose au lavabo jusqu’à ce que le joueur ait visité puis quitté son logement évite de manquer l’arrivée. Le graphe routier existant se parcourt en sens inverse depuis la porte de Victoria Heights vers la tour, car les tables de routage sont indexées par destination résidentielle.

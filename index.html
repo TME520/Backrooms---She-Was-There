@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r163<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r164<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -8749,9 +8749,10 @@ function care153(p,portrait,active){
 
 
 function break151(t){return t<510||t>=630&&t<650||t>=765&&t<795||t>=930}
+function wash164(ph){return ph?[[.46,.12],[-1.36,.12],[-1.36,1.26],[-1.04,1.26,1.57]]:[[-.18,1.94],[-.2,3.41],[-3.02,3.41,-1.57]]}
 function indoor151(r,a,t,state,p){
  const ph=pent96(a),[x,z]=bed111(a),edge=[x-.045,z-.815,Math.PI],chair=ph?[.58,1.91]:[-1.49,1.95]
- const wash=ph?[[.46,.12],[-1.36,.12],[-1.36,1.26],[-1.04,1.26,1.57]]:[[-.18,1.94],[-.2,3.41],[-3.02,3.41,-1.57]]
+ const wash=wash164(ph)
  const morning=[edge,...(ph?[[5.235,.64],[4.21,.6],[3.78,2.32],[2.46,2.32],[2.32,1.03],[.85,.89]]:[[3.075,-.56],[1.99,-.56],[1.45,.58],[.12,.58]]),...wash]
  const table=[...wash].reverse().concat(ph?[[.46,1.26],chair]:[chair])
  const exit=ph?[chair,[.46,.12],[-5.32,.12],[-5.18,a.d-.48]]:[chair,[-.18,1.94],[.07,3.4],[2.86,a.d-.48]]
@@ -9319,6 +9320,18 @@ function tick110(){
  if(!root.parent)caveWorld04.scene.add(root)
  root.visible=true;root.position.set(0,0,1.8)
  if(r.pj151)r.pj151.visible=false
+ const j=h.family111?.trip164,q=j&&position164(j)
+ if(h.family111){
+  r.teddy.visible=!!j&&!j.packed
+  if(r.sleeper)r.sleeper.visible=false
+  if(r.desk117)item117(r.desk117,null)
+  r.seated117=null;r.asleep=false;r.shadow.visible=false
+  if(r.girl){
+   r.girl.visible=q?.zone==='cave'
+   if(r.girl.visible)step164(r.girl,j,q)
+  }
+ }
+ if(!h.cell110&&q?.zone==='cave'){sound110(false);return}
  if(!h.cell110){r.response148=null;r.hello148=false;if(r.girl)r.girl.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;r.shadow.visible=false;sound110(false);return}
  const x=p.x,z=p.z-1.8,t=schoolTime101().t,u=performance.now()/1000
  sound110(Xe==='play'&&z<-4)
@@ -9328,8 +9341,9 @@ function tick110(){
  update120(r,u)
  const o=r.girl
  if(!o)return
- r.shadow.visible=false;r.teddy.visible=!h.family111
- if(h.family111){o.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;if(r.desk117)item117(r.desk117,null);return}
+ r.shadow.visible=false
+ if(h.family111)return
+ r.teddy.visible=true
  if(!h.hint152&&z<-8.6&&Xe==='play'){h.hint152=true;St('E · Parler à Ling et voir ce dont elle a besoin',4000)}
  r.asleep=caveNow151(t)[2]==='sleep'
  if(r.asleep){r.seated117=null;if(r.desk117)item117(r.desk117,null)}
@@ -9469,7 +9483,7 @@ function cave117(r,o,t,x,z,u){
 }
 function aim110(){
  const r=cellar110,o=r?.pj151?.visible?r.pj151.children[0]:r?.girl
- if(h.family111||!o||!o.visible||r.asleep)return null
+ if((h.family111&&h.family111.trip164?.mode!=='ask')||!o||!o.visible||r.asleep)return null
  const x=h.deep04.x,z=h.deep04.z-1.8,dx=o.position.x-x,dz=o.position.z-z,d=Math.hypot(dx,dz),a=h.yaw-h.deep04.turn*Math.PI/2
  if(d>2.15||-dx*Math.sin(a)-dz*Math.cos(a)<d*.74)return null
  for(let i=1;i<12;i++)if(r.blocks.some(([l,b,t,f])=>!(r.seated117&&o.position.x>l&&o.position.x<b&&o.position.z>t&&o.position.z<f)&&x+dx*i/12>l&&x+dx*i/12<b&&z+dz*i/12>t&&z+dz*i/12<f))return null
@@ -9495,16 +9509,208 @@ const look111={id:2,index:23,height:1.31}
 function suitable111(a){return !!(a?.vh97&&(medium95(a)||pent96(a)))}
 function family111(a){return !!a?.id&&h.family111?.home===a.id}
 function home111(key){return leases15(h).find(a=>suitable111(a)&&zone15(h,a)===key)}
+// One transient itinerary in the save. Distances are metres, durations seconds of play.
+function begin164(f,r){
+ const o=r.pj151?.visible?r.pj151.children[0]:r.girl
+ const x=o.position.x,z=o.position.z
+ f.trip164={mode:'clap',time:0,x,z,angle:Math.atan2(h.deep04.x-x,h.deep04.z-1.8-z)}
+}
+function ask164(){
+ const f=h.family111,j=f.trip164
+ talk055({id:'ling-'+f.key,name:'Ling',title:'Victoria Heights',portrait:'portraits119.png',single114:true,
+ start:'room164',return:'room164',topics:[],nodes:{
+ room164:[1,'Je peux aller dans ma chambre tout de suite ?',{choices:[['Oui','go164'],['Un peu plus tard','later164']]}],
+ go164:[1,'Viens, Miel !',{end:true}],later164:[0,'D’accord, je reste ici avec Miel. Reviens me voir quand tu seras prêt.',{end:true}]},
+ choose114(k){
+  if(k==='go164'&&j.mode==='ask'){
+   const list=route164(j,cellar110,h.cell110,residents109(f.key))
+   if(!list){St('Le passage est encombré.',2500);return 'later164'}
+   Object.assign(j,{mode:'travel',list,index:0,time:0})
+  }
+  return k
+ }})
+}
+function route164(j,room,tile,town){
+ const list=[]
+ let prev
+ function point(zone,x,y,z,action='walk',seconds,angle=0){
+  const from=prev||[x,y,z],to=[x,y,z],d=Math.hypot(x-from[0],y-from[1],z-from[2])
+  if(seconds||d>.0001)list.push({zone,from,to,action,seconds:seconds||d/(action==='low'?.72:1.25),angle:seconds?angle:Math.atan2(x-from[0],z-from[2])})
+  prev=to
+ }
+ const table=[5.46,-17.07],base=[.82,-8.94]
+ const first=path152(room,'miel164:'+j.x+','+j.z,[[j.x,j.z],table])
+ const second=path152(room,'base164',[first.at(-1),[5,-16.1],[5,-10.72],[.82,-10.72],base])
+ if(first.blocked||second.blocked)return null
+ for(const [x,z] of first)point('cave',x,-6,z)
+ point('cave',...prev,'miel',2/.8,Math.atan2(5.64-prev[0],-17.79-prev[2]))
+ for(const [x,z] of second)point('cave',x,-6,z)
+ point('cave',...prev,'base',2/.8)
+ point('cave',.82,-6,-8.5)
+ point('cave',.82,-drop110(-.32),-.32)
+ point('cave',...prev,'down',.45)
+ point('cave',.82,0,1,'low')
+ point('cave',.82,0,1.81,'low')
+ point('cave',...prev,'up',.45)
+ // Cave coordinates are relative to root.z=1.8. The stair landing is at world z=3.
+ function world(a,y,b){
+  for(let k=0;k<tile.turn;k++)[a,b]=[b,-a]
+  return [tile.bx*8+a,y,tile.bz*8+b]
+ }
+ for(let floor=-9;floor<0;floor++){
+  const stair=(a,dy,b)=>floor< -5?point('cave',a,27+3*floor+dy,b+.1):point('city',...world(a,3*floor+dy,b))
+  stair(-.83,0,1.72);stair(-.83,0,1.1)
+  stair(-.83,1.5,-1.87);stair(-.83,1.5,-2.48)
+  stair(.83,1.5,-2.48);stair(.83,1.5,-1.87)
+  stair(.83,3,1.1);stair(.83,3,1.72)
+  if(floor===-6)prev=world(.83,-15,1.72)
+ }
+ const [X,,Z]=world(0,0,2.5),cx=town.cx*8,cz=town.cz*8
+ const nearest=(x,z)=>town.net.nodes.reduce((a,b)=>Math.hypot(b.x-x,b.z-z)<Math.hypot(a.x-x,a.z-z)?b:a)
+ const start=nearest(X,Z),gate=nearest(cx,cz-3.86),road=[gate]
+ town.road164(road,gate,start);road.reverse()
+ for(const n of road)point('city',n.x,0,n.z)
+ point('city',cx,0,cz-3.72)
+ point('city',...prev,'door',1.9,0)
+ prev=[.12,0,.83]
+ point('hall',...prev,'appear',.8,Math.PI)
+ point('hall',.12,0,-.76)
+ point('hall',...prev,'lift',1,Math.PI)
+ point('hall',...prev,'fade',.8,Math.PI)
+ return list
+}
+function advance164(j,dt){
+ if(j.mode==='ask'||j.mode==='sink')return
+ j.time+=dt
+ if(j.mode==='clap'){
+  if(j.time>=2){j.mode='ask';j.time=0;return 'ask'}
+  return
+ }
+ while(j.time>=j.list[j.index].seconds){
+  const q=j.list[j.index++]
+  j.time-=q.seconds
+  if(q.action==='miel')j.packed=true
+  if(j.index===j.list.length){
+   j.mode='sink';delete j.list;j.time=0;return 'sink'
+  }
+ }
+}
+function position164(j){
+ if(j.mode==='sink')return null
+ if(j.mode!=='travel')return {zone:'cave',x:j.x,y:-6,z:j.z,angle:j.angle,stride:0,action:j.mode}
+ const q=j.list[j.index],f=j.time/q.seconds
+ const [x,y,z]=q.from.map((v,i)=>v+(q.to[i]-v)*f)
+ const a=q.action,stride=+(a==='walk'||a==='low')
+ return {x,y,z,zone:q.zone,action:a,angle:q.angle,stride,phase:j.time*6.75,
+  crouch:a==='low'?1:a==='down'?f:a==='up'?1-f:0}
+}
+function step164(o,j,q){
+ o.visible=true
+ const a=q.action
+ const door=a==='door'?door136(j.time,true):a==='appear'?door136(j.time,false):a==='fade'?{alpha:1-j.time/.8,reach:0}:null
+ if(door)q.door136=door
+ if(a==='door')q.target136=o.position.clone().set(q.x+.12,1.15,q.z+.37)
+ streetStep117(o,q,.89,1)
+ if(a==='clap'){
+  const t=j.time,reach=Math.min(1,t*3,(2-t)*4)
+  const gap=.014+.146*(.5+.5*Math.cos((t-.32)*Math.PI*4))
+  for(const side of [-1,1]){
+   const target=o.localToWorld(o.position.clone().set(side*gap,.88,.245))
+   const slot=side<0?'right164':'left164'
+   hand136(o,target,reach,slot,side<0)
+   const rig=o[slot]
+   if(!rig)continue
+   const wrist=rig.hand
+   // Open fingers and keep the palms facing each other at contact.
+   if(!rig.open164){
+    rig.wrist164=wrist.quaternion.clone();rig.open164=[]
+    wrist.traverse(n=>{
+     const m=n.name.match(/Hand(Index|Middle|Ring|Pinky)([123])$/)
+     if(m)rig.open164.push([n,n.quaternion.clone(),m[1],+m[2]])
+    })
+   }
+   wrist.quaternion.copy(rig.wrist164)
+   const align=(joint,end,x,y,z)=>{
+    if(!end)return
+    const v=o.position.clone(),dir=end.getWorldPosition(v.clone()).sub(joint.getWorldPosition(v)).normalize()
+    const parent=joint.parent.getWorldQuaternion(o.quaternion.clone())
+    const goal=v.set(x,y,z).normalize().applyQuaternion(o.getWorldQuaternion(parent.clone()))
+    const start=joint.quaternion.clone()
+    joint.quaternion.premultiply(parent.clone().invert().multiply(parent.clone().setFromUnitVectors(dir,goal)).multiply(parent))
+    joint.quaternion.slerp(start,1-reach)
+   }
+   for(const [bone,rot] of rig.open164)bone.quaternion.copy(rot)
+   align(wrist,rig.open164.find(v=>v[2]==='Middle'&&v[3]===1)?.[0],0,.46,1)
+   for(const [bone] of rig.open164)align(bone,bone.children[0],0,.52,1)
+  }
+ }else if(a==='ask'){
+  for(const rig of [o.right164,o.left164])if(rig){
+   rig.hand.quaternion.copy(rig.wrist164)
+   for(const [bone,rot] of rig.open164||[])bone.quaternion.copy(rot)
+  }
+  o.right164=o.left164=null;rest117(o)
+ }
+ if(q.crouch||a==='up'){
+  const k=q.crouch,cycle=q.stride?Math.sin(q.phase)*.12:0
+  for(const side of ['Left','Right']){
+   const thigh=o.getObjectByName('rig'+side+'UpLeg'),knee=o.getObjectByName('rig'+side+'Leg')
+   if(!thigh||!knee)continue
+   const set=(joint,end,v)=>{if(!end)return
+    const origin=joint.getWorldPosition(v.clone()),dir=end.getWorldPosition(v.clone()).sub(origin).normalize()
+    const rot=joint.parent.getWorldQuaternion(o.quaternion.clone())
+    const d=rot.clone().setFromUnitVectors(dir,v.normalize().applyQuaternion(o.getWorldQuaternion(rot.clone())))
+    const start=joint.quaternion.clone()
+    joint.quaternion.premultiply(rot.clone().invert().multiply(d).multiply(rot))
+    joint.quaternion.slerp(start,1-k)
+   }
+   const dz=side==='Left'?cycle:-cycle
+   set(thigh,knee,o.position.clone().set(0,-.57,.82+dz))
+   const foot=o.getObjectByName('rig'+side+'Foot')
+   set(knee,foot,o.position.clone().set(0,-.68,-.73+dz))
+   if(foot)set(foot,o.getObjectByName('rig'+side+'ToeBase'),o.position.clone().set(0,-.32,1))
+  }
+  const toes=['rigLeftToeBase','rigRightToeBase'].map(name=>o.getObjectByName(name))
+  if(toes.every(Boolean)){
+   const floor=o.parent.getWorldPosition(o.position.clone()).y+q.y
+   o.position.y+=k*(floor+.018-Math.min(...toes.map(t=>t.getWorldPosition(o.position.clone()).y)))
+  }else o.position.y-=.255*k
+ }
+}
+function actor164(r,q,j){
+ if(!ready109){load89().then(()=>ready109=true);return}
+ if(!r.awake117?.arrival164){
+  clear117(r)
+  const o=r.awake117=window.hk88.create(look111)
+  noBag151(o);o.arrival164=true;r.scene.add(o)
+ }
+ step164(r.awake117,j,q)
+}
+function tick164(dt){
+ const f=h.family111,j=f?.trip164
+ if(!j||Xe!=='play')return
+ if(j.mode==='sink'){
+  if(j.seen&&h.inside145?.id!==f.home){delete f.trip164;scheduleSave064()}
+  return
+ }
+ const before=j.index,result=advance164(j,dt)
+ if(result==='ask'&&h.cell110?.key===f.key)ask164()
+ if(result||j.index!==before)scheduleSave064()
+}
+
 function adopt111(key,a,consent){
  const d=h.ling110?.[key]
  if(consent!==true||h.family111||h.cell110?.key!==key||!d||!a||requirements148(key,a).length)return false
- h.family111={home:a.id,key,day:h.day17||0};d.bear148='safe'
+ const family={home:a.id,key,day:h.day17||0}
+ begin164(family,cellar110)
+ h.family111=family;d.bear148='safe'
  change148(key,10);delete h.social148.promise;h.social148.fed=h.day17||0
  h.enrollment101??={};h.enrollment101[key]={name:'Ling',index:23}
  select15(h,a.id);mt();return true
 }
 function bed111(a){return pent96(a)?[5.28,1.96]:[3.12,.72]}
 function lingAgenda117(){
+ const trip=h.family111?.trip164
+ if(trip)return trip.mode==='sink'?{kind:'home',label:'Toilette'}:{kind:'walk',label:'Vers Victoria Heights'}
  const t=schoolTime101().t,key=h.family111?.key
  if(!key)return null
  return activity117(residents109(key).ling111,t)
@@ -9546,16 +9752,16 @@ function door136(seconds,arriving){
  const fade=Math.min(1,Math.max(0,(seconds-1.1)/.8))
  return {reach:arriving?reach:0,alpha:arriving?1-fade:Math.min(1,seconds/.8),turn:Math.min(1,seconds/.5)}
 }
-function hand136(o,target,amount){
- let rig=o.rig136
+function hand136(o,target,amount,slot='rig136',side=null){
+ let rig=o[slot]
  if(!rig){
   const bones={}
   o.traverse(b=>{if(b.isBone)bones[b.name.replace(/^CC_Base_|^rig:?/,'').replace(/_\d+$/,'')]=b})
-  const right=target.clone().sub(o.getWorldPosition(o.position.clone())).applyQuaternion(o.getWorldQuaternion(o.quaternion.clone()).invert()).x<0
+  const right=side??target.clone().sub(o.getWorldPosition(o.position.clone())).applyQuaternion(o.getWorldQuaternion(o.quaternion.clone()).invert()).x<0
   const get=(a,b)=>bones[(right?'R_':'L_')+a]||bones[(right?'Right':'Left')+b]
-  const arm=get('Upperarm','Arm'),elbow=get('Forearm','ForeArm'),hand=get('Mid1','HandMiddle1')||get('Hand','Hand')
+  const arm=get('Upperarm','Arm'),elbow=get('Forearm','ForeArm'),hand=(side===null&&get('Mid1','HandMiddle1'))||get('Hand','Hand')
   if(!arm||!elbow||!hand)return
-  rig=o.rig136={arm,elbow,hand,base:[arm.quaternion.clone(),elbow.quaternion.clone(),hand.parent.quaternion.clone()]}
+  rig=o[slot]={arm,elbow,hand,base:[arm.quaternion.clone(),elbow.quaternion.clone(),hand.parent.quaternion.clone()]}
  }
  const {arm,elbow,hand,base}=rig
  arm.quaternion.copy(base[0]);elbow.quaternion.copy(base[1]);hand.parent.quaternion.copy(base[2])
@@ -9575,7 +9781,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r163]',stack)
+ console.error('[r164]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9763,8 +9969,11 @@ function homeDoor136(r,town,p,a,ling,hall=false){
  return false
 }
 function hallDoor136(a,r){
+ const j=h.family111?.trip164,q=j&&position164(j)
+ if(a.floor===0&&a.key===h.family111?.key&&q?.zone==='hall')return actor164(r,q,j)
+ if(r.awake117?.arrival164)clear117(r)
  if(r.scene.notice157)r.scene.notice157.visible=!rented15({id:'VH97:'+a.key+':'+a.floor})
- if(h.family111?.home==='VH97:'+a.key+':'+a.floor){
+ if(!j&&h.family111?.home==='VH97:'+a.key+':'+a.floor){
   const town=residents109(a.key)
   if(homeDoor136(r,town,town.ling111,a,true,true))return
  }
@@ -10099,6 +10308,8 @@ function hello117(t){
 function sleep111(r){
  const a=r.flat44
  if(!family111(a))return
+ const j=h.family111.trip164
+ if(j&&j.mode!=='sink')return
  const [x,z]=bed111(a)
  if(!r.miel111){
   const bear=r.miel111=new Gn()
@@ -10106,6 +10317,13 @@ function sleep111(r){
   bear111(bear)
   bear.scale.setScalar(.69)
  }
+ if(j){
+  const [x,z,angle]=wash164(pent96(a)).at(-1)
+  actor164(r,{x,y:0,z,angle,stride:0,action:'sink'},j)
+  if(!j.seen&&r.awake117?.arrival164&&h.inside145?.id===a.id&&Xe==='play'){j.seen=true;scheduleSave064()}
+  return
+ }
+ if(r.awake117?.arrival164)clear117(r)
  const town=residents109(h.family111.key),p=town.ling111,state=activity117(p,schoolTime101().t)
  migrate148()
  if(state.kind==='home'&&bond148()>=71&&r.welcome148!==(h.day17||0)){
@@ -10128,6 +10346,16 @@ function walk111(town,road,measure){
 }
 function street111(r,windowView=false){
  if(r.walk111)r.walk111.visible=false
+ const j=h.family111?.trip164
+ if(j){
+  const q=position164(j)
+  if(q?.zone==='city'&&r.key===h.family111.key&&r.ready&&(windowView||!h.inside145)){
+   const o=r.walk111??=window.hk88.create(look111)
+   if(!o.parent)pi.add(o)
+   noBag151(o);step164(o,j,q)
+  }
+  return
+ }
  if(!r.family111||!r.ready||(!windowView&&(h.inside145||h.rise216))||h.deep04||atHome111())return
  const town=residents109(r.key),t=schoolTime101().t
  const q=travel109(town.ling111,t)
@@ -10152,6 +10380,7 @@ function greet111(){
 
 function talk110(){
  const family=h.family111
+ if(family?.trip164?.mode==='ask'&&h.cell110?.key===family.key)return ask164()
  if(family?!greet111():!h.cell110||cellar110.asleep)return
  migrate148()
  const key=family?.key||h.cell110.key,d=diary110(key),bag=wallet144(h).bag,day=h.day17||0
@@ -20149,7 +20378,10 @@ function talk055(npc,journal=false){
   if(npc===ferryman055&&current&&h.styx051&&!h.deep057){h.stayed068=true;phase613(h);Gs=""}clearInterval(timer);finish055=null;p.close();mt();rt('play')
  }
  function next(key,label){
-  if(npc.choose114)key=npc.choose114(key);current=visit(key,label);current.key145=key;mt();render(true)
+  if(npc.choose114)key=npc.choose114(key)
+  current=visit(key,label);current.key145=key
+  if(npc.single114&&h.family111?.trip164&&(key==='welcome'||key==='go164'))return leave()
+  mt();render(true)
  }
  function render(animate=false){
   clearInterval(timer);finish055=null
@@ -21193,7 +21425,7 @@ function schoolTime101(){
  const pause=break151(t)
  return {t,weekday,open:true,inClassHours:t>=480&&t<1020,pause}
 }
-function enroll101(key){return h.enrollment101?.[key]||null}
+function enroll101(key){return h.family111?.trip164?null:h.enrollment101?.[key]||null}
 // Cache immutable box buffers only. Materials that change with daylight stay local.
 
 function sharedFinish146(m){
@@ -21239,7 +21471,7 @@ function builder104(scene,walls,hits,s,wood,pool=false){
 let campus104=null
 function update104(dt){
  const key=local17()
- const family=!!key&&h.family111?.key===key
+ const family=!!key&&h.family111?.key===key&&!h.family111.trip164
  if(campus104&&(campus104.family111!==family||campus104.world!==h||campus104.key!==key)){
   pi.remove(campus104.scene);dispose148(campus104);campus104=null
  }
@@ -22375,7 +22607,7 @@ function residents109(key){
  if(town109?.key===key&&town109.world===h&&town109.sig===sig){if(town109.day151!==(h.day17||0))town109.renew151();return town109}
  const [cx,cz]=key.split(',').map(Number),net=streets65(cx,cz),list=[],byHome=new Map()
  const seed=Math.floor(lt(cx,cz,74410)*100000)
- const town=town109={world:h,key,sig,list,byHome,net,seed,cx,cz}
+ const town=town109={world:h,key,sig,list,byHome,net,seed,cx,cz,road164:road}
  function road(line,from,to){
   for(let n=from;n!==to;){
    n=net.nodes[to.next[n.k]];if(!n)throw Error('HK route disconnected')
@@ -23237,7 +23469,7 @@ const crowd65=(()=>{
     if(q.range<31&&inView(q.x,q.z,q.y))near.push(q)
    }
    const ling=campus104?.walk111
-   const ql=ling?.visible&&campus104.key===city.key?travel109(city.ling111,t):null
+   const ql=!h.family111?.trip164&&ling?.visible&&campus104.key===city.key?travel109(city.ling111,t):null
    near.sort((a,b)=>a.range-b.range)
    near.length=Math.min(near.length,cap)
    if(ql)ql.range=Math.hypot(ql.x-h.x,ql.z-h.z)
@@ -23910,7 +24142,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r163] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r164] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -31339,7 +31571,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r163.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r164.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -31601,7 +31833,7 @@ function pu(n){
  finally{requestAnimationFrame(pu)}
 }
 function frame131(n){
- migrate112();lightState160();(lamp121??=lantern121())();badges121(n);if(h.inside145||h.outside||voyage057){crowd65.hide()}if(perf617)sample617(n);frame067(n);let e=Math.min(.05,(n-du)/1e3);tick1414(Math.max(0,Math.min(1,(n-du)/1000)));update104(e);if(voyage057){du=n;render057(e,n);0;return}
+ migrate112();lightState160();(lamp121??=lantern121())();badges121(n);if(h.inside145||h.outside||voyage057){crowd65.hide()}if(perf617)sample617(n);frame067(n);let e=Math.min(.05,(n-du)/1e3);tick1414(Math.max(0,Math.min(1,(n-du)/1000)));tick164(Math.max(0,e));update104(e);if(voyage057){du=n;render057(e,n);0;return}
  checkBank06();musicU(e);humanity057();tick054(e);if(du=n,zn.value=n*.001,h.outside){Xe==="play"&&bv(e),0;return}if(h.inside145){frame145(e);0;return}if(local145)release145();if(h.deep04){if(Xe==="play"||Xe==="menu")caveTick04(n,e);0;return}
 let input319=null,t=h.x,i=h.z;if(Xe==="play"){tickShaft620(e);crawlTick068(e);let s=p=>+Jt.has(p);Tu((s("ArrowRight")-s("ArrowLeft"))*e*1.75,(s("ArrowDown")-s("ArrowUp"))*e*1.3);let a=s("KeyD")-s("KeyA"),o=s("KeyW")-s("KeyS"),l=s("ShiftLeft")||s("ShiftRight"),c=(zt?0:e)*(h.crouch?1.24:l?4.44:2.22)/Math.max(1,Math.hypot(a,o));
  if(h.poolBody319?.wet&&!zt){
