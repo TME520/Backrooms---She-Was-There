@@ -240,6 +240,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #gate150 progress::-webkit-progress-value{background:#ebc17c}
 #gate150 button{cursor:pointer;font:13px monospace;color:inherit;border:1px solid #89795f;background:transparent;padding:10px}
 </style>
+<button hidden id="lock151" style="position:fixed;z-index:2147483647;left:50%;top:62%;transform:translateX(-50%);background:#17130e;color:#ffedc9;padding:14px;border:1px solid #e1bf88;cursor:pointer">Cliquez pour contrôler le regard</button>
 <section hidden id="gate150" aria-label="Chargement de Hong Kong"><article>
 <small>HONG KONG　/　13 AVRIL 1990</small><h2>She Was There<span style="color:#cb573c">.</span></h2>
 <span id="percent150" style="float:right"></span><span id="step150" role="status"></span>
@@ -314,7 +315,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r150<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r151<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -8499,6 +8500,100 @@ function migrate112(){
  if(b>-.2)h.crouch=true
  mt()
 }
+// Time is in game minutes. Paths are sampled from the clock, including after reload.
+const caveDay151=[
+ [450,'Sommeil','sleep'],[480,'Réveil','bed'],[510,'Toilette','wash'],[540,'Petit-déjeuner','meal'],
+ [600,'Rangement','tidy'],[690,'Dessin','draw'],[720,'Exploration','explore'],[765,'Déjeuner','meal'],
+ [810,'Sieste','sleep'],[870,'Lecture','book'],[930,'Jeu près de Miel','play'],[990,'Promenade','wander'],
+ [1050,'Temps libre','free'],[1095,'Dîner','meal'],[1140,'Lecture','book'],[1155,'Toilette du soir','wash'],
+ [1170,'Coucher','bed'],[1440,'Sommeil','sleep']
+]
+function caveNow151(t){return caveDay151.find(a=>t<a[0])||caveDay151[0]}
+function route151(t,start,length,path){
+ const lengths=[],last=path.at(-1)
+ let sum=0
+ for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];sum+=Math.hypot(b[0]-a[0],b[1]-a[1]);lengths.push(sum)}
+ const dist=Math.min(sum,Math.max(0,t-start)*Math.max(1.35,sum/length))
+ for(let i=0;i<lengths.length;i++)if(dist<lengths[i]){
+  const a=path[i],b=path[i+1],prior=lengths[i-1]||0,k=(dist-prior)/(lengths[i]-prior)
+  return {x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,angle:Math.atan2(b[0]-a[0],b[1]-a[1]),moving:true,phase:dist*5.4}
+ }
+ return {x:last[0],z:last[1],angle:last[2]||0,moving:false,phase:0}
+}
+function cavePath151(t){
+ const bed=[6.24,-16.26,-Math.PI/2],corner=[5,-16.1],desk=[.94,-17.35,-Math.PI/2],aisle=[1.06,-16.1],
+ wash=[-1.42,-17.58,Math.PI],left=[-1.42,-16.1],west=[-4.1,-16.1],north=[-4.1,-10.72],boxes=[-5.78,-9.87,0],
+ entry=[.78,-10.72],east=[5,-10.72],play=[5.26,-17.04,Math.PI],read=[-4.06,-12.35,-Math.PI/2]
+ const plans=[
+ [450,bed],[480,bed,corner,aisle,left,wash],[504,wash,left,aisle,desk],
+ [540,desk,aisle,west,north,boxes],[585,boxes,north,west,aisle,desk],
+ [690,desk,aisle,west,north,entry,east,corner,aisle,desk],
+ [757,desk,aisle,corner,bed],[810,bed,corner,east,north,read],
+ [862,read,north,east,corner,play],[930,play,corner,east,entry,north,west,aisle,corner,east,entry],
+ [987,entry],[1035,entry,east,corner,aisle,desk],[1095,desk,aisle,west,north,read],
+ [1130,read,north,west,left,wash],[1155,wash,left,aisle,corner,bed]
+ ]
+ let i=0
+ while(i+1<plans.length&&t>=plans[i+1][0])i++
+ const [start,...path]=plans[i],q=route151(t,start,(plans[i+1]?.[0]||1170)-start,path)
+ q.seat=q.moving?-1:path.at(-1)===desk?3:path.at(-1)===read?1:-1
+ q.bed=!q.moving&&path.at(-1)===bed
+ return q
+}
+function noBag151(o){
+ if(o.noBag151)return
+ o.traverse(m=>{if(m.isMesh&&/bag|backpack|satchel/i.test(m.material?.name||''))m.visible=false})
+ o.noBag151=true
+}
+function careGuide151(){
+ const day=h.day17||0,s=h.social148||{},t=schoolTime101().t,lines=[]
+ if(h.family111){
+  const a=lingAgenda117()
+  lines.push(s.fed===day?'✓ Repas assuré aujourd’hui.':'À faire aujourd’hui · Parlez à Ling avec E, puis « Partager un repas ou offrir un cadeau » et choisissez un aliment.')
+  if(s.fed!==day)lines.push('Achetez par exemple une brioche au Kam Wah Café. Une boisson ne remplace pas le repas.')
+  lines.push('À la maison avant le départ et dès son retour vers 17 h 20. École de 8 h 15 à 16 h. Sommeil de 20 h 35 à 6 h 45.')
+  if(a?.kind==='school')lines.push('En classe, attendez la récréation pour lui parler.')
+  lines.push('Facultatif · Parlez de sa journée ou proposez un jeu si elle est à l’aise.')
+ }else{
+  const key=h.cell110?.key||h.reputation115?.ling?.city
+  if(!key)return []
+  const d=h.ling110?.[key]||{},c=d.care120||{},n=d.supplies117||0
+  lines.push((n?'Provisions · '+n+' portion(s)':'Plus de provisions')+' · Repas à 8 h 30, 12 h et 17 h 30.')
+  lines.push('E devant Ling → Offrir quelque chose → aliment du sac. Une portion par repas. Le café vend des brioches.')
+  if(s.promise!=null)lines.push(s.promise===day?'Promesse · Parlez-lui aujourd’hui.':'Promesse · Revenez lui parler demain.')
+  if(caveNow151(t)[2]==='sleep')lines.push('Elle dort. Revenez à '+(t>=765&&t<810?'13 h 30.':'7 h 30.'))
+  lines.push('Pour l’adoption · '+Math.min(3,d.visits||0)+'/3 visites espacées de 1 h · réputation '+bond148()+'/71.')
+  lines.push('Rat · E pour le chasser. Ménage · Maintenez E sur les déchets ('+((c.clean||0).toString(2).split('1').length-1)+'/6).')
+  lines.push('Après nettoyage, accrochez une affiche au mur. Prévoyez 500 HK$ et un appartement moyen ou le penthouse à Victoria Heights dans ce quartier.')
+  if(h.cell110&&cellar110)lines.push('Reste à faire · '+(requirements148(key,home111(key)).join(' · ')||'Proposez-lui de venir vivre chez vous.'))
+ }
+ return lines
+}
+function carePanel151(pane,add){
+ if(!h.family111&&!h.cell110&&!h.reputation115?.ling)return
+ const card=add(pane,'section','')
+ card.style.cssText='background:#17130eaa;border-left:3px solid #dfb36d;padding:10px 16px;margin:0 0 18px;font:16px/1.35 Georgia'
+ add(card,'strong',status111()).style.color='#ffda98'
+ for(const line of careGuide151())add(card,'p',line).style.margin='6px 0'
+}
+function break151(t){return t<510||t>=630&&t<650||t>=765&&t<795||t>=930}
+function indoor151(r,a,t,state){
+ const ph=pent96(a),[x,z]=bed111(a),edge=[x-.045,z-.815,Math.PI],chair=ph?[.58,1.91]:[-1.49,1.95]
+ const wash=ph?[[.46,.12],[-1.36,.12],[-1.36,1.26],[-1.04,1.26,1.57]]:[[-.18,1.94],[-.2,3.41],[-3.02,3.41,-1.57]]
+ const morning=[edge,...(ph?[[5.235,.64],[4.21,.6],[3.78,2.32],[2.46,2.32],[2.32,1.03],[.85,.89]]:[[3.075,-.56],[1.99,-.56],[1.45,.58],[.12,.58]]),...wash]
+ const table=[...wash].reverse().concat(ph?[[.46,1.26],chair]:[chair])
+ const exit=ph?[chair,[.46,.12],[-5.32,.12],[-5.18,a.d-.48]]:[chair,[-.18,1.94],[.07,3.4],[2.86,a.d-.48]]
+ const [start,path]=[[405,[edge]],[420,morning],[431,table],[460,[...exit]],[1040,exit.reverse()],[1185,[...table].reverse()],[1193,[...morning].reverse()]].reverse().find(([s])=>s<=t)
+ const v=route151(t,start,Math.min(6,state.end-start),path),at=path.at(-1)
+ let kind=v.moving?'walk':at===edge?'sit':at===chair?'sit':'stand'
+ if(!v.moving&&at===chair&&zt&&Math.hypot(zt.x-v.x,zt.z-v.z)<.7){v.x+=ph?-.76:.76;kind='stand'}
+ if(state.label==='Télévision'&&!v.moving)v.angle=ph?2.34:-.36
+ const point=[v.x,v.z],q={kind,from:point,to:point,angle:v.angle,dist:v.phase/5.35,len:0,start:0,end:1}
+ const id=start+kind+state.label
+ if(r.task151!==id||v.moving){r.task151=id;r.pose151=q}
+ return {q:r.pose151,elapsed:0,changed:t<430||t>=1193,chair,edge:at===edge}
+}
+
 function bond148(save=h){return save.reputation115?.ling?.score??0}
 function tier148(n){
  return n< -60?'Terrifiée':n< -30?'Effrayée':n< -10?'Méfiante':n<=10?'Réservée':n<=25?'Curieuse':n<=40?'Amicale':n<=55?'Confiante':n<=70?'Attachée':n<=85?'Très attachée':n<100?'Familiale':'Confiance absolue'
@@ -8555,6 +8650,7 @@ function midnight148(){
 function friends148(pane,add){
  pane.replaceChildren()
  add(pane,'h3','Amis · Relations connues')
+ if(typeof carePanel151==='function')carePanel151(pane,add)
  const rows=Object.values(h.reputation115||{})
  if(!rows.length){add(pane,'p','Saluez quelqu’un pour faire connaissance.');return}
  const group=p=>[p.region==='HK'?'Hong Kong':p.region||'Autres lieux',p.city].filter(Boolean).join(' · ')
@@ -8627,6 +8723,10 @@ function* props113(r){
   m.material=new Ft({map,side:2});root.add(m);solid(x,z,w,d)
   return m
  }
+ r.box(-1.42,-5.39,-18.16,.78,.14,.39,0xeee7d5,true)
+ r.box(-1.42,-5.315,-18.16,.56,.012,.26,0x839799)
+ r.box(-1.42,-5.24,-18.32,.044,.19,.044,0x777872)
+ r.box(-1.42,-5.15,-18.25,.045,.04,.17,0x999995)
  prop('vintage_day_bed',6.67,-16.74,-Math.PI/2,.94,2.04).material.color.setHex(0xb4aaa4)
  prop('round_wooden_table_01',5.53,-17.83,0,.74,.74).scale.set(.58,.76,.58)
  function seat(x,z,angle){
@@ -8734,7 +8834,7 @@ function update120(r,u){
  const dim=t<.6&&(t<.09||t>.18&&t<.33||t>.49)
  r.light.blink113.value=dim?.08:1
  r.light.fault120.value=d.lamp
- r.lamps.forEach((m,i)=>m.material.color.setHex(dim&&i===d.lamp?0x513324:0xffe6b5))
+ r.lamps.forEach((m,i)=>m.material.color.setHex(r.light.night151.value?0x423530:dim&&i===d.lamp?0x513324:0xffe6b5))
  r.rats.forEach((o,i)=>{
   o.visible=!(d.rats&(1<<i))
   const v=u*.82+i*2
@@ -8753,10 +8853,10 @@ function target120(){
  const hit=pick133(r.pick120,true)
  const dist=hit?.distance??Infinity
  if(!placement45){
-  if(!h.family111&&diary110(h.cell110.key).bear148==='lost'){
-   const v=r.teddy.getWorldPosition(r.teddy.position.clone())
-   if(v.distanceTo(Hn.ray.origin)<2.6&&v.distanceTo(Hn.ray.origin)<dist+.38&&Hn.ray.distanceToPoint(v)<.35)return {kind:'bear148',label:'E · Retrouver Miel et le rendre à Ling'}
-  }
+
+
+
+
   for(const [i,o] of r.rats.entries()){
    if(!o.visible)continue
    const v=o.position.clone();v.y+=.11;v.z+=1.8
@@ -8797,11 +8897,11 @@ function earn120(n,msg){
 }
 function use120(q){
  const d=care120(),r=cellar110
- if(q.kind==='bear148'){
-  const diary=diary110(h.cell110.key)
-  if(diary.bear148==='lost'&&!h.family111){diary.bear148='safe';earn120(8,'Miel retrouvé')}
-  return true
- }
+
+
+
+
+
  if(q.kind==='rat120'){
   if(!(d.rats&1<<q.i)){d.rats|=1<<q.i;r.rats[q.i].visible=false;Ht(0,2100,410,.09,.14);earn120(2,'Rat chassé')}
  }else if(q.kind==='dust120'){Jt.add('KeyE');r.cleaning={i:q.i,time:0}}
@@ -8826,7 +8926,7 @@ function hold120(dt){
 }
 
 function light113(r){
- const light=r.light={time113:{value:0},beam113:{value:0},blink113:{value:1},fault120:{value:-1}}
+ const light=r.light={night151:{value:0},time113:{value:0},beam113:{value:0},blink113:{value:1},fault120:{value:-1}}
  const seen=new Set()
  r.root.traverse(m=>{
   if(!m.isMesh||r.lamps.includes(m)||m===r.flame||m.material.transparent||seen.has(m.material))return
@@ -8840,7 +8940,7 @@ function light113(r){
     pos113=(modelMatrix*vec4(transformed,1.)).xyz;
     n113=normalize(mat3(modelMatrix)*normal);
     #include <project_vertex>`)
-   s.fragmentShader='varying vec3 pos113,n113;uniform float time113,beam113,blink113,fault120;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.fragmentShader='varying vec3 pos113,n113;uniform float time113,beam113,blink113,fault120,night151;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 P=pos113-vec3(0.,0.,1.8);
     vec3 N=normalize(n113)*(gl_FrontFacing?1.:-1.);
     float x=clamp(floor(P.x/5.+.5)*5.,-5.,5.);
@@ -8848,9 +8948,10 @@ function light113(r){
     vec3 L=vec3(x,-3.92,z)-P;
     float index120=x*.2+1.+(z< -13.?3.:0.);
     float power=(abs(index120-fault120)<.1?blink113:1.)*(x<0.?.79:1.);
+    power*=mix(1.,.055,night151);
     L.y+=(mod(index120,2.)*.17);
     float cell=1.0-smoothstep(1.85,2.63,max(abs(L.x),abs(L.z)));
-    vec3 C=vec3(5.53,-5.09,-17.83)-P;
+    vec3 C=vec3(5.34,-5.09,-17.83)-P;
     vec3 V=(viewMatrix*vec4(pos113,1.)).xyz;
     float torch=beam113*smoothstep(.87,.984,-normalize(V).z)/(1.+.065*dot(V,V));
     vec3 warm=vec3(1.,.77,.49);
@@ -8961,10 +9062,10 @@ function* finish110(r){
  const {root,box,rats}=r
  r.wallCount120=r.blocks.length;yield* props113(r);yield
  const wax113=turned113([[0,0],[.046,0],[.046,.216],[.038,.224],[0,.216]],0xf9d29a)
- wax113.position.set(5.53,-5.383,-17.83);root.add(wax113)
+ wax113.position.set(5.34,-5.383,-17.83);root.add(wax113)
  r.flame=turned113([[0,-.48],[.02,-.22],[.017,.05],[0,.68]],0xffcf66)
- r.flame.position.set(5.53,-5.126,-17.83);root.add(r.flame)
- const teddy=new Gn();root.add(teddy);teddy.position.set(6.4,-5.44,-16.86);teddy.scale.setScalar(.76)
+ r.flame.position.set(5.34,-5.126,-17.83);root.add(r.flame)
+ const teddy=new Gn();root.add(teddy);teddy.position.set(5.64,-5.383,-17.79);teddy.rotation.y=Math.atan2(1.03,1.05);teddy.scale.setScalar(.63)
  r.teddy=teddy;bear111(teddy)
  if(!kit04){kit04=Rewards04.basement();pi.add(kit04.root);kit04.root.visible=false}
  for(const rat of kit04.make39()){root.add(rat);rats.push(rat)}
@@ -9029,66 +9130,90 @@ function tick110(){
  const r=cellar110??=build110(),root=r.root
  if(!root.parent)caveWorld04.scene.add(root)
  root.visible=true;root.position.set(0,0,1.8)
+ if(r.pj151)r.pj151.visible=false
  if(!h.cell110){r.response148=null;r.hello148=false;if(r.girl)r.girl.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;r.shadow.visible=false;sound110(false);return}
  const x=p.x,z=p.z-1.8,t=schoolTime101().t,u=performance.now()/1000
  sound110(Xe==='play'&&z<-4)
  r.flame.scale.y=.09+.022*Math.sin(u*15)
+ r.light.night151.value=+(t>=1165||t<450)
  r.light.time113.value=u;r.light.beam113.value=Number(!!(h.flash&&h.lit))
  update120(r,u)
  const o=r.girl
  if(!o)return
  r.shadow.visible=false;r.teddy.visible=!h.family111
  if(h.family111){o.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;if(r.desk117)item117(r.desk117,null);return}
- const bear=diary110(h.cell110.key).bear148
- r.teddy.visible=bear!=='taken'
- if(bear==='lost')r.teddy.position.set(.15,-5.96,-10.68)
- r.asleep=t<480||t>=1140||t>=780&&t<840
- if(r.asleep){r.seated117=null;if(r.desk117)item117(r.desk117,null);if(bear!=="lost")r.teddy.position.set(6.4,-5.44,-16.86)}
+ if(!h.hint151&&z<-8.6&&Xe==='play'){h.hint151=true;St('Ling · I → Amis pour les repas, les visites et l’adoption.',5000)}
+ r.asleep=caveNow151(t)[2]==='sleep'
+ if(r.asleep){r.seated117=null;if(r.desk117)item117(r.desk117,null)}
+
+
+
+
  if(r.sleeper)r.sleeper.visible=r.asleep;if(r.sleeper?.visible&&Xe==="play")r.sleeper.userData.breathe116(performance.now()*.001)
  if(r.girl&&h.cell110&&!h.family111&&!r.girl.tracked121)track121(r.girl,ling121(),1.31)
 
  if(r.asleep){
   o.visible=false
   if(!r.sleeper){
-   r.sleeper=night109({seed:0},{child:true,id:2,a:{side:1},look110:{id:2,index:23,height:1.31}})
+   r.sleeper=night109({seed:0},{pose116:((h.day17||0)+(t>=1170?1:t>=765?2:0))%4,child:true,id:2,a:{side:1},look110:{id:2,index:23,height:1.31}})
    r.sleeper.position.set(6.73,-5.968,-16.76);r.sleeper.rotation.y=Math.PI;root.add(r.sleeper)
    
   }
   return
  }
- cave117(r,o,t,x,z,u)
- if(bear==='lost')r.teddy.position.set(.15,-5.96,-10.68)
+ if(r.sleeper){r.root.remove(r.sleeper);r.sleeper.userData.free109();r.sleeper=null}
+ let actor=o
+ if(t<495||t>=1155){
+  if(!r.pj151){
+   const g=r.pj151=night109(null,{child:true,id:2,a:{side:1},look110:look111,awake116:true})
+   g.position.set(0,0,0);g.rotation.set(0,0,0);root.add(g)
+   const c=g.children[0];c.rotation.set(0,0,0);c.position.set(0,0,0);track121(c,ling121(),1.31)
+  }
+  r.pj151.visible=true;actor=r.pj151.children[0]
+ }
+ o.visible=actor===o;noBag151(actor)
+ cave117(r,actor,t,x,z,u)
+
 }
 function supplies117(d,t=schoolTime101().t){
  if(!(d.supplies117>0))return
- const day=h.day17||0,last=day-(t<720?1:0)
- const next=Math.max(d.nextMeal117??day,(d.meal117??-1)+1)
- if(last<next)return
- const used=Math.min(d.supplies117,last-next+1)
- d.meal117=next+used-1;d.supplies117-=used
- if(d.supplies117)d.nextMeal117=d.meal117+1
- else delete d.nextMeal117
+ const day=h.day17||0,slot=day*3+(t>=1050?2:t>=720?1:t>=510?0:-1)
+ d.next151??=Math.max(day*3,slot,(d.ate151??-1)+1)
+ const used=Math.min(d.supplies117,slot-d.next151+1)
+ if(used<=0)return
+ d.supplies117-=used;d.next151+=used;d.ate151=d.next151-1
+
+
+
+
+
+
  scheduleSave064()
 }
 function cave117(r,o,t,x,z,u){
  const d=diary110(h.cell110.key),day=h.day17||0
  supplies117(d,t)
- const eating=t>=720&&t<780&&d.meal117===day
- const drawing=t>=600&&t<720,play=t>=840&&t<960
- const seat=r.chairs[3]
- const occupied=zt?.under&&Math.hypot(zt.x-seat.x,zt.z-1.8-seat.z)<.5
- const near=(px,pz)=>Math.hypot(px-x,pz-z,h.deep04.y+6)<5
- const atDesk=(drawing||eating)&&bond148()>= -30
- const greet=atDesk&&near(seat.x,seat.z)
- const sitting=atDesk&&!occupied&&!greet
- const was=r.seated117
+ const q=cavePath151(t),kind=caveNow151(t)[2],meal=kind==='meal'&&d.ate151===day*3+(t>=1050?2:t>=720?1:0)
+ const seat=r.chairs[q.seat],near=(px,pz)=>Math.hypot(px-x,pz-z,h.deep04.y+6)<5
+ const greet=seat&&near(seat.x,seat.z),sitting=seat&&!greet&&!(zt?.under&&Math.hypot(zt.x-seat.x,zt.z-1.8-seat.z)<.5),was=r.seated117
  r.seated117=sitting?seat:null
- if(!r.desk117)r.desk117={scene:r.root}
- item117(r.desk117,sitting?(drawing?'Dessin':'meal'):null,0,-5.23,-17.35)
- r.teddy.position.set(6.4,-5.44,-16.86)
+ r.desk117??={scene:r.root}
+ item117(r.desk117,sitting?(meal?'meal':kind==='draw'?'Dessin':kind==='book'?'Lecture':null):null,q.seat===3?0:-5,-5.23,q.seat===3?-17.35:-12.35)
+
+
+
+
+
+
+
+
+
+
+
+
  if(sitting){
   o.visible=true
-  if(!was){
+  if(was!==seat){
    o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:1,phase:0},.83,1)
    o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:0},.83,1)
    rest117(o,true)
@@ -9101,19 +9226,19 @@ function cave117(r,o,t,x,z,u){
   }
   return
  }
- // Pass through the doorways between the six rooms. Sample by clock after loading.
- const path=[[5,-16.1],[5,-10.7],[0,-10.7],[-5,-10.7],[-5,-16.1],[-2,-16.1],[0,-16.1]]
- let px=5,pz=-16.1,angle=0,phase=0,moving=false
- if(play){px=5.5;pz=-16.3;angle=1.45;r.teddy.position.set(5.81,-5.25,-16.29)}
- else if(t>=1080||t<510){px=5.28;pz=-16.7;angle=2.86}
- else if(t>=600&&t<780){px=1;pz=-16.28;angle=-2.6}
- else{
-  const a=t<600?510:960,b=t<600?600:1080
-  const route=t<600?path:path.slice().reverse().concat([[5,-16.1]])
-  const f=(t-a)/(b-a)*(route.length-1),i=Math.min(route.length-2,Math.floor(f))
-  const [X,Z]=route[i],[U,V]=route[i+1],q=Math.min(1,(f-i)*2.3)
-  px=X+(U-X)*q;pz=Z+(V-Z)*q;angle=Math.atan2(U-X,V-Z);moving=q<1;phase=q*Math.hypot(U-X,V-Z)*5.4
- }
+ let {x:px,z:pz,angle,phase,moving}=q;if(seat)pz+=.7
+
+
+
+
+
+
+
+
+
+
+
+
  // Local reaction, constrained to the clear portion of Ling's current room.
  o.visible=true
  const score=bond148(),fear=score< -10,follow=score>=56
@@ -9144,13 +9269,14 @@ function cave117(r,o,t,x,z,u){
  if(!moving&&(near(px,pz)||greet)){angle=Math.atan2(x-px,z-pz);moving=false}
  if(was)o.userData.idle117=false
  streetStep117(o,{x:px,z:pz,y:-6,angle,stride:+moving,phase},h.flash&&h.lit?.83:.58,1)
+ if(q.bed&&!moving&&!near(px,pz)){rest117(o,true);o.position.y+=.12;return}
  if(!moving){
-  for(const [bone,pos,rot] of r.base145){bone.position.copy(pos);bone.quaternion.copy(rot)}
+  if(o===r.girl)for(const [bone,pos,rot] of r.base145){bone.position.copy(pos);bone.quaternion.copy(rot)}
   o.updateMatrixWorld(true)
  }
 }
 function aim110(){
- const r=cellar110,o=r?.girl
+ const r=cellar110,o=r?.pj151?.visible?r.pj151.children[0]:r?.girl
  if(h.family111||!o||!o.visible||r.asleep)return null
  const x=h.deep04.x,z=h.deep04.z-1.8,dx=o.position.x-x,dz=o.position.z-z,d=Math.hypot(dx,dz),a=h.yaw-h.deep04.turn*Math.PI/2
  if(d>2.15||-dx*Math.sin(a)-dz*Math.cos(a)<d*.74)return null
@@ -9194,9 +9320,9 @@ function lingAgenda117(){
 function atHome111(){return ['sleep','home','pajamas'].includes(lingAgenda117()?.kind)}
 function status111(){
  const t=schoolTime101().t,a=lingAgenda117()
- if(!a)return 'Ling est dans les caves.'
- if(a.kind==='sleep')return 'Ling dort avec Miel.'
- if(a.kind==='school')return t>=930?'Ling joue dans la cour.':schoolTime101().pause?'Ling est en récréation.':'Ling est en classe à Kam Tin.'
+ if(!a)return 'Ling · Cave · '+caveNow151(t)[1]
+ if(a.kind==='sleep')return 'Ling dort près de Miel.'
+ if(a.kind==='school')return t>=930?'Ling joue dans la cour.':t>=750&&t<795?'Ling déjeune.':break151(t)?'Ling est en récréation.':'Ling est en classe à Kam Tin.'
  return 'Ling · '+a.label
 }
 // Static actors retain their rig and neutralise the walk cycle between stops.
@@ -9256,7 +9382,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r150]',stack)
+ console.error('[r151]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9358,6 +9484,7 @@ function homeDoor136(r,town,p,a,ling,hall=false){
   if(!r.awake117?.door136){
    clear117(r);item117(r,null)
    const actor=r.awake117=window.hk88.create(ling?look111:look109(town,p))
+   if(ling)noBag151(actor)
    actor.door136=true;r.scene.add(actor)
   }
   const o=r.awake117,angle=(hall?Math.PI:0)+(reach?(1-d.turn)*.55:Math.PI)
@@ -9536,11 +9663,11 @@ function returning142(r,p,a,state,ling,t){
 }
 function evening127(r,town,p,a,state,ling){
  const t=schoolTime101().t,night=(h.day17||0)-(t<720?1:0)
- const plan=r.plan127??=bedtime127(a,ling)
+ const plan=r.plan127??=(ling?{duration:5,off:2,route:bedtime127(a,true).route.slice(-3).map((q,i)=>({...q,start:[0,.5,3.9][i],end:[.5,3.9,5][i]}))}:bedtime127(a,ling))
  let elapsed=plan.duration+t-state.end
  lights127(r,night,state.kind==='sleep'||state.kind==='pajamas'&&elapsed>=plan.off)
  if(!ready109)return false
- const arrival=state.kind==='pajamas'&&elapsed>=0?null:returning142(r,p,a,state,ling,t)
+ const arrival=ling?(state.kind==='home'?indoor151(r,a,t,state):null):state.kind==='pajamas'&&elapsed>=0?null:returning142(r,p,a,state,ling,t)
  if(!arrival&&state.kind!=='pajamas')return false
  if(arrival)elapsed=arrival.elapsed
  const q=arrival?.q||plan.route.find(k=>elapsed<k.end)||plan.route.at(-1)
@@ -9548,12 +9675,12 @@ function evening127(r,town,p,a,state,ling){
  const label=state.label,atTable=arrival&&q.kind==='sit'
  if(arrival){
   const [tx,tz]=arrival.chair
-  item117(r,atTable?(['Petit-déjeuner','Dîner','Goûter'].includes(label)?'meal':/Lecture|Devoirs/.test(label)?label:null):null,tx,ling?.77:.78,tz+.6)
-  if(ling&&r.miel111){
-   const [bx,bz]=bed111(a)
-   if(atTable&&label==='Lecture avec Miel')r.miel111.position.set(tx+.37,.77,tz+.62)
-   else r.miel111.position.set(bx+.229,.57,bz+.65)
-  }
+  item117(r,atTable&&!arrival.edge?(['Petit-déjeuner','Dîner','Goûter'].includes(label)?'meal':/Lecture|Devoirs/.test(label)?label:null):null,tx,ling?.77:.78,tz+.6)
+
+
+
+
+
  }
  const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)
  const x=q.from[0]+(q.to[0]-q.from[0])*k,z=q.from[1]+(q.to[1]-q.from[1])*k
@@ -9564,12 +9691,13 @@ function evening127(r,town,p,a,state,ling){
   const o=r.awake117=clothes==='day'?new Gn():night109(town,{...p,a,look110:look,awake116:true})
   if(clothes==='day'){
    const day=window.hk88.create(look);o.add(day);o.userData.free109=()=>day.dispose88()
+   if(ling)noBag151(day)
   }
   r.scene.add(o);o.userData.bed127=clothes
   const actor=o.children[0]
   actor.rotation.set(0,0,0);actor.position.set(0,.012,0)
   track121(o,ling?ling121():person121(town.key,p),actor.userData.look.height)
-  if(!arrival&&ling&&r.miel111){const [bx,bz]=bed111(a);r.miel111.position.set(bx+.229,.57,bz+.65)}
+
  }
  const o=r.awake117,actor=o.children[0]
  o.position.set(x,0,z);o.rotation.y=angle
@@ -9585,7 +9713,7 @@ function evening127(r,town,p,a,state,ling){
    const before=[]
    actor.traverse(b=>{if(b.isBone)before.push([b,b.quaternion.clone()])})
    rest117(actor,true,true)
-   if(arrival)soles121(actor);else actor.position.y+=.152
+   if(arrival&&!arrival.edge)soles121(actor);else actor.position.y+=.152
    if(q.kind==='lower'){
     for(const [b,rot] of before)b.quaternion.slerp(rot,1-u)
     actor.position.y=.012+(actor.position.y-.012)*u
@@ -9629,7 +9757,7 @@ function evening127(r,town,p,a,state,ling){
 }
 function homeAwake117(r,town,p,a,state,ling){
  if(p&&homeDoor136(r,town,p,a,ling))return
- if(p&&!(ling&&state.kind==="home"&&bond148()< -30)&&evening127(r,town,p,a,state,ling))return
+ if(p&&evening127(r,town,p,a,state,ling))return
  const inside=state.kind==='home'||state.kind==='pajamas'
  if(!inside){clear117(r);item117(r,null);return}
  if(!ready109){if(!sleep109.loading)sleep109.loading=load89().then(()=>ready109=true);return}
@@ -9645,6 +9773,7 @@ function homeAwake117(r,town,p,a,state,ling){
   clear117(r)
   const look=ling?look111:look109(town,p)
   const o=r.awake117=night?night109(town,{...p,a,look110:look,pose116:0,awake116:true}):window.hk88.create(look)
+   if(ling)noBag151(o)
   r.scene.add(o);o.userData.task117=tag
   if(night){
    o.children[0].rotation.set(0,0,0);o.children[0].position.set(0,.012,0)
@@ -9660,10 +9789,10 @@ function homeAwake117(r,town,p,a,state,ling){
  if(label==='Télévision'&&ling)o.rotation.y=ph?2.34:-.36
  if(!sit&&near&&ling)o.rotation.y=Math.atan2(a.x-x,a.z-z)
  item117(r,sit?(meal?'meal':/Lecture|Devoirs/.test(label)?label:null):null,table[0],ling?.77:.78,table[1]+.6)
- if(ling&&r.miel111){
-  if(label==='Lecture avec Miel')r.miel111.position.set(x+.37,.77,z+.62)
-  else r.miel111.position.set(bx+.229,.57,bz+.65)
- }
+
+
+
+
 }
 function canTalkHome117(){
  const a=h.inside145,r=local145,o=r?.awake117
@@ -9679,12 +9808,12 @@ function canTalkHome117(){
 function hello117(t){
  const a=lingAgenda117()
  if(a?.kind==='home'||a?.kind==='pajamas')return ({
-  'Devoirs':'Tu veux réviser les tables avec moi ?','Goûter':'Tu es rentré ! Je t’attendais.','Lecture avec Miel':'Encore une page pour Miel, et après on arrête.',
-  'Dîner':'On mange ensemble ce soir ?','Télévision':'Viens voir, ça commence !','Petit-déjeuner':'J’ai préparé mon sac pour l’école.','En pyjama':'Tu me racontes une histoire avant de dormir ?'
+  'Devoirs':'Tu veux réviser les tables avec moi ?','Goûter':'Tu es rentré ! Je t’attendais.','Lecture':'Encore une page pour Miel, et après on arrête.',
+  'Dîner':'On mange ensemble ce soir ?','Télévision':'Viens voir, ça commence !','Petit-déjeuner':'Je suis prête pour l’école.','En pyjama':'Tu me racontes une histoire avant de dormir ?'
  })[a.label]||'Bonjour ! Tu as bien dormi ?'
  if(t<510)return 'Je file à l’école !'
- if(t<990)return 'Tu as vu la marelle ?'
- return t<1020?'Je vais voir les disques chez Harbour Records.':'Je rentre à la maison.'
+ if(t<960)return 'Tu as vu la marelle ?'
+ return t<1020?'Je vais faire un tour dans le quartier.':'Je rentre à la maison.'
 }
 function sleep111(r){
  const a=r.flat44
@@ -9692,7 +9821,7 @@ function sleep111(r){
  const [x,z]=bed111(a)
  if(!r.miel111){
   const bear=r.miel111=new Gn()
-  bear.position.set(x+.229,.57,z+.65);bear.rotation.y=Math.PI;r.scene.add(bear)
+  bear.position.set(x-.75,.56,z+.53);bear.rotation.y=Math.atan2(.75,-.53);r.scene.add(bear)
   bear111(bear)
   bear.scale.setScalar(.69)
  }
@@ -9732,7 +9861,7 @@ function greet111(){
  if(h.inside145)return canTalkHome117()
  const r=campus104
  if(!r?.family111||h.rise216||h.inside145||h.deep04||atHome111())return false
- const o=r.walk111?.visible?r.walk111:schoolTime101().pause?r.pupils[12]?.o:null
+ const o=r.walk111?.visible?r.walk111:break151(schoolTime101().t)?r.pupils[12]?.o:null
  if(!o?.visible)return false
  const pos=o.getWorldPosition(o.position.clone()),dx=pos.x-h.x,dz=pos.z-h.z,D=Math.hypot(dx,dz)
  if(D>1.85||-dx*Math.sin(h.yaw)-dz*Math.cos(h.yaw)<.81*D)return false
@@ -9748,14 +9877,14 @@ function talk110(){
  const t=schoolTime101().t,clock=day*1440+t,s=h.social148
  if(d.last==null||clock-d.last>=60){
   d.visits++;d.last=clock
-  if(!family&&d.visits===2&&!d.bear148)d.bear148='lost'
+
  }
  if(s.key===key&&s.promise===day)delete s.promise
  change148(key,3,'visit')
  const v=bond148(),home=home111(key)
  if(!family&&v< -60){St('Ling se cache. Laissez-lui un peu de temps.',2500);mt();return}
  const hello=family&&v>= -30&&day>(s.fed??family.day)?'On pourrait manger ensemble aujourd’hui ?':family?(
-  v< -30?'Je préfère rester seule dans ma chambre.':v<=10?'Ça va. Je peux retourner à mon livre ?':
+  v< -30?'J’ai envie de rester seule.':v<=10?'Ça va. Je peux retourner à mon livre ?':
   v<=40?'Je peux mettre les bols sur la table ?':v<=70?'Aujourd’hui, la maîtresse m’a demandé de lire à voix haute !':
   v<=85?'Tu es là ! On joue aux devinettes ?':v<100?'Viens voir mon dessin ! Après, tu m’aides à réviser ?':'Pour moi, la maison, c’est là où on est ensemble.'):
   v< -30?'Ne t’approche pas…':v< -10?'Quoi ?':v<=10?'… Tu peux baisser ta lampe ?':
@@ -9796,8 +9925,8 @@ function talk110(){
    if(score>=26)topics.push(['Les bruits de la cave','wall'])
    if(score>=41)topics.push(['Tu attends quelqu’un ?','parents'])
    if(score>=56)topics.push(['Une fille en robe rouge ?','cathy'])
-   if(d.bear148==='lost')topics.push(['Où est Miel ?','lost'])
-   if(d.bear148==='taken')topics.push(['Rendre Miel','give'])
+
+
    if(s.promise==null)topics.push(['Promettre de revenir demain','promise'])
    const need=requirements148(key,home)
    nodes.invite=[0,need.length?'Pas encore… Il reste à faire — '+need.join(' · '):'J’aurais ma chambre au '+(home.address94||home.number)+' ? Je pourrais aller à l’école ?',need.length?{}:{choices:[['Veux-tu vivre avec moi ?','adopt'],['Plus tard','later']]}]
@@ -9815,14 +9944,14 @@ function talk110(){
   }else topics.push(['Je te laisse tranquille.','quiet'])
   const bad=[['Tais-toi, tu m’agaces.','hurt']]
   if(!family){
-   if(!['taken','lost'].includes(d.bear148))bad.push(['Prendre Miel sans permission','take'])
+
    if(d.care120?.clean===63)bad.push(['Renverser les déchets dans la cave','mess'])
   }
   nodes.bad=[0,'Qu’est-ce que tu fais ?',{choices:[...bad,['Rien, excuse-moi.','later']]}]
   topics.push(['Actions blessantes…','bad'])
  }
  refresh()
- talk055({id:'ling-'+key,name:'Ling',title:family?'Kam Tin · Famille':'Caves abandonnées',portrait:'portraits119.png',single114:true,start:'hello',return:'hello',topics,nodes,
+ talk055({id:'ling-'+key,name:'Ling',title:(family?'Famille':'Cave · '+(d.supplies117||0)+' portion(s)')+' · I → Amis',portrait:'portraits119.png',single114:true,start:'hello',return:'hello',topics,nodes,
   choose114(id){
    if(id==='welcome')return consent&&adopt111(key,home,true)?'welcome':'changed'
    if(id==='hello'&&!family&&bond148()< -60)return 'changed'
@@ -9830,8 +9959,8 @@ function talk110(){
    if(id==='adopt'&&!consent)return 'changed'
    if(id==='promise'){s.promise=day+1;s.key=key}
    if(id==='hurt')change148(key,-5)
-   if(id==='take'){d.bear148='taken';change148(key,-15)}
-   if(id==='give')d.bear148='safe'
+
+
    if(id==='mess'){d.care120.clean&=62;cellar110.dust120[0].visible=true;change148(key,-10)}
    if(id==='paper')change148(key,6,'gift')
    if(id.startsWith('gift')){
@@ -9841,7 +9970,9 @@ function talk110(){
     const food=consume48(null,item,bag,true)
     change148(key,food?5:6,food?'food':'gift')
     if(food&&!family){
-     supplies117(d);d.supplies117=(d.supplies117||0)+1;d.nextMeal117??=day+(t>=780?1:0)
+     supplies117(d)
+     if(!d.supplies117)d.next151=Math.max((d.ate151??-1)+1,day*3+(t<540?0:t<765?1:t<1095?2:3))
+     d.supplies117=(d.supplies117||0)+1
     }
     if(food&&family){change148(key,3,'meal');s.fed=day}
     id=food&&family?'meal':'thanks'
@@ -21743,11 +21874,12 @@ function tickSchool101(a,r,dt){
  r.teacher.visible=t<990
  const town136=residents109(a.key)
  for(const [i,p] of r.pupils.entries()){
+  const pause=i===12?break151(t):schoolTime101().pause
   const town=town136,person=i===12?town.ling111:town.list[i]
   if(t<person.arrive||t>=person.leave){p.o.visible=false;p.sitting=false;p.route=[];p.delay=0;p.new117=true;continue}
   if(p.new117){p.new117=false;p.pause=pause;p.x=1.1;p.z=2.05;p.route=pause?[p.yard]:[[0,1.58],[0,.58],[Math.sign(p.home[0])*(Math.abs(p.home[0])>2?1.93:0),.58],[Math.sign(p.home[0])*(Math.abs(p.home[0])>2?1.93:0),p.home[1]],p.home]}
   if(!p.lunch117){p.lunch117={scene:r.scene};item117(p.lunch117,'meal',p.home[0],.757,p.home[1]-.55)}
-  p.lunch117.item117.visible=t>=720&&t<740
+  p.lunch117.item117.visible=i===12?!pause&&t>=750&&t<765:t>=720&&t<740
   p.o.visible=true
   const [x,z]=p.home,aisle=Math.sign(x)*(Math.abs(x)>2?1.93:0)
   if(p.pause!==pause){
@@ -21779,7 +21911,7 @@ function residents109(key){
  const unavailable=new Set(leases15(h).map(a=>a.id))
  for(const job of all40(h))for(const site of job.sites||[])unavailable.add(site.id)
  const sig=Array.from(unavailable).join(';')
- if(town109?.key===key&&town109.world===h&&town109.sig===sig)return town109
+ if(town109?.key===key&&town109.world===h&&town109.sig===sig){if(town109.day151!==(h.day17||0))town109.renew151();return town109}
  const [cx,cz]=key.split(',').map(Number),net=streets65(cx,cz),list=[],byHome=new Map()
  const seed=Math.floor(lt(cx,cz,74410)*100000)
  const town=town109={world:h,key,sig,list,byHome,net,seed,cx,cz}
@@ -21824,6 +21956,7 @@ function residents109(key){
   list.push(p);byHome.set(a.id,p)
  }
  town.ling111=walk111(town,road,measure)
+ town.day151=h.day17||0;town.renew151=()=>{town.day151=h.day17||0;town.ling111=walk111(town,road,measure)}
  return town
 }
 // Agenda in game minutes. No accumulated clocks or save-time NPC snapshots.
@@ -21887,6 +22020,15 @@ function plan117(town,p,road,measure,ling=false){
   go(dumplings?stall[hash%stall.length]:store(12,slot),end-5,'Pause déjeuner')
   stop(end,dumplings?'Stand de dumplings':'Kam Wah Café')
  }
+ if(ling){
+  p.job='Élève';p.start=470;p.end=1040
+  add(405,'sleep','Sommeil');add(420,'home','Réveil');add(435,'home','Toilette');add(460,'home','Petit-déjeuner');add(470,'home','Préparation')
+  const school={node:net.school103,tail:[[9.8,5],[6,4.45],[1.1,2.05]].map(([x,z])=>({x:cx*8-27-z,z:cz*8-32+x,y:.035}))}
+  go(school,495,'Vers Kam Tin',true);add(960,'school','Kam Tin Primary School')
+  visit([7,12,17,13][(h.day17||0)%4],1020);go(home,1040,'Retour à la maison',true)
+  add(1060,'home','Goûter');add(1100,'home','Devoirs');add(1125,'home','Temps libre');add(1155,'home','Dîner')
+  add(1185,'home','Télévision');add(1200,'home','Toilette du soir');add(1230,'home','Lecture');add(1235,'pajamas','Coucher')
+ }else
  if(p.child){
   const shift=ling?0:Math.max(-15,-Math.round(p.stairs/6)-hash%4)
   p.job='Élève';p.start=480+shift;p.end=1050+(ling?0:hash%16)
@@ -21943,7 +22085,7 @@ function plan117(town,p,road,measure,ling=false){
  const pace=p.child?1.55:1.61+.055*(id%5)
  // Plan backwards from bedtime. Earlier departures only consume slack in the preceding activities.
  let until=1440
- for(let i=agenda.length-1;i>=0;i--){
+ for(let i=agenda.length-1;!ling&&i>=0;i--){
   const trip=agenda[i]
   const minimum=trip.kind==='walk'?trip.length/pace+(trip.out136?.64:0)+(trip.in136?1.52:0):Math.min(trip.end-trip.start,trip.kind==='pajamas'?12:trip.kind==='home'&&agenda[i-1]?.in136?(ling?24:12):trip.kind==='home'?3:1)
   trip.end=until
@@ -22458,7 +22600,7 @@ re('guide31').onclick=()=>{
 function guideLabel31(){
  re('guide31').textContent='Guidage travail · '+(h?.noGuide31?'Non':'Oui')
 }
-function rt(n){if(n!=='play')vtv52.stop();if(n!=='play'&&placement45){if(n==='menu')placement45.hold=null;else cancel45()};if(n!=='play')hold43=press44=null;if(n!=='play')re('gps48').hidden=re('work31').hidden=true;guideLabel31();readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
+function rt(n){re('lock151').hidden=true;if(n!=='play')vtv52.stop();if(n!=='play'&&placement45){if(n==='menu')placement45.hold=null;else cancel45()};if(n!=='play')hold43=press44=null;if(n!=='play')re('gps48').hidden=re('work31').hidden=true;guideLabel31();readingMix065(n);if(n!=="play")soul057.hidden=true;if(n!=="play"){ask055.hidden=true;if(n!=="dialogue")stop054()}n!=="play"&&wu(!1),re("memory213").style.opacity=0,re("voice213").hidden=!0,re("white212").style.opacity=0,re("line212").textContent="",n!=="play"&&wn?.pause(),re("goal210").hidden=!0,Fo(),tv(n),re("dot").hidden=!0,Xe=n,titleMix613(n),zf(),di=!1,Jt.clear();for(let e of["title210","menu","book","view","intro","map","reading","instant","gallery","exclusive","tome065"])re(e).hidden=n!==e;if(n!=="play")document.pointerLockElement&&document.exitPointerLock(),(n==="reading"||n==="view"?scheduleSave064():mt()),dn&&dn.gain.setTargetAtTime(n==="menu"||n==="title210"||n==="intro"?0:.16,at.currentTime,.06),re("start").textContent="Reprendre";else{if(!skipHeld06)lock06();try{z1()}catch{}h.outside&&Eu()}}function Po(n,e){n.style.backgroundImage="url("+(e<12?art611('022',ALBUM):art611('020',EXTRA))+")",e%=12,n.style.backgroundPosition=e%3*50+"% "+Math.floor(e/3)*100/3+"%"}var Di=null,qn=0,Ki=[];const zoom065=(()=>{
  const img=re('preview215'),frame=re('pan065'),controls=re('zoom065')
  let scale=1,x=0,y=0,drag=null
  const clamp=(v,max)=>Math.max(-max,Math.min(max,v))
@@ -24339,6 +24481,11 @@ function room145(a,preparing143=false){
    for(const o of scene.children.slice(markN))o.userData.rest95={x:.79,z:-2.03,yaw:-Math.PI/2}
    makeBed95(5.28,1.96,true)
  }else if(mid){makeBed95(-.99,-2.88,false);makeBed95(3.12,.72,true)}else{makeBed95(.67,-1.32,false);move94(W-1.30,2.52-D)}
+ if(family111(a)){
+  const [bx,bz]=bed111(a),tx=bx-.75,tz=bz+.53
+  b(tx,.53,tz,.48,.06,.46,wood,-1,true)
+  for(const dx of [-.18,.18])for(const dz of [-.17,.17])b(tx+dx,.25,tz+dz,.045,.5,.045,wood)
+ }
  stop44(0);start44();mark94()
  b(.87,1.72,1.21,.43,.055,.67,wood)
  model('Television_01',.86,1.21,1.75,-s*Math.PI/2,.4,.57)
@@ -25291,9 +25438,20 @@ re('clear619').onclick=()=>setTarget619(null)
 re('focus619').onclick=()=>{if(h.target619){qs=h.target619.x;Zs=h.target619.z;zo()}}
 
 Ui.onwheel=n=>{n.preventDefault(),Dt=Math.max(1.5,Math.min(45,Dt*Math.exp(-n.deltaY*.001))),zo()};Ui.onpointerdown=n=>{if(n.button!==0)return;Ui.setPointerCapture(n.pointerId),vu=!0};Ui.onpointermove=n=>{vu&&(qs-=n.movementX/Dt,Zs-=n.movementY/Dt,zo())};Ui.onlostpointercapture=()=>vu=!1;addEventListener("resize",()=>{Xe==="map"&&zo()});re("recenter").onclick=Qf;re("leave").onclick=()=>rt("play");var Xs=0,Kr,{ts:Us,fig:pf,css:uv}=sw_opening,lu=new Audio(sw_sounds.glam),vo=new Audio(sw_sounds.stairs),yu=document.createElement("div"),hv=yu.attachShadow({mode:"open"});yu.style.cssText="position:absolute;inset:0;display:grid;place-items:center;background:black;pointer-events:none";re("intro").prepend(yu);var _f=document.createElement("style"),Eo=document.createElement("div");_f.textContent=uv;Eo.style.cssText="width:min(100vw,177.77778vh);aspect-ratio:16/9;overflow:hidden";hv.append(_f,Eo);re("controls").style.zIndex=2;var cu;function fv(){clearTimeout(Kr),cancelAnimationFrame(cu),Mu();for(let n of[lu,vo,jn])n.pause()}function tr(n,e=!1){if(clearTimeout(Kr),cancelAnimationFrame(cu),Mu(),vo.pause(),n>=Us.length)return To();let t=performance.now();Xs=n,Xe!=="intro"&&rt("intro");for(let s of["papers","lines","memory"])re(s).hidden=!0;let i=n<19?lu:n>=20&&n<48?jn:null;for(let s of[lu,jn])i!==s&&s.pause();if(i&&(i.volume=.6,!e||i.paused)){let s=Us[n]-(i===jn?Us[20]:0);i.currentTime=i.duration?s%i.duration:s,i.play().catch(()=>{})}Eo.innerHTML=pf[n===18?17:n];let r=Eo.firstElementChild;if(n>=3&&n<=5){let s=document.createElement("div");s.style.cssText="position:absolute;inset:0;background:inherit;transform-origin:0 50%",r.append(s),s.animate(n===4?[{transform:"translateX(-50%) scale(1.5)"},{transform:"translateX(0) scale(1.5)",offset:.61},{transform:"translateX(0) scale(1)"}]:[{transform:"translateX(0) scale(1.5)"},{transform:"translateX(-50%) scale(1.5)",offset:.61},{transform:"translateX(0) scale(1)"}],{duration:8400,easing:"ease-in-out",fill:"forwards"})}if(n===6||n>=10&&n<=17){let s=document.createElement("div");s.innerHTML=pf[n-1],s.style.cssText="position:absolute;inset:0",r.append(s),s.animate([{opacity:1},{opacity:0}],{duration:1800,fill:"forwards",easing:"ease-in-out"})}if(n===22&&r.querySelector("svg").animate([{opacity:1},{opacity:0}],{duration:2500,easing:"steps(1,end)",fill:"forwards"}),n===25&&(vo.currentTime=0,vo.play().catch(()=>{})),n>=26&&n<=28&&r.querySelector("article:last-child").animate([{opacity:0},{opacity:1}],2100),n>=29&&r.querySelector("span")?.animate([{opacity:0},{opacity:1}],1250),n===41&&r.animate([{opacity:0},{opacity:1}],1600),[8,9,45,46].includes(n)&&pv(n===8||n===45?2:3),n===18||n===47){let o=function(){let l=Math.max(0,Math.min(1,1-(performance.now()-t-s)/a));i.volume=.6*l,l&&(cu=requestAnimationFrame(o))},s=n===18?0:2200,a=n===18?5e3:1800;r.animate([{opacity:1},{opacity:0}],{delay:s,duration:a,fill:"forwards"}),o()}re("next").textContent=n===48?"Franchir la porte":"Suite \u2192",re("skip").hidden=n===48,re("next").focus({preventScroll:!0}),n<48&&(Kr=setTimeout(()=>tr(n+1,!0),Math.round(1e3*(Us[n+1]-Us[n]))))}var ks,dv;function Mu(){ks?.disconnect(),ks=null}function pv(n){try{let e=dv??=new AudioContext;e.resume().catch(()=>{}),ks=e.createGain(),ks.connect(e.destination);for(let t=0;t<n;t++){let i=e.currentTime+(Xs===45?2.3:.48)+t*.34;for(let[r,s,a]of[[184,.27,.19],[398,.12,.115],[833,.06,.055],[1500,.025,.03]]){let o=e.createOscillator(),l=e.createGain();o.frequency.value=r*(n===3?1.08:1)*(1-t*.012),l.gain.setValueAtTime(0,i),l.gain.linearRampToValueAtTime(s*(1-t*.1),i+.003),l.gain.exponentialRampToValueAtTime(1e-4,i+a),o.connect(l).connect(ks),o.start(i),o.stop(i+a)}}}catch{}}let skipHeld06=false,skipUntil06=0,needsLock06=false
-function lock06(){
- try{On.requestPointerLock()?.catch(()=>{})}catch{}
+function recover151(){
+ if(Xe==='play'&&document.pointerLockElement!==On&&needsLock06)re('lock151').hidden=false
 }
+function lock06(){
+ if(document.pointerLockElement===On){needsLock06=false;re('lock151').hidden=true;return}
+ needsLock06=true
+ try{On.tabIndex=-1;On.focus({preventScroll:true});On.requestPointerLock()?.catch(recover151)}catch{recover151()}
+ setTimeout(recover151,400)
+}
+document.addEventListener('pointerlockerror',recover151)
+re('lock151').onmousedown=re('lock151').onmouseup=e=>e.stopPropagation()
+re('lock151').onclick=e=>{e.stopPropagation();if(Xe==='play')lock06()}
+
+
 function skipEscape06(event){
  event.preventDefault()
  event.stopImmediatePropagation()
@@ -25375,7 +25533,7 @@ function gv(){let n=[...Tt.values()].flatMap(r=>r.solid),e=Math.atan(.52*kt.aspe
  void main(){vec3 c=texture2D(portrait212,st).rgb;
  float mask=1.-smoothstep(.83,.97,min(c.r,min(c.g,c.b)));
  gl_FragColor=vec4(mix(c,vec3(1.,.86,.76),.13),mask*strength*smoothstep(.035,.27,st.y));}`})),a=new ot(new Gt(2.3,3.25),new jt({transparent:!0,depthWrite:!1,blending:Da,uniforms:{glow:{value:0}},vertexShader:"varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"varying vec2 st;uniform float glow;void main(){vec2 p=(st-.5)*2.;float a=pow(max(0.,1.-dot(p,p)),3.);gl_FragColor=vec4(1.,.89,.64,glow*a);}"}));s.renderOrder=3,a.renderOrder=2,n.add(a),n.userData.halo=a,n.add(s),n.userData.ghost=s;let o=t.load(GRASS211);o.colorSpace=Vt,o.wrapS=o.wrapT=Nr,o.repeat.set(19,19),o.anisotropy=4;let l=new ot(new Gt(60,60,120,120),new Ft({map:o})),c=[];for(let D=0;D<120;D++)for(let N=0;N<120;N++){if(N>=55&&N<65&&D>=57&&D<63)continue;let w=D*121+N;c.push(w,w+121,w+1,w+121,w+122,w+1)}l.geometry.setIndex(c),l.rotation.x=-Math.PI/2,n.add(l);let u=t.load(DRESS211);u.colorSpace=Vt,u.anisotropy=8;let d=new Gt(5,3,160,96),f=d.attributes.position,m=new Yt(new Float32Array(f.count*3),3);d.setAttribute("color",m);let x=u;for(let D=0;D<f.count;D++){let N=f.getX(D),w=f.getY(D),S=P=>Math.abs(P-2*Math.round(P/2));d.attributes.uv.setXY(D,.006+.108*S(N*3.9+w*.23),.04+.91*S(w*.55+N*.12))}let y=new ot(d,new Ft({map:x,vertexColors:!0}));y.rotation.x=-Math.PI/2,n.add(y),n.userData.soil=y;let g=-1;n.userData.excavate=D=>{if(g!==D){g=D;for(let N=0;N<f.count;N++){let w=f.getX(N),S=f.getY(N),P=Math.max(Math.abs(w),Math.abs(S)),W=Math.min(1,Math.max(0,Math.min(2.5-Math.abs(w),1.5-Math.abs(S))*6)),J=Math.sin(N*777.1)*Math.cos(N*21.7),_=Math.min(1,Math.max(0,(.22+D*.098-P+.04*J)*5))*D/10,ae=Math.exp(-55*(P-1.22)**2)*D/10,X=W*((.09+.05*J)*(1-_)-.255*_+.11*ae);f.setZ(N,X);let ue=(1.28+.39*J)*(1-.3*_);m.setXYZ(N,ue,ue,ue)}f.needsUpdate=m.needsUpdate=!0}};let p=new Ft({map:u,transparent:!0});p.onBeforeCompile=D=>{D.fragmentShader=D.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-diffuseColor.a*=1.-smoothstep(.396,.5,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));`)};let v=new ot(new Gt(1.95,1.95,72,72),p),M=v.geometry.attributes.position;for(let D=0;D<M.count;D++){let N=M.getX(D),w=M.getY(D);M.setZ(D,-.244+.085*Math.exp(-6*N*N-3*w*w)*(1+.23*Math.cos(32*N+4*w)))}v.rotation.x=-Math.PI/2,n.add(v),n.userData.cloth=v;let b=[],O=[];for(let D=0;D<52e3;D++){let N=Math.random()*48-24,w=Math.random()*48-24;if(Math.abs(N)<2.55&&Math.abs(w)<1.55)continue;let S=.04+Math.random()*.17,P=.008+Math.random()*.014,W=Math.random()*.42+.4;b.push(N-P,0,w-P,N+P,0,w+P,N+.055,S,w+.025),O.push(.16*W,.13*W,.046*W,.21*W,.18*W,.05*W,.78*W,.62*W,.23*W)}let T=new Ot;return T.setAttribute("position",new ut(b,3)),T.setAttribute("color",new ut(O,3)),n.add(new ot(T,new Ft({side:fn,vertexColors:!0}))),n}function Eu(){if(!(!h.outside||!h.discovered||Xe!=="play")){if(!wn){let n=wn=new Audio(AKIKO_FINALE);n.currentTime=h.songTime||0,n.onended=()=>{if(!(n!==wn||!h.outside||h.free)){h.outside=!1,h.discovered=!1,h.completed=h.endingDone=_i=!0,h.exitDoor=null,[h.yaw,h.pitch]=h.beforeField;try{localStorage.setItem($i+"_finished211","1")}catch{}wn=null,mt(),bu()}}}wn.paused&&wn.play().catch(()=>{Xe==="play"&&h.outside&&St("Clique pour \xE9couter la musique.",6e3)})}}function bv(n){Fn??=Mv(),h.fade212??=3;let e=re("white212");if(h.fade212<3){re("stats").hidden=re("compass").hidden=re("dot").hidden=!0,h.fade212=Math.min(3,h.fade212+n),e.style.opacity=h.fade212/3,dn&&dn.gain.setTargetAtTime(0,at.currentTime,.06);return}if(h.discovered||wu(!0),!Fn.userData.ready){e.style.opacity=1;return}h.fade212=Math.min(6,h.fade212+n),e.style.opacity=(6-h.fade212)/3,h.fade212<6&&Jt.clear(),dn&&dn.gain.setTargetAtTime(0,at.currentTime,.05);for(let c of["compass","stats","dot","goal210"])re(c).hidden=!0;let t=c=>+(h.fade212>=6&&!h.discovered&&Jt.has(c));Tu((t("ArrowRight")-t("ArrowLeft"))*n*1.75,(t("ArrowDown")-t("ArrowUp"))*n*1.3);let i=t("KeyD")-t("KeyA"),r=t("KeyW")-t("KeyS"),s=n*1.75/Math.max(1,Math.hypot(i,r)),a=h.fx+(i*Math.cos(h.yaw)-r*Math.sin(h.yaw))*s,o=h.fz-(r*Math.cos(h.yaw)+i*Math.sin(h.yaw))*s,l=Math.hypot(a,o);if(l<19&&l>.94&&(h.fx=a,h.fz=o),Fn.userData.excavate(h.discovered?10:h.dig223||0),Fn.userData.cloth.visible=!!h.discovered,Fn.userData.halo.visible=Fn.userData.ghost.visible=!!h.discovered,h.discovered)yv(n);else{let c=re("line212");if(c.style.opacity=1,c.style.color="#fffaf0",c.textContent=h.fade212>=6&&hu()?"E - Creuser   \xB7   "+(h.dig223||0)+"/10":"",hu()&&!h.look212&&(h.look212=!0,h.focusTime=1.65),h.focusTime>0){h.focusTime-=n;let u=Math.atan2(h.fx,h.fz)-h.yaw;h.yaw+=Math.atan2(Math.sin(u),Math.cos(u))*n*4,h.pitch+=(-Math.atan2(1.48,l)-h.pitch)*n*4}}Fn.userData.trees.position.set(h.fx,1.53,h.fz),wn&&(h.songTime=wn.currentTime),kt.position.set(h.fx,1.53,h.fz),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),Ro.render(Fn,kt)}function ko(){if(h.intro&&!confirm("Commencer une nouvelle partie et effacer la progression actuelle ?"))return;mt();if(!saves062.restart())return;land217();Su=void 0,wn?.pause(),wn=null,Wn&&(Wn.visible=!1),uu=0;Yn=!1,Ao(),Xn.pause(),cn.pause(),cn.currentTime=0,clearTimeout(Kr),clearInterval(qf),zs++,Mt.pause(),Mt.removeAttribute("src"),Mt.load(),Tn=-1,Ni=0,qr=0,xo=!1,resumeTape613=false;let t=h.seed;h={free:!1,fastStory:!0,intact:[],seed:t+1+Math.floor(Math.random()*2147483646)&2147483647,x:0,z:2.6,yaw:.092,pitch:-.107,found:[],camp:null,seen:[],prints:[],ids:[],posters:[],tapes:[],player:!1,readShelves:[],open:{},closed:{}};A1=0;Bf(),Io=Os=Bs=0,Dt=13,If(),nn(!0,true),mt(),tr(0)}re("fresh").onclick=ko;re("story210").onclick=ko;re("resume210").onclick=resume149;re("home210").onclick=()=>{Ao(),bu()};re("unpin").onclick=()=>rt("play");re("again").onclick=()=>tr(0);re("start").onclick=()=>h.intro?rt("play"):tr(0);re("back").onclick=()=>rt("play");h.intro&&(re("start").textContent="Reprendre");re("close").onclick=()=>No==="book"?Uo():rt("play");re("prev").onclick=()=>Lo(qr-1,No);re("nxt").onclick=()=>Lo(qr+1,No);document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===On){needsLock06=false;return}
+diffuseColor.a*=1.-smoothstep(.396,.5,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));`)};let v=new ot(new Gt(1.95,1.95,72,72),p),M=v.geometry.attributes.position;for(let D=0;D<M.count;D++){let N=M.getX(D),w=M.getY(D);M.setZ(D,-.244+.085*Math.exp(-6*N*N-3*w*w)*(1+.23*Math.cos(32*N+4*w)))}v.rotation.x=-Math.PI/2,n.add(v),n.userData.cloth=v;let b=[],O=[];for(let D=0;D<52e3;D++){let N=Math.random()*48-24,w=Math.random()*48-24;if(Math.abs(N)<2.55&&Math.abs(w)<1.55)continue;let S=.04+Math.random()*.17,P=.008+Math.random()*.014,W=Math.random()*.42+.4;b.push(N-P,0,w-P,N+P,0,w+P,N+.055,S,w+.025),O.push(.16*W,.13*W,.046*W,.21*W,.18*W,.05*W,.78*W,.62*W,.23*W)}let T=new Ot;return T.setAttribute("position",new ut(b,3)),T.setAttribute("color",new ut(O,3)),n.add(new ot(T,new Ft({side:fn,vertexColors:!0}))),n}function Eu(){if(!(!h.outside||!h.discovered||Xe!=="play")){if(!wn){let n=wn=new Audio(AKIKO_FINALE);n.currentTime=h.songTime||0,n.onended=()=>{if(!(n!==wn||!h.outside||h.free)){h.outside=!1,h.discovered=!1,h.completed=h.endingDone=_i=!0,h.exitDoor=null,[h.yaw,h.pitch]=h.beforeField;try{localStorage.setItem($i+"_finished211","1")}catch{}wn=null,mt(),bu()}}}wn.paused&&wn.play().catch(()=>{Xe==="play"&&h.outside&&St("Clique pour \xE9couter la musique.",6e3)})}}function bv(n){Fn??=Mv(),h.fade212??=3;let e=re("white212");if(h.fade212<3){re("stats").hidden=re("compass").hidden=re("dot").hidden=!0,h.fade212=Math.min(3,h.fade212+n),e.style.opacity=h.fade212/3,dn&&dn.gain.setTargetAtTime(0,at.currentTime,.06);return}if(h.discovered||wu(!0),!Fn.userData.ready){e.style.opacity=1;return}h.fade212=Math.min(6,h.fade212+n),e.style.opacity=(6-h.fade212)/3,h.fade212<6&&Jt.clear(),dn&&dn.gain.setTargetAtTime(0,at.currentTime,.05);for(let c of["compass","stats","dot","goal210"])re(c).hidden=!0;let t=c=>+(h.fade212>=6&&!h.discovered&&Jt.has(c));Tu((t("ArrowRight")-t("ArrowLeft"))*n*1.75,(t("ArrowDown")-t("ArrowUp"))*n*1.3);let i=t("KeyD")-t("KeyA"),r=t("KeyW")-t("KeyS"),s=n*1.75/Math.max(1,Math.hypot(i,r)),a=h.fx+(i*Math.cos(h.yaw)-r*Math.sin(h.yaw))*s,o=h.fz-(r*Math.cos(h.yaw)+i*Math.sin(h.yaw))*s,l=Math.hypot(a,o);if(l<19&&l>.94&&(h.fx=a,h.fz=o),Fn.userData.excavate(h.discovered?10:h.dig223||0),Fn.userData.cloth.visible=!!h.discovered,Fn.userData.halo.visible=Fn.userData.ghost.visible=!!h.discovered,h.discovered)yv(n);else{let c=re("line212");if(c.style.opacity=1,c.style.color="#fffaf0",c.textContent=h.fade212>=6&&hu()?"E - Creuser   \xB7   "+(h.dig223||0)+"/10":"",hu()&&!h.look212&&(h.look212=!0,h.focusTime=1.65),h.focusTime>0){h.focusTime-=n;let u=Math.atan2(h.fx,h.fz)-h.yaw;h.yaw+=Math.atan2(Math.sin(u),Math.cos(u))*n*4,h.pitch+=(-Math.atan2(1.48,l)-h.pitch)*n*4}}Fn.userData.trees.position.set(h.fx,1.53,h.fz),wn&&(h.songTime=wn.currentTime),kt.position.set(h.fx,1.53,h.fz),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),Ro.render(Fn,kt)}function ko(){if(h.intro&&!confirm("Commencer une nouvelle partie et effacer la progression actuelle ?"))return;mt();if(!saves062.restart())return;land217();Su=void 0,wn?.pause(),wn=null,Wn&&(Wn.visible=!1),uu=0;Yn=!1,Ao(),Xn.pause(),cn.pause(),cn.currentTime=0,clearTimeout(Kr),clearInterval(qf),zs++,Mt.pause(),Mt.removeAttribute("src"),Mt.load(),Tn=-1,Ni=0,qr=0,xo=!1,resumeTape613=false;let t=h.seed;h={free:!1,fastStory:!0,intact:[],seed:t+1+Math.floor(Math.random()*2147483646)&2147483647,x:0,z:2.6,yaw:.092,pitch:-.107,found:[],camp:null,seen:[],prints:[],ids:[],posters:[],tapes:[],player:!1,readShelves:[],open:{},closed:{}};A1=0;Bf(),Io=Os=Bs=0,Dt=13,If(),nn(!0,true),mt(),tr(0)}re("fresh").onclick=ko;re("story210").onclick=ko;re("resume210").onclick=resume149;re("home210").onclick=()=>{Ao(),bu()};re("unpin").onclick=()=>rt("play");re("again").onclick=()=>tr(0);re("start").onclick=()=>h.intro?rt("play"):tr(0);re("back").onclick=()=>rt("play");h.intro&&(re("start").textContent="Reprendre");re("close").onclick=()=>No==="book"?Uo():rt("play");re("prev").onclick=()=>Lo(qr-1,No);re("nxt").onclick=()=>Lo(qr+1,No);document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===On){needsLock06=false;re('lock151').hidden=true;return}
  if(Xe!=="play"||document.pointerLockElement)return
  if(skipHeld06||performance.now()<skipUntil06){needsLock06=true;return}
  rt("menu")});var Qr=0;On.oncontextmenu=n=>n.preventDefault();On.onauxclick=n=>n.preventDefault();On.onmousedown=n=>{if(Xe==="play"){if(needsLock06&&!document.pointerLockElement&&n.button===0){n.preventDefault();lock06();return}if(h.deep04){n.preventDefault();if(n.button===1){nv();return}if(!n.button){if(document.pointerLockElement===On)wo();else{di=true;Qr=0}}return}if(n.preventDefault(),h.outside){Eu(),di=!0,Qr=0;return}if(n.button===1){Fo(),nv();return}if(n.button===2){if(h.marker&&!Pi&&!jr(n)){let e=Jr(!1);e&&sv(e)}return}if(n.button===0){if(h.spray&&!(h.bridge810&&(clerkAim613()||vendingAim613()))&&!jr(n)){let e=Jr();if(e){di=!1,Pi=!0,Oo(e);return}}if(document.pointerLockElement===On){wo(!0,n);return}di=!0,Qr=0}}};onmouseup=n=>{if(n.button===0&&Pi){Xe==="play"&&!jr(n)&&Oo(Jr()),Fo();return}h.outside&&di&&Xe==="play"&&Qr<4&&n.target===On&&n.button===0&&$f(),!h.outside&&di&&Xe==="play"&&Qr<4&&n.target===On&&n.button===0&&wo(!0,n),di=!1};function Tu(n,e){h.yaw-=n,h.pitch=Math.max(-1.4,Math.min(1.4,h.pitch-e))}onmousemove=n=>{if(!(h.outside&&(h.fade212<6||h.discovered))&&Xe==="play"&&(document.pointerLockElement!==On&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),di&&(Qr+=Math.abs(n.movementX)+Math.abs(n.movementY)),(document.pointerLockElement===On||di&&Qr>=4)&&Tu(n.movementX*.0023,n.movementY*.0023),Pi)){let e=jr(n);Oo(e?null:Jr())}};onkeydown=n=>{
@@ -30326,7 +30484,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r150.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r151.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
