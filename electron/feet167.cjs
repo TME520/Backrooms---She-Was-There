@@ -37,6 +37,16 @@ async function test(){
   for(let t=0;t<14;t+=.2){
    const frame=ride174(a,t,{id:48})
    streetStep117(o,frame,1,1)
+   if(frame.seated&&!frame.slide){
+    for(const [side,sign] of [['Left',1],['Right',-1]]){
+     const point=bone=>o.getObjectByName('rig'+side+bone).getWorldPosition(o.position.clone())
+     const palm=point('HandMiddle1').lerp(point('HandMiddle2'),.5)
+     const dx=palm.x-frame.x-sign*.258
+     const dz=(palm.z-frame.z)*Math.cos(frame.swing)-(palm.y-frame.y-.442)*Math.sin(frame.swing)
+     assert(Math.hypot(dx,dz)<.023,'Chain contact '+side+' '+t+' '+dx+' '+dz)
+     assert(sign*(point('ForeArm').x-frame.x)>.10,'Elbow crossed torso')
+    }
+   }
    o.updateMatrixWorld(true)
    assert(joints.every(b=>b.matrixWorld.elements.every(Number.isFinite)))
   }

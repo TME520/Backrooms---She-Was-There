@@ -85,3 +85,6 @@ Les identifiants 4 à 6 complètent lots172 sans renuméroter les achats. roads1
 
 ### r175 • Reprise sur une extension
 Le catalogue et les directions sont initialisés avant la lecture des parcelles par Et. Tester avec node electron/start175.cjs sur index.html et sur game.html après assemblage.
+
+### r176 • Balançoire
+pose174 appelle grip176 pour les deux sièges. Les tests de feet167.cjs mesurent sur Ling la distance entre chaque paume et sa chaîne pendant le cycle, et vérifient que les coudes restent à l’extérieur.

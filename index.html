@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r175<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r176<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10013,7 +10013,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r175]',stack)
+ console.error('[r176]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -24676,7 +24676,55 @@ function ride174(a,t,p){
  }else{q.angle=0;q.z-=.6*(14-s)/1.2}
  return q
 }
+function grip176(o,q){
+ // Solve in the upright seat frame, then rotate around the same seat as the chains.
+ const v=o.position.clone(),pos=b=>b.getWorldPosition(v.clone())
+ const seat=o.parent.localToWorld(v.clone().set(q.x,q.y+.442,q.z))
+ function rotate(b,world){
+  const parent=b.parent.getWorldQuaternion(b.quaternion.clone())
+  b.quaternion.premultiply(parent.clone().invert().multiply(world).multiply(parent))
+  b.updateMatrixWorld(true)
+ }
+ function aim(b,tip,target){
+  const a=pos(b)
+  rotate(b,b.quaternion.clone().setFromUnitVectors(pos(tip).sub(a).normalize(),target.clone().sub(a).normalize()))
+ }
+ const arms=o.grip176??=['Left','Right'].map(side=>{
+  const bone=s=>o.getObjectByName('rig'+side+s)
+  return ['Arm','ForeArm','Hand','HandMiddle1','HandIndex1','HandPinky1'].map(bone)
+ })
+ for(const [i,[upper,lower,hand,middle,index,pinky]] of arms.entries()){
+  if(!upper||!lower||!hand||!middle)continue
+  const sign=i?-1:1,A=pos(upper),B=pos(lower),C=pos(hand)
+  const a=A.distanceTo(B),b=B.distanceTo(C),palm=C.distanceTo(pos(middle))
+  const grip=seat.clone().add(v.set(sign*.272,.409,.01))
+  const wrist=grip.clone().sub(v.set(-sign*.1,.62,.78).normalize().multiplyScalar(palm))
+  const axis=wrist.clone().sub(A),d=Math.max(.001,axis.length());axis.normalize()
+  const along=(a*a-b*b+d*d)/(2*d)
+  const pole=v.set(sign*1.45,-.6,-.85)
+  pole.addScaledVector(axis,-pole.dot(axis)).normalize()
+  const elbow=A.clone().addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
+  aim(upper,lower,elbow);aim(lower,hand,wrist);aim(hand,middle,grip)
+  if(index&&pinky){
+   const f=pos(middle).sub(pos(hand)).normalize()
+   const plane=u=>u.addScaledVector(f,-u.dot(f)).normalize()
+   rotate(hand,hand.quaternion.clone().setFromUnitVectors(plane(pos(index).sub(pos(pinky))),plane(v.set(0,1,0))))
+  }
+  for(const digit of ['Index','Middle','Ring','Pinky']){
+   const bone=n=>hand.getObjectByName(hand.name+digit+n)
+   const first=bone(1),second=bone(2),third=bone(3)
+   if(!first||!second||!third)continue
+   aim(first,second,pos(first).add(v.set(-sign*.021,0,.006)))
+   aim(second,third,pos(second).add(v.set(-sign*.009,0,-.018)))
+  }
+ }
+ const pivot=o.parent.worldToLocal(seat)
+ o.rotation.x=q.swing
+ o.position.sub(pivot).applyAxisAngle(v.set(1,0,0),q.swing).add(pivot)
+ o.updateMatrixWorld(true)
+}
 function pose174(o,q){
+ if(o.riding174)o.rotation.x=0
  if(!q.seated){
   if(o.riding174){o.riding174=false;o.userData.idle117=false;o.step({...q,stride:1,phase:0},1,1)}
   return false
@@ -24686,10 +24734,10 @@ function pose174(o,q){
  o.position.y+=q.y
  for(const side of ['Left','Right']){
   const bone=name=>o.getObjectByName('rig'+side+name)
-  const arm=bone('Arm'),leg=bone('Leg')
-  if(arm&&!q.slide)arm.rotateX(.92)
+  const leg=bone('Leg')
   if(leg)leg.rotateX(q.slide?-1.12:(q.swing||0)*.8)
  }
+ if(!q.slide)grip176(o,q)
  return true
 }
 function tick174(){
@@ -25250,7 +25298,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r175] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r176] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -32729,7 +32777,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r175.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r176.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

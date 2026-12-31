@@ -64,3 +64,6 @@ Le téléchargement du modèle présélectionné contenait une plaque d’averti
 
 ### r175 • Ordre de démarrage
 K1 examine aussi des cases visitées avant le premier rendu. Déclarer lots172 et faces172 au début du jeu pour toutes les sauvegardes, sans migration.
+
+### r176 • Bras sur la balançoire
+La rotation locale identique des deux bras les faisait traverser le torse. La cible de la main est définie dans le repère du siège. Contrairement au geste ponctuel de poignée de porte, il faut contraindre les deux coudes vers l’extérieur et orienter aussi les doigts autour des chaînes. La pose est calculée avant l’inclinaison commune du corps et du siège.
