@@ -2,7 +2,8 @@ const assert=require('node:assert/strict'),s=require('fs').readFileSync('index.h
 const boxes=[],b=(...args)=>{boxes.push(args);return {geometry:{attributes:{uv:{count:0}}},material:{},userData:{}}}
 const document={createElement:()=>({getContext:()=>({fillRect(){}})})}
 class ui{}
-class Gt{attributes={position:{count:0}};setAttribute(){}}
+const poolWater319=()=>({})
+class Gt{rotateX(){};attributes={position:{count:0}};setAttribute(){}}
 class ot{constructor(g){this.geometry=g;this.rotation={};this.position={set:(...v)=>this.xyz=v}}}
 const ut=ui,Ft=ui
 let water
@@ -22,6 +23,6 @@ function check(){
  const near=deck.find(v=>v[2]<0)
  assert(Math.abs(near[5]-2.55)<1e-6)
  assert.equal(s.slice(s.indexOf('}else if(pool){pool155'),s.indexOf('}else if(!roof){',s.indexOf('}else if(pool){pool155'))).split("'sun'").length,2)
- assert(s.includes('if(!zt&&a.hall97&&a.floor===-1)'))
+ assert(s.includes('if(zt)kt.position.set(zt.x,zt.y,zt.z)'))
  console.log('B1 deck, water, lift clearance and lounger OK')
 }
