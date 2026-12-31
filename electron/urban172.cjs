@@ -25,8 +25,28 @@ for(const [id,[x,z]] of [[5,0],[6,0],[0,-5],[-5,0]].entries()){
  },(a,b,w,d)=>{
   assert(Math.abs(a)+w/2<=3.5&&Math.abs(b)+d/2<=3.5);walls++
  },()=>faces++,()=>{})
- assert(boxes>10&&walls>0);assert.equal(faces,id===3?4:0)
+ assert(boxes>0&&walls>0);assert.equal(plot.props173.filter(v=>v[0]==="lamp").length,id<2?2:1);assert.equal(plot.props173.filter(v=>v[0]==="Ling").length,Number(id===1));assert.equal(plot.props173.filter(v=>v[0]==="grass").length,id===0?4:0);assert.equal(faces,id===3?4:0)
 }
 assert.equal(h.wallet144.balance,0)
 assert(!buy172(0,5,key,0))
 console.log('r172: surface, B5 footprint, placement, prices, geometry and persistence OK')
+// Exercise bundled Three geometry, with a stand-in for the asynchronously loaded character.
+const yt611=false,document={createElement:()=>({getContext:()=>({fillRect(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})})}
+const three=part('(()=>{var td=0','var re=n=>document.getElementById')
+eval(three+part('function parks173(','function office94(')+`
+const load89=()=>({then(cb){cb();return {catch(){}}}}),look111={},noBag151=()=>{},rest117=()=>{}
+var window={hk88:{create(){const actor=new ot(new Gt(1,1));actor.step=actor.dispose88=()=>{};return actor}}}
+for(let id=0;id<4;id++){
+ const p=plotProfile172(5,0,{id,district:'0,0'}),root=new Gn()
+ draw172(p,()=>{},()=>{},()=>{},()=>{})
+ root.add(new Gn());parks173(root,p,40,0)
+ assert.equal(root.children.length,1+p.props173.length)
+ for(const m of root.children.slice(1)){
+  const g=m.geometry
+  assert(g.attributes.position.array.every(Number.isFinite))
+  assert(g.index.array.every(i=>i<g.attributes.position.count))
+  if(m.position.y===.55){g.computeBoundingBox();assert.equal(g.boundingBox.min.y,0)}
+ }
+}
+console.log('r173: static mesh generation OK')
+})()`)

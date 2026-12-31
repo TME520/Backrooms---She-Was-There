@@ -64,3 +64,6 @@ K7 et mini-carte conservent leurs ressources. Les vendeurs utilisent la pose deb
 
 ### r172 • Extensions
 draw172 utilise les boîtes, collisions, façades, enseignes et ciel de cityDraw216. Les espaces publics partagent le banc de HK137.details et parkSeat. Aucune nouvelle ressource externe.
+
+### r173 • Mobilier public
+parks173 partage les maillages originaux de lampadaire et d’arbre et les textures procédurales de pelouse et marbre. Les sommets de la statue proviennent de look111 en pose rest117, sans modifier l’avatar. Aucun fichier externe supplémentaire.

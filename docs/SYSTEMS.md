@@ -75,3 +75,6 @@ mini319 partage sa largeur avec nowPlaying jusqu’au paiement. follow171 utilis
 
 ### r172 • Parcelles de surface
 Depuis openPlan216 ou office94, plan172 prévisualise la grille. check172 contrôle le voisinage orthogonal et les exclusions. buy172 valide de nouveau le quartier et wallet144. commit172 invalide les cinq cellules concernées avant nn et mt. Et lit plots172 avant la génération ordinaire. Tester avec node electron/urban172.cjs.
+
+### r173 • Jardin et place
+draw172 enregistre props173 avec les collisions. Après HK137.draw, parks173 installe les modèles en coordonnées locales. Tester avec node electron/urban172.cjs, puis vérifier Ling sur la place en jeu.

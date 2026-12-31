@@ -54,3 +54,6 @@ La mission suivie détermine le zoom pendant le retour au payeur. Conserver les 
 
 ### r172 • Périmètre souterrain
 Étendre city216 ouvrirait également les limites de B5 et modifierait les parcours des habitants. Les parcelles de 8 m sont donc dans plots172, indexées par coordonnées absolues et rattachées au centre d’origine. Seules les façades de surface adjacentes sont adaptées. Les murs souterrains restent en place.
+
+### r173 • Statue
+Les boîtes de cityDraw216 ne décrivent pas le feuillage ni les profils circulaires. Utiliser des géométries partagées. Figer la pose existante de Ling une fois après load89 et libérer le personnage temporaire. Le matériau blanc utilise des veines neutres pour éviter la teinte beige de la terrasse.
