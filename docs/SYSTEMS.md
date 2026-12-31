@@ -48,3 +48,7 @@ Pour la révision suivante, adapter les noms des fichiers de version et conserve
 - advance164 fait progresser un seul itinéraire par sauvegarde, même hors champ. position164 et step164 servent les scènes. Suspendre la routine habituelle et la présence à l’école durant cette transition.
 - Après le fondu dans l’ascenseur, sleep111 reprend le point de toilette de wash164. L’agenda ordinaire reprend à la sortie de la première visite du logement.
 - Vérifier avec node electron/ling148.cjs et node electron/adoption164.cjs. Pour publier, voir .github/workflows/backrooms-r164.yml.
+
+## r165 — Commerçants de Hong Kong
+
+hours165 donne ouverture, fermeture, début et fin de pause en minutes du vendredi. open165 et during165 alimentent les interactions et les visites. plan117 réutilise les trajets et l'agenda des habitants 49 à 54. Le modèle de comptoir de sellers72 prend le relais pendant le service. Le logement est mémorisé dans vendorHomes165 par quartier. L'identifiant de réputation reste celui de la boutique. Tester avec node electron/vendors165.cjs.

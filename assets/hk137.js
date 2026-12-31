@@ -731,7 +731,7 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
  box(1.12,1.105,-1.17,.45,.21,.34,0x322e27)
  box(1.12,1.236,-1.07,.39,.085,.14,0xbbac8c)
  box(1.12,1.242,-.995,.27,.043,.012,0x152821)
- HK137.vendor66(parent,id,X,Z-1.77)
+ HK137.vendor66(parent,id,X,Z-1.77,0,true)
  if(!id){
   // Counter service. Only the selected dish is displayed.
   function dish(slot,x,y,z,w,h,d,color){
@@ -1531,7 +1531,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    // Solid gables continue to the balcony, without fictitious AC units.
    box(side*3.915,height50/2,-.015,.03,height50,7.77,0xffffff,tile,4,[side>0?0:1])
    // Preserve the solid side returns used by the notice and delivery box.
-   const sx=side*2.635,books=(p.style+(side<0?0:3))%8===5
+   const sx=side*2.635,books=p.stall165==null?(p.style+(side<0?0:3))%8===5:p.stall165===side
    solid(sx,2.32,2.17,2.24);solids.at(-1).push(false,true)
    box(sx,1.52,1.79,2.17,3.04,1.18,0xffffff,64)
    for(const sign of [-1,1])box(sx+sign*1.045,1.52,2.91,.08,3.04,1.06,0xffffff,64)
@@ -1564,7 +1564,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     }
     front46('sign46',cache.get('sign46'),sx,2.695,3.838,2.13,.65)
     const [cx66,cz66]=rect(p,sx-.34,2.66)
-    HK137.vendor66(parent,5,X+cx66,Z+cz66,p.turn*Math.PI/2)
+    HK137.vendor66(parent,5,X+cx66,Z+cz66,p.turn*Math.PI/2,true)
     box(sx,.45,3.15,2,.9,.58,0x913322)
     box(sx,.94,3.15,2.04,.08,.69,0xdab777)
     box(sx,2.695,3.63,2.13,.65,.4,0x763121)

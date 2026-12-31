@@ -27,3 +27,7 @@ Distinguer la possession de la lanterne de son émission pour garder le bonus d�
 L’adoption est acquise à la confirmation. La réponse suivante détermine uniquement le départ. Reporter ou fermer la question laisse Ling dans sa cachette, sans deuxième bonus. Le champ facultatif family111.trip164 porte les étapes, leur durée et la progression. Les adoptions antérieures sans ce champ poursuivent leur routine.
 
 Deux minutes en jeu représentent 2,5 secondes de jeu actif. L’attente à l’ascenseur dure une seconde réelle hors pause. Le joueur peut précéder ou suivre Ling. Maintenir la première pose au lavabo jusqu’à ce que le joueur ait visité puis quitté son logement évite de manquer l’arrivée. Le graphe routier existant se parcourt en sens inverse depuis la porte de Victoria Heights vers la tour, car les tables de routage sont indexées par destination résidentielle.
+
+## r165 — Une personne par boutique
+
+Conserver les 48 habitants et réserver le numéro 48 à Ling. Un seul stand de M. Wong par quartier, sur le côté droit de la tour en (-1,1). Les autres emplacements accueillent les distributeurs habituels. Les horaires suivent des intervalles fermés à gauche et ouverts à droite. À la fermeture, suspendre les achats immédiatement et attendre la sortie du joueur avant de baisser le volet.
