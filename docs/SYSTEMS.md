@@ -56,3 +56,7 @@ hours165 donne ouverture, fermeture, début et fin de pause en minutes du vendre
 ## r166 — Atelier 3D
 
 Bouton Atelier 3D ou F7 au titre. Échap détruit la vue isolée. electron/studio166.py extrait les fonctions du jeu pour la page locale et pour Atelier-r166.html autonome. Les deux pages se testent avec node electron/studio166.cjs suivi de leur chemin. Lors de l’ajout d’un mouvement, l’exposer dans chooseModel, setup et draw, puis tester le déplacement du curseur dans les deux sens.
+
+## r167 — Pieds et expression de Ling
+
+plant167 réapplique les orientations de référence des chevilles et des orteils au repos, en fin de flexion et pendant le passage bas. Appeler cette fonction après les rotations des jambes. Le test electron/feet167.cjs compare les articulations du modèle Walk88 à leur pose initiale sans charger les textures dans Node.

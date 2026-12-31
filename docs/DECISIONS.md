@@ -35,3 +35,7 @@ Conserver les 48 habitants et réserver le numéro 48 à Ling. Un seul stand de 
 ## r166 — Inspection des animations
 
 L’atelier utilise une horloge locale pour parcourir les animations sans avancer le vendredi ni écrire la sauvegarde. Il reprend les fonctions de pose et la route d’adoption avec un quartier témoin. La question de Ling reste deux secondes à l’écran puis le parcours suit le choix Oui. La caméra suit les personnages dans un décor schématique pour examiner les articulations.
+
+## r167
+
+Les poses immobiles héritaient des rotations résiduelles du cycle de marche. Partager la correction de sit101 entre le jeu et l’atelier, en conservant la flexion du pied pendant la marche normale. Ne jamais modifier le maillage commun des enfants pour une expression de Ling.
