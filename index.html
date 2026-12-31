@@ -298,7 +298,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r148<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r149<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9240,7 +9240,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r148]',stack)
+ console.error('[r149]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9260,10 +9260,10 @@ function resources137(){
   Ro.info.programs?.length||0,stats137.work,jobs135.length]
 }
 const pinned137=[]
-async function prime137(wait){
+async function prime137(wait,upload){
  const indoor=new pi.constructor()
  async function both(actor){
-  await compile146(actor,pi)
+  await wait();await compile146(actor,pi)
   await wait()
   await compile146(actor,indoor)
  }
@@ -9273,6 +9273,10 @@ async function prime137(wait){
   await wait()
   const o=id===2?pupil101(0,'0,0'):window.hk88.create({id,index:id?2:5,height:1.68})
   pinned137.push(o);stageLod144(o)
+  rig141(o)
+  const maps=new Set()
+  o.traverse(m=>{if(m.isMesh&&m.visible&&m.material?.map)maps.add(m.material.map)})
+  for(const t of maps)await upload(t,'HK NPC '+id)
   await both(o)
   await wait()
   fade136(o,{alpha:1,reach:0})
@@ -25354,7 +25358,7 @@ function gv(){let n=[...Tt.values()].flatMap(r=>r.solid),e=Math.atan(.52*kt.aspe
  void main(){vec3 c=texture2D(portrait212,st).rgb;
  float mask=1.-smoothstep(.83,.97,min(c.r,min(c.g,c.b)));
  gl_FragColor=vec4(mix(c,vec3(1.,.86,.76),.13),mask*strength*smoothstep(.035,.27,st.y));}`})),a=new ot(new Gt(2.3,3.25),new jt({transparent:!0,depthWrite:!1,blending:Da,uniforms:{glow:{value:0}},vertexShader:"varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"varying vec2 st;uniform float glow;void main(){vec2 p=(st-.5)*2.;float a=pow(max(0.,1.-dot(p,p)),3.);gl_FragColor=vec4(1.,.89,.64,glow*a);}"}));s.renderOrder=3,a.renderOrder=2,n.add(a),n.userData.halo=a,n.add(s),n.userData.ghost=s;let o=t.load(GRASS211);o.colorSpace=Vt,o.wrapS=o.wrapT=Nr,o.repeat.set(19,19),o.anisotropy=4;let l=new ot(new Gt(60,60,120,120),new Ft({map:o})),c=[];for(let D=0;D<120;D++)for(let N=0;N<120;N++){if(N>=55&&N<65&&D>=57&&D<63)continue;let w=D*121+N;c.push(w,w+121,w+1,w+121,w+122,w+1)}l.geometry.setIndex(c),l.rotation.x=-Math.PI/2,n.add(l);let u=t.load(DRESS211);u.colorSpace=Vt,u.anisotropy=8;let d=new Gt(5,3,160,96),f=d.attributes.position,m=new Yt(new Float32Array(f.count*3),3);d.setAttribute("color",m);let x=u;for(let D=0;D<f.count;D++){let N=f.getX(D),w=f.getY(D),S=P=>Math.abs(P-2*Math.round(P/2));d.attributes.uv.setXY(D,.006+.108*S(N*3.9+w*.23),.04+.91*S(w*.55+N*.12))}let y=new ot(d,new Ft({map:x,vertexColors:!0}));y.rotation.x=-Math.PI/2,n.add(y),n.userData.soil=y;let g=-1;n.userData.excavate=D=>{if(g!==D){g=D;for(let N=0;N<f.count;N++){let w=f.getX(N),S=f.getY(N),P=Math.max(Math.abs(w),Math.abs(S)),W=Math.min(1,Math.max(0,Math.min(2.5-Math.abs(w),1.5-Math.abs(S))*6)),J=Math.sin(N*777.1)*Math.cos(N*21.7),_=Math.min(1,Math.max(0,(.22+D*.098-P+.04*J)*5))*D/10,ae=Math.exp(-55*(P-1.22)**2)*D/10,X=W*((.09+.05*J)*(1-_)-.255*_+.11*ae);f.setZ(N,X);let ue=(1.28+.39*J)*(1-.3*_);m.setXYZ(N,ue,ue,ue)}f.needsUpdate=m.needsUpdate=!0}};let p=new Ft({map:u,transparent:!0});p.onBeforeCompile=D=>{D.fragmentShader=D.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-diffuseColor.a*=1.-smoothstep(.396,.5,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));`)};let v=new ot(new Gt(1.95,1.95,72,72),p),M=v.geometry.attributes.position;for(let D=0;D<M.count;D++){let N=M.getX(D),w=M.getY(D);M.setZ(D,-.244+.085*Math.exp(-6*N*N-3*w*w)*(1+.23*Math.cos(32*N+4*w)))}v.rotation.x=-Math.PI/2,n.add(v),n.userData.cloth=v;let b=[],O=[];for(let D=0;D<52e3;D++){let N=Math.random()*48-24,w=Math.random()*48-24;if(Math.abs(N)<2.55&&Math.abs(w)<1.55)continue;let S=.04+Math.random()*.17,P=.008+Math.random()*.014,W=Math.random()*.42+.4;b.push(N-P,0,w-P,N+P,0,w+P,N+.055,S,w+.025),O.push(.16*W,.13*W,.046*W,.21*W,.18*W,.05*W,.78*W,.62*W,.23*W)}let T=new Ot;return T.setAttribute("position",new ut(b,3)),T.setAttribute("color",new ut(O,3)),n.add(new ot(T,new Ft({side:fn,vertexColors:!0}))),n}function Eu(){if(!(!h.outside||!h.discovered||Xe!=="play")){if(!wn){let n=wn=new Audio(AKIKO_FINALE);n.currentTime=h.songTime||0,n.onended=()=>{if(!(n!==wn||!h.outside||h.free)){h.outside=!1,h.discovered=!1,h.completed=h.endingDone=_i=!0,h.exitDoor=null,[h.yaw,h.pitch]=h.beforeField;try{localStorage.setItem($i+"_finished211","1")}catch{}wn=null,mt(),bu()}}}wn.paused&&wn.play().catch(()=>{Xe==="play"&&h.outside&&St("Clique pour \xE9couter la musique.",6e3)})}}function bv(n){Fn??=Mv(),h.fade212??=3;let e=re("white212");if(h.fade212<3){re("stats").hidden=re("compass").hidden=re("dot").hidden=!0,h.fade212=Math.min(3,h.fade212+n),e.style.opacity=h.fade212/3,dn&&dn.gain.setTargetAtTime(0,at.currentTime,.06);return}if(h.discovered||wu(!0),!Fn.userData.ready){e.style.opacity=1;return}h.fade212=Math.min(6,h.fade212+n),e.style.opacity=(6-h.fade212)/3,h.fade212<6&&Jt.clear(),dn&&dn.gain.setTargetAtTime(0,at.currentTime,.05);for(let c of["compass","stats","dot","goal210"])re(c).hidden=!0;let t=c=>+(h.fade212>=6&&!h.discovered&&Jt.has(c));Tu((t("ArrowRight")-t("ArrowLeft"))*n*1.75,(t("ArrowDown")-t("ArrowUp"))*n*1.3);let i=t("KeyD")-t("KeyA"),r=t("KeyW")-t("KeyS"),s=n*1.75/Math.max(1,Math.hypot(i,r)),a=h.fx+(i*Math.cos(h.yaw)-r*Math.sin(h.yaw))*s,o=h.fz-(r*Math.cos(h.yaw)+i*Math.sin(h.yaw))*s,l=Math.hypot(a,o);if(l<19&&l>.94&&(h.fx=a,h.fz=o),Fn.userData.excavate(h.discovered?10:h.dig223||0),Fn.userData.cloth.visible=!!h.discovered,Fn.userData.halo.visible=Fn.userData.ghost.visible=!!h.discovered,h.discovered)yv(n);else{let c=re("line212");if(c.style.opacity=1,c.style.color="#fffaf0",c.textContent=h.fade212>=6&&hu()?"E - Creuser   \xB7   "+(h.dig223||0)+"/10":"",hu()&&!h.look212&&(h.look212=!0,h.focusTime=1.65),h.focusTime>0){h.focusTime-=n;let u=Math.atan2(h.fx,h.fz)-h.yaw;h.yaw+=Math.atan2(Math.sin(u),Math.cos(u))*n*4,h.pitch+=(-Math.atan2(1.48,l)-h.pitch)*n*4}}Fn.userData.trees.position.set(h.fx,1.53,h.fz),wn&&(h.songTime=wn.currentTime),kt.position.set(h.fx,1.53,h.fz),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),Ro.render(Fn,kt)}function ko(){if(h.intro&&!confirm("Commencer une nouvelle partie et effacer la progression actuelle ?"))return;mt();if(!saves062.restart())return;land217();Su=void 0,wn?.pause(),wn=null,Wn&&(Wn.visible=!1),uu=0;Yn=!1,Ao(),Xn.pause(),cn.pause(),cn.currentTime=0,clearTimeout(Kr),clearInterval(qf),zs++,Mt.pause(),Mt.removeAttribute("src"),Mt.load(),Tn=-1,Ni=0,qr=0,xo=!1,resumeTape613=false;let t=h.seed;h={free:!1,fastStory:!0,intact:[],seed:t+1+Math.floor(Math.random()*2147483646)&2147483647,x:0,z:2.6,yaw:.092,pitch:-.107,found:[],camp:null,seen:[],prints:[],ids:[],posters:[],tapes:[],player:!1,readShelves:[],open:{},closed:{}};A1=0;Bf(),Io=Os=Bs=0,Dt=13,If(),nn(!0,true),mt(),tr(0)}re("fresh").onclick=ko;re("story210").onclick=ko;re("resume210").onclick=()=>{if(canContinue062())rt("play")};re("home210").onclick=()=>{Ao(),bu()};re("unpin").onclick=()=>rt("play");re("again").onclick=()=>tr(0);re("start").onclick=()=>h.intro?rt("play"):tr(0);re("back").onclick=()=>rt("play");h.intro&&(re("start").textContent="Reprendre");re("close").onclick=()=>No==="book"?Uo():rt("play");re("prev").onclick=()=>Lo(qr-1,No);re("nxt").onclick=()=>Lo(qr+1,No);document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===On){needsLock06=false;return}
+diffuseColor.a*=1.-smoothstep(.396,.5,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));`)};let v=new ot(new Gt(1.95,1.95,72,72),p),M=v.geometry.attributes.position;for(let D=0;D<M.count;D++){let N=M.getX(D),w=M.getY(D);M.setZ(D,-.244+.085*Math.exp(-6*N*N-3*w*w)*(1+.23*Math.cos(32*N+4*w)))}v.rotation.x=-Math.PI/2,n.add(v),n.userData.cloth=v;let b=[],O=[];for(let D=0;D<52e3;D++){let N=Math.random()*48-24,w=Math.random()*48-24;if(Math.abs(N)<2.55&&Math.abs(w)<1.55)continue;let S=.04+Math.random()*.17,P=.008+Math.random()*.014,W=Math.random()*.42+.4;b.push(N-P,0,w-P,N+P,0,w+P,N+.055,S,w+.025),O.push(.16*W,.13*W,.046*W,.21*W,.18*W,.05*W,.78*W,.62*W,.23*W)}let T=new Ot;return T.setAttribute("position",new ut(b,3)),T.setAttribute("color",new ut(O,3)),n.add(new ot(T,new Ft({side:fn,vertexColors:!0}))),n}function Eu(){if(!(!h.outside||!h.discovered||Xe!=="play")){if(!wn){let n=wn=new Audio(AKIKO_FINALE);n.currentTime=h.songTime||0,n.onended=()=>{if(!(n!==wn||!h.outside||h.free)){h.outside=!1,h.discovered=!1,h.completed=h.endingDone=_i=!0,h.exitDoor=null,[h.yaw,h.pitch]=h.beforeField;try{localStorage.setItem($i+"_finished211","1")}catch{}wn=null,mt(),bu()}}}wn.paused&&wn.play().catch(()=>{Xe==="play"&&h.outside&&St("Clique pour \xE9couter la musique.",6e3)})}}function bv(n){Fn??=Mv(),h.fade212??=3;let e=re("white212");if(h.fade212<3){re("stats").hidden=re("compass").hidden=re("dot").hidden=!0,h.fade212=Math.min(3,h.fade212+n),e.style.opacity=h.fade212/3,dn&&dn.gain.setTargetAtTime(0,at.currentTime,.06);return}if(h.discovered||wu(!0),!Fn.userData.ready){e.style.opacity=1;return}h.fade212=Math.min(6,h.fade212+n),e.style.opacity=(6-h.fade212)/3,h.fade212<6&&Jt.clear(),dn&&dn.gain.setTargetAtTime(0,at.currentTime,.05);for(let c of["compass","stats","dot","goal210"])re(c).hidden=!0;let t=c=>+(h.fade212>=6&&!h.discovered&&Jt.has(c));Tu((t("ArrowRight")-t("ArrowLeft"))*n*1.75,(t("ArrowDown")-t("ArrowUp"))*n*1.3);let i=t("KeyD")-t("KeyA"),r=t("KeyW")-t("KeyS"),s=n*1.75/Math.max(1,Math.hypot(i,r)),a=h.fx+(i*Math.cos(h.yaw)-r*Math.sin(h.yaw))*s,o=h.fz-(r*Math.cos(h.yaw)+i*Math.sin(h.yaw))*s,l=Math.hypot(a,o);if(l<19&&l>.94&&(h.fx=a,h.fz=o),Fn.userData.excavate(h.discovered?10:h.dig223||0),Fn.userData.cloth.visible=!!h.discovered,Fn.userData.halo.visible=Fn.userData.ghost.visible=!!h.discovered,h.discovered)yv(n);else{let c=re("line212");if(c.style.opacity=1,c.style.color="#fffaf0",c.textContent=h.fade212>=6&&hu()?"E - Creuser   \xB7   "+(h.dig223||0)+"/10":"",hu()&&!h.look212&&(h.look212=!0,h.focusTime=1.65),h.focusTime>0){h.focusTime-=n;let u=Math.atan2(h.fx,h.fz)-h.yaw;h.yaw+=Math.atan2(Math.sin(u),Math.cos(u))*n*4,h.pitch+=(-Math.atan2(1.48,l)-h.pitch)*n*4}}Fn.userData.trees.position.set(h.fx,1.53,h.fz),wn&&(h.songTime=wn.currentTime),kt.position.set(h.fx,1.53,h.fz),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),Ro.render(Fn,kt)}function ko(){if(h.intro&&!confirm("Commencer une nouvelle partie et effacer la progression actuelle ?"))return;mt();if(!saves062.restart())return;land217();Su=void 0,wn?.pause(),wn=null,Wn&&(Wn.visible=!1),uu=0;Yn=!1,Ao(),Xn.pause(),cn.pause(),cn.currentTime=0,clearTimeout(Kr),clearInterval(qf),zs++,Mt.pause(),Mt.removeAttribute("src"),Mt.load(),Tn=-1,Ni=0,qr=0,xo=!1,resumeTape613=false;let t=h.seed;h={free:!1,fastStory:!0,intact:[],seed:t+1+Math.floor(Math.random()*2147483646)&2147483647,x:0,z:2.6,yaw:.092,pitch:-.107,found:[],camp:null,seen:[],prints:[],ids:[],posters:[],tapes:[],player:!1,readShelves:[],open:{},closed:{}};A1=0;Bf(),Io=Os=Bs=0,Dt=13,If(),nn(!0,true),mt(),tr(0)}re("fresh").onclick=ko;re("story210").onclick=ko;re("resume210").onclick=resume149;re("home210").onclick=()=>{Ao(),bu()};re("unpin").onclick=()=>rt("play");re("again").onclick=()=>tr(0);re("start").onclick=()=>h.intro?rt("play"):tr(0);re("back").onclick=()=>rt("play");h.intro&&(re("start").textContent="Reprendre");re("close").onclick=()=>No==="book"?Uo():rt("play");re("prev").onclick=()=>Lo(qr-1,No);re("nxt").onclick=()=>Lo(qr+1,No);document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===On){needsLock06=false;return}
  if(Xe!=="play"||document.pointerLockElement)return
  if(skipHeld06||performance.now()<skipUntil06){needsLock06=true;return}
  rt("menu")});var Qr=0;On.oncontextmenu=n=>n.preventDefault();On.onauxclick=n=>n.preventDefault();On.onmousedown=n=>{if(Xe==="play"){if(needsLock06&&!document.pointerLockElement&&n.button===0){n.preventDefault();lock06();return}if(h.deep04){n.preventDefault();if(n.button===1){nv();return}if(!n.button){if(document.pointerLockElement===On)wo();else{di=true;Qr=0}}return}if(n.preventDefault(),h.outside){Eu(),di=!0,Qr=0;return}if(n.button===1){Fo(),nv();return}if(n.button===2){if(h.marker&&!Pi&&!jr(n)){let e=Jr(!1);e&&sv(e)}return}if(n.button===0){if(h.spray&&!(h.bridge810&&(clerkAim613()||vendingAim613()))&&!jr(n)){let e=Jr();if(e){di=!1,Pi=!0,Oo(e);return}}if(document.pointerLockElement===On){wo(!0,n);return}di=!0,Qr=0}}};onmouseup=n=>{if(n.button===0&&Pi){Xe==="play"&&!jr(n)&&Oo(Jr()),Fo();return}h.outside&&di&&Xe==="play"&&Qr<4&&n.target===On&&n.button===0&&$f(),!h.outside&&di&&Xe==="play"&&Qr<4&&n.target===On&&n.button===0&&wo(!0,n),di=!1};function Tu(n,e){h.yaw-=n,h.pitch=Math.max(-1.4,Math.min(1.4,h.pitch-e))}onmousemove=n=>{if(!(h.outside&&(h.fade212<6||h.discovered))&&Xe==="play"&&(document.pointerLockElement!==On&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),di&&(Qr+=Math.abs(n.movementX)+Math.abs(n.movementY)),(document.pointerLockElement===On||di&&Qr>=4)&&Tu(n.movementX*.0023,n.movementY*.0023),Pi)){let e=jr(n);Oo(e?null:Jr())}};onkeydown=n=>{
@@ -30305,7 +30309,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r148.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r149.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -30624,26 +30628,101 @@ async function primeBank06(){
  }
 }
 
-async function warm214(){
- const compile=group=>Ro.compileAsync?Ro.compileAsync(group,kt,pi):Ro.compile(group,kt,pi)
- const pause=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
- const uploaded=new Set([...$c,stormMap319])
+// The first click can arrive before the first animation frame. Keep the
+// menu responsive and bound the wait even if image decoding never resolves.
+let warm149=null,waiting149=false
+async function resume149(){
+ if(!canContinue062()||waiting149)return
+ const button=re('resume210'),caption=button.textContent
+ if(warm149&&local17()){
+  waiting149=true
+  const panel=re('title210')
+  panel.inert=true
+  button.textContent='Préparation de Hong Kong…'
+  let timeout
+  try{
+   await Promise.race([warm149,new Promise(done=>{timeout=setTimeout(done,5000)})])
+  }finally{
+   clearTimeout(timeout);waiting149=false;button.textContent=caption;panel.inert=false
+  }
+ }
+ if(Xe==='title210'&&canContinue062())rt('play')
+}
+async function warm214(done149){
+ const compile=group=>compile146(group,pi)
+ let slice=performance.now()
+ const pause=async()=>{
+  if(performance.now()-slice<6)return
+  await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
+  slice=performance.now()
+ }
+ const uploaded=new WeakSet(),decodes=new WeakMap()
  const waitMenu=async()=>{
   await pause()
   while(Xe==='play')await new Promise(resolve=>setTimeout(resolve,500))
  }
- async function upload(tex){
+ async function upload(tex,label='HK scene'){
   if(!tex?.isTexture||uploaded.has(tex)||tex.isRenderTargetTexture||tex.isVideoTexture)return
-  uploaded.add(tex)
+  if(!tex.version||!tex.image||tex.image instanceof HTMLVideoElement)return
+  if(Ro.properties.get(tex).__version===tex.version)return
   try{
-   if(tex.image?.decode)await tex.image.decode()
+   const image=tex.image
+   if(image.decode){
+    let task=decodes.get(image)
+    if(!task){task=image.decode();decodes.set(image,task)}
+    await task
+   }
    if(!tex.image?.width||!tex.version)return
    await waitMenu()
+   if(uploaded.has(tex)||tex.image!==image||lost137||Ro.properties.get(tex).__version===tex.version)return
+   labelMap146(tex,label)
    Ro.initTexture(tex)
+   uploaded.add(tex);pending139.delete(tex)
   }catch(err){console.warn('Texture différée',err)}
  }
  await waitMenu()
- await prime137(waitMenu).catch(fault137)
+ // Submit the current scene while character files load. Reuse actual
+ // materials and texture sources so the programs survive the title screen.
+ const people=prime137(waitMenu,upload).catch(err=>console.warn('PNJ',err))
+ try{
+  await compile(pi)
+  const maps=new Set()
+  pi.traverse(m=>{
+   if(!m.material)return
+   for(const mat of [].concat(m.material)){
+    if(mat?.map)maps.add(mat.map)
+    if(mat?.uniforms)for(const u of Object.values(mat.uniforms))if(u?.value?.isTexture)maps.add(u.value)
+   }
+  })
+  for(const t of maps)await upload(t)
+ }catch(err){console.warn('Scène initiale',err)}
+ for(const type of [21,22,16,19,18,20,17,15]){
+  await waitMenu()
+  const group=new Gn()
+  try{
+   const p=type===22?cityProfile216(0,0,[0,1]):type===21?cityProfile216(0,0,[1,1]):type===15?{type,h:8,lighting:1}:HK137.profile(type,0,0,()=>.12,0)
+   HK137.draw(p,group,[],0,0,{Mesh:ot,Plane:Gt,Box:vn,Material:Ft,Texture:hkTexture812})
+   if(type===21||type===22){
+    const variants=new Gn(),seen=new Set()
+    for(const m of group.children)if(fixed134(m)&&m.name&&!seen.has(m.name)){
+     seen.add(m.name)
+     const sample=new ot(m.geometry,m.material)
+     instance134(sample,1);sample.source134=m.material;variants.add(sample)
+    }
+    try{await waitMenu();await compile(variants)}finally{
+     for(const m of variants.children)if(m.owned134)primed134.set(m.source134,m.material)
+    }
+   }
+   await waitMenu();await compile(group)
+   for(const child of group.children)for(const mat of [].concat(child.material||[]))await upload(mat.map,'HK cell '+type)
+  }catch(err){console.warn('Préchargement',type,err)}
+  finally{for(const child of group.children)child.geometry.dispose()}
+ }
+ await people
+ await waitMenu()
+ done149()
+ await new Promise(done=>requestAnimationFrame(done))
+ await waitMenu()
  apartments146(waitMenu).catch(fault137)
  cellar146(waitMenu).catch(fault137)
  const variants=new Gn(),plane=new Gt(1,1)
@@ -30654,6 +30733,7 @@ async function warm214(){
   await compile(variants)
   await waitMenu()
   await compile(pi)
+  // A second pass catches images whose loader completed during compilation.
   const textures=new Set()
   pi.traverse(obj=>{
    for(const mat of [].concat(obj.material||[])){
@@ -30673,28 +30753,7 @@ async function warm214(){
   // Uploaded independently by warmPools06
  }catch(err){console.warn('Préparation du rendu',err)}
  finally{plane.dispose()}
- for(const type of [21,22,16,19,18,20,17,15]){
-  await waitMenu()
-  const group=new Gn()
-  try{
-   const p=type===22?cityProfile216(0,0,[0,1]):type===21?cityProfile216(0,0,[1,1]):type===15?{type,h:8,lighting:1}:HK137.profile(type,0,0,()=>.12,0)
-   HK137.draw(p,group,[],0,0,{Mesh:ot,Plane:Gt,Box:vn,Material:Ft,Texture:hkTexture812})
-   if(type===21||type===22){
-    const variants=new Gn(),seen=new Set()
-    for(const m of group.children)if(fixed134(m)&&m.name&&!seen.has(m.name)){
-     seen.add(m.name)
-     const sample=new ot(m.geometry,m.material)
-     instance134(sample,1);sample.source134=m.material;variants.add(sample)
-    }
-    try{await compile(variants)}finally{
-     for(const m of variants.children)if(m.owned134)primed134.set(m.source134,m.material)
-    }
-   }
-   await compile(group)
-   for(const child of group.children)for(const mat of [].concat(child.material||[]))await upload(mat.map)
-  }catch(err){console.warn('Préchargement',type,err)}
-  finally{for(const child of group.children)child.geometry.dispose()}
- }
+
  for(const tex of [gu,...au])await upload(tex)
 }
 function showGPU128(){
@@ -30713,7 +30772,13 @@ function showGPU128(){
 }
 showGPU128()
 Ro.domElement.addEventListener('webglcontextrestored',showGPU128)
-bu();ready611();pu(du);warmPools06().catch(console.warn);warm214().catch(err=>console.warn('Préchargement',err));})();
+bu();ready611();pu(du)
+let finish149
+warm149=new Promise(resolve=>{finish149=resolve})
+const ready149=()=>{if(warm149){warm149=null;finish149()}}
+warm214(ready149).catch(err=>console.warn('Préchargement',err)).finally(ready149)
+warmPools06().catch(console.warn)
+})();
 /*! Bundled license information:
 
 three/build/three.module.js:
