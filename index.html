@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r174<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r175<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -4391,6 +4391,18 @@ function relief69(x,y,q){
      return q*(10*bump(0,111,9,7)+7*bump(0,100,6,17)+4*bump(0,131,18,8)
       -5*bump(19,91,13,8)-5*bump(-19,91,13,8)+3*bump(0,150,13,7))
     }
+// Surface parcels deliberately live outside city216, the authoritative B5 footprint.
+const lots172=[
+ ['Jardin public',300,'J','#41765c','Arbres, pelouses et banc'],
+ ['Place publique',500,'P','#996133','Parvis pavé, statue de Ling et banc'],
+ ['Maison',1500,'M','#a34636','Maison de plain-pied et petite cour'],
+ ['Immeuble résidentiel',5000,'I','#35545a','Six niveaux et hall couvert'],
+ ['Aire de jeux',800,'A','#8d582b','7 h – 19 h · Deux balançoires et un toboggan'],
+ ['Bubble Tea',2500,'B','#26685f','9 h – 21 h · 70 % des ventes à retirer au comptoir'],
+ ['Boutique de vêtements',3500,'V','#71354e','9 h – 19 h · 70 % des ventes à retirer au comptoir']
+]
+const faces172=[[1,0],[0,1],[-1,0],[0,-1]]
+
 // MakeHuman hm08 CC0, reduced meshes and wardrobe variants. See CREDITS-r66.md.
 let library89
 function load89(){
@@ -10001,7 +10013,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r174]',stack)
+ console.error('[r175]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -24076,17 +24088,6 @@ function contract94(key,k){
  w.balance-=a.rent;h.other145=all.filter(b=>b!==old);h.lease145=a;mt()
  return true
 }
-// Surface parcels deliberately live outside city216, the authoritative B5 footprint.
-const lots172=[
- ['Jardin public',300,'J','#41765c','Arbres, pelouses et banc'],
- ['Place publique',500,'P','#996133','Parvis pavé, statue de Ling et banc'],
- ['Maison',1500,'M','#a34636','Maison de plain-pied et petite cour'],
- ['Immeuble résidentiel',5000,'I','#35545a','Six niveaux et hall couvert'],
- ['Aire de jeux',800,'A','#8d582b','7 h – 19 h · Deux balançoires et un toboggan'],
- ['Bubble Tea',2500,'B','#26685f','9 h – 21 h · 70 % des ventes à retirer au comptoir'],
- ['Boutique de vêtements',3500,'V','#71354e','9 h – 19 h · 70 % des ventes à retirer au comptoir']
-]
-const faces172=[[1,0],[0,1],[-1,0],[0,-1]]
 function district172(x,z){
  const k=x+','+z,c=h.city216?.[k]
  return c?[x-c[0],z-c[1]].join(','):h.plots172?.[k]?.district
@@ -25249,7 +25250,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r174] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r175] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -32728,7 +32729,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r174.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r175.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

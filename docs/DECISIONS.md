@@ -60,3 +60,7 @@ Les boîtes de cityDraw216 ne décrivent pas le feuillage ni les profils circula
 
 ### r174 • Visites et recettes
 Le téléchargement du modèle présélectionné contenait une plaque d’avertissement. Les jeux sont modélisés avec des pivots indépendants pour synchroniser les enfants. Une vente nécessite une attente au comptoir pendant les heures d’ouverture. Chaque parcelle conserve ses tickets du jour, ses ventes, la part du vendeur et la part disponible. Le retrait ne modifie pas le total historique. Aucune recette forfaitaire pendant les absences.
+
+
+### r175 • Ordre de démarrage
+K1 examine aussi des cases visitées avant le premier rendu. Déclarer lots172 et faces172 au début du jeu pour toutes les sauvegardes, sans migration.

@@ -81,3 +81,7 @@ draw172 enregistre props173 avec les collisions. Après HK137.draw, parks173 ins
 
 ### r174 • Commerces et jeux de plein air
 Les identifiants 4 à 6 complètent lots172 sans renuméroter les achats. roads174 prolonge streets65 par les couloirs périphériques. visit174 réserve les places et plan117 ajoute les trajets. ride174 est commun aux personnages et aux sièges. tick174 traite les passages effectifs au comptoir quand le quartier est simulé. Les séances de jeu restent après l’école. Tests dans trade174.cjs, urban172.cjs et feet167.cjs.
+
+
+### r175 • Reprise sur une extension
+Le catalogue et les directions sont initialisés avant la lecture des parcelles par Et. Tester avec node electron/start175.cjs sur index.html et sur game.html après assemblage.

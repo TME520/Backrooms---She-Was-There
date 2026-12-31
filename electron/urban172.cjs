@@ -5,7 +5,7 @@ let h={x:0,z:0,city216:{},moods:{},zones:{},pits:{},wallet144:{balance:7300}}
 for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++)h.city216[x+','+z]=[x,z]
 const I1=()=>5,HK137={campus103:()=>false},styxRow051=()=>-Infinity,width052=()=>1
 const Et=(x,z)=>{h.zones['2,0']=9;return {type:z===3?8:0}}
-const {buy172,check172,district172,draw172,plotProfile172}=eval(part('function wallet144(','function purchase144(')+part('const lots172=','function office94(')+';({buy172,check172,district172,draw172,plotProfile172})')
+const {buy172,check172,district172,draw172,plotProfile172}=eval(part('function wallet144(','function purchase144(')+part('const lots172=','let library89')+part('function district172(','function office94(')+';({buy172,check172,district172,draw172,plotProfile172})')
 const key='0,0',before=JSON.stringify(h),footprint=JSON.stringify(h.city216)
 for(const [x,z] of [[5,5],[6,0],[4,0],[5,3]])assert(!buy172(x,z,key,0))
 assert.equal(check172(5,0,key),'')
@@ -56,3 +56,4 @@ for(let id=0;id<7;id++){
 }
 console.log('r173: static mesh generation OK')
 })()`)
+

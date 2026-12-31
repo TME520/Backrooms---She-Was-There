@@ -46,4 +46,5 @@ const run174=()=>{
  console.log({drinks,clothing,games,ling})
  assert(drinks&&clothing&&games&&ling)
 }
-eval(fixture+part('const lots172=','function check172(')+part('function roads174(','function properties174(')+part('function ride174(','function pose174(')+part('function wallet144(','function purchase144(')+';('+run174.toString()+')()'+'`)' )
+eval(fixture+part('const lots172=','let library89')+part('function district172(','function check172(')+part('function roads174(','function properties174(')+part('function ride174(','function pose174(')+part('function wallet144(','function purchase144(')+';('+run174.toString()+')()'+'`)' )
+
