@@ -315,7 +315,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r157<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r158<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9524,7 +9524,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r157]',stack)
+ console.error('[r158]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -19618,7 +19618,7 @@ function finish157(s,j,k){
 }
 function use157(n){
  const hit=aim157()
- if(!hit||hit.job!==n.job||hit.k!==n.k||!finish157(h,n.job,n.k))return false
+ if(!hit||hit.kind!==n.kind||hit.job!==n.job||hit.k!==n.k||!finish157(h,n.job,n.k))return false
  Ht(0,630,360,.18,.08)
  St(n.job.done.length===3?'Ville de Hong Kong · +'+jobs17[n.kind].pay+' HK$':report157(n.job),3800)
  mt();return true
@@ -21065,7 +21065,7 @@ function Ao(){zt&&(h.yaw=zt.yaw,h.pitch=zt.pitch,zt=null,Jt.clear(),Ws.pause(),W
  if(n.kind==='dumpling46'){talk055(cook46());return true}
  if(n.kind==='office94'){office94(n.key);return true}
  if(n.kind==='machine46'){vend47(n.miso);return true}
- if(n.kind==='wall45')return true;if(n.kind==='box44')return lift44(n);if(n.kind==='place44')return true;if(n.kind==='clean43')return true;if(civic157(n))return use157(n);if(n.kind==='rat39')return chase39(n.rat);if(n.kind==='press32'){
+ if(n.kind==='wall45')return true;if(n.kind==='box44')return lift44(n);if(n.kind==='place44')return true;if(n.kind==='clean43')return true;if(n.kind==='paint157'||n.kind==='lamp157')return use157(n);if(n.kind==='rat39')return chase39(n.rat);if(n.kind==='press32'){
   if(n.key===local17()&&work17(h,n.key,'drop',n.stop)){
    mt();Ht(0,440,200,.08,.06)
    const count=task35(h,n.key,'press').done.length
@@ -23808,7 +23808,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r157] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r158] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -31175,7 +31175,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r157.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r158.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
