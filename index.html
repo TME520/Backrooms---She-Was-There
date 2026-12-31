@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r160<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r161<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9568,7 +9568,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r160]',stack)
+ console.error('[r161]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -23852,7 +23852,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r160] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r161] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -24297,7 +24297,12 @@ function effects40(r,now){
  if(flags.tv145&&h.inside145?.id===r.id&&(flags.volume52??.5)>0)Ht(0,5600,4200,(vtv52.schedule(h.friday1414??600)[0]==='snow'?.11:.016)*(flags.volume52??.5),.37,true,.068)
 }
 // B1 is an isolated lift interior. The public B5 passage stays open below it.
-function wet155(x,z){return Math.abs(x)<2.32&&Math.abs(z-.45)<1.84}
+// From the lift yaw PI faces +Z, so left is +X.
+const basin161={x:.5,z:.95,w:4.96,d:4}
+function wet155(x,z){
+ const p=basin161
+ return Math.abs(x-p.x)<p.w/2-.16&&Math.abs(z-p.z)<p.d/2-.16
+}
 function pool155(scene,b,label){
  const c=document.createElement('canvas');c.width=c.height=256
  const ctx=c.getContext('2d')
@@ -24317,6 +24322,7 @@ function pool155(scene,b,label){
   }
   return m
  }
+ const {x:X,z:Z,w:W,d:D}=basin161
  const brass=0xdab575,green=0x10504e,stone=0xffefd1
  b(0,3.05,0,7.6,.1,7.2,stone)
  for(const q of [-1,1]){
@@ -24326,23 +24332,27 @@ function pool155(scene,b,label){
    b(q*3.79,y,0,.02,H,7.2,col);b(0,y,3.59*q,7.56,H,.02,col)
   }
   b(q*1.72,2.96,.3,.32,.08,4.8,brass);b(q*1.72,2.91,.3,.26,.03,4.72,0xfffbd9)
-  tile(q*3.14,-1.05,.45,1.32,2.1,4,0x68c8cd)
-  tile(0,-1.05,.45+q*(2+(q<0?1.025:.575)),7.6,2.1,q<0?2.05:1.15,0x68c8cd)
-  tile(q*3.14,.005,.45,1.32,.01,4,stone)
-  tile(0,.005,q<0?-2.575:3.025,7.6,.01,q<0?2.05:1.15,stone)
-  b(q*2.57,.018,.45,.14,.012,4,green);b(0,.018,.45+q*2.09,5.28,.012,.14,green)
-  b(q*1.22,-2.094,.45,.085,.01,3.62,green)
-  for(const z of [-.75,1.65])b(2.47*q,-.69,z,.03,.18,.34,0xe2ffff)
+  // Keep the shell fixed. Fill each strip between the coping and its wall.
+  const width=3.8-W/2-q*X,depth=3.6-D/2-q*Z
+  const sx=q*(3.8-width/2),sz=q*(3.6-depth/2)
+  for(const [y,height,color] of [[-1.05,2.1,0x68c8cd],[.005,.01,stone]]){
+   tile(sx,y,Z,width,height,D,color)
+   tile(0,y,sz,7.6,height,depth,color)
+  }
+  b(X+q*(W/2+.09),.018,Z,.14,.012,D,green)
+  b(X,.018,Z+q*(D/2+.09),W+.32,.012,.14,green)
+  b(X+q*1.22,-2.094,Z,.085,.01,3.62,green)
+  for(const z of [Z-1.2,Z+1.2])b(X+(W/2-.01)*q,-.69,z,.03,.18,.34,0xe2ffff)
  }
- tile(0,-2.15,.45,4.96,.1,4,0x4396ad).userData.door33=true
- const water=new ot(new Gt(4.96,4,32,32),new Ft({color:0x29bccc,opacity:.43,transparent:true,depthWrite:false,side:2,vertexColors:true}))
+ tile(X,-2.15,Z,W,.1,D,0x4396ad).userData.door33=true
+ const water=new ot(new Gt(W,D,32,32),new Ft({color:0x29bccc,opacity:.43,transparent:true,depthWrite:false,side:2,vertexColors:true}))
  const colors=[],v=water.geometry.attributes.position
  for(let i=0;i<v.count;i++){
   const u=.83+.12*Math.sin(9*v.getX(i)+Math.sin(13*v.getY(i)))+.05*Math.cos(i*7)
   colors.push(u,u,u)
  }
  water.geometry.setAttribute('color',new ut(new Float32Array(colors),3))
- water.rotation.x=-Math.PI/2;water.position.set(0,-.1,.45);scene.add(water)
+ water.rotation.x=-Math.PI/2;water.position.set(X,-.1,Z);scene.add(water)
  label('PISCINE PRIVÉE  ·  2 m',0,1.73,3.54,3.25,.61,'',true)
  label('2 m',-2.3,1.56,-3.54,.86,.29)
 }
@@ -24489,6 +24499,7 @@ function lobby97(a,scene,b,hits,walls){
   }
   b(0,2.89,0,3.6,.08,2.52,cream);b(.12,2.82,0,1.42,.05,.28,0xfffbe4)
  }else if(pool){pool155(scene,b,label)
+  seat98(scene,hits,walls,'sun',-3.20,.84,0,.66,.84,1.92,{x:-3.20,z:.57,yaw:Math.PI,y:1.01})
  }else if(!roof){
   for(let i=0;i<5;i++){
    const m=b(-3.04+i*1.52,-.05,0,1.52,.1,1.5,0xffffff)
@@ -24510,16 +24521,20 @@ function lobby97(a,scene,b,hits,walls){
  }
 
  for(const q of [-1,1]){
-  {const o=b(q*3.84,roof?.56:1.55,0,.08,roof?1.12:3.1,7.2,0xffffff);if(!roof){
-   o.material.map=lobby97.decor100.stone
-   const uv=o.geometry.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*2.4)
-  }}
-  {const o=b(0,roof&&q>0?.56:1.55,q*3.64,7.6,roof&&q>0?1.12:3.1,.08,0xffffff);if(!roof){
-   o.material.map=lobby97.decor100.stone
-   const uv=o.geometry.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*2.4)
-  }}
+  // Bookmatched ivory marble slabs. Alternate the grain across the joints.
+  function slab161(x,z,w,H,d,mirror,row=0){
+   const o=b(x,H/2+row*H,z,w,H,d,0xffffff),uv=o.geometry.attributes.uv
+   o.material.map=marble
+   for(let i=0;i<uv.count;i++)uv.setXY(i,mirror?1-uv.getX(i):uv.getX(i),(row?1-uv.getY(i):uv.getY(i))*H/1.55)
+  }
+  for(let i=0;i<5;i++){
+   slab161(q*3.84,(i-2)*1.44,.08,1.12,1.44,i%2)
+   for(let row=0;row<(q<0?2:1);row++){
+    slab161((i-2)*1.52,q*3.64,1.52,q<0?1.55:1.12,.08,i%2,row)
+   }
+  }
+  b(q*3.84,1.132,0,.105,.024,7.2,gold)
+  if(q>0)b(0,1.132,3.64,7.6,.024,.105,gold)
   b(q*3.76,.31,0,.07,.62,7.2,green);b(q*3.76,.64,0,.08,.035,7.2,gold)
   b(q*1.03,.008,2.23,.026,.012,2.72,gold)
  }
@@ -25398,7 +25413,7 @@ function frame145(dt){
   if(Os>.91){Os-=.91;h.steps++;k1()}
  }
  const lift135=floorFlat135(r,a,Xe==='play'?Math.min(.06,dt):0)
- if(a.hall97&&a.floor===-1){
+ if(!zt&&a.hall97&&a.floor===-1){
   const wet=wet155(a.x,a.z),target=wet?(h.crouch?-1.42:.22):(h.crouch?.87:1.56)+lift135
   if(wet){r.y135=r.v135=0;if(!r.wet155)St('Clic milieu · Plonger / remonter   ·   Nagez vers le bord en surface pour sortir',4200)}
   r.wet155=wet
@@ -31249,7 +31264,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r160.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r161.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
