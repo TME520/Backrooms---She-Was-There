@@ -42,3 +42,6 @@ Les poses immobiles héritaient des rotations résiduelles du cycle de marche. P
 
 ### r168 · Vie privée
 Retirer le personnage de la scène pendant les soins et les WC. Le masque reste purement décoratif, sans aucune image sous-jacente du PNJ. Verrouiller indépendamment du rendu, sur toute la hauteur. Déduire l’occupation de la routine sans modifier les sauvegardes ni mémoriser les robinets du PNJ.
+
+### r169
+Afficher les portes mémorisées par quartier, jamais de numéro fixe. Ne pas solder un contrat pour réduire le zoom de la mini-carte.

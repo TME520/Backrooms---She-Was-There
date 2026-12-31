@@ -52,3 +52,6 @@ smile167 déforme temporairement les commissures sur une copie locale de la géo
 
 ### r168
 screen168 génère vapeur et mosaïque sans capture du personnage. Géométrie et matériaux partagés entre les plans d’un espace, libérés par dispose148. Douche compacte et lavabo de cave construits avec les primitives existantes.
+
+### r169 · Shelf_01
+La deuxième rangée de photos occupe une ouverture entre 1,2196 et 1,4773 m. Hauteur 0,240 m centrée à 1,341 m dans les deux orientations.

@@ -63,3 +63,6 @@ plant167 réapplique les orientations de référence des chevilles et des orteil
 
 ### r168 · Intimité
 routine168 découpe les plages de toilette de plan117. Les retours au lavabo passent par evening127. privacy168 arbitre le rendu via sleep109 et sleep111. Dans la cave, tick110 suit cavePath151. Utiliser space168 en coordonnées locales, crosses168 pour les déplacements et outside168 à la reprise. Vérifier avec node electron/privacy168.cjs et la séquence Intimité de l’atelier.
+
+### r169
+directory169 lit vendorHomes165 dans le quartier courant sans attribuer de nouveaux logements. Dans mini319, working169 dissocie le zoom du suivi de la paie. Test electron/hk169.cjs.
