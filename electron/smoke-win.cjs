@@ -27,6 +27,24 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
  try{
   const info=await c.executeJavaScript("document.getElementById('gpu128').textContent")
   trace(info);assert.ok(info)
+  const html153=fs.readFileSync(path.join(__dirname,'game.html'),'utf8')
+  const ui153=html153.slice(html153.indexOf('function tasks153('),html153.indexOf('function break151('))
+  assert.ok(ui153.startsWith('function tasks153('))
+  assert.ok(await c.executeJavaScript(`(()=>{
+   ${ui153}
+   const h={cell110:{key:'hk'},social148:{}},wallet144=()=>({balance:700,bag:{}}),bond148=()=>42,tier148=()=>'Amicale',cellar110={rats:[1,2]},home111=()=>null,requirements148=()=>['attendre'],d={visits:1},diary110=()=>d
+   const p=document.getElementById('talk055'),o=p.querySelector('aside'),foot=p.querySelector('footer')
+   p.append(foot);p.showModal()
+   try{
+    const width=p.offsetWidth,rect=q=>p.querySelector(q).getBoundingClientRect()
+    care153(p,o,true)
+    if(width!==p.offsetWidth||rect('meter').top<rect('aside').bottom||rect('table').top<rect('footer').bottom-.5||!p.querySelector('td').textContent.includes('Offrir'))throw Error('layout')
+    d.supplies117=1;care153(p,o,true)
+    if(!p.querySelector('td+td').textContent.includes('Provisions')||p.querySelectorAll('table').length!==1)throw Error('state')
+    care153(p,o,false)
+    return !p.querySelector('table,meter')&&p.querySelector('main').firstElementChild===o
+   }finally{p.close()}
+  })()`))
   assert.ok(await c.executeJavaScript("document.getElementById('load611').hidden && !document.getElementById('resume210').hidden"),'HK resume unavailable')
   assert.ok(await c.executeJavaScript(`(()=>{
    const p=document.getElementById('diagnostic131')
@@ -36,7 +54,7 @@ app.on('web-contents-created',(_,c)=>c.on('did-finish-load',async()=>{
    key();return p.hidden
   })()`))
   assert.ok(await c.executeJavaScript('window.backrooms.diag131(Array(95).fill(1))'))
-  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r152.csv'),'utf8').trim().split('\n')
+  trace('CSV');const csv=fs.readFileSync(path.join(home,'Backrooms','diagnostic-r153.csv'),'utf8').trim().split('\n')
   assert.deepEqual(csv.map(x=>x.split(',').length),[96,96])
   if(process.platform==='win32'){
    const check=await c.executeJavaScript(`(async()=>{

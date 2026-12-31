@@ -315,7 +315,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r152<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r153<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -323,18 +323,16 @@ function ready611(){
 #talk055,#ask055{color:#fff2db;background:#121012f5;border:1px solid #d8ae714d;font:16px Georgia,serif;box-shadow:0 15px 70px #0009;padding:0}
 #ask055{position:fixed;z-index:105;bottom:14%;left:50%;transform:translateX(-50%);padding:10px 20px;pointer-events:none}
 #talk055{width:min(890px,93vw);max-height:87dvh;margin:auto auto 5vh;overflow:auto;user-select:text}
-#talk055.ling152{width:min(1130px,95vw)}
-#talk055.ling152 main{grid-template-columns:21% 1fr 28%;align-items:center}
-#talk055 .care152{align-self:stretch;background:#241e1a;border-left:1px solid #e3b98240;padding:12px 18px 18px;font:14px/1.4 system-ui;color:#f5e7d6}
-#talk055 .care152 h4{font:18px Georgia;color:#ffda9c;margin:10px 0 6px}
-#talk055 .care152 div{padding:3px 0}
-#talk055 .care152 .done{color:#acd2ba}
-#talk055 .care152 small{display:block;color:#dbc5ac;margin:4px 0}
-#talk055 .care152 meter{width:100%;height:16px}
-#talk055 .care152 meter::-webkit-meter-optimum-value{background:#dfb57a}
-#talk055.ling152 nav{grid-template-columns:1fr}
-#talk055.ling152 nav button:first-child{color:#ffdc9f;background:#eac28912}
-@media(max-width:780px){#talk055.ling152 main{grid-template-columns:25% 1fr}#talk055 .care152{grid-column:1/-1}}
+#talk055 .portrait153{align-self:center;min-width:0}
+#talk055 .score153{padding:10px 12px;color:#f1ce96;font:14px Georgia}
+#talk055 .score153 span{float:right;font:13px monospace}
+#talk055 .score153 meter{display:block;width:100%;height:15px;margin-top:4px}
+#talk055 .score153 meter::-webkit-meter-optimum-value{background:#e4b978}
+#talk055 .tasks153{border-collapse:collapse;width:100%;table-layout:fixed;background:#191618;font:14px/1.35 system-ui}
+#talk055 .tasks153 th,#talk055 .tasks153 td{width:50%;text-align:left;vertical-align:top;padding:6px 16px;border-top:1px solid #ffffff12;overflow-wrap:anywhere}
+#talk055 .tasks153 th{font:19px Georgia;padding-block:10px;color:#ffda9e;background:#292221;border-top:1px solid #d8ae7166}
+#talk055 .tasks153 :is(th,td)+:is(th,td){border-left:1px solid #d8ae7138;color:#bcd8bd}
+@media(max-width:660px){#talk055 .portrait153 aside{display:block!important;width:100px;margin:auto}#talk055 .portrait153{max-width:220px;width:100%;margin:auto}#talk055 .tasks153 td{padding:6px 9px}}
 
 #talk055::backdrop{background:linear-gradient(transparent,#05030877)}
 #talk055 main{display:grid;grid-template-columns:26% 1fr}
@@ -8610,41 +8608,63 @@ function noBag151(o){
  o.traverse(m=>{if(m.isMesh&&/bag|backpack|satchel/i.test(m.material?.name||''))m.visible=false})
  o.noBag151=true
 }
-function care152(p){
- const panel=document.createElement('section'),score=bond148(),day=h.day17||0,s=h.social148||{}
- panel.className='care152'
- function row(tag,text,cls=''){
-  const el=document.createElement(tag);el.textContent=text;el.className=cls;panel.append(el);return el
- }
- row('h4','Réputation  '+(score>0?'+':'')+score+'  ·  '+tier148(score))
- const bar=row('meter','');bar.min=-100;bar.max=100;bar.value=score;bar.setAttribute('aria-label','Réputation auprès de Ling')
- row('h4','Aujourd’hui')
- const task=(done,text)=>row('div',(done?'✓  ':'○  ')+text,done?'done':'')
- const bag=wallet144(h).bag||{},food=Object.keys(bag).find(k=>bag[k]>0&&consume48(null,k,bag,true))
- const help=()=>row('small',food?'Dans le sac · '+food+' × '+bag[food]:'Kam Wah Café · Brioche ananas au beurre, 6 HK$')
+function tasks153(){
+ const todo=[],done=[],day=h.day17||0,s=h.social148||{},score=bond148()
+ const days=h.reputation115?.ling?.days||{},bag=wallet144(h).bag||{}
+ const food=Object.keys(bag).find(k=>bag[k]>0&&consume48(null,k,bag,true))
+ function task(ok,action,result){if(ok)done.push(result);else todo.push(action)}
+ const meal=food?' · '+food:' · Brioche au Kam Wah Café, 6 HK$'
  if(h.family111){
-  task(s.fed===day,s.fed===day?'Repas partagé':'Partager un repas')
-  if(s.fed!==day)help()
-  row('small',status111())
-  row('small','Retour vers 17 h 20 · Coucher à 20 h 35')
+  task(s.fed===day,'Partager un repas'+meal,'Repas partagé aujourd’hui')
+  done.push('Ling a rejoint votre foyer')
+  if(s.spoken152?.school===day)done.push('Discussion sur l’école')
+  if(s.spoken152?.home===day)done.push('Discussion à la maison')
  }else if(h.cell110){
   const key=h.cell110.key,d=diary110(key),c=d.care120||{},n=d.supplies117||0
-  task(n>0,n?n+' portion(s) en réserve':'Offrir un aliment')
-  if(!n)help()
-  if(s.promise!=null)row('small','Promesse · Revenir demain')
-  row('h4','Pour l’adoption')
-  const need=requirements148(key,home111(key))
+  const home=home111(key),need=requirements148(key,home)
   const count=x=>(x||0).toString(2).split('1').length-1
-  task(score>=71,'Atteindre +71 de réputation')
-  task(d.visits>=3,'Visites espacées de 1 h · '+Math.min(3,d.visits||0)+'/3')
-  task(!need.includes('chasser tous les rats'),'Chasser les rats avec E · '+count(c.rats)+'/'+cellar110.rats.length)
-  task(c.clean===63,'Nettoyer en maintenant E · '+count(c.clean)+'/6')
-  task(!!c.art?.some(v=>v.type==='poster'),'Accrocher une affiche après le ménage')
-  task(!need.some(v=>/louer|chambre/.test(v)),'Chambre libre à Victoria Heights')
-  task(wallet144(h).balance>=500,'Disposer de 500 HK$')
-  if(!need.length)row('small','Vous pouvez lui proposer de vivre ensemble.')
+  if(n)done.push('Provisions offertes · '+n+' en réserve')
+  else if(score>=-30)todo.push('Offrir un aliment'+meal)
+  if(!n&&days.food===day)done.push('Aliment offert aujourd’hui')
+  if(s.promise!=null)todo.push('Revenir parler à Ling demain')
+  if(s.kept153===day)done.push('Promesse tenue aujourd’hui')
+  task(d.visits>=3,'Revenir après 1 h · '+(d.visits||0)+'/3 visites','Trois visites espacées')
+  task(score>=71,'Atteindre +71 de réputation','Réputation de +71 atteinte')
+  const rats=cellar110.rats.length
+  task(rats>0&&cellar110.rats.every((_,i)=>c.rats&(1<<i)),'Chasser les rats avec E · '+count(c.rats)+'/'+rats,'Tous les rats chassés')
+  task(c.clean===63,'Maintenir E pour nettoyer · '+count(c.clean)+'/6 pièces','Six pièces nettoyées')
+  if(c.clean===63||c.art?.length)task(c.art?.some(v=>v.type==='poster'),'Accrocher une affiche','Affiche accrochée')
+  task(!!home,'Louer un appartement moyen ou le penthouse à Victoria Heights','Logement loué à Victoria Heights')
+  if(home)task(!need.includes('libérer la chambre de Ling'),'Libérer la chambre de Ling','Chambre disponible')
+  task(wallet144(h).balance>=500,'Réunir 500 HK$','500 HK$ disponibles')
+  if(!need.length)todo.unshift('Proposer à Ling de vivre ensemble')
  }
- p.querySelector('main').append(panel)
+ if(days.gift===day)done.push('Cadeau offert aujourd’hui')
+ else if(score>=-30)todo.push('Plier une grue en papier · facultatif')
+ return [todo,done]
+}
+function care153(p,portrait,active){
+ const prior=p.querySelector('.portrait153')
+ if(prior)prior.replaceWith(portrait)
+ p.querySelector('.tasks153')?.remove()
+ if(!active)return
+ const wrap=document.createElement('div'),label=document.createElement('div'),value=document.createElement('span')
+ wrap.className='portrait153';portrait.replaceWith(wrap);wrap.append(portrait,label)
+ const bar=document.createElement('meter'),score=bond148()
+ label.className='score153';value.textContent=(score>0?'+':'')+score
+ bar.min=-100;bar.max=100;bar.value=score;bar.title=tier148(score);bar.setAttribute('aria-label','Réputation')
+ label.append(value,'Réputation',bar)
+ const table=document.createElement('table'),head=table.createTHead().insertRow(),body=table.createTBody()
+ table.className='tasks153';table.setAttribute('aria-label','Actions auprès de Ling')
+ for(const name of ['À faire','Fait']){
+  const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th)
+ }
+ const cols=tasks153()
+ for(let i=0;i<Math.max(1,...cols.map(c=>c.length));i++){
+  const row=body.insertRow()
+  cols.forEach((col,j)=>{row.insertCell().textContent=col[i]?(j?'✓  ':'')+col[i]:i===0?'—':''})
+ }
+ p.append(table)
 }
 
 
@@ -9499,7 +9519,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r152]',stack)
+ console.error('[r153]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -9996,7 +10016,7 @@ function talk110(){
   d.visits++;d.last=clock
 
  }
- if(s.key===key&&s.promise===day)delete s.promise
+ if(s.key===key&&s.promise===day){s.kept153=day;delete s.promise}
  change148(key,3,'visit')
  const v=bond148(),home=home111(key)
  if(!family&&v< -60){St('Ling se cache. Laissez-lui un peu de temps.',2500);mt();return}
@@ -19841,9 +19861,7 @@ function talk055(npc,journal=false){
   line.hidden=history;line.style.display=history?'none':'block'
   portrait.style.display=history?'none':'block';find('main').style.gridTemplateColumns=history?'1fr':''
   nav.style.display=history?'block':'grid';nav.style.maxHeight=history?'50dvh':'32dvh'
-  find('.care152')?.remove()
-  p.classList.toggle('ling152',!!npc.ling152&&!history)
-  if(npc.ling152&&!history)care152(p)
+  care153(p,portrait,!!npc.ling152&&!history)
   if(history){
    nav.style.visibility='visible'
    const list=document.createElement('div')
@@ -30615,7 +30633,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r152.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r153.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
