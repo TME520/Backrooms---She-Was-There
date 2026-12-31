@@ -315,7 +315,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r154<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r155<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <audio id="music054" preload="none"><source type="audio/mp4" src="assets/emeyr054.m4a"><source type="audio/mpeg" src="assets/emeyr054.mp3"></audio>
@@ -9519,7 +9519,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r154]',stack)
+ console.error('[r155]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -18901,6 +18901,11 @@ function refresh16(){
    }
   }
   const g=rented&&h.gardens16?.[key]||{},plots=g.plots||[],stages=plots.map(p=>stage16({time:h.grow16},p))
+  gardenMesh155(o,g,plots,stages)
+ }
+}
+function pot155(j){return j<5?[3.14,-2.22+j*1.06]:[-3+1.24*(j-5),2.91]}
+function gardenMesh155(o,g,plots,stages,terrace=false){
   const sig=(g.can?'1':'0')+plots.map((p,k)=>p?p.id+'-'+stages[k]:'_').join(',')
   if(sig===o.userData.sig)return
   const pos=[],rgb=[],ix=[]
@@ -18925,7 +18930,7 @@ function refresh16(){
    for(const n of [2,6,7,2,7,3,0,2,3,0,3,1,4,5,7,4,7,6,0,4,6,0,6,2,1,3,7,1,7,5])ix.push(k+n)
   }
   for(let j=0;j<9;j++){
-   const [x,z]=pot31(j),p=plots[j],stage=stages[j]??-1
+   const [x,z]=terrace?pot155(j):pot31(j),p=plots[j],stage=stages[j]??-1
    slab(x,-.24,z,.96,.46,.98,0x858175)
    for(const sign of [-1,1]){
     slab(x+.45*sign,.03,z,.06,.18,.98,0xb3ac9b)
@@ -18961,6 +18966,7 @@ function refresh16(){
    }
   }
   for(let n=1;n<pos.length;n+=3)pos[n]+=.47
+  if(!terrace){
   slab(3.57,.55,1.08,.055,1.1,.055,0x8a8373)
   slab(3.4,1,1.08,.38,.06,.06,0xb7b3a2)
   slab(3.24,.955,1.08,.065,.12,.065,0xb7b3a2)
@@ -18972,11 +18978,12 @@ function refresh16(){
    oval(3.22,.14+.014*i,1.33+.018*i,.032,.036,.032,0x50776c)
   }
   if(g.can)oval(3.22,.366,1.22,.079,.01,.075,0x75a7b5)
+  }
   const geom=new Ot()
   for(const [key,data] of [['position',pos],['color',rgb]])geom.setAttribute(key,new ut(new Float32Array(data),3))
   geom.setIndex(ix);o.geometry.dispose();o.geometry=geom;o.visible=true;o.userData.sig=sig
  }
-}
+
 
 function local17(){
  const i=Math.round(h.x/8),j=Math.round(h.z/8),c=h.city216?.[i+','+j]
@@ -23522,6 +23529,19 @@ function partitions136(r){
 }
 function draw146(a,r){
  HK137.skyTick104(performance.now())
+ if(a.hall97&&a.floor===-1){Ro.render(r.scene,kt);return}
+ if(a.hall97&&a.floor===11){
+  const cam=r.cam??=kt.clone(),tower=Tt.get(a.key)?.mesh?.children.find(o=>o.name==='hk_street5')
+  cam.projectionMatrix.copy(kt.projectionMatrix);cam.rotation.copy(kt.rotation)
+  cam.position.set(a.i*8+kt.position.x,35.1+kt.position.y,a.j*8+kt.position.z)
+  const visible=tower?.visible,clear=Ro.autoClear
+  try{
+   if(tower)tower.visible=false
+   vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
+  }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
+  if(a.start155!=null){console.info('[r155] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  return
+ }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
  effects40(r,performance.now())
  homeSigns15()
@@ -23963,15 +23983,69 @@ function effects40(r,now){
  if(flags.gas145)Ht(0,820,750,.019,.32,true,.06)
  if(flags.tv145&&h.inside145?.id===r.id&&(flags.volume52??.5)>0)Ht(0,5600,4200,(vtv52.schedule(h.friday1414??600)[0]==='snow'?.11:.016)*(flags.volume52??.5),.37,true,.068)
 }
+// B1 is an isolated lift interior. The public B5 passage stays open below it.
+function wet155(x,z){return Math.abs(x)<2.32&&Math.abs(z-.45)<1.84}
+function pool155(scene,b,label){
+ const c=document.createElement('canvas');c.width=c.height=256
+ const ctx=c.getContext('2d')
+ ctx.fillStyle='#abbab4';ctx.fillRect(0,0,256,256)
+ for(let i=0;i<64;i++){
+  const x=i%8*32,y=(i>>3)*32
+  ctx.fillStyle='hsl(169,17%,'+(87+5*Math.sin(i*75))+ '%)';ctx.fillRect(x,y,31,31)
+  ctx.fillStyle='#ffffff80';ctx.fillRect(x,y,31,1)
+ }
+ const tex=new ui(c);tex.colorSpace='srgb';tex.wrapS=tex.wrapT=1000;tex.needsUpdate=true
+ function tile(x,y,z,w,H,d,color){
+  const m=b(x,y,z,w,H,d,color),uv=m.geometry.attributes.uv
+  m.material.map=tex
+  for(let i=0;i<uv.count;i++){
+   const face=i>>2
+   uv.setXY(i,uv.getX(i)*(face<2?d:w)/1.28,uv.getY(i)*(face===2||face===3?d:H)/1.28)
+  }
+  return m
+ }
+ const brass=0xdab575,green=0x10504e,stone=0xffefd1
+ b(0,3.05,0,7.6,.1,7.2,stone)
+ for(const q of [-1,1]){
+  tile(q*3.84,1.5,0,.08,3,7.2,stone)
+  tile(0,1.5,q*3.64,7.6,3,.08,stone)
+  for(const [y,H,col] of [[.25,.50,green],[.53,.04,brass],[2.8,.12,green]]){
+   b(q*3.79,y,0,.02,H,7.2,col);b(0,y,3.59*q,7.56,H,.02,col)
+  }
+  b(q*1.72,2.96,.3,.32,.08,4.8,brass);b(q*1.72,2.91,.3,.26,.03,4.72,0xfffbd9)
+  tile(q*3.14,-1.05,.45,1.32,2.1,4,0x68c8cd)
+  tile(0,-1.05,.45+q*(2+(q<0?1.025:.575)),7.6,2.1,q<0?2.05:1.15,0x68c8cd)
+  tile(q*3.14,.005,.45,1.32,.01,4,stone)
+  tile(0,.005,q<0?-2.575:3.025,7.6,.01,q<0?2.05:1.15,stone)
+  b(q*2.57,.018,.45,.14,.012,4,green);b(0,.018,.45+q*2.09,5.28,.012,.14,green)
+  b(q*1.22,-2.094,.45,.085,.01,3.62,green)
+  for(const z of [-.75,1.65])b(2.47*q,-.69,z,.03,.18,.34,0xe2ffff)
+ }
+ tile(0,-2.15,.45,4.96,.1,4,0x4396ad).userData.door33=true
+ const water=new ot(new Gt(4.96,4,32,32),new Ft({color:0x29bccc,opacity:.43,transparent:true,depthWrite:false,side:2,vertexColors:true}))
+ const colors=[],v=water.geometry.attributes.position
+ for(let i=0;i<v.count;i++){
+  const u=.83+.12*Math.sin(9*v.getX(i)+Math.sin(13*v.getY(i)))+.05*Math.cos(i*7)
+  colors.push(u,u,u)
+ }
+ water.geometry.setAttribute('color',new ut(new Float32Array(colors),3))
+ water.rotation.x=-Math.PI/2;water.position.set(0,-.1,.45);scene.add(water)
+ label('PISCINE PRIVÉE  ·  2 m',0,1.73,3.54,3.25,.61,'',true)
+ label('2 m',-2.3,1.56,-3.54,.86,.29)
+}
+
 function private97(key){return leases15(h).some(a=>a.vh97&&pent96(a)&&zone15(h,a)===key)}
-function level97(f){return ['RDC · Sortie','Réception','2A','3A','4A','5A','6A','7A','Palier 8','Palier 9','PH 10','Toit privé'][f]}
+function level97(f){if(f===-1)return 'B1 · Piscine';return ['RDC · Sortie','Réception','2A','3A','4A','5A','6A','7A','Palier 8','Palier 9','PH 10','Toit privé'][f]}
 function hall97(key,f=0,x=.18,z=1.65,yaw=0){
  if(!f){x=.12;z=yaw===0?.83:-.82}
+ else if(f===-1||f===11){x=.12;z=-2.56;yaw=Math.PI}
  else if(f<11){z=.17;yaw=x>2?Math.PI/2:-Math.PI/2}
- if(f<0||f>11||f===11&&!private97(key)){St('Toit réservé au locataire du penthouse.',2700);return false}
+ if(f< -1||f>11||(f===11||f===-1)&&!private97(key)){St('Accès réservé au locataire du penthouse.',2700);return false}
  const [i,j]=key.split(',').map(Number)
+ const start155=performance.now()
  release145();land217();zt=null
- h.inside145={hall97:true,key,i,j,x,z,id:'hall97:'+key+':'+f,floor:f,number:level97(f),w:f?3.8:1.8,d:f===11?3.6:f?.75:1.26,side:1,style:0}
+ h.inside145={hall97:true,key,i,j,x,z,id:'hall97:'+key+':'+f,floor:f,number:level97(f),w:f?3.8:1.8,d:f===-1||f===11?3.6:f?.75:1.26,side:1,style:0}
+ if(f===11)h.inside145.start155=start155
  h.yaw=yaw;h.pitch=0;h.crouch=false
  St('Victoria Heights · '+level97(f)+(h.door94?.vh97&&zone15(h,h.door94)===key?' · Visite '+h.door94.number:''),2700)
  return true
@@ -23980,12 +24054,12 @@ function elevator97(a){
  const dlg=document.createElement('dialog')
  dlg.style.cssText='width:355px;background:#123b36;border:5px double #dab67a;color:#fff2ca;padding:22px;text-align:center;font:21px Georgia'
  dlg.innerHTML='<div style="letter-spacing:2px">VICTORIA HEIGHTS</div><div style="margin:10px;color:#ffce84">Ascenseur · '+level97(a.floor)+'</div>'
- for(const f of [10,11,8,9,6,7,4,5,2,3,0,1,-1]){
+ for(const f of [10,11,8,9,6,7,4,5,2,3,0,1,-1,-2]){
   const b=document.createElement('button'),target=h.door94?.vh97&&h.door94.floor===f
   b.style.cssText='width:46%;padding:10px 0;margin:4px;font:15px Georgia;color:#251a10;background:'+(target?'#ffa84d':'#f4d8a1')
-  b.textContent=f===-1?'Fermer':level97(f)+(target?' ◀':'')
-  if(f===a.floor||f===11&&!private97(a.key)){b.disabled=true;b.style.opacity='.48'}
-  b.onclick=()=>{dlg.close();if(f>=0){Ht(0,720,590,.28,.08);hall97(a.key,f,.17,-1.7,Math.PI)}}
+  b.textContent=f===-2?'Fermer':level97(f)+(target?' ◀':'')
+  if(f===a.floor||(f===11||f===-1)&&!private97(a.key)){b.disabled=true;b.style.opacity='.48'}
+  b.onclick=()=>{dlg.close();if(f>=-1){Ht(0,720,590,.28,.08);hall97(a.key,f,.17,-1.7,Math.PI)}}
   dlg.append(b)
  }
  Jt.clear();rt('dialogue');dlg.onkeydown=e=>e.stopPropagation()
@@ -24062,6 +24136,7 @@ function decor107(){
 }
 function lobby97(a,scene,b,hits,walls){
  const f=a.floor,roof=f===11,green=0x163d36,gold=0xe7b562,cream=0xffe4b6
+ const pool=f===-1;let pots155
  
  function label(text,x,y,z,w,H,kind='',flip=false){
   const c=document.createElement('canvas');c.width=768;c.height=144
@@ -24071,7 +24146,7 @@ function lobby97(a,scene,b,hits,walls){
   const o=new ot(new Gt(w,H),new Ft({map:t}));o.position.set(x,y,z);if(flip)o.rotation.y=Math.PI
   o.userData={act145:kind,door33:true,pilot:true};scene.add(o);hits.push(o)
  }
- decor107()
+ if(!pool&&!roof)decor107()
  function plant(x,z){
   for(const [g,map] of lobby97.decor100.meshes){
    const o=new ot(g,new Ft({vertexColors:true,side:2,map}))
@@ -24080,6 +24155,7 @@ function lobby97(a,scene,b,hits,walls){
   walls.push([x,z,.62,.62])
  }
  // Polished stone with fine veining and brass inlays.
+ let marble=lobby97.marble155;if(!marble&&!pool){
  const m=document.createElement('canvas');m.width=m.height=512
  const g=m.getContext('2d');g.fillStyle='#eedfc5';g.fillRect(0,0,512,512)
  for(let i=0;i<175;i++){
@@ -24087,10 +24163,11 @@ function lobby97(a,scene,b,hits,walls){
   for(let y=0;y<=512;y+=4)g.lineTo(110+(i%5)*135+.33*Math.sin(i)*i+.6*y+27*Math.sin(y*.022+i%5)+6*Math.sin(y*.1+i),y)
   g.stroke()
  }
- const marble=new ui(m);marble.colorSpace='srgb';marble.needsUpdate=true
+ marble=lobby97.marble155=new ui(m);marble.colorSpace='srgb';marble.needsUpdate=true
+ }
  if(!f){
   const tile=b(0,-.05,0,3.6,.1,2.52,0xffffff)
-  tile.material.map=marble;tile.userData.door33=true
+  tile.material.map=marble
   for(const q of [-1,1]){
    b(q*1.84,1.45,0,.08,2.9,2.52,0xffffff).material.map=lobby97.decor100.stone
    b(0,1.45,q*1.30,3.68,2.9,.08,0xffffff).material.map=lobby97.decor100.stone
@@ -24098,10 +24175,11 @@ function lobby97(a,scene,b,hits,walls){
    b(q*1.78,.25,0,.04,.02,2.52,gold)
   }
   b(0,2.89,0,3.6,.08,2.52,cream);b(.12,2.82,0,1.42,.05,.28,0xfffbe4)
+ }else if(pool){pool155(scene,b,label)
  }else if(!roof){
   for(let i=0;i<5;i++){
    const m=b(-3.04+i*1.52,-.05,0,1.52,.1,1.5,0xffffff)
-   m.material.map=marble;m.userData.door33=i===0
+   m.material.map=marble
    b(-3.04+i*1.52,1.5,.79,1.52,3,.08,0xffffff).material.map=lobby97.decor100.stone
    b(-3.04+i*1.52,1.5,-.79,1.52,3,.08,0xffffff).material.map=lobby97.decor100.stone
   }
@@ -24115,7 +24193,7 @@ function lobby97(a,scene,b,hits,walls){
   const x=-3.8+(i+.5)*7.6/6,z=-3.6+(j+.5)*1.2
 
   const o=b(x,-.055,z,1.263,.11,1.197,0xffffff)
-  o.material.map=marble;o.userData.door33=!i&&j===4
+  o.material.map=marble
  }
 
  for(const q of [-1,1]){
@@ -24194,13 +24272,13 @@ function lobby97(a,scene,b,hits,walls){
  }else if(f>=2&&f<=7||f===10){
   door(2.5,-3.51,'visit145',level97(f),1.16)
   if(h.door94?.vh97&&h.door94.floor===f)for(const q of [-1,1])b(2.5+q*.72,1.18,-3.39,.07,2.36,.065,0xff9421)
- }else if(!roof){
+ }else if(!roof&&!pool){
   label('VICTORIA HEIGHTS',2.44,1.88,-3.51,2.36,.44)
   b(2.49,.53,-3.26,2.31,1.06,.48,green,-1,true);b(2.49,1.09,-3.26,2.39,.09,.54,cream)
   b(2.49,.91,-3.01,2.29,.036,.04,gold)
   label('RÉCEPTION',2.49,.64,-3.00,1.37,.25)
  }
- if(f&&!roof){
+ if(f&&!roof&&!pool){
   for(const part of scene.children.slice(liftStart))part.position.z+=2.85
   for(const wall of walls)wall[1]+=2.85
   // Single seat using the carved arms and feet of the Poly Haven upholstery mesh.
@@ -24216,18 +24294,24 @@ function lobby97(a,scene,b,hits,walls){
   }
   chair.geometry=lobby97.arm108;chair.material.color.multiplyScalar(1.6);chair.userData.seat98='armchair'
  }else if(roof){
+  pots155=new ot(new Ot(),new Ft({vertexColors:true,side:2}))
+  scene.add(pots155)
   for(let slot=0;slot<9;slot++){
-   const x=slot<5?3.24:-3+1.23*(slot-5),z=slot<5?-2.32+slot*1.01:3.03
-   b(x,.26,z,.87,.52,.9,0xb87546,-1,true).userData.plot97=slot
-   b(x,.535,z,.8,.042,.84,0x553420).userData.plot97=slot
-   const stage=stage16({time:h.grow16},h.gardens16?.[a.key]?.plots[slot])
-   if(stage>=0)for(let j=-1;j<=1;j++)b(x+j*.17,.6+stage*.046,z,.12,.12+stage*.095,.39,stage===3?0x75ab3c:0x467631).userData.plot97=slot
+   const [x,z]=pot155(slot),proxy=b(x,.30,z,.96,.60,.98,0x553420,-1,true)
+   proxy.userData.plot97=slot;proxy.material.visible=false
   }
+  for(const x of [-.87,.87])seat98(scene,hits,walls,'sun',x,.25,0,.66,.84,1.92,{x,z:-.02,yaw:Math.PI,y:1.01})
+
+
+
+
+
+
   b(2.05,1,-3.39,.28,.14,.4,0xc4b891,-1,false,'tap16')
   label('EAU',2.05,1.43,-3.42,.68,.21,'tap16')
  }
  scene.updateMatrixWorld(true)
- return {id:a.id,sig44:signature44(a),scene,walls,hits,panels:[],fx40:[],i:a.i,j:a.j,flat44:a,parts44:[]}
+ return {pots155,id:a.id,sig44:signature44(a),scene,walls,hits,panels:[],fx40:[],i:a.i,j:a.j,flat44:a,parts44:[]}
 }
 
 function room145(a,preparing143=false){
@@ -24944,6 +25028,7 @@ function walk145(a,x,z){
  }
  if(Math.abs(x)>a.w-.22||z>a.d-.22||z< -a.d+.22&&(pent96(a)||medium95(a)||!a.large94||x<(a.k?.23:-a.w+1.66)+.22||z< -a.d-.86))return false
  const r=room145(a)
+ if(a.hall97&&a.floor===-1&&wet155(a.x,a.z)&&r.eye155<.1&&!wet155(x,z))return false
  return !r.walls.some(b=>{
   const [u,v,w,d]=b
   if(Math.abs(x-u)>=w/2+.21||Math.abs(z-v)>=d/2+.21)return false
@@ -24970,14 +25055,18 @@ function frame145(dt){
  const a=h.inside145
  if(!a.vh97&&(medium95(a)||pent96(a)))migrate97()
  if(a.hall97&&a.floor>0&&a.floor<11&&a.d!==.75){a.d=.75;a.z=.17;h.yaw=0;zt=null;release145()}
- if(a.hall97&&a.floor===11&&!private97(a.key)){hall97(a.key,10);return}
+ if(a.hall97&&(a.floor===11||a.floor===-1)&&!private97(a.key)){hall97(a.key,10);return}
  if(!a.hall97&&!a.large94&&a.w!==1.1){Object.assign(a,flat145(a.i,a.j,a.floor,a.side),{x:-.66*a.side,z:1.81});zt=null}
- if(a.hall97&&a.floor===11){
-  const sig=(h.gardens16?.[a.key]?.plots||[]).map(p=>stage16({time:h.grow16},p)).join()
-  if(local145&&local145.plants97!==sig)release145()
-  room145(a).plants97=sig
- }
+
+
+
+
+
  const r=room145(a)
+ if(r.pots155){
+  const g=h.gardens16?.[a.key]||{},plots=g.plots||[]
+  gardenMesh155(r.pots155,g,plots,plots.map(p=>stage16({time:h.grow16},p)),true)
+ }
  if(a.hall97&&((a.floor>=2&&a.floor<=7)||a.floor===10))warm141(listing94(a.key,a.floor===10?7:a.floor-1))
  if(r.leaves105&&Xe==="play")slide105(a,r,dt)
  if(a.school101&&!tickSchool101(a,r,dt))return
@@ -24994,6 +25083,13 @@ function frame145(dt){
   if(Os>.91){Os-=.91;h.steps++;k1()}
  }
  const lift135=floorFlat135(r,a,Xe==='play'?Math.min(.06,dt):0)
+ if(a.hall97&&a.floor===-1){
+  const wet=wet155(a.x,a.z),target=wet?(h.crouch?-1.42:.22):(h.crouch?.87:1.56)+lift135
+  if(wet){r.y135=r.v135=0;if(!r.wet155)St('Clic milieu · Plonger / remonter   ·   Nagez vers le bord en surface pour sortir',4200)}
+  r.wet155=wet
+  r.eye155=target+((r.eye155??target)-target)*Math.exp(-9*dt)
+  kt.position.set(a.x,r.eye155,a.z)
+ }else
  if(zt)kt.position.set(zt.x,zt.y,zt.z)
  else kt.position.set(a.x,(h.crouch?.87:1.56)+lift135,a.z)
  kt.rotation.set(h.pitch,h.yaw,0,'YXZ');kt.updateMatrixWorld()
@@ -30798,7 +30894,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r154.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r155.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
