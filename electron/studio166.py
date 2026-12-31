@@ -1,0 +1,25 @@
+"""Build a separate, save-free page from production animation code."""
+from pathlib import Path
+import re,sys
+s=Path('index.html').read_text()
+def span(a,b):
+ i=s.index(a)
+ return s[i:s.index(b,i)]
+def fn(a):
+ return span('function '+a+'(', '\n}')+'\n}\n'
+engine=span('(()=>{var td=0,Iu=1','var Ps=new z;')
+game=''.join(fn(a) for a in 'path152 noBag151 route164 position164 step164 rest117 door136 hand136 cacheFade137 fade136 streetStep117 bedtime127 pupil101 sit101 teach122 feet157 night109 soles121 tread121 streets65 sample117 travel109 activity117 arrival142 vendorLook165'.split())
+game+=span('function wash164(', '\n')+'\n'+span('function drop110(', '\n')+'\n'+span('function bed111(', '\n')+'\n'+span('function pent96(', '\n')+'\n'
+game+=span('const look111={','\n')+'\n'
+game+='function poseBed(r,q,elapsed,ling,p,a,town,clothes,arrival){\n'+span(' const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)', 'function homeAwake117(')
+game+=fn('clear117')
+game=game.replace('id:2,a,look110:look111','id:2,a,look110:look111,pose116:p.pose116')
+html=Path('electron/studio166.html').read_text()
+lib=Path('people88.js').read_text()
+names=['Alina','Wong','Walk']
+if '--inline' in sys.argv:
+ data=','.join(n+':'+Path(n+'88.js').read_text().split('=',1)[1].strip().rstrip(';') for n in names)
+ lib=lib[:lib.index('try{await new Promise',lib.index('function Wu()'))]+'window.dataHK88=pool166[e];'+lib[lib.index('let t=atob(window.dataHK88)'):]
+ lib='const pool166={'+data+'};'+lib
+out=html.replace('/*LIB*/',lib).replace('/*ENGINE*/',engine).replace('/*POSES*/',game)
+Path(sys.argv[1]).write_text(out)

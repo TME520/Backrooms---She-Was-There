@@ -52,3 +52,7 @@ Pour la révision suivante, adapter les noms des fichiers de version et conserve
 ## r165 — Commerçants de Hong Kong
 
 hours165 donne ouverture, fermeture, début et fin de pause en minutes du vendredi. open165 et during165 alimentent les interactions et les visites. plan117 réutilise les trajets et l'agenda des habitants 49 à 54. Le modèle de comptoir de sellers72 prend le relais pendant le service. Le logement est mémorisé dans vendorHomes165 par quartier. L'identifiant de réputation reste celui de la boutique. Tester avec node electron/vendors165.cjs.
+
+## r166 — Atelier 3D
+
+Bouton Atelier 3D ou F7 au titre. Échap détruit la vue isolée. electron/studio166.py extrait les fonctions du jeu pour la page locale et pour Atelier-r166.html autonome. Les deux pages se testent avec node electron/studio166.cjs suivi de leur chemin. Lors de l’ajout d’un mouvement, l’exposer dans chooseModel, setup et draw, puis tester le déplacement du curseur dans les deux sens.

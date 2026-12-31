@@ -31,3 +31,7 @@ Deux minutes en jeu représentent 2,5 secondes de jeu actif. L’attente à l’
 ## r165 — Une personne par boutique
 
 Conserver les 48 habitants et réserver le numéro 48 à Ling. Un seul stand de M. Wong par quartier, sur le côté droit de la tour en (-1,1). Les autres emplacements accueillent les distributeurs habituels. Les horaires suivent des intervalles fermés à gauche et ouverts à droite. À la fermeture, suspendre les achats immédiatement et attendre la sortie du joueur avant de baisser le volet.
+
+## r166 — Inspection des animations
+
+L’atelier utilise une horloge locale pour parcourir les animations sans avancer le vendredi ni écrire la sauvegarde. Il reprend les fonctions de pose et la route d’adoption avec un quartier témoin. La question de Ling reste deux secondes à l’écran puis le parcours suit le choix Oui. La caméra suit les personnages dans un décor schématique pour examiner les articulations.

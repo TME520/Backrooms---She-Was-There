@@ -1,0 +1,260 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><title>She Was There · Atelier des personnages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191b;color:#e6ebe6;font:14px system-ui;display:grid;grid-template-columns:260px 1fr;height:100dvh;overflow:hidden}
+aside{padding:22px 18px;background:#121c1f;border-right:1px solid #304142;overflow:auto;scrollbar-width:thin;scrollbar-color:#536464 transparent}
+small,label,#tag{display:block;text-transform:uppercase;font:11px monospace;letter-spacing:1.6px;color:#e5bb80}
+h1{font:italic 32px Georgia;margin:9px 0 24px}label{color:#a7bab9;margin:17px 0 7px}
+select,button{color:inherit;background:#213034;border:1px solid #35494c;padding:9px;border-radius:5px;font:inherit;cursor:pointer}
+aside select{width:100%}button:hover,button.on{background:#385054;border-color:#9fbcb8}
+#steps button{font-size:13px;display:block;width:100%;text-align:left;margin:3px 0}
+main{min-width:0;display:grid;grid-template-rows:1fr auto;min-height:0}
+section{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 42%,#465859,#1d2d30 68%,#182427)}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+header{position:absolute;top:17px;left:20px;pointer-events:none}
+h2{font:24px Georgia;margin:6px 0}nav{position:absolute;right:16px;top:14px}
+footer{padding:14px 22px 16px;background:#142023}input{width:100%;accent-color:#edbe82}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}#time{margin-left:auto;font:13px monospace}
+#play{background:#edc389;color:#182226;min-width:82px}
+p{color:#b6c9c6;font-size:12px;line-height:1.6}
+@media(max-width:880px){body{grid-template-columns:206px 1fr}aside{padding:12px}nav{top:auto;bottom:8px}button,select{padding:6px}}
+</style>
+<aside inert><small>She Was There · 166</small><h1>Atelier 3D</h1>
+<label for="cast">Personnage</label><select id="cast"><option>Homme</option><option>Femme</option><option>Enfant</option><option>Ling</option><option>Commerçant</option></select>
+<label for="model">Modèle</label><select id="model"></select>
+<label for="wear">Tenue</label><select id="wear"></select>
+<label for="clip">Animation</label><select id="clip"></select>
+<label for="pose">Sommeil</label><select id="pose"><option>Dos</option><option>Côté droit</option><option>Côté gauche</option><option>Ventre</option></select>
+<label>Étapes</label><div id="steps"></div>
+<p>Glisser pour tourner · Molette pour zoomer · Maj + glisser pour cadrer.<br>Espace pour lire ou suspendre.<br>← / → pour avancer de 1/60 s.</p></aside>
+<main><section><canvas></canvas><header><small id="tag">Chargement des modèles…</small><h2 id="stage"></h2></header>
+<nav><button id="face">Face</button> <button id="side">Profil</button> <button id="back">Dos</button> <button id="top">Dessus</button> <button id="reset">Recentrer</button></nav></section>
+<footer><input type="range" id="seek" aria-label="Position" min="0" max="1" step="any" value="0">
+<div class="row"><button id="play">Pause</button><button id="prev">−1 image</button><button id="next">+1 image</button>
+<select id="speed" aria-label="Vitesse"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select>
+<button id="props166" class="on" title="Afficher ou masquer les objets">Décor</button><button id="loop" class="on">Boucle</button><span id="time"></span></div></footer></main>
+<script>/*LIB*/</script>
+<script>/*ENGINE*/
+;(async function(){
+const $=x=>document.getElementById(x),canvas=document.querySelector('canvas'),scene=new ys(),camera=new an(36,1,.015,80),renderer=new Wa({canvas,alpha:true,antialias:true})
+const schoolTime101=()=>({t:0}),stats137={fading:0},h={day17:0},lt=()=>0,cityProfile216=(x,z,[i,j])=>({turn:Math.abs(i)===1?(i<0?1:3):(j<0?0:2)})
+const track121=()=>{},ling121=()=>{},person121=()=>{},item117=()=>{},look109=(t,p)=>p.look110,uniform154=()=>create(),kt=camera
+/*POSES*/
+const [cast,model,wear,clip,pose,seek,play,loop,steps]=['cast','model','wear','clip','pose','seek','play','loop','steps'].map($)
+const api=window.hk88
+await api.load()
+const net=streets65(0,0),town={cx:0,cz:0,net,road164(line,from,to){
+ const queue=[[from]],seen=new Set([from])
+ for(const path of queue){
+  const n=path.at(-1)
+  if(n===to){line.push(...path.slice(1));return}
+  for(const next of n.links)if(!seen.has(next)){seen.add(next);queue.push([...path,next])}
+ }
+ throw Error('Trajet inaccessible')
+}}
+const room={blocks:[]}
+function block(x,z,w,d){room.blocks.push([x-w/2-.21,x+w/2+.21,z-d/2-.21,z+d/2+.21])}
+for(const s of [-1,1]){
+ block(s*2.5,-9.2,.16,1.4);block(s*2.5,-13.45,.16,4.1);block(s*2.5,-17.7,.16,1.6)
+ for(const v of [-1,1])block(5*s+1.63*v,-13.5,1.74,.14)
+}
+block(0,-13.5,5,.14);block(5.53,-17.83,.74,.74);block(6.67,-16.74,.94,2.04);block(0,-17.35,1.27,1.27)
+const trip=route164({x:1,z:-16.65},room,{bx:-1,bz:1,turn:1},town)
+const props=new Gn(),floor=new Gn()
+scene.add(props,floor)
+function box(parent,x,y,z,w,H,d,color){
+ const m=new ot(new vn(w,H,d),new Ft({color}));m.position.set(x,y,z);parent.add(m);return m
+}
+for(let i=-12;i<=12;i++)for(const k of [0,1])box(floor,k?0:i/4,0,k?i/4:0,k?6:.004,.002,k?.004:6,i%4?0x47595a:0x637675)
+const bed=new Gn(),chair=new Gn(),door=new Gn(),stairs=new Gn()
+props.add(bed,chair,door,stairs)
+box(bed,0,.46,0,1,.22,2,0xb3b5a7);box(bed,0,.24,0,.98,.22,1.98,0x775845)
+box(chair,0,.386,0,.44,.05,.43,0xb08b60)
+for(const x of [-.19,.19])for(const z of [-.18,.18])box(chair,x,.18,z,.03,.36,.03,0x526669)
+for(const x of [-.46,.46])box(door,x,1,.37,.04,2,.05,0xb08b60)
+box(door,0,2,.37,.96,.05,.05,0xb08b60);box(door,-.245,1,.34,.21,.034,.04,0xffcb73)
+for(let i=1;i<=9;i++)box(stairs,0,i*1.6/9-.09,(i-.5)*.33,1.1,.18,.328,i%2?0x607779:0x789291)
+let t=0,last=0,duration=1,playing=true,yaw=.38,pitch=.14,radius=3.55,pan=0,across=0,ling,look,p,a,plan,parts=[],key,root,actor,clear,active=-1
+const labels={counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
+function options(el,items){el.replaceChildren(...items.map(([v,label])=>new Option(label,v)))}
+function choose(){
+ const i=cast.selectedIndex
+ ling=i===3
+ options(model,ling?[[23,'Ling · 1,31 m']]:i===4?['M. Lau','Mei','Mme Chan','Oncle Ho','Wai','M. Wong','Caissière'].map((v,j)=>[j,v]):Array.from({length:24},(_,j)=>[j+1,cast.value+' '+String(j+1).padStart(2,'0')+(i===1&&j===4?' · Mme Lee':'')]))
+ options(wear,[['day','Ville'],['night','Pyjama'],...([2,3].includes(i)?[['school','Uniforme']]:[])])
+ chooseModel()
+}
+function chooseModel(){
+ const i=cast.selectedIndex,id=[1,0,2][i]
+ look=ling?look111:i===4?vendorLook165(+model.value):{id,index:+model.value,height:[1.71,1.79,1.34][id]}
+ const old=clip.value
+ options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle',...(look.id===2?['class','recess','low']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave']:[])].map(k=>[k,labels[k]]))
+ if([...clip.options].some(o=>o.value===old))clip.value=old
+ setup()
+}
+function create(){
+ const o=api.create(look)
+ if(look.id===2&&(wear.value==='school'||['class','home'].includes(clip.value)))pupil101(0,'0,0',o)
+ if(ling)noBag151(o)
+ return o
+}
+function setup(){
+ const c=clip.value
+ if(cast.selectedIndex===1)look.height=c==='teach'&&model.value==='5'?1.64:1.71
+ a={side:1,d:ling?3.9:2.46};p={id:0,a,pose116:pose.selectedIndex,look110:look,child:look.id===2}
+ t=0;active=-1;key=null;parts=[];duration=0
+ function add(k,s,data={}){parts.push({k,start:duration,s,...data});duration+=s}
+ wear.disabled=['sleep','bed','cycle','class','adopt','clap'].includes(c)
+ wear.hidden=wear.disabled
+ document.querySelector('label[for=wear]').hidden=wear.disabled
+ document.querySelector('label[for=wear]').style.display=wear.disabled?'none':'block'
+ if(c==='adopt'){
+  add('clap',2);add('ask',2)
+  trip.forEach((q,i)=>add(q.action==='walk'?(q.from[1]!==q.to[1]?'rise':q.zone==='city'?'city':'walk'):q.action,q.seconds,{i}))
+  add('sink',3)
+ }else if(c==='home'||c==='bed'){
+  plan=c==='home'?arrival142(a,ling,true):bedtime127(a,ling)
+  for(const q of plan.route)add(q.kind,isFinite(q.end)?(q.end-q.start)/.8:3,{q})
+  if(c==='bed')add('sleep',9)
+ }else if(c==='cycle')for(let i=0;i<4;i++)add(pose.options[i].text,9,{mode:i})
+ else if(c==='low'){add('down',.45);add('low',3);add('up',.45)}
+ else if(c==='in'||c==='out'){add('Poignée',1.1);add('Disparition',.8);add('Apparition',.8);add('idle',1)}
+ else if(c==='teach'){for(const [name,s] of [['Tableau',5],['Bureau',15],['Allée centrale',10],['Bureau',15],['Tableau',15]])add(name,s/.8)}
+ else add(c,({counter:22.5,recess:2*Math.PI/(2.13*5.25),walk:2*Math.PI/(1.28*5.35),clap:2,sleep:12,upstairs:2.65,downstairs:2.65})[c]||5)
+ steps.replaceChildren();pose.disabled=!['bed','sleep'].includes(c)
+ parts.forEach((part,i)=>{
+  if(i&&parts[i-1].k===part.k&&['adopt','bed','home'].includes(c)){part.button=parts[i-1].button;return}
+  const b=document.createElement('button');b.textContent=part.start.toFixed(1)+'  ·  '+(labels[part.k]||part.k)
+  b.onclick=()=>{t=part.start;pause(true);draw()};steps.append(b);part.button=b
+ })
+ seek.max=duration;draw()
+}
+const r={scene,rocker:new Gn()}
+function draw(){
+ const c=clip.value,i=parts.findLastIndex(q=>q.start<=t),part=parts[i],u=t-part.start,k=part.k
+ const sleeping=['sleep','cycle'].includes(c)||c==='bed'&&k==='sleep'
+ const internal=!!part.q,night=!wear.disabled&&wear.value==='night'
+ const mode=part.mode??pose.selectedIndex
+ const state=internal?(k==='lie'?'lie':'routine'):sleeping?'sleep'+mode:c==='adopt'?k:c==='low'?k:c
+ if(key!==state){
+  clear?.();clear=null;actor=null;key=state
+  if(internal)clear=()=>clear117(r)
+  else{
+   root=sleeping||night?night109(town,{...p,pose116:mode,awake116:!sleeping}):new Gn()
+   if(!sleeping&&!night)root.add(create())
+   actor=root.children[0];root.position.set(0,0,0);scene.add(root)
+   clear=()=>{root.removeFromParent();if(root.userData.free109)root.userData.free109();else actor.dispose88()}
+   if(!sleeping){
+    actor.position.set(0,.012,0);actor.rotation.set(0,0,0)
+    actor.step({x:0,z:0,angle:0,stride:1,phase:0},1,1)
+    actor.step({x:0,z:0,angle:0,stride:0},1,1)
+    if(c==='class'){actor.rotation.y=Math.PI;sit101(actor)}
+    else if(c==='sit'){rest117(actor,true,true);soles121(actor)}
+    else if(c==='cave'||c==='edge'){
+     rest117(actor,true)
+     if(c==='edge')actor.position.y+=.12
+     else{
+      const hip=actor.getObjectByName('rigHips')
+      if(hip){const v=hip.getWorldPosition(actor.position.clone());actor.position.x-=v.x;actor.position.z-=v.z}
+     }
+    }
+   }
+  }
+ }
+ let X=0,Y=0,Z=0
+ bed.visible=sleeping;chair.visible=['sit','class','cave'].includes(c);door.visible=c==='in'||c==='out'
+ stairs.visible=['upstairs','downstairs'].includes(c)
+ bed.position.set(0,0,0);chair.position.set(0,0,0)
+ if(c==='edge'){bed.visible=true;bed.position.z=-.815}
+ if(c==='counter'){
+  const phase=t*.8,f=Math.min(1,phase/2,(18-phase)/2)
+  actor.step({x:(model.value==='5'?.18:.39)*f,z:0,stride:f<1?.38:0,phase:t*6,angle:0},.94,1)
+ }else if(c==='recess')actor.step({x:0,z:0,stride:1,phase:2*Math.PI*t/duration,angle:0},1,1)
+ else if(sleeping){root.rotation.y=ling?Math.PI:0;root.userData.breathe116(u)}
+ else if(internal){
+  const q=part.q,e=q.start+u*.8
+  r.rocker.position.set(q.to[0]-.37,1,q.to[1])
+  poseBed(r,q,e,ling,p,a,town,c==='home'?'day':'bed',c==='home')
+  const v=r.awake117.position;X=v.x;Z=v.z
+  if(c==='bed'){
+   const [bx,bz]=ling?bed111(a):[.67,-1.32]
+   bed.position.set(bx,0,bz);bed.visible=true
+  }else{chair.visible=true;chair.position.set(plan.route.at(-1).to[0],0,plan.route.at(-1).to[1])}
+ }else if(c==='adopt'||c==='clap'||c==='low'){
+  const q=part.i!=null?position164({mode:'travel',list:trip,index:part.i,time:u}):{x:0,y:0,z:0,angle:0,action:k,stride:+(k==='low'),phase:u*6.75,crouch:k==='down'?u/.45:k==='up'?1-u/.45:k==='low'?1:0}
+  if(k==='sink'){const [x,z,angle]=wash164(false).at(-1);Object.assign(q,{x,z,angle})}
+  step164(actor,{time:u},q)
+  X=q.x;Y=q.y;Z=q.z
+ }else if(c==='teach'){
+  teach122(actor,510+t*.8,false);X=actor.position.x;Z=actor.position.z
+  chair.visible=true;chair.position.set(2.89,0,-6.38)
+ }else if(stairs.visible){
+  const path=[{x:0,y:0,z:0,d:0},{x:0,y:1.6,z:2.97,d:Math.hypot(1.6,2.97)}]
+  const length=path[1].d
+  if(c==='downstairs'){path.reverse();path[0].d=0;path[1].d=length}
+  p.agenda=[{kind:'walk',line:path,length,start:0,end:duration}]
+  const q=travel109(p,t);streetStep117(actor,q,1,1);Y=q.y;Z=q.z
+ }else if(door.visible){
+  const reach=t<1.9,d=door136(reach?t:t-1.9,reach)
+  const sign=c==='in'?-1:1
+  door.rotation.y=sign===1?0:Math.PI;door.position.x=sign*.405
+  Z=reach?0:sign*.68
+  const target=actor.position.clone().set((c==='in'?-.16:.16),c==='in'?1.05:1,.34*sign)
+  streetStep117(actor,{x:0,z:Z,y:0,angle:(sign===1?0:Math.PI)+(reach?.55*(1-d.turn):0),stride:0,door136:d,target136:target},1,1)
+ }else if(c==='walk'||c==='idle')streetStep117(actor,{x:0,y:0,z:0,angle:0,stride:+(c==='walk'),phase:t/duration*Math.PI*2},1,1)
+ floor.position.set(X,stairs.visible?0:Y,Z)
+ const center=Y+(sleeping?.73:look.height*.5)+pan
+ const x=X+Math.cos(yaw)*across,z=Z-Math.sin(yaw)*across
+ camera.position.set(x+radius*Math.sin(yaw)*Math.cos(pitch),center+radius*Math.sin(pitch),z+radius*Math.cos(yaw)*Math.cos(pitch))
+ camera.lookAt(x,center,z)
+ renderer.render(scene,camera)
+ seek.value=t;$('time').textContent=t.toFixed(2)+' / '+duration.toFixed(2)+' s'
+ if(active!==i){
+  active=i;$('tag').textContent=model.selectedOptions[0].text+'  /  '+labels[c];$('stage').textContent=labels[k]||k
+  Array.from(steps.children).forEach(b=>b.classList.toggle('on',b===part.button))
+ }
+}
+function resize(){
+ const w=canvas.clientWidth,H=canvas.clientHeight
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,H,false)
+ camera.aspect=w/H;camera.updateProjectionMatrix()
+ if(key)draw()
+}
+function pause(on){playing=!on;play.textContent=playing?'Pause':'Lecture'}
+function move(d){pause(true);t=Math.max(0,Math.min(duration,t+d));draw()}
+function frame(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now
+ if(playing){
+  t+=dt*parseFloat($('speed').value)
+  if(t>=duration){if(loop.classList.contains('on'))t%=duration;else{t=duration;pause(true)}}
+  draw()
+ }
+ requestAnimationFrame(frame)
+}
+play.onclick=()=>{if(t>=duration)t=0;pause(playing)}
+$('props166').onclick=()=>{props.visible=$('props166').classList.toggle('on');draw()}
+loop.onclick=()=>loop.classList.toggle('on')
+$('prev').onclick=()=>move(-1/60);$('next').onclick=()=>move(1/60)
+seek.oninput=()=>{t=+seek.value;move(0)}
+cast.onchange=choose;model.onchange=chooseModel;wear.onchange=clip.onchange=pose.onchange=setup
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{
+ if(!canvas.hasPointerCapture(e.pointerId))return
+ if(e.shiftKey){pan+=e.movementY*radius*.0015;across-=e.movementX*radius*.0015}
+ else{yaw-=e.movementX*.01;pitch=Math.min(1.56,Math.max(-1.5,pitch+e.movementY*.01))}
+ draw()
+}
+canvas.onwheel=e=>{radius=Math.max(.26,Math.min(12,radius*Math.exp(.001*e.deltaY)));draw()}
+for(const [id,y,v] of [['face',0,0],['side',Math.PI/2,0],['back',Math.PI,0],['top',0,1.569],['reset',.38,.14]])$(id).onclick=()=>{
+ yaw=y;pitch=v;if(id==='reset'){radius=3.55;pan=across=0}draw()
+}
+window.onkeydown=e=>{
+ if(e.code==='Escape'&&parent!==window){parent.postMessage('close166','*');return}
+ if(e.target.tagName==='SELECT'&&e.altKey)return
+ if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){
+  e.preventDefault()
+  if(e.code==='Space')play.click();else move(e.code==='ArrowLeft'?-1/60:1/60)
+ }
+}
+document.querySelector('aside').inert=false;resize();choose();window.onresize=resize;requestAnimationFrame(frame)
+})().catch(e=>{document.getElementById('stage').textContent=String(e);console.error(e);throw e})
+})();</script></html>

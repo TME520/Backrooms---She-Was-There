@@ -41,3 +41,7 @@ Réutiliser look111 (modèle 2, tenue 23, taille 1,31 m), noBag151 et streetStep
 ## r165 — Devantures
 
 assets/hk137.js signale les cinq magasins et le stand à HK66.vendor. front165 crée la plaque horaire, le volet métallique et le plafonnier. Les commerçants réutilisent les variantes hk88 de leur comptoir et les pyjamas de night109.
+
+## r166 — Atelier
+
+Les 24 indices de chaque profil hk88, look111, vendorLook165 et les tenues de pupil101 et night109 sont réutilisés. Les volumes de référence du lit, des marches, de la porte et de la chaise servent au cadrage. Le fichier autonome embarque les trois modèles et leur chargeur. La version intégrée lit les ressources du jeu.
