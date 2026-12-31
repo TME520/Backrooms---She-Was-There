@@ -7,7 +7,7 @@ let t=0,created=0
 const window={hk88:{create:look=>{
  created++
  const mesh={isMesh:true,isSkinnedMesh:true,visible:true}
- return {userData:{look},mesh,step(){this.visible=true},updateWorldMatrix(){},updateMatrixWorld(){},traverse(f){f(mesh)},dispose88(){}}
+ return {userData:{look},mesh,step(q){assert.equal(q.x,0);assert.equal(q.z,0);assert.equal(q.stride,0);this.visible=true},updateWorldMatrix(){},updateMatrixWorld(){},traverse(f){f(mesh)},dispose88(){}}
 }}}
 eval(part('function hours165','function look109')+part('function tick165','const HK66=')+part('function renderPeople135','function restore135')+`
 ;(async()=>{

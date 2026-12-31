@@ -6,7 +6,7 @@ assert.match(directory169(),/6 Wing Lok Road · 2B/)
 assert.match(directory169(),/7 Wing Lok Road · 1A/)
 for(const [id,n] of Object.entries({clean:12,rats:6,fit:9,press:4,veg:3,paint157:3,lamp157:3})){
  assert(working169({id,done:Array(n-1)}))
- assert(!working169({id,done:Array(n)}))
+ assert(working169({id,done:Array(n)}))
 }
 assert(!working169(null,null));assert(working169(null,{}))
 `)

@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r170<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r171<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -4438,8 +4438,10 @@ function tick165(now){
   if(actor.parent!==anchor)anchor.add(actor)
   actor.visible=open
   if(open&&Math.hypot(h.x-anchor.position.x,h.z-anchor.position.z)<19){
-   const phase=(t+id*7)%18,u=Math.min(1,phase/2,(18-phase)/2)
-   actor.step({x:(id===5?.18:.39)*u,z:0,stride:u<1?.38:0,phase:now*.006,angle:0},.94,1)
+   if(!actor.rest170){
+    actor.step({x:0,z:0,stride:0,phase:0,angle:0},.94,1)
+    actor.rest170=true
+   }
   }
  }
 }
@@ -8522,10 +8524,7 @@ function gift319(){
 // 30 metres from centre to rim. Only read generated geometry.
 const radar319={world:null,last:-Infinity,cells:new Map()}
 function working169(job,target){
- if(!job)return !!target
- if(job.id==='fit')return !due44(job)
- const needed={clean:12,rats:6,press:4,veg:3,paint157:3,lamp157:3}[job.id]
- return !needed||(job.done?.length||0)<needed
+ return !!(job||target)
 }
 function mini319(time){
  const el=re('mini319'),state=radar319
@@ -8536,7 +8535,9 @@ function mini319(time){
  const working=working169(h.jobs17?.active,h.target619)
  if(state.working!==working){
   state.working=working;state.last=-Infinity
-  el.style.width=working?'clamp(200px,38vmin,336px)':'clamp(100px,19vmin,168px)'
+  const size=working?'clamp(200px,38vmin,336px)':'clamp(100px,19vmin,168px)'
+  el.style.width=size
+  re('nowPlaying').style.bottom='calc(4vh + '+size+')'
  }
  const hide=Xe!=='play'||!!h.outside
  if(el.hidden!==hide)el.hidden=hide
@@ -9419,7 +9420,8 @@ function tick110(){
  const washTime=schoolTime101().t
  const zone=r.zone168??=space168(null)
  const route168=!h.family111&&h.cell110&&((washTime>=480&&washTime<510)||(washTime>=1130&&washTime<1160))&&cavePath151(washTime,r)
- const wash=route168&&inside168(zone,route168.x,route168.z,0)
+ const here171=r.walk171||route168
+ const wash=route168&&inside168(zone,route168.x,route168.z,0)&&inside168(zone,here171.x,here171.z,0)
  veil168(r,wash?'bTap145':null,zone,root)
  if(!wash&&r.girl&&!r.girl.parent)root.add(r.girl)
  if(!wash&&r.pj151&&!r.pj151.parent)root.add(r.pj151)
@@ -9434,7 +9436,7 @@ function tick110(){
   }
  }
  if(!h.cell110&&q?.zone==='cave'){sound110(false);return}
- if(!h.cell110){r.response148=null;r.hello148=false;if(r.girl)r.girl.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;r.shadow.visible=false;sound110(false);return}
+ if(!h.cell110){r.seatMotion171=null;r.walk171=null;r.response148=null;r.hello148=false;if(r.girl)r.girl.visible=false;if(r.sleeper)r.sleeper.visible=false;r.seated117=null;r.shadow.visible=false;sound110(false);return}
  const x=p.x,z=p.z-1.8,t=schoolTime101().t,u=performance.now()/1000
  sound110(Xe==='play'&&z<-4)
  r.flame.scale.y=.09+.022*Math.sin(u*15)
@@ -9442,6 +9444,7 @@ function tick110(){
  r.light.time113.value=u;r.light.beam113.value=Number(!!(h.flash&&h.lit))
  update120(r,u)
  if(wash){
+  r.seatMotion171=null;r.walk171=null;r.response148=null
   if(r.girl){r.girl.visible=false;r.girl.removeFromParent()}
   r.pj151?.removeFromParent()
   if(r.sleeper){r.sleeper.removeFromParent();r.sleeper.userData.free109();r.sleeper=null}
@@ -9456,7 +9459,9 @@ function tick110(){
  if(h.family111)return
  r.teddy.visible=true
  if(!h.hint152&&z<-8.6&&Xe==='play'){h.hint152=true;St('E · Parler à Ling et voir ce dont elle a besoin',4000)}
- r.asleep=caveNow151(t)[2]==='sleep'
+ const sleeping171=caveNow151(t)[2]==='sleep'
+ r.asleep=sleeping171&&(!r.walk171||Math.hypot(r.walk171.x-5.91,r.walk171.z+16.26)<.32)
+ if(r.asleep){r.seatMotion171=null;r.walk171=null;r.response148=null}
  if(r.asleep){r.seated117=null;if(r.desk117)item117(r.desk117,null)}
 
 
@@ -9503,12 +9508,45 @@ function supplies117(d,t=schoolTime101().t){
 
  scheduleSave064()
 }
+// Keep the simulated position separate from the seated hip and model swaps.
+function follow171(r,q,u){
+ const p=r.walk171??={x:q.x,z:q.z,u,phase:0}
+ const dt=Math.min(.1,Math.max(0,u-p.u));p.u=u
+ const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)
+ if(d<1e-6)return q
+ // Reuse the visibility graph with a transient cache. Never cache per-frame targets.
+ const route=path152({blocks:r.blocks},0,[[p.x,p.z],[q.x,q.z]])
+ if(route.blocked||route.length<2)return {...q,x:p.x,z:p.z,moving:false,seat:-1,bed:false}
+ const [X,Z]=route[1],a=X-p.x,b=Z-p.z,len=Math.hypot(a,b),step=Math.min(len,dt*1.55)
+ if(len){p.x+=a*step/len;p.z+=b*step/len}
+ p.phase+=step*5.4
+ const arrived=Math.hypot(q.x-p.x,q.z-p.z)<.001
+ return {...q,x:p.x,z:p.z,angle:step?Math.atan2(a,b):q.angle,phase:p.phase,
+  moving:!arrived&&step>0||q.moving,seat:arrived?q.seat:-1,bed:arrived&&q.bed}
+}
 function cave117(r,o,t,x,z,u){
  const d=diary110(h.cell110.key),day=h.day17||0
  supplies117(d,t)
- const q=cavePath151(t,r),kind=caveNow151(t)[2],meal=kind==='meal'&&d.ate151===day*3+(t>=1050?2:t>=720?1:0)
+ const q=caveNow151(t)[2]==='sleep'?cavePath151(450,r):cavePath151(t,r),kind=caveNow151(t)[2],meal=kind==='meal'&&d.ate151===day*3+(t>=1050?2:t>=720?1:0)
  const seat=r.chairs[q.seat],near=(px,pz)=>Math.hypot(px-x,pz-z,h.deep04.y+6)<5
- const greet=seat&&near(seat.x,seat.z),sitting=seat&&!greet&&!(zt?.under&&Math.hypot(zt.x-seat.x,zt.z-1.8-seat.z)<.5),was=r.seated117
+ const greet=seat&&near(seat.x,seat.z),wantsSeat=seat&&!greet&&!(zt?.under&&Math.hypot(zt.x-seat.x,zt.z-1.8-seat.z)<.5),was=r.seated117
+ const transfer=r.seatMotion171
+ if(transfer&&!wantsSeat){
+  r.seated117=null
+  const dx=transfer.x-o.position.x,dz=transfer.z-o.position.z
+  const gap=Math.hypot(dx,dz),step=Math.min(gap,Math.max(0,u-transfer.u)*1.2)
+  transfer.u=u
+  if(gap>.005){
+   const X=o.position.x+dx*step/gap,Z=o.position.z+dz*step/gap
+   o.visible=true;o.userData.idle117=true
+   streetStep117(o,{x:X,z:Z,y:-6,angle:Math.atan2(dx,dz),stride:1,phase:(transfer.phase+=step*5.4)},.72,1)
+   r.walk171.u=u
+   return
+  }
+  r.seatMotion171=null
+ }
+ const sitting=wantsSeat&&(!r.walk171||Math.hypot(r.walk171.x-q.x,r.walk171.z-q.z)<.025)
+ if(sitting){r.walk171={x:q.x,z:q.z,u,phase:0};r.response148=null}
  r.seated117=sitting?seat:null
  r.desk117??={scene:r.root}
  item117(r.desk117,sitting?(meal?'meal':kind==='draw'?'Dessin':kind==='book'?'Lecture':null):null,q.seat===3?0:-5,-5.23,q.seat===3?-17.35:-12.35)
@@ -9527,6 +9565,7 @@ function cave117(r,o,t,x,z,u){
  if(sitting){
   o.visible=true
   if(was!==seat){
+   r.seatMotion171={x:q.x,z:q.z,u,phase:0}
    o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:1,phase:0},.83,1)
    o.step({x:seat.x,z:seat.z,angle:seat.angle,stride:0},.83,1)
    rest117(o,true)
@@ -9536,6 +9575,13 @@ function cave117(r,o,t,x,z,u){
     o.position.x+=seat.x-center.x;o.position.z+=seat.z-center.z
    }
    o.position.y-=6
+   Object.assign(r.seatMotion171,{endX:o.position.x,endZ:o.position.z,start:u})
+  }
+  const m=r.seatMotion171
+  if(m){
+   m.u=u
+   const k=Math.min(1,(u-m.start)/.65),v=k*k*(3-2*k)
+   o.position.x=m.x+(m.endX-m.x)*v;o.position.z=m.z+(m.endZ-m.z)*v
   }
   return
  }
@@ -9555,7 +9601,7 @@ function cave117(r,o,t,x,z,u){
  // Local reaction, constrained to the clear portion of Ling's current room.
  o.visible=true
  const score=bond148(),fear=score< -10,follow=score>=56
- if((fear||follow)&&!moving){
+ if((fear||follow)&&!moving&&!wantsSeat&&!q.bed&&kind!=='wash'&&kind!=='sleep'){
   if(r.response148&&(r.response148.x!==px||r.response148.z!==pz))r.response148=null
   const q=r.response148??={x:px,z:pz,dx:0,dz:0,u,phase:0}
   const dt=Math.max(0,Math.min(.08,u-q.u));q.u=u
@@ -9574,11 +9620,13 @@ function cave117(r,o,t,x,z,u){
    if(Math.hypot(vx,vz)>.0001){moving=true;angle=Math.atan2(vx,vz);phase=q.phase+=Math.hypot(vx,vz)*5.4}
   }
   px+=q.dx;pz+=q.dz
-  if(score< -60&&!seen&&dist<5){o.visible=false;return}
+  if(score< -60&&!seen&&dist<5)angle=Math.atan2(-dx,-dz)
   if(seen&&score>=26&&!r.hello148){St(follow?'Ling · Tu es revenu !':'Ling · Bonjour !',1600);r.hello148=true}
   if(dist>5)r.hello148=false
  }else {r.response148=null;if(!moving&&score>=26&&near(px,pz)&&!r.hello148){St('Ling · Bonjour !',1600);r.hello148=true}}
 
+ const walked=follow171(r,{...q,x:px,z:pz,angle,phase,moving},u)
+ ;({x:px,z:pz,angle,phase,moving}=walked)
  if(!moving&&(near(px,pz)||greet)){angle=Math.atan2(x-px,z-pz);moving=false}
  if(was)o.userData.idle117=false
  streetStep117(o,{x:px,z:pz,y:-6,angle,stride:+moving,phase},h.flash&&h.lit?.83:.58,1)
@@ -9953,7 +10001,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r170]',stack)
+ console.error('[r171]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -24527,7 +24575,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r170] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r171] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -31672,13 +31720,25 @@ function greet121(key,a,b){
  a.until=b.until=now+1900;a.say='Bonjour !';b.say='Salut !'
  scheduleSave064()
 }
+function step171(p,q,now){
+ const last=p.walk171
+ if(last&&now-last.time<300&&now>=last.time&&Math.abs(last.y-q.y)<.35){
+  const x=q.x-last.x,z=q.z-last.z,d=Math.hypot(x,z)
+  const max=(now-last.time)*.0021
+  if(d>max+.001){
+   q.x=last.x+x*max/d;q.z=last.z+z*max/d
+   q.angle=Math.atan2(x,z);q.stride=1;q.phase=last.phase+max*5.4
+  }
+ }
+ p.walk171={x:q.x,z:q.z,y:q.y,phase:q.phase||0,time:now}
+}
 function avoid121(town,list,dt){
  const walkers=town.walkers136??=[];walkers.length=0
  for(const q of list){
   const p=q.p
   if(!p.tag121||p.id===48&&!p.tag121.address.startsWith('Victoria'))p.tag121=p.id===48?ling121():person121(town.key,p)
   q.rawX=q.x;q.rawZ=q.z
-  if(q.door136){p.last121=null;walkers.push(q);continue}
+  if(q.door136){p.walk171=null;p.last121=null;walkers.push(q);continue}
   const last=p.last121
   if(last&&Math.hypot(last.x-q.x,last.z-q.z)<1.2&&last.y===q.y){
    const decay=Math.exp(-dt*4);q.x+=last.dx*decay;q.z+=last.dz*decay
@@ -31717,7 +31777,9 @@ function avoid121(town,list,dt){
    shift(a,dx*k,dz*k);shift(b,-dx*k,-dz*k)
   }
  }
+ const time171=performance.now()
  for(const q of walkers)if(!q.door136){
+  step171(q.p,q,time171)
   const last=q.p.last121??={}
   last.x=q.rawX;last.z=q.rawZ;last.y=q.y;last.dx=q.x-q.rawX;last.dz=q.z-q.rawZ
  }
@@ -31989,7 +32051,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r170.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r171.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

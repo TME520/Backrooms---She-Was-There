@@ -69,3 +69,6 @@ directory169 lit vendorHomes165 dans le quartier courant sans attribuer de nouve
 
 ### r170
 sellers72.ensure vérifie le chargement et évite les doublons. tick165 rétablit la présence du vendeur en service. Test de cycle simulé dans electron/counters170.cjs.
+
+### r171
+mini319 partage sa largeur avec nowPlaying jusqu’au paiement. follow171 utilise path152 pour rejoindre le trajet depuis la position effective en cave. step171 borne les corrections de déplacement de avoid121. Test electron/motion171.cjs.

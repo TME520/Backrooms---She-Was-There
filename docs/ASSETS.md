@@ -58,3 +58,6 @@ La deuxième rangée de photos occupe une ouverture entre 1,2196 et 1,4773 m. Ha
 
 ### r170
 Les comptoirs réutilisent vendorLook165 et les meshes originaux de hk88 à moins de huit mètres. Conserver le rappel de track121.
+
+### r171
+K7 et mini-carte conservent leurs ressources. Les vendeurs utilisent la pose debout du modèle hk88 au centre du comptoir.

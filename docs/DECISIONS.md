@@ -48,3 +48,6 @@ Afficher les portes mémorisées par quartier, jamais de numéro fixe. Ne pas so
 
 ### r170
 Le rendu proche des vendeurs ne dépend plus du volume calculé lors de la première pose. Le rendu éloigné conserve le regroupement et les tests de visibilité.
+
+### r171
+La mission suivie détermine le zoom pendant le retour au payeur. Conserver les transitions aux portes et ne jamais mémoriser les détours image par image dans la sauvegarde.
