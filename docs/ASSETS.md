@@ -49,3 +49,6 @@ Les 24 indices de chaque profil hk88, look111, vendorLook165 et les tenues de pu
 ## r167
 
 smile167 déforme temporairement les commissures sur une copie locale de la géométrie face de Walk88. Les coordonnées sont celles du maillage avant animation. Vérifier la zone des lèvres en cas de changement de modèle.
+
+### r168
+screen168 génère vapeur et mosaïque sans capture du personnage. Géométrie et matériaux partagés entre les plans d’un espace, libérés par dispose148. Douche compacte et lavabo de cave construits avec les primitives existantes.

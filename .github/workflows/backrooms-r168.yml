@@ -1,0 +1,56 @@
+name: Backrooms Linux r168
+on:
+  push:
+    branches: [br-swt-0.6.14]
+    paths: [.github/workflows/backrooms-r168.yml]
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'TME520/Backrooms---She-Was-There'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /*.js
+            /*.png
+            /*.webp
+            /CREDITS-r*
+            /assets/
+            /electron/
+            /launcher/yt611/
+            /releases/0.6.14/r168.md
+            /releases/0.6.14/Backrooms-r168.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y squashfs-tools
+      - run: node electron/women156.cjs
+      - run: node electron/children154.cjs
+      - run: node electron/ling148.cjs
+      - run: node electron/warm150.cjs
+      - run: node electron/civic158.cjs
+      - run: node electron/light160.cjs
+      - run: node electron/pool161.cjs
+      - run: node electron/swim162.cjs
+      - run: node electron/men163.cjs
+      - run: node electron/adoption164.cjs
+      - run: node electron/vendors165.cjs
+      - run: node electron/feet167.cjs
+      - run: node electron/privacy168.cjs
+      - run: python3 electron/studio166.py Atelier-r168.html --inline
+      - run: node electron/studio166.cjs Atelier-r168.html
+      - run: bash electron/package-r168.sh
+      - name: Publish and verify Linux
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=Backrooms-0.6.14-Electron-r168-x86_64.AppImage
+          sha256sum "$file" > "$file.sha256"
+          gh release create v0.6.14-r168 --target "$GITHUB_SHA" --title 'Backrooms 0.6.14 r168 · Linux' --notes-file releases/0.6.14/r168.md "$file" "$file.sha256" releases/0.6.14/Backrooms-r168.sh Atelier-r168.html
+          gh api repos/"$GITHUB_REPOSITORY"/releases/tags/v0.6.14-r168 --jq '.assets[] | select(.name|endswith(".AppImage")) | .digest' | grep -Fx "sha256:$(sha256sum "$file" | cut -d' ' -f1)"

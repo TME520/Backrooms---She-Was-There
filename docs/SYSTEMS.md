@@ -60,3 +60,6 @@ Bouton Atelier 3D ou F7 au titre. Échap détruit la vue isolée. electron/studi
 ## r167 — Pieds et expression de Ling
 
 plant167 réapplique les orientations de référence des chevilles et des orteils au repos, en fin de flexion et pendant le passage bas. Appeler cette fonction après les rotations des jambes. Le test electron/feet167.cjs compare les articulations du modèle Walk88 à leur pose initiale sans charger les textures dans Node.
+
+### r168 · Intimité
+routine168 découpe les plages de toilette de plan117. Les retours au lavabo passent par evening127. privacy168 arbitre le rendu via sleep109 et sleep111. Dans la cave, tick110 suit cavePath151. Utiliser space168 en coordonnées locales, crosses168 pour les déplacements et outside168 à la reprise. Vérifier avec node electron/privacy168.cjs et la séquence Intimité de l’atelier.

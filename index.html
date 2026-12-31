@@ -344,7 +344,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r167<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r168<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -8817,7 +8817,7 @@ function indoor151(r,a,t,state,p){
  const morning=[edge,...(ph?[[5.235,.64],[4.21,.6],[3.78,2.32],[2.46,2.32],[2.32,1.03],[.85,.89]]:[[3.075,-.56],[1.99,-.56],[1.45,.58],[.12,.58]]),...wash]
  const table=[...wash].reverse().concat(ph?[[.46,1.26],chair]:[chair])
  const exit=ph?[chair,[.46,.12],[-5.32,.12],[-5.18,a.d-.48]]:[chair,[-.18,1.94],[.07,3.4],[2.86,a.d-.48]]
- const [start,path]=[[p.wake154,[edge]],[p.wake154+15,morning],[p.wake154+26,table],[p.start-10,[...exit]],[p.end,exit.reverse()],[1185,[...table].reverse()],[1193,[...morning].reverse()]].reverse().find(([s])=>s<=t)
+ const [start,path]=[[p.wake154,[edge]],[p.wake154+15,morning],[p.wake154+26,table],[p.start-10,[...exit]],[p.end,exit.reverse()],[1185,[...table].reverse()],[1198,[...morning].reverse()]].reverse().find(([s])=>s<=t)
  const at=path.at(-1),safe=path152(r,start,path.map(p=>p===chair?[chair[0],chair[1]-.59]:p===edge?[edge[0],edge[1]-.48,Math.PI]:p))
  const v=route151(t,start,Math.min(6,state.end-start),safe)
  let kind=v.moving?'walk':at===edge?'sit':at===chair?'sit':'stand'
@@ -8918,6 +8918,7 @@ function walk112(world,p,x,z){
   cancel45();cellar110.cleaning=null;delete h.cell110;scheduleSave064();return 0
  }
  if(b> -8.78&&(x<.32||x>1.32)||b>-.2&&(!h.crouch||x<.48||x>1.18))return null
+ if(cellar110?.private168&&crosses168(cellar110.zone168,p.x,p.z-1.8,x,b))return null
  if(!cellar110||cellar110.blocks.some(([l,r,t,f])=>x>l&&x<r&&b>t&&b<f))return null
  if(b< -8.5){
   const d=diary110(h.cell110.key),i=Math.floor((x+7.5)/5)+(b< -13.5?3:0)
@@ -9278,6 +9279,11 @@ function* construct144(){
   for(let j of [-1,1])wall(5*s+1.63*j,-13.5,1.74,.14)
  }
  wall(0,-13.5,5,.14)
+ box(-1.42,-5.68,-18.2,.52,.64,.34,0x684d37,true)
+ box(-1.42,-5.33,-18.2,.6,.065,.42,0xeee1c4)
+ box(-1.42,-5.29,-18.2,.46,.02,.32,0x608888)
+ box(-1.42,-5.18,-18.38,.035,.26,.035,0xafa895)
+ box(-1.42,-5.06,-18.30,.035,.035,.17,0xafa895)
  for(let i=0;i<6;i++){
   let x=i%3*5-5,z=i<3?-11:-16
   for(let k=0;k<2;k++){
@@ -9382,6 +9388,13 @@ function tick110(){
  root.visible=true;root.position.set(0,0,1.8)
  if(r.pj151)r.pj151.visible=false
  const j=h.family111?.trip164,q=j&&position164(j)
+ const washTime=schoolTime101().t
+ const zone=r.zone168??=space168(null)
+ const route168=!h.family111&&h.cell110&&((washTime>=480&&washTime<510)||(washTime>=1130&&washTime<1160))&&cavePath151(washTime,r)
+ const wash=route168&&inside168(zone,route168.x,route168.z,0)
+ veil168(r,wash?'bTap145':null,zone,root)
+ if(!wash&&r.girl&&!r.girl.parent)root.add(r.girl)
+ if(!wash&&r.pj151&&!r.pj151.parent)root.add(r.pj151)
  if(h.family111){
   r.teddy.visible=!!j&&!j.packed
   if(r.sleeper)r.sleeper.visible=false
@@ -9400,6 +9413,15 @@ function tick110(){
  r.light.night151.value=+(t>=1165||t<450)
  r.light.time113.value=u;r.light.beam113.value=Number(!!(h.flash&&h.lit))
  update120(r,u)
+ if(wash){
+  if(r.girl){r.girl.visible=false;r.girl.removeFromParent()}
+  r.pj151?.removeFromParent()
+  if(r.sleeper){r.sleeper.removeFromParent();r.sleeper.userData.free109();r.sleeper=null}
+  r.shadow.visible=false;r.seated117=null
+  if(r.desk117)item117(r.desk117,null)
+  if(inside168(zone,p.x,p.z-1.8)){zt=null;p.x=zone.exit[0];p.z=zone.exit[1]+1.8}
+  return
+ }
  const o=r.girl
  if(!o)return
  r.shadow.visible=false
@@ -9903,7 +9925,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r167]',stack)
+ console.error('[r168]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10296,6 +10318,11 @@ function evening127(r,town,p,a,state,ling){
 
 
  }
+ // Also guard unscheduled basin visits on return and before bed.
+ if(r.zone168){
+  const f=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start)))
+  if(inside168(r.zone168,q.from[0]+(q.to[0]-q.from[0])*f,q.from[1]+(q.to[1]-q.from[1])*f,0))return reserve168(r,'bTap145')
+ }
  const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)
  const x=q.from[0]+(q.to[0]-q.from[0])*k,z=q.from[1]+(q.to[1]-q.from[1])*k
  const walk=q.kind==='walk'&&elapsed>=0,angle=elapsed<0?0:q.angle
@@ -10372,6 +10399,10 @@ function evening127(r,town,p,a,state,ling){
  return true
 }
 function homeAwake117(r,town,p,a,state,ling){
+ if(p){
+  const kind=routine168(a,p,state,schoolTime101().t,ling)
+  if(kind)return reserve168(r,kind)
+ }
  if(p&&homeDoor136(r,town,p,a,ling))return
  if(p&&evening127(r,town,p,a,state,ling))return
  const inside=state.kind==='home'||state.kind==='pajamas'
@@ -10445,6 +10476,8 @@ function sleep111(r){
  }
  if(j){
   const [x,z,angle]=wash164(pent96(a)).at(-1)
+  // Arrival is a clothed greeting, before resuming the daily routine.
+  r.request168='greeting'
   actor164(r,{x,y:0,z,angle,stride:0,action:'sink'},j)
   if(!j.seen&&r.awake117?.arrival164&&h.inside145?.id===a.id&&Xe==='play'){j.seen=true;scheduleSave064()}
   return
@@ -24105,6 +24138,7 @@ function release145(cache=false){vtv52.stop();
  if(cache===true)remember139(local145);else dispose148(local145);local145=null
 }
 function dispose148(r){
+ r.veil168?.free()
  r.disposed144=true
  for(const b of r.batch136||[])retire139(b.mesh.geometry)
  clear117(r);item117(r,null)
@@ -24178,8 +24212,131 @@ function tick1414(dt){
  }
  HK137.sun1414(center?center[0]*8:0,center?center[1]*8:0,center?sun1414():1)
 }
-function lighting1414(r){
+// HK private spaces. Local floor coordinates, independent of camera height.
+function space168(a){
+ if(!a)return {l:-2.40,r:-.76,b:-18.42,f:-16.9,gate:[-1.58,-16.88,1.66,0],exit:[-1.42,-16.4],y:-6}
+ if(pent96(a))return {l:-4.4,r:-.22,b:.61,f:a.d,gate:[-1.37,.57,1.05,0],exit:[-1.36,.12]}
+ if(medium95(a))return {l:-a.w,r:-2.08,b:-.22,f:a.d,gate:[-2.02,3.37,.98,Math.PI/2],exit:[-1.60,3.37]}
+ const s=a.side
+ return {l:s===1?-a.w:-.05,r:s===1?.05:a.w,b:-a.d,f:-.78,gate:[-.40*s,-.74,.88,0],exit:[-.33*s,-.38]}
+}
+function inside168(zone,x,z,pad=.21){
+ return !!zone&&x>=zone.l-pad&&x<=zone.r+pad&&z>=zone.b-pad&&z<=zone.f+pad
+}
+function crosses168(zone,x,z,X,Z){
+ if(!zone)return false
+ let lo=0,hi=1
+ for(const [start,delta,min,max] of [[x,X-x,zone.l-.21,zone.r+.21],[z,Z-z,zone.b-.21,zone.f+.21]]){
+  if(Math.abs(delta)<1e-8){if(start<min||start>max)return false;continue}
+  const a=(min-start)/delta,b=(max-start)/delta
+  lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+ }
+ return lo<=hi
+}
+function routine168(a,p,state,t,ling){
+ if(state.kind!=='home')return null
+ const morning=state.label==='Toilette',evening=state.label==='Toilette du soir'
+ if(!morning&&!evening)return null
+ const start=state.start,end=state.end
+ // Leave the existing routes to the basin and back to the table intact.
+ const from=start+(ling||p.child?Math.min(5,(end-start)*.36):0)
+ const until=ling?Math.min(end,morning?p.wake154+26:1198):evening&&p.child?p.read154-3:end
+ if(t<from||t>=until)return null
+ const u=(t-from)/(until-from)
+ if(u<.24)return 'flush145'
+ if(u<.42)return 'bTap145'
+ if(evening&&pent96(a))return 'bath145'
+ return morning&&!p.child&&!ling||evening?'shower145':'bTap145'
+}
+function screen168(zone){
+ const group=new Gn(),[x,z,w,angle]=zone.gate
+ group.position.set(x,zone.y||0,z);group.rotation.y=angle
+ const clock={value:0},strength={value:1}
+ const vertexShader=`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
+ const noise=`
+ float h(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+ float n(vec2 p){
+  vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h(a),h(a+vec2(1.,0.)),f.x),mix(h(a+vec2(0.,1.)),h(a+1.),f.x),f.y);
+ }`
+ const tiles=new jt({side:2,vertexShader,fragmentShader:`varying vec2 v;${noise}
+ void main(){
+  vec2 p=floor(v*vec2(7.,15.));
+  float k=h(p)*.58+h(floor(p*.42))*.42;
+  gl_FragColor=vec4(mix(vec3(.085,.18,.18),vec3(.77,.69,.47),floor(k*5.)*.25),1.);
+  #include <colorspace_fragment>
+ }`})
+ const mist=new jt({side:2,transparent:true,depthWrite:false,uniforms:{clock,strength},vertexShader,
+ fragmentShader:`varying vec2 v; uniform float clock,strength;${noise}
+ void main(){
+  float t=clock;
+  vec2 p=v*vec2(3.1,4.8)-vec2(0.,t*.36);
+  p+=vec2(.46*sin(1.9*p.y+t*.54),.28*cos(2.1*p.x-t*.43));
+  float f=.56*n(p)+.28*n(p*2.2+vec2(t*.13,1.))+.16*n(p*4.6);
+  vec2 cell=v*vec2(27.,30.);
+  float d=h(floor(cell));
+  float bead=(1.-smoothstep(.06,.23,length((fract(cell)-.5)*vec2(1.,1.7))))*step(.84,d);
+  float a=smoothstep(.0,.32,v.y)*(.34+.64*smoothstep(.12,.83,f));
+  gl_FragColor=vec4(mix(vec3(.46,.55,.54),vec3(.94,.94,.88),f+bead*.23),min(.95,a*strength+bead*.2));
+  #include <colorspace_fragment>
+ }`})
+ const plane=new Gt(w,zone.y?2.55:2.23)
+ for(const [i,mat] of [tiles,mist,mist].entries()){
+  const o=new ot(plane,mat)
+  o.position.set(0,zone.y?1.275:1.115,i===2?(angle?-.21:zone.y?-.29:z<0&&x< -1?-.29:z>0?.24:-.24):0)
+  o.renderOrder=4+i;group.add(o)
+ }
+ group.userData.owned068=true
+ return {group,clock,strength,free(){group.removeFromParent();plane.dispose();tiles.dispose();mist.dispose()}}
+}
+function veil168(r,kind,zone,parent){
+ const last=r.private168
+ r.private168=kind
+ if(!kind||kind==='greeting'){if(r.veil168)r.veil168.group.visible=false;return}
+ const fx=r.veil168??=screen168(zone)
+ if(!fx.group.parent)parent.add(fx.group)
+ fx.group.visible=true
+ fx.clock.value=performance.now()*.001
+ fx.strength.value=kind==='bTap145'?.63:kind==='bath145'?.9:1
+ fx.group.children.forEach((m,i)=>m.visible=i===0?kind==='flush145':kind!=='flush145')
+ if(last!==kind&&Xe==='play'&&(h.inside145?.id===r.id&&r.flat44||h.cell110&&r===cellar110)){
+  St('Occupé · '+({flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain'})[kind],1800)
+ }
+}
+function reserve168(r,kind){
+ r.request168=kind
+ clear117(r);item117(r,null)
+ if(r.sleeper)r.sleeper.visible=false
+ return true
+}
+function privacy168(r){
+ const a=r.flat44
+ if(!a||a.hall97||a.school101)return
+ const zone=r.zone168??=space168(a)
+ r.request168=null
  sleep109(r)
+ const kind=r.request168
+ if(r.private168==='flush145'&&kind&&kind!=='flush145'){
+  r.until40=performance.now()+1850
+  if(h.inside145?.id===a.id&&Xe==='play')Ht(0,3800,450,.15,1.6,true,.12)
+ }
+ veil168(r,kind,zone,r.scene)
+}
+function outside168(a,r){
+ const zone=r.zone168
+ if(!r.private168||!zone)return
+ if(zt&&inside168(zone,zt.x,zt.z))zt=null
+ if(!inside168(zone,a.x,a.z))return
+ const [x,z]=zone.exit
+ // Validate the landing against furniture, including player-placed objects.
+ for(let i=0;i<=20;i++)for(let j=0;j<=i*8;j++){
+  const u=x+i*.09*Math.cos(j*Math.PI/4/Math.max(1,i)),v=z+i*.09*Math.sin(j*Math.PI/4/Math.max(1,i))
+  if(!inside168(zone,u,v)&&walk145(a,u,v,true)){a.x=u;a.z=v;return}
+ }
+ a.x=x;a.z=z
+}
+function lighting1414(r){
+ privacy168(r)
 ;if(r.sleeper?.visible&&Xe==="play")r.sleeper.userData.breathe116(performance.now()*.001)
  const off=!!h.dark1414?.[r.id],sun=district1414(r.i,r.j)?sun1414():1
  const daylight=(sun+1)/2,open=r.panels.filter(o=>o.scale.x<(o.userData.half94||.51)*.78).length*(r.flat44?.vh97?2/Math.max(2,r.panels.length):1)
@@ -24332,7 +24489,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r167] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r168] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -24754,7 +24911,8 @@ function label40(k){
  return (k==='shower145'||k.endsWith('Tap145')?(on?'Fermer ':'Ouvrir '):(on?'Éteindre ':'Allumer '))+devices40[k]
 }
 function effects40(r,now){
- const flags=h.devices40?.[r.id]||{}
+ const stored=h.devices40?.[r.id]||{}
+ const flags=r.private168?{...stored,bTap145:r.private168==='bTap145',shower145:r.private168==='shower145',bath145:r.private168==='bath145'}:stored
  const flush=(r.until40||0)-now
  for(const o of r.fx40){
   if(o.userData.absent44)continue
@@ -24772,6 +24930,7 @@ function effects40(r,now){
  }
  if(!h.inside145||Xe!=='play'||now<(r.noise40||0))return
  r.noise40=now+183
+ if(h.inside145?.id===r.id&&(flags.shower145||flags.bath145))Ht(0,flags.shower145?3600:1300,1650,.048,.34,true,.06)
  if(flags.kTap145||flags.bTap145)Ht(0,2700,2100,.047,.36,true,.071)
  if(flags.gas145)Ht(0,820,750,.019,.32,true,.06)
  if(flags.tv145&&h.inside145?.id===r.id&&(flags.volume52??.5)>0)Ht(0,5600,4200,(vtv52.schedule(h.friday1414??600)[0]==='snow'?.11:.016)*(flags.volume52??.5),.37,true,.068)
@@ -25569,6 +25728,15 @@ function room145(a,preparing143=false){
  }
  walls.push([s*-.49,-2.055,.45,.702],[s*-.879,-1.15,.373,.49])
  b(-1.051,1.49,-1.15,.035,.74,.45,0xb0cace)
+ if(!big){
+  // Wet room above the existing tiled floor. Keep the WC and doorway clear.
+  const metal=0xb6c1bd
+  b(-.024,1.60,-1.31,.03,1.20,.03,metal,-1,false,'shower145')
+  b(-.18,2.18,-1.31,.34,.035,.04,metal,-1,false,'shower145')
+  b(-.34,2.14,-1.31,.19,.055,.19,metal,-1,false,'shower145')
+  b(-.34,.05,-1.31,.15,.008,.15,0x636661)
+  for(let i=-1;i<=1;i++)for(let k=-1;k<=1;k++)effect40('shower145',-.34+i*.059,1.09,-1.31+k*.059,.006,2.02,.006,0xbfeaff)
+ }
  move94(1.1-W,2.46-D)
  if(big)walls.push([.61-W,.405-D,.46,.72],[.22-W,1.31-D,.42,.49])
  }
@@ -25840,13 +26008,14 @@ function room145(a,preparing143=false){
  scene.updateMatrixWorld(true)
  return local145
 }
-function walk145(a,x,z){
+function walk145(a,x,z,relocating=false){
  if(a.school101){
   if(x< -3.73||x>9.73||z< -6.72||z>8.72||z<1.24&&x>3.73)return false
   return !room145(a).walls.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.21&&Math.abs(z-v)<d/2+.21)
  }
  if(Math.abs(x)>a.w-.22||z>a.d-.22||z< -a.d+.22&&(pent96(a)||medium95(a)||!a.large94||x<(a.k?.23:-a.w+1.66)+.22||z< -a.d-.86))return false
  const r=room145(a)
+ if(r.private168&&!relocating&&crosses168(r.zone168,a.x,a.z,x,z))return false
  if(a.swimmer162?.wet&&!wet155(x,z)&&(!Jt.has("Space")||a.swimmer162.y< -1.53))return false
  return !r.walls.some(b=>{
   const [u,v,w,d]=b
@@ -25890,6 +26059,7 @@ function frame145(dt){
  if(r.leaves105&&Xe==="play")slide105(a,r,dt)
  if(a.school101&&!tickSchool101(a,r,dt))return
  if(!a.hall97)sync43(a,r)
+ if(!a.hall97&&!a.school101){privacy168(r);outside168(a,r)}
  const body=a.hall97&&a.floor===-1?body162(a):null
  let input162
  if(Xe==='play'){
@@ -25932,6 +26102,7 @@ function aim145(n){
  else Qi.set(0,0)
  Hn.setFromCamera(Qi,kt)
  const r43=room145(h.inside145),hit=pick133(r43.hits,false,!placement45&&!h.jobs17?.active)
+ if(r43.private168&&hit&&(crosses168(r43.zone168,kt.position.x,kt.position.z,hit.point.x,hit.point.z)||/^(bath|bTap|shower|flush)145$/.test(hit.object.userData.act145)))return null
  if(h.inside145.hall97){
   if(h.inside145.swimmer162?.wet)return null
   if(hit?.object.userData.seat98&&hit.distance<2.25)return {kind:"chair145",rest95:hit.object.userData.rest95}
@@ -25959,7 +26130,9 @@ function aim145(n){
  if(devices40[kind]&&!rented15(a))return null
  return kind?{kind,rest95:u.rest95}:null
 }
-function use145(n){if(n.kind==='lingBed145'){St(status111(),3000);return true}
+function use145(n){
+ if(local145?.private168&&(/^(bath|bTap|shower|flush)145$/.test(n.kind)||n.rest95&&inside168(local145.zone168,n.rest95.x,n.rest95.z)))return false
+ if(n.kind==='lingBed145'){St(status111(),3000);return true}
  if(n.kind==='slide145'){
   const a=h.inside145,key=a.id+':door105',state=h.curtains147??={}
   if(state[key]&&threshold106(a)){St('Dégagez le seuil pour fermer la baie.',1800);return true}
@@ -31765,7 +31938,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r167.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r168.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

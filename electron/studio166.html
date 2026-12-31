@@ -18,7 +18,7 @@ footer{padding:14px 22px 16px;background:#142023}input{width:100%;accent-color:#
 p{color:#b6c9c6;font-size:12px;line-height:1.6}
 @media(max-width:880px){body{grid-template-columns:206px 1fr}aside{padding:12px}nav{top:auto;bottom:8px}button,select{padding:6px}}
 </style>
-<aside inert><small>She Was There · 167</small><h1>Atelier 3D</h1>
+<aside inert><small>She Was There · 168</small><h1>Atelier 3D</h1>
 <label for="cast">Personnage</label><select id="cast"><option>Homme</option><option>Femme</option><option>Enfant</option><option>Ling</option><option>Commerçant</option></select>
 <label for="model">Modèle</label><select id="model"></select>
 <label for="wear">Tenue</label><select id="wear"></select>
@@ -74,7 +74,7 @@ for(const x of [-.46,.46])box(door,x,1,.37,.04,2,.05,0xb08b60)
 box(door,0,2,.37,.96,.05,.05,0xb08b60);box(door,-.245,1,.34,.21,.034,.04,0xffcb73)
 for(let i=1;i<=9;i++)box(stairs,0,i*1.6/9-.09,(i-.5)*.33,1.1,.18,.328,i%2?0x607779:0x789291)
 let t=0,last=0,duration=1,playing=true,yaw=.38,pitch=.14,radius=3.55,pan=0,across=0,ling,look,p,a,plan,parts=[],key,root,actor,clear,active=-1
-const labels={counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
+const Xe='studio',labels={privacy:'Intimité',flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain',counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
 function options(el,items){el.replaceChildren(...items.map(([v,label])=>new Option(label,v)))}
 function choose(){
  const i=cast.selectedIndex
@@ -87,7 +87,7 @@ function chooseModel(){
  const i=cast.selectedIndex,id=[1,0,2][i]
  look=ling?look111:i===4?vendorLook165(+model.value):{id,index:+model.value,height:[1.71,1.79,1.34][id]}
  const old=clip.value
- options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle',...(look.id===2?['class','recess','low']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave']:[])].map(k=>[k,labels[k]]))
+ options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle','privacy',...(look.id===2?['class','recess','low']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave']:[])].map(k=>[k,labels[k]]))
  if([...clip.options].some(o=>o.value===old))clip.value=old
  setup()
 }
@@ -103,11 +103,13 @@ function setup(){
  a={side:1,d:ling?3.9:2.46};p={id:0,a,pose116:pose.selectedIndex,look110:look,child:look.id===2}
  t=0;active=-1;key=null;parts=[];duration=0
  function add(k,s,data={}){parts.push({k,start:duration,s,...data});duration+=s}
- wear.disabled=['sleep','bed','cycle','class','adopt','clap'].includes(c)
+ wear.disabled=['privacy','sleep','bed','cycle','class','adopt','clap'].includes(c)
  wear.hidden=wear.disabled
  document.querySelector('label[for=wear]').hidden=wear.disabled
  document.querySelector('label[for=wear]').style.display=wear.disabled?'none':'block'
- if(c==='adopt'){
+ if(c==='privacy'){
+  for(const kind of ['flush145','bTap145','shower145','bath145'])add(kind,5)
+ }else if(c==='adopt'){
   add('clap',2);add('ask',2)
   trip.forEach((q,i)=>add(q.action==='walk'?(q.from[1]!==q.to[1]?'rise':q.zone==='city'?'city':'walk'):q.action,q.seconds,{i}))
   add('sink',3)
@@ -128,16 +130,18 @@ function setup(){
  })
  seek.max=duration;draw()
 }
-const r={scene,rocker:new Gn()}
+const r={scene,rocker:new Gn()},veilRoom={},studioZone={gate:[0,0,1.08,0]}
 function draw(){
  const c=clip.value,i=parts.findLastIndex(q=>q.start<=t),part=parts[i],u=t-part.start,k=part.k
  const sleeping=['sleep','cycle'].includes(c)||c==='bed'&&k==='sleep'
  const internal=!!part.q,night=!wear.disabled&&wear.value==='night'
  const mode=part.mode??pose.selectedIndex
- const state=internal?(k==='lie'?'lie':'routine'):sleeping?'sleep'+mode:c==='adopt'?k:c==='low'?k:c
+ const privateKind=c==='privacy'?k:internal&&(k==='basin'||k==='sink')?'bTap145':null
+ const state=privateKind?'private':internal?(k==='lie'?'lie':'routine'):sleeping?'sleep'+mode:c==='adopt'?k:c==='low'?k:c
  if(key!==state){
   clear?.();clear=null;actor=null;key=state
-  if(internal)clear=()=>clear117(r)
+  if(privateKind)clear=()=>veil168(veilRoom,null,studioZone,scene)
+  else if(internal)clear=()=>clear117(r)
   else{
    root=sleeping||night?night109(town,{...p,pose116:mode,awake116:!sleeping}):new Gn()
    if(!sleeping&&!night)root.add(create())
@@ -165,7 +169,10 @@ function draw(){
  stairs.visible=['upstairs','downstairs'].includes(c)
  bed.position.set(0,0,0);chair.position.set(0,0,0)
  if(c==='edge'){bed.visible=true;bed.position.z=-.815}
- if(c==='counter'){
+ if(privateKind){
+  veil168(veilRoom,privateKind,studioZone,scene)
+  veilRoom.veil168.clock.value=t
+ }else if(c==='counter'){
   const phase=t*.8,f=Math.min(1,phase/2,(18-phase)/2)
   actor.step({x:(model.value==='5'?.18:.39)*f,z:0,stride:f<1?.38:0,phase:t*6,angle:0},.94,1)
  }else if(c==='recess')actor.step({x:0,z:0,stride:1,phase:2*Math.PI*t/duration,angle:0},1,1)
@@ -202,7 +209,7 @@ function draw(){
   streetStep117(actor,{x:0,z:Z,y:0,angle:(sign===1?0:Math.PI)+(reach?.55*(1-d.turn):0),stride:0,door136:d,target136:target},1,1)
  }else if(c==='walk'||c==='idle')streetStep117(actor,{x:0,y:0,z:0,angle:0,stride:+(c==='walk'),phase:t/duration*Math.PI*2},1,1)
  floor.position.set(X,stairs.visible?0:Y,Z)
- const center=Y+(sleeping?.73:look.height*.5)+pan
+ const center=Y+(privateKind?1.115:sleeping?.73:look.height*.5)+pan
  const x=X+Math.cos(yaw)*across,z=Z-Math.sin(yaw)*across
  camera.position.set(x+radius*Math.sin(yaw)*Math.cos(pitch),center+radius*Math.sin(pitch),z+radius*Math.cos(yaw)*Math.cos(pitch))
  camera.lookAt(x,center,z)

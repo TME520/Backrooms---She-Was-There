@@ -39,3 +39,6 @@ L’atelier utilise une horloge locale pour parcourir les animations sans avance
 ## r167
 
 Les poses immobiles héritaient des rotations résiduelles du cycle de marche. Partager la correction de sit101 entre le jeu et l’atelier, en conservant la flexion du pied pendant la marche normale. Ne jamais modifier le maillage commun des enfants pour une expression de Ling.
+
+### r168 · Vie privée
+Retirer le personnage de la scène pendant les soins et les WC. Le masque reste purement décoratif, sans aucune image sous-jacente du PNJ. Verrouiller indépendamment du rendu, sur toute la hauteur. Déduire l’occupation de la routine sans modifier les sauvegardes ni mémoriser les robinets du PNJ.

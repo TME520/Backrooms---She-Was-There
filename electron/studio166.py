@@ -12,7 +12,7 @@ game=''.join(fn(a) for a in 'path152 noBag151 route164 position164 step164 plant
 game+=span('function wash164(', '\n')+'\n'+span('function drop110(', '\n')+'\n'+span('function bed111(', '\n')+'\n'+span('function pent96(', '\n')+'\n'
 game+=span('const look111={','\n')+'\n'
 game+='function poseBed(r,q,elapsed,ling,p,a,town,clothes,arrival){\n'+span(' const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)', 'function homeAwake117(')
-game+=fn('clear117')
+game+=fn('clear117')+fn('screen168')+fn('veil168')
 game=game.replace('id:2,a,look110:look111','id:2,a,look110:look111,pose116:p.pose116')
 html=Path('electron/studio166.html').read_text()
 lib=Path('people88.js').read_text()
