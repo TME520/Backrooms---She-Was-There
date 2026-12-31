@@ -45,3 +45,6 @@ Retirer le personnage de la scène pendant les soins et les WC. Le masque reste 
 
 ### r169
 Afficher les portes mémorisées par quartier, jamais de numéro fixe. Ne pas solder un contrat pour réduire le zoom de la mini-carte.
+
+### r170
+Le rendu proche des vendeurs ne dépend plus du volume calculé lors de la première pose. Le rendu éloigné conserve le regroupement et les tests de visibilité.

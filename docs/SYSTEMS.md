@@ -66,3 +66,6 @@ routine168 découpe les plages de toilette de plan117. Les retours au lavabo pas
 
 ### r169
 directory169 lit vendorHomes165 dans le quartier courant sans attribuer de nouveaux logements. Dans mini319, working169 dissocie le zoom du suivi de la paie. Test electron/hk169.cjs.
+
+### r170
+sellers72.ensure vérifie le chargement et évite les doublons. tick165 rétablit la présence du vendeur en service. Test de cycle simulé dans electron/counters170.cjs.

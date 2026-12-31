@@ -55,3 +55,6 @@ screen168 génère vapeur et mosaïque sans capture du personnage. Géométrie e
 
 ### r169 · Shelf_01
 La deuxième rangée de photos occupe une ouverture entre 1,2196 et 1,4773 m. Hauteur 0,240 m centrée à 1,341 m dans les deux orientations.
+
+### r170
+Les comptoirs réutilisent vendorLook165 et les meshes originaux de hk88 à moins de huit mètres. Conserver le rappel de track121.
