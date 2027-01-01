@@ -150,3 +150,6 @@ La descente de la cave est constituée de 36 boîtes dont la dernière rejoint l
 
 ## r205 · Réveil
 Fixer la cible absolue à 525 secondes dans le cycle de 1 800 secondes évite les erreurs d’arrondi juste avant 07 h 00. Avant cette heure, conserver le jour en cours. À partir de cette heure, passer au lendemain.
+
+## r206 · Adoption pendant le sommeil
+L’ancienne mise à jour séparée de la séquence d’adoption ignorait le saut à 7 h. Conserver une seule horloge et le format de sauvegarde existant. Une réponse en attente au dialogue ne doit jamais être déduite du temps écoulé.

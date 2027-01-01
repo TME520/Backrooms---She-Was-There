@@ -180,3 +180,6 @@ Les deux poses du balcon dans le menu de Ling appellent balconyLing203 avec un i
 
 ## r205 · Sommeil du joueur
 sleep205 avance le temps jusqu’au prochain 07 h 00. tick1414 préserve les effets du changement de jour et suspend la progression de HK durant le fondu. Ao libère le lit au réveil. Tester electron/sleep205.cjs.
+
+## r206 · Horloge d’adoption
+tick1414 transmet à tick164 le temps réellement écoulé à HK, saut de sommeil compris. Après le fondu de l’ascenseur, le temps restant compte pour le lavabo et la douche. move201 enregistre le jour et l’heure de fin réels. Tester electron/sync206.cjs.
