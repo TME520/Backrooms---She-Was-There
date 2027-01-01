@@ -17,3 +17,7 @@ Les affiches paper157 sont indépendantes par porte. Le logement B peut recevoir
 ## r181 · Plaque de mission
 
 streetAtlas216 contient déjà les numéros dans les textures 32 à 51. La plaque en laiton occupe les pixels 68–187 et 55–93 de chaque case.
+
+## r182 · Tournée de Bubble Tea et cadres PNJ
+
+Réutilisation des comptoirs Pearl et Tak Kee, des plaques et du guidage existant. Commandes suivies dans la mission, sans modèle supplémentaire.

@@ -107,3 +107,7 @@ landingView148 valide les deux logements du palier. Test de régression dans ele
 ## r181 · Plaque de mission
 
 plaque179 cible le matériau de la tour et le panneau existant de Victoria Heights. Test actualisé dans electron/door179.cjs.
+
+## r182 · Tournée de Bubble Tea et cadres PNJ
+
+notices159, track35, offer182, order182, handover182 et targets182 gèrent la tournée. Test dans electron/tea182.cjs. badges121 projette la hauteur de posture depuis la racine.

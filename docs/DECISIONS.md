@@ -86,3 +86,7 @@ Isoler vacancy157 du chargement du palier pour qu’une erreur d’affichage ne 
 ## r181 · Plaque de mission
 
 La luminosité varie uniquement sur la plaque existante de la tour ciblée. Aucun texte ni plan supplémentaire sur la porte.
+
+## r182 · Tournée de Bubble Tea et cadres PNJ
+
+Les commandes occupées restent distinctes de sites, réservé aux chantiers vacants. Le comptoir est fixé à la prise de mission. Paiement séparé des ventes commerciales.
