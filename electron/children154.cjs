@@ -10,7 +10,7 @@ for(const t of [495,509,510,629,630,649,650,750,764,765,794,795,929,930]){
 for(let day=0;day<20;day++){
  h.day17=day
  const town=residents109('1,3')
- assert.equal(town.list.length,54)
+ assert.equal(town.list.length,55)
  for(const p of [...town.list.slice(0,12),town.ling111]){
   assert(p.arrive>=495&&p.arrive<=505);assert(p.leave>=930)
   let last=0

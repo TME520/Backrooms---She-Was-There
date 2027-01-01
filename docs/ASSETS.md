@@ -36,3 +36,6 @@ Midnight Courier • Illustration et sprites originaux en Canvas. assets/midnigh
 
 ## r187
 Modèle original cabinet187 dans assets/midnight184.js. Maillage triangulé coloré par sommet, joystick et boutons de révolution. Écran CanvasTexture et plaques gérés par lobby97.
+
+## r188
+Réemploi de vendorLook165, pupil101, hand136, du CRT de Midnight Courier et du cadre entrance60. Aucun nouvel actif externe.

@@ -20,7 +20,7 @@ globalThis.Midnight184=(()=>{
   r.road+=move;r.score+=dt*22
   if((r.spawn-=move)<=0){
    const i=r.count++,drop=i%3===2
-   r.items.push({x:drop?(i%2?88:232):88+36*Math.floor(Math.random()*5),y:-18,drop,cone:!drop&&i%3===1})
+   r.items.push({x:drop?(i%2?88:232):88+36*Math.floor((r.random||Math.random)()*5),y:-18,drop,cone:!drop&&i%3===1})
    r.spawn=112
   }
   const next=r.items.find(o=>o.y<r.y+6)
@@ -314,5 +314,27 @@ function cabinet187(){
   dlg.onclose=()=>{theme.pause();theme.removeAttribute("src");theme.load();cancelAnimationFrame(raf);window.removeEventListener('blur',pause);dlg.remove();exit()}
   window.addEventListener('blur',pause);document.body.append(dlg);dlg.showModal();theme.play().catch(()=>{});frame(performance.now())
  }
- return {cabinet187,cue187,board,submit,race,tick,open,demo}
+ function bot188(seed){
+  const r=race(),keys=new Set()
+  r.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  return {r,keys,skill:.53+r.random()*.42}
+ }
+ function advance188(bot,phase){
+  const {r,keys}=bot
+  while(!r.done&&r.age+1/120<phase*22){
+   const target=r.items.find(o=>o.y<r.y+5)
+   if(target&&!target.aim){
+    const hit=r.random()<bot.skill
+    target.aim=hit===target.drop?target.x:target.x<160?196:124
+   }
+   keys.clear()
+   if(target&&Math.abs(target.aim-r.x)>2)keys.add(target.aim>r.x?'R':'L')
+   tick(r,1/60,keys,()=>{})
+  }
+ }
+ function display188(c,bot,save){
+  if(bot.drawn===bot.r.age)return false
+  bot.drawn=bot.r.age;draw(c,bot.r,board(save),'play');return true
+ }
+ return {bot188,advance188,display188,cabinet187,cue187,board,submit,race,tick,open,demo}
 })()

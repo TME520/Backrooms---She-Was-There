@@ -126,3 +126,6 @@ Midnight184.open lance le titre gratuitement. Entrée achète le crédit, E ferm
 
 ## r187
 Entrée ou clic sur la borne, Échap pour sortir. cue187 utilise le délai du synthétiseur Ht. Le test arcade184 vérifie le maillage et la collecte.
+
+## r188
+rounds188 suit les visites de plan117 en temps simulé. guest188 place les visiteurs entre ascenseur et borne. Le résultat enregistré dans courier188.done passe par Midnight184.submit. Jade Décor utilise le vendeur 7 (6 reste réservé au Canyon), résident 55. Les commandes en attente de tea182 alimentent entrance60 par tour. contrast188 contrôle les fenêtres modales lors des changements de contenu.

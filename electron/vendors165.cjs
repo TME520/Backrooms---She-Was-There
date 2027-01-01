@@ -6,9 +6,9 @@ eval(part('profile154','function homeDoor136(')+part('break151','function indoor
 let count=0
 for(let x=0;x<40;x++){
  h.day17=Math.floor(x/2)%2;const key=x+',3',town=residents109(key)
- assert.equal(town.byHome.size,54)
+ assert.equal(town.byHome.size,55)
  const vendors=town.list.filter(p=>p.merchant165!=null)
- assert.equal(vendors.length,6)
+ assert.equal(vendors.length,7)
  for(const p of vendors){
   const m=p.merchant165,[a,b,c,d]=hours165(m)
   for(const t of [a-1,a,c-1,c,d-1,d,b-1,b]){
@@ -23,7 +23,7 @@ for(let x=0;x<40;x++){
   assert.equal(t,1440);count++
  }
  town109=null
- assert.deepEqual(residents109(key).list.slice(-6).map(p=>p.a.id),vendors.map(p=>p.a.id))
+ assert.deepEqual(residents109(key).list.slice(-7).map(p=>p.a.id),vendors.map(p=>p.a.id))
 }
 console.log({count})
 `)

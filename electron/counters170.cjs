@@ -12,7 +12,7 @@ const window={hk88:{create:look=>{
 eval(part('function hours165','function look109')+part('function tick165','const HK66=')+part('function renderPeople135','function restore135')+`
 ;(async()=>{
  let now=0
- for(let id=0;id<6;id++){
+ for(const id of [0,1,2,3,4,5,7]){
   const a={name:'Stand72',userData:{},visible:true,position:h,add(o){o.parent=this},updateWorldMatrix(){},matrixWorld:{elements:Array(16).fill(0)}}
   const entry={id,lamp:{},shutter:{}}
   rooms130[0].children=[a];front165.active.set(a,entry)
@@ -28,6 +28,6 @@ eval(part('function hours165','function look109')+part('function tick165','const
   sellers72.release(a)
   assert(!front165.active.has(a))
  }
- assert.equal(created,6)
- console.log('Six comptoirs OK')
+ assert.equal(created,7)
+ console.log('Sept comptoirs OK')
 })().catch(e=>{console.error(e);process.exitCode=1})`)

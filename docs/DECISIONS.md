@@ -105,3 +105,6 @@ Le thème est réservé à l’écran-titre interactif. La démo de la borne res
 
 ## r187
 Le téléchargement du modèle externe étant inaccessible, le meuble utilise un maillage original adapté au CRT et au palier. Entrée valide et Échap ferme, ce qui libère la lettre E pour le classement.
+
+## r188
+Identifiants stables et calendrier du vendredi. Un résultat de borne par visite et par quartier, sans débit du joueur. La règle globale des paragraphes hérite du texte du conteneur. Les fonds complexes restent soumis à revue visuelle.
