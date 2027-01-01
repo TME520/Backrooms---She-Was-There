@@ -84,3 +84,6 @@ Réutiliser les modèles sun et plastic, la tenue de ville de Ling, sa pose assi
 
 ## r204 · Atelier
 studio166.py extrait plastic et sun de interiors99.js pour les deux éditions de l’atelier. Utiliser seat98 et balcony195 pour conserver les dimensions et les orientations du 50 m².
+
+## r207 · Livres
+Les trois textes de la Série des boxeurs ont été fournis par le propriétaire. boxeurs207 conserve leurs titres, sous-titres, paragraphes et trois pages par volume.

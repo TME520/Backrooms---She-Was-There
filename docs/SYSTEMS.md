@@ -183,3 +183,6 @@ sleep205 avance le temps jusqu’au prochain 07 h 00. tick1414 préserve les eff
 
 ## r206 · Horloge d’adoption
 tick1414 transmet à tick164 le temps réellement écoulé à HK, saut de sommeil compris. Après le fondu de l’ascenseur, le temps restant compte pour le lavabo et la douche. move201 enregistre le jour et l’heure de fin réels. Tester electron/sync206.cjs.
+
+## r207 · Bibliothèque
+series207 regroupe les séries affichées au comptoir et alimente les recommandations. Conserver les titres comme clés de lecture pour la compatibilité des sauvegardes. Tester electron/library190.cjs.
