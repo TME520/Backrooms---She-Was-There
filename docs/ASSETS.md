@@ -39,3 +39,6 @@ Modèle original cabinet187 dans assets/midnight184.js. Maillage triangulé colo
 
 ## r188
 Réemploi de vendorLook165, pupil101, hand136, du CRT de Midnight Courier et du cadre entrance60. Aucun nouvel actif externe.
+
+## r189 — Espaces publics
+Réutilisation des bancs, de la statue de Ling, des jeux et des poses existantes. Aucun nouvel actif.

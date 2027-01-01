@@ -108,3 +108,6 @@ Le téléchargement du modèle externe étant inaccessible, le meuble utilise un
 
 ## r188
 Identifiants stables et calendrier du vendredi. Un résultat de borne par visite et par quartier, sans débit du joueur. La règle globale des paragraphes hérite du texte du conteneur. Les fonds complexes restent soumis à revue visuelle.
+
+## r189 — Fréquentation des espaces publics
+Les sorties utilisent les habitants existants. Les obligations scolaires et professionnelles et la durée des trajets priment sur les loisirs. Réserver les places par créneau.

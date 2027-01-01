@@ -129,3 +129,6 @@ Entrée ou clic sur la borne, Échap pour sortir. cue187 utilise le délai du sy
 
 ## r188
 rounds188 suit les visites de plan117 en temps simulé. guest188 place les visiteurs entre ascenseur et borne. Le résultat enregistré dans courier188.done passe par Midnight184.submit. Jade Décor utilise le vendeur 7 (6 reste réservé au Canyon), résident 55. Les commandes en attente de tea182 alimentent entrance60 par tour. contrast188 contrôle les fenêtres modales lors des changements de contenu.
+
+## r189 — Sorties à HK
+Le planificateur plan117 réserve les visites avec outing189. Les trajets utilisent roads174. Conserver la synchronisation des deux agendas pour les sorties accompagnées. Tester avec node electron/parks189.cjs.
