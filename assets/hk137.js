@@ -745,7 +745,7 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
   if(menu){
    a.font='bold 74px sans-serif';a.fillText('金 華 茶 餐 廳',512,108)
    a.font='54px sans-serif'
-   ;['港式奶茶   MILK TEA      $ 5','西多士   FRENCH TOAST      $ 9','菠蘿油   BUTTER BUN      $ 6'].forEach((s,i)=>a.fillText(s,512,215+i*95))
+   ;['港式奶茶   MILK TEA      $ 5','西多士   FRENCH TOAST      $ 9','菠蘿包   PINEAPPLE BUN      $ 6'].forEach((s,i)=>a.fillText(s,512,215+i*95,960))
   }else{
    a.font='bold 86px serif';a.fillText([...cn].join(' '),512,94)
    a.font='bold 40px sans-serif';a.fillText(en.split('').join(' '),512,141)
@@ -766,12 +766,57 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
  }
  box(0,2.81,2.29,4.74,.74,.15,accent)
  HK137.sign199(panel('hkSign'+id,0,2.81,2.374,4.72,.72,()=>board(false)),id===185?7:id)
+ // Projecting enamel blade, legible in either direction along the pavement.
+ const [mark,role]=({0:['☕','CAFÉ'],1:['♫','RECORDS'],2:['▥','GROCERY'],3:['▤','NEWS'],4:['◉','PHOTO'],8:['▥','LIBRARY'],185:['✿','DÉCOR']})[id]
+ const blade=()=>{
+  const c=document.createElement('canvas');c.width=384;c.height=320
+  const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,384,320)
+  g.strokeStyle='#e8b567';g.lineWidth=10;g.strokeRect(10,10,364,300)
+  g.fillStyle='#fff0b7';g.textAlign='center';g.font='156px sans-serif';g.fillText(mark,192,178)
+  g.font='bold 66px sans-serif';g.fillText(role,192,276,340)
+  return c
+ }
+ box(-2,2.71,2.78,.105,.64,.81,metal)
+ for(const side of [-1,1])HK137.sign199(panel('blade208_'+id,-2+side*.054,2.71,2.78,.75,.60,blade,0,0,1,1,side*Math.PI/2),id===185?7:id)
+ // Rounded furniture profiles with baked edge shading for the unlit city renderer.
+ function part208(name,x,y,z,w,h,d,r,color,tilt=0){
+  const geo=new Box(w,h,d,6,6,6),p=geo.attributes.position,n=geo.attributes.normal
+  const rgb=new Float32Array(p.count*3)
+  for(let i=0;i<p.count;i++){
+   const vertex=[p.getX(i),p.getY(i),p.getZ(i)],dims=[w,h,d]
+   const center=vertex.map((v,k)=>Math.sign(v)*Math.min(Math.abs(v)*1.5,dims[k]/2-r))
+   const delta=vertex.map((v,k)=>Math.sign(v)*Math.max(0,Math.abs(v)*6/dims[k]-1))
+   const length=Math.hypot(...delta)
+   const normal=delta.map(v=>v/length)
+   p.setXYZ(i,...center.map((v,k)=>v+r*normal[k]))
+   n.setXYZ(i,...normal)
+   rgb.fill(.78+.2*normal[1]+.09*normal[0]+.05*normal[2],3*i,3*i+3)
+  }
+  geo.setAttribute('color',new p.constructor(rgb,3))
+  const key='kam208'+color
+  if(!cache.has(key))cache.set(key,new Material({color,vertexColors:true}))
+  const m=new Mesh(geo,cache.get(key));m.position.set(X+x,y,Z+z);m.rotation.x=tilt;m.name=name;parent.add(m)
+ }
+ if(id){
  block(0,-1.16,3.4,.59,.475,.91,accent)
  box(0,.962,-1.16,3.51,.07,.67,cream)
  for(let i=-7;i<=7;i++)box(i*.218,.48,-.855,.025,.8,.025,metal)
  box(1.12,1.105,-1.17,.45,.21,.34,0x322e27)
  box(1.12,1.236,-1.07,.39,.085,.14,0xbbac8c)
  box(1.12,1.242,-.995,.27,.043,.012,0x152821)
+ }else{
+  solid(0,-1.16,3.4,.59)
+  part208('counter208',0,.48,-1.16,3.4,.91,.59,.055,0x743323)
+  part208('counterTop208',0,.957,-1.16,3.54,.08,.69,.035,cream)
+  for(const y of [.14,.83])box(0,y,-.858,3.32,.026,.024,0xc69853)
+  for(let i=-10;i<=10;i++)box(i*.15,.485,-.858,.08,.646,.021,0xa55232)
+  part208('register208',1.12,1.058,-1.17,.45,.12,.38,.018,0x343733)
+  part208('registerCase208',1.12,1.17,-1.21,.41,.17,.25,.032,0xcdc5a9)
+  box(1.12,1.193,-1.079,.32,.075,.018,0x153629)
+  for(let k=0;k<5;k++)box(1.15+k*.035,1.194,-1.068,.015,.034,.006,0x95df98)
+  for(let k=0;k<9;k++)box(.96+k*.04,1.13,-1.036,.03,.025,.054,k===8?accent:cream)
+  box(1.12,1.06,-.972,.14,.016,.018,0xc3b08b)
+ }
  if(id===185){
   // Self-service catalogue. Keep the vendor IDs and schedules of the five food/retail lots intact.
   const hues=[0x963944,0xe2ba76,0x276558,0xe9debb,0x754161]
@@ -841,18 +886,26 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
   for(const s of [-1,1]){
    const x=s*1.56
    for(const t of [-1,1]){
-    block(x,.88+t*.85,1.27,.46,.25,.44,0x185b50)
-    box(x,.7,.88+t*1.055,1.27,.66,.12,0x215e4c)
-    box(x,.485,.88+t*.85,1.265,.06,.46,0x348071)
+    const z=.88+t*.85
+    solid(x,z,1.27,.46)
+    box(x,.22,z,1.21,.4,.41,0x483729)
+    part208('booth208',x,.459,z,1.27,.124,.46,.057,0x307564)
+    part208('back208',x,.745,z+t*.19,1.27,.59,.135,.064,0x1c594b,-t*.09)
+    for(let k=-3;k<=3;k++)box(x+k*.158,.779,z+t*.117,.008,.374,.01,0x123f39)
    }
-   block(x,.88,1.19,.66,.77,.067,0xffdda1)
-   box(x,.385,.88,.12,.74,.12,metal)
-   box(x,.79,.88,1.21,.017,.68,cream)
-   box(x+s*.42,.887,.88,.19,.17,.12,accent)
-   box(x+s*.42,.982,.88,.14,.04,.04,cream)
-   for(const z of [.73,1.03]){
-    box(x,.822,z,.17,.022,.17,cream);box(x,.879,z,.104,.101,.104,cream);box(x,.932,z,.094,.006,.094,0x603519)
+   solid(x,.88,1.19,.66)
+   part208('table208',x,.762,.88,1.21,.078,.68,.036,0xe5c79c)
+   part208('laminate208',x,.801,.88,1.18,.012,.65,.005,cream)
+   part208('pedestal208',x,.383,.88,.14,.706,.14,.069,metal)
+   part208('foot208',x,.036,.88,.55,.066,.42,.032,metal)
+   const nx=x+s*.42
+   part208('napkin208',nx,.896,.88,.182,.177,.115,.022,0x9da8a5)
+   for(const dir of [-1,1]){
+    box(nx,.898,.88+dir*.058,.14,.081,.004,0x423f33)
+    box(nx,.92,.88+dir*.063,.121,.062,.008,cream)
    }
+   box(nx,.986,.88,.103,.005,.019,0x483729)
+   part208('tissue208',nx,1.001,.88,.09,.036,.009,.004,cream,.17)
   }
  }
  // Local shelf coordinates. +depth points into the aisle.

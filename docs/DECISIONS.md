@@ -153,3 +153,7 @@ Fixer la cible absolue à 525 secondes dans le cycle de 1 800 secondes évite le
 
 ## r206 · Adoption pendant le sommeil
 L’ancienne mise à jour séparée de la séquence d’adoption ignorait le saut à 7 h. Conserver une seule horloge et le format de sauvegarde existant. Une réponse en attente au dialogue ne doit jamais être déduite du temps écoulé.
+
+## r208 · The Quiet Leaf et Kam Wah
+
+Les tables de terrasse ont des places limitées. Conserver les priorités d’école et de service, annuler une visite sans créneau suffisant. Les volumes simples existants du Kam Wah ne permettaient pas de modeler les rembourrages. Les nouveaux profils locaux conservent les empreintes de collision.

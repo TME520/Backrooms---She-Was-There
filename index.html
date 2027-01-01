@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r207<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r208<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10152,7 +10152,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r207]',stack)
+ console.error('[r208]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -19972,7 +19972,7 @@ function kitchen51(a){
 }
 function consume48(row,item,bag,foodOnly=false){
  const tea=item==='Boîte de thé au jasmin'
- const food=['Panier de six raviolis','Pain perdu','Brioche ananas au beurre'].includes(item)||recipes51.some(r=>r[0]===item)||item===soup48||item===bento64||item==='Biscuits aux amandes'||item==='Bonbons au lait'
+ const food=['Panier de six raviolis','Pain perdu','Brioche ananas','Brioche ananas au beurre'].includes(item)||recipes51.some(r=>r[0]===item)||item===soup48||item===bento64||item==='Biscuits aux amandes'||item==='Bonbons au lait'
  if(foodOnly)return food
  if(!food&&!tea&&item!=='Thé au lait'&&item!=='Thé au citron'&&!drinks48.some(([name])=>name===item))return
  if(!row)return true
@@ -20948,7 +20948,7 @@ function open17(){
 }
 function merchants144(i){
  const [name,items,greeting,story,cathy]=[
-  ['M. Lau',[['Thé au lait',5],['Pain perdu',9],['Brioche ananas au beurre',6]],'Installez-vous où vous voulez. Je viens de refaire du thé.','Le service du matin commence quand le premier tram passe. Ça fait un moment que je garde la théière au chaud.','Une fille en rouge ? Elle avait pris deux pailles pour un seul verre. Elle attendait un ami.'],
+  ['M. Lau',[['Thé au lait',5],['Pain perdu',9],['Brioche ananas',6]],'Installez-vous où vous voulez. Je viens de refaire du thé.','Le service du matin commence quand le premier tram passe. Ça fait un moment que je garde la théière au chaud.','Une fille en rouge ? Elle avait pris deux pailles pour un seul verre. Elle attendait un ami.'],
   ['Mei',[['Cassette vierge C60',12],['45 tours de Cantopop',25],['Pochette de disque',4]],'Vous cherchez un disque ? Les nouveautés sont à gauche.','Sur la face B, après le dernier morceau, on entend le bruit du ferry. Même sur les bandes vierges.','Elle fredonnait un air. J’ai retourné toute la boutique sans le retrouver.'],
   ['Mme Chan',[['Biscuits aux amandes',8],['Boîte de thé au jasmin',18],['Bonbons au lait',4]],'Bonjour ! Attention aux bocaux près de la caisse.','Le livreur passe à sept heures. Je laisse le rideau ouvert pour lui. Vous avez l’heure ?','Une petite qui demandait si les chiens avaient le droit de manger des biscuits aux amandes ?'],
   ['Oncle Ho',[['Journal du soir',3],['Magazine de cinéma',10],['Bande dessinée',6]],'Édition du soir ! Vous voulez les nouvelles ?','Ce matin encore, les journaux portaient la date du vendredi 13 avril. Je les ai vérifiés un par un.','Je me souviens de la photo dans le journal. Je garde cet exemplaire pour la famille.'],
@@ -23686,6 +23686,18 @@ function plan117(town,p,road,measure,ling=false){
   }
   return false
  }
+ function terrace208(back,by){
+  if(!h.plots172)return false
+  const day=h.day17||0
+  if(ling?(h.family111?.key!==town.key||day%3!==1):p.child?(time<960||(id+day)%5!==0):(p.merchant165+day)%2!==0)return false
+  const dest=visit174(town,p,where,time,p.child?1050:by,false,road,measure,{...back,by:p.child?1100:by})
+  if(!dest)return false
+  go(dest,dest.leave,'Vers The Quiet Leaf')
+  if(p.child){const q=agenda.at(-1);q.end=time=q.start+q.length/2.25}
+  stop(dest.leave,'The Quiet Leaf')
+  agenda.at(-1).site174=dest.site174
+  return true
+ }
  function excursion174(end,play){
   if(!h.plots172||p.merchant165!=null)return false
   const dest=visit174(town,p,where,time,end,play,road,measure)
@@ -23800,7 +23812,8 @@ function plan117(town,p,road,measure,ling=false){
   stop(open,'Préparation',true)
   stop(lunch,'Service',true)
   const dest=m===5?store(12,1):stall[0]
-  if(dest&&resume-lunch>=60){
+  if(terrace208(work,resume))go(work,resume,'Retour au comptoir',true)
+  else if(dest&&resume-lunch>=60){
    go(dest,resume,'Pause déjeuner')
    const leg=agenda.at(-1),duration=leg.length/p.speed
    if(leg.kind==='walk'&&time+duration+12<=resume){
@@ -23845,7 +23858,7 @@ function plan117(town,p,road,measure,ling=false){
   add(405,'sleep','Sommeil');add(420,'home','Réveil');add(435,'home','Toilette');add(460,'home','Petit-déjeuner');add(470,'home','Préparation')
   const school={node:net.school103,tail:[[9.8,5],[6,4.45],[1.1,2.05]].map(([x,z])=>({x:cx*8-27-z,z:cz*8-32+x,y:.035}))}
   go(school,495,'Vers Kam Tin',true);add(960,'school','Kam Tin Primary School')
-  if(!((h.day17||0)%2===0&&arcade188())&&!excursion174(1060,true)&&!outing189(1050,'walk'))visit([7,12,17,13][(h.day17||0)%4],1020);go(home,Math.max(1040,time+1),'Retour à la maison',true)
+  if(!terrace208(home,1040)&&!((h.day17||0)%2===0&&arcade188())&&!excursion174(1060,true)&&!outing189(1050,'walk'))visit([7,12,17,13][(h.day17||0)%4],1020);go(home,Math.max(1040,time+1),'Retour à la maison',true)
   add(1060,'home','Goûter');add(1100,'home','Devoirs');add(1125,'home','Temps libre');add(1155,'home','Dîner')
   add(1185,'home','Télévision');add(1200,'home','Toilette du soir');add(1230,'home','Lecture');add(1235,'pajamas','Coucher')
  }else
@@ -23862,7 +23875,7 @@ function plan117(town,p,road,measure,ling=false){
   go(school,495,'Vers Kam Tin',true)
   add(k===0?1010:k===-2?960:960+(profile.group?0:offset),'school','Kam Tin Primary School')
   const paired=profile.group?(id%2?.48:-.48):slot
-  if(k!==-2&&k!==0&&id===((h.day17||0)>>1)%12&&((h.day17||0)%2===1||!h.family111)&&arcade188()){p.preference='Midnight Courier'}else if(k!==-2&&(excursion174(1065,true)||outing189(1050,'walk')||excursion174(1020,false))){
+  if(k!==-2&&k!==0&&id===((h.day17||0)>>1)%12&&((h.day17||0)%2===1||!h.family111)&&arcade188()){p.preference='Midnight Courier'}else if(k!==-2&&(terrace208(home,1050+offset)||excursion174(1065,true)||outing189(1050,'walk')||excursion174(1020,false))){
    p.preference=agenda.at(-1).label
   }else if(k>0){
    const action={12:'Goûter au Kam Wah Café',17:'Biscuits à Tak Kee',7:'Pochettes de K7 à Harbour Records',11:'Magazines à Morning News',13:'Vitrine de Star Photo'}[k]
@@ -25416,10 +25429,10 @@ function roads174(town){
  return routes
 }
 function open174(id,t){if(id===7)return t>=420&&t<1320;return t>=(id===4?420:540)&&t<(id===5?1260:1140)}
-function visit174(town,p,where,time,end,play,road,measure){
+function visit174(town,p,where,time,end,play,road,measure,back208=null){
  const day=h.day17||0,hash=p.id*13+day*7+town.seed
  const sites=(town.routes174??=roads174(town)).filter(({lot})=>
-  lot.id>=4&&(lot.id===4)===play&&(!p.child||play||lot.id===5)&&open174(lot.id,time)&&
+  (back208?lot.id===7:lot.id>=4&&(lot.id===4)===play&&(!p.child||play||lot.id===5))&&open174(lot.id,time)&&
   (!lot.built174||lot.built174.day!==day||lot.built174.t<=time))
  if(!sites.length)return
  for(const s of sites.filter(s=>s.popular))sites.push(s)
@@ -25431,17 +25444,27 @@ function visit174(town,p,where,time,end,play,road,measure){
    const seat=options[(hash+j)%3]
    if(play&&p.id!==48&&day%3===1&&seat===(day+1)%3&&town.list.some(v=>v.escort156))continue
    if(play&&p.id!==48&&h.family111?.key===town.key&&seat===day%3)continue
-   if(booked.some(r=>r.seat===seat&&r.end>time&&r.time<end))continue
+   if(lot.id===7&&seat===0&&time<960&&end>900&&day%2===1&&p.merchant165!==5)continue
+   if(lot.id===7&&seat===day%3&&time<1050&&end>960&&p.id!==48&&h.family111?.key===town.key&&day%3===1)continue
+   if(!back208&&booked.some(r=>r.seat===seat&&r.end>time&&r.time<end))continue
    const u=lot.id===7?0:play?[-2,-.8,1.68][seat]:(seat-1)*.78
    const v=lot.id===7?(seat===0?.55:2.39):play?2.55:lot.id===5?2.22:.12
    const tail=site.tail.concat({x:x+u,z:z+3.62,y:0},{x:x+u,z:z+v,y:0})
    if(lot.id===7)tail.push({x:x+(seat===2?.56:-.56),z:z+v,y:0})
    const line=[...(where.tail||[])].reverse().map(q=>({...q}))
    line.push({x:where.node.x,z:where.node.z,y:0});road(line,where.node,node)
-   const arrival=time+measure(line.concat(tail.map(q=>({...q}))))/p.speed
+   const arrival=time+measure(line.concat(tail.map(q=>({...q}))))/(back208&&p.child?2.25:p.speed)
    if(arrival+(play?15:3)>end||!open174(lot.id,arrival+2))continue
-   booked.push({seat,time,end})
-   return {node,tail,angle:Math.PI,site174:{key,seat,id:lot.id}}
+   let leave=end
+   if(back208){
+    const reverse=tail.slice().reverse().map(q=>({...q}))
+    reverse.push({x:node.x,z:node.z,y:0});road(reverse,node,back208.node)
+    const duration=measure(reverse.concat((back208.tail||[]).map(q=>({...q}))))/(p.child?2.25:p.speed)
+    leave=Math.min(end,back208.by-duration-1)
+    if(leave-arrival<7||booked.some(r=>r.seat===seat&&r.end>arrival&&r.time<leave))continue
+   }
+   booked.push({seat,time:back208?arrival:time,end:leave})
+   return {node,tail,leave,angle:Math.PI,site174:{key,seat,id:lot.id}}
   }
  }
 }
@@ -26475,7 +26498,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r207] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r208] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -34436,7 +34459,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r207.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r208.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
