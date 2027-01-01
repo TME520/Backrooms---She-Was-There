@@ -81,3 +81,6 @@ caveClothes201 réutilise le matériau de la cave sur les instances du trajet, d
 
 ## r203 · Balcon
 Réutiliser les modèles sun et plastic, la tenue de ville de Ling, sa pose assise et la pose dorsale 116 avec un buste incliné pour le dossier. Aucun nouveau fichier de modèle.
+
+## r204 · Atelier
+studio166.py extrait plastic et sun de interiors99.js pour les deux éditions de l’atelier. Utiliser seat98 et balcony195 pour conserver les dimensions et les orientations du 50 m².

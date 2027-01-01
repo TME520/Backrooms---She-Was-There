@@ -174,3 +174,6 @@ restDay202 compare le jour d’adoption au jour courant et à la fin de la douch
 
 ## r203 · Escaliers et balcon de Ling
 flight203 déduit les marches du trajet de position164, même pour une sauvegarde en cours. tread121 mesure les sommets animés dans le repère du parent après la pose accroupie. pause203 emprunte la plage Temps libre et le mobilier de balcony195(false). Tester electron/ling203.cjs et electron/adoption164.cjs.
+
+## r204 · Atelier
+Les deux poses du balcon dans le menu de Ling appellent balconyLing203 avec un instant de repos du créneau de temps libre. Le bouton Décor masque le mobilier pour inspecter le squelette habillé.

@@ -14,6 +14,12 @@ game+=span('const look111={','\n')+'\n'
 game+='function poseBed(r,q,elapsed,ling,p,a,town,clothes,arrival){\n'+span(' const k=Math.max(0,Math.min(1,(elapsed-q.start)/(q.end-q.start))),u=k*k*(3-2*k)', 'function pause203(')
 game+=fn('clear117')+fn('screen168')+fn('veil168')
 game=game.replace('id:2,a,look110:look111','id:2,a,look110:look111,pose116:p.pose116')
+# Embed only the two real balcony assets, including the plastic chair texture.
+import json
+seats=json.loads(Path('assets/interiors99.js').read_text().split('window.assets98=',1)[1].splitlines()[0].rstrip(';'))
+game+='const cache98=new Map(),Nt=new Rs(),assets98='+json.dumps({k:seats[k] for k in ('plastic','sun')})+';\n'
+game+=span('function medium95(', '\n')+'\n'
+game+=''.join(fn(k) for k in ('seatAsset135','seat98','balcony195','pause203','balconyLing203','route151'))
 html=Path('electron/studio166.html').read_text()
 lib=Path('people88.js').read_text()
 names=['Alina','Wong','Walk']
