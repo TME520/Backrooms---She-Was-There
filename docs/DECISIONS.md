@@ -177,3 +177,7 @@ Incliner les deux supports de 20° depuis la rambarde à 1,09 m. Les habits rest
 ## r212 · Atelier et déplacements
 
 Conserver la position de navigation et les angles imposés aux interactions. Interpoler uniquement les orientations des pas consécutifs sur le CPU.
+
+## r213 · Vie de quartier
+
+Calculer les places et rencontres à partir des agendas de tout le quartier indépendamment de la visibilité. Ne jamais décaler école et travail. Si la plage de visite est trop courte, le client repart sans attendre davantage.

@@ -210,3 +210,7 @@ Atelier Ling : edge211 et toe211 appellent night109 avec les nuits 0 et 4. wash2
 ## r212 · Atelier et déplacements
 
 Étendre et récupérer utilisent wash200, travel109 et pose200. tread121 cale aussi les femmes sur les marches. step171 amortit l’orientation de marche sur le plus court arc. Tester electron/landing212.cjs.
+
+## r213 · Vie de quartier
+
+queues213 construit les réservations après plan117, y compris après renouvellement. travel109 échantillonne la file et les arrêts, avoid121 coordonne les répliques. Tester electron/bench213.cjs et electron/social213.cjs.

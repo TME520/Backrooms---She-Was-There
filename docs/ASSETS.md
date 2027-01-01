@@ -111,3 +111,7 @@ buildBed211 reprend directement makeBed95 du logement de 50 m². Les supports de
 ## r212 · Atelier et déplacements
 
 rail212 présente la rambarde du palier et les supports à 20°. laundry200 partage les géométries du fil, des pinces et des vêtements.
+
+## r213 · Vie de quartier
+
+Morning News est dessiné sur une texture partagée par item117. paper213 place les mains avec hand136. Sur les bancs, rest117 ajuste les genoux selon la taille du modèle féminin.
