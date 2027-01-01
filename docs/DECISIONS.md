@@ -90,3 +90,6 @@ La luminosité varie uniquement sur la plaque existante de la tour ciblée. Aucu
 ## r182 · Tournée de Bubble Tea et cadres PNJ
 
 Les commandes occupées restent distinctes de sites, réservé aux chantiers vacants. Le comptoir est fixé à la prise de mission. Paiement séparé des ventes commerciales.
+
+## r183 · Portée des achats
+Une boutique intégrée à l’agence évite de déplacer une parcelle ou de retirer un commerce. Les achats restent attachés au bail du petit logement. Le meuble mural conserve son emprise dans art, pour interdire les intersections dans les deux sens. Les variantes de compilation utilisent les matériaux du jeu, une caméra temporaire et une zone de dessin de deux pixels de côté au titre. Aucune modification des seuils de visibilité ou de population.

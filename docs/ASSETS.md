@@ -21,3 +21,6 @@ streetAtlas216 contient déjà les numéros dans les textures 32 à 51. La plaqu
 ## r182 · Tournée de Bubble Tea et cadres PNJ
 
 Réutilisation des comptoirs Pearl et Tak Kee, des plaques et du guidage existant. Commandes suivies dans la mission, sans modèle supplémentaire.
+
+## r183 · Jade Décor
+Le panneau sign183 réutilise le support de vitrine existant. pattern183 génère quatre textures de 512 pixels de côté mises en cache. Les rideaux conservent les plis et commandes de curtainPair. Les panneaux muraux conservent leur position. rug183 et plant183 partagent la géométrie des éléments 5 et 8 du chantier. shelf183 assemble du bois et des livres avec builder104. Aucun fichier de modèle supplémentaire.
