@@ -54,3 +54,6 @@ Réemploi des textures de volet et des matériaux de Victoria Heights, sans nouv
 
 ## r194 — Mobilier
 Réutilisation de seat98, round_wooden_table_01, parks173 et decor107. Piano droit décoratif en volumes simples. Bruitages synthétiques Ht pour le café.
+
+## r195 — Extérieurs de Victoria Heights
+Céramique HK de cityDraw216, dalles tile98, sièges plastic, sun et couch de seatAsset135. Aucun nouvel asset externe.

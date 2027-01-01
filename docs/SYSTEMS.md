@@ -147,3 +147,6 @@ roll193 utilise les minutes de jeu et garde le linteau fixe. Préouvrir deux min
 
 ## r194 — Salon, café et identité
 Le salon utilise hall97, lobby97 et vista136 à 28,72 m au-dessus de la case centrale du quartier courant. The Quiet Leaf est le lot 7, soumis à check172. Les tables utilisent tables194 et les visites réservent la chaise intérieure. Les recettes passent par sale174 et collect174. merge194 unifie les anciennes fiches Emeyr. Exécuter electron/quiet194.cjs.
+
+## r195 — Victoria Heights
+Dans cityDraw216, interior195 utilise les coordonnées locales des logements. Le groupe transparent 195 termine les indices. equipment195 est enfant du modèle orienté de la tour et utilise balcony195 comme room145. Tester avec node electron/victoria195.cjs.

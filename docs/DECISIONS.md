@@ -123,3 +123,6 @@ Atténuer la réflexion de la pierre et simuler une lumière chaude au porche da
 
 ## r194 — Implantation
 Le café reste constructible sur une parcelle de 8 × 8 m, sans adresse prédéfinie. Prix 3 000 HK$, vente 20 HK$. Pondération double près des espaces verts ou places adjacents. Les anciennes notes Emeyr sont cumulées une seule fois, avec les dates les plus récentes par interaction.
+
+## r195 — Vue de rue
+room145 installe aussi interactions et collisions. Pour éviter sept appartements actifs, la vue de rue utilise des volumes statiques intégrés à la géométrie de rue. Les sièges seuls réutilisent directement seat98, sans interactions. Les habitants et changements de rideaux ne sont pas simulés depuis la rue.
