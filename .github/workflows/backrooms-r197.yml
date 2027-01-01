@@ -44,6 +44,7 @@ jobs:
       - run: node electron/privacy168.cjs
       - run: node electron/hk169.cjs
       - run: node electron/counters170.cjs
+      - run: node --check electron/main.js
       - run: node electron/evening197.cjs
       - run: node electron/salon196.cjs
       - run: node electron/victoria195.cjs

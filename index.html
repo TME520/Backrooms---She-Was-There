@@ -26774,7 +26774,6 @@ function piano197(e){
  const hz=261.625565*2**([0,2,4,5,7,9,11,12][+key[1]-1]/12)
  for(const [n,g,decay] of [[1,.095,1.8],[2,.041,1.19],[3,.022,.67],[4,.012,.4],[6,.008,.19]])Ht(0,n*hz,n*hz,g,decay,false,.005)
 }
-window.addEventListener('keydown',piano197)
 function salon196(scene,walls,x,z,lamp){
  const pos=[],rgb=[],idx=[]
  function vertex(p,c,k){
@@ -28810,6 +28809,7 @@ addEventListener('keyup',event=>{
  skipUntil06=performance.now()+350
  if(Xe==='play'&&document.pointerLockElement!==On)lock06()
 },true)
+window.addEventListener('keydown',piano197)
 addEventListener('keydown',event=>{
  if(event.repeat||Xe!=='play'||skipHeld06)return
  if(event.code==='Escape'){skipUntil06=0;needsLock06=false}

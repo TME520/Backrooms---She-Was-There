@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),s=fs.readFileSync('index.html','utf8')
 function part(a,b){const i=s.indexOf('function '+a+'(');assert(i>=0);return s.slice(i,s.indexOf(b,i))}
 const h={inside145:{floor:9,hall97:true}},zt={piano197:true},Xe='play',notes=[],Ht=(...a)=>notes.push(a),scheduleSave064=()=>{}
-eval(part('untilSeven197','function night1429')+part('piano197','window.addEventListener')+part('curtains197','function arrival142')+`
+eval(part('untilSeven197','function night1429')+part('piano197','function salon196')+part('curtains197','function arrival142')+`
 for(const clock of [0,449,525,700,1799])assert.equal((clock+untilSeven197(clock))%1800,525)
 for(const code of ['KeyE','Space','KeyW','KeyG','KeyR','F11'])piano197({code})
 assert.equal(notes.length,0)
