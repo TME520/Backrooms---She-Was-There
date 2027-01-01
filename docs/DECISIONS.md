@@ -117,3 +117,6 @@ Les anciennes sauvegardes ne suivent pas les titres. Commencer le suivi à la pr
 
 ## r192 — Horaires
 Ajouter M. Tang après les autres vendeurs conserve les identifiants existants. Mettre à jour les rideaux des commerces construits même si les trajets PNJ sont indisponibles.
+
+## r193 — Éclairage nocturne
+Atténuer la réflexion de la pierre et simuler une lumière chaude au porche dans le shader existant. Éviter une passe supplémentaire par source de lumière.

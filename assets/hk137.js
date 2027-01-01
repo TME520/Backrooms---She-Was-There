@@ -498,6 +498,14 @@ function sunShader14(shader,sky=false){
   diffuseColor.rgb+=vec3(.28,.082,.019)*dusk14;`:`
   float glow14=smoothstep(.26,.66,max(base14.r,base14.g))*smoothstep(.01,.22,base14.r-base14.b);
   vec3 tint14=mix(vec3(.055,.09,.19),vec3(1.),day14)+dusk14*vec3(.32,.075,.0);
+  // The ivory facade is reflective, not a light source. Keep the street shops outside this footprint.
+  vec2 vh193=world14.xz-vec2(sunX14,sunZ14);
+  if(world14.y>2.99 && max(abs(vh193.x),abs(vh193.y))<4.4){
+   glow14=0.;
+   float storey193=mod(world14.y-3.92,3.1);
+   float eave193=smoothstep(2.36,3.06,storey193);
+   tint14*=1.-(.29+.25*eave193)*(1.-day14);
+  }
   diffuseColor.rgb=base14*mix(tint14,vec3(1.,.91,.74),glow14*(1.-day14));
   `}
  }`)
@@ -521,6 +529,13 @@ function beam217(shader){
    vec2 delta124=abs(block124-vec2(1.45,-1.08))-vec2(5.27,4.89);
    float shadow124=1.-smoothstep(-.36,.36,max(delta124.x,delta124.y));
    shade124*=1.-.36*sun124*shadow124;
+  }
+  if(sunH14<.87 && world14.y>=0. && max(abs(local124.x),abs(local124.y))<4.4){
+   float night193=1.-smoothstep(-.87,.87,sunH14);
+   if(world14.y<3.1 && local124.y< -3.1){
+    vec2 d193=vec2(local124.x,world14.y-2.46);
+    diffuseColor.rgb+=vec3(.17,.107,.044)*night193/(1.+1.42*dot(d193,d193));
+   }
   }
   float foot124=(1.-abs(face124.y))*(1.-smoothstep(.0,.65,abs(world14.y)));
   diffuseColor.rgb*=shade124*(1.-.24*foot124);
@@ -1417,6 +1432,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      }
      const t=new Texture(c);t.colorSpace='srgb';t.needsUpdate=true;cache.set('entry104',new Material({map:t}))
     }
+    cache.get('entry104').onBeforeCompile=beam217
     const entry=new Mesh(new Plane(1.96,2.32),cache.get('entry104'))
     entry.rotation.y=Math.PI;entry.position.set(X,1.16,Z-3.295);parent.add(entry)
     box(0,3.48,0,8.72,.55,8.72,0xbcb3a4)

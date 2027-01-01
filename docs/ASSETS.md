@@ -48,3 +48,6 @@ Réemploi de shop144, des rayonnages en volumes groupés, du canapé Poly Haven 
 
 ## r192 — Agence
 Réemploi du modèle masculin 10, de la façade front94 et des éléments de front165. Le rideau du guichet mesure 3,80 m de large.
+
+## r193 — Rendu
+Réemploi des textures de volet et des matériaux de Victoria Heights, sans nouveaux modèles ni éclairage dynamique supplémentaire.

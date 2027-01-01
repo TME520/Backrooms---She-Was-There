@@ -141,3 +141,6 @@ F1 crée le canapé de la bibliothèque dès le premier nn(). Initialiser assets
 
 ## r192 — Agence
 Harbour Property au (0,-4) utilise le vendeur 9, objectif 10, hours165 et front165. Son guichet extérieur ne doit jamais déclencher la protection de sortie des boutiques intérieures. available192 contrôle les invitations. Le plan de construction reste accessible depuis la carte. Tests agency192 et counters170.
+
+## r193 — Volets et éclairage
+roll193 utilise les minutes de jeu et garde le linteau fixe. Préouvrir deux minutes avant le service. Les horaires de vente et les sorties restent indépendants. Tester electron/rollers193.cjs. lobbyLight193 quantifie la lumière des paliers. sunShader14 limite la lueur des matériaux clairs au centre de HK.

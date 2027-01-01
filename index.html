@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r192<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r193<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -4479,14 +4479,36 @@ function front165(anchor,id){
  if(office){shutter.visible=hoursPanel.visible=!open165(id,schoolTime101().t)}
  ;(front165.active??=new Map()).set(anchor,{id,shutter,lamp,hoursPanel})
 }
+function roll193(mesh,closed,t,start,resume,inside=false){
+ // Two simulated minutes = 2.5 seconds. Unroll from the lintel, never across an occupied exit.
+ const state=mesh.roll193??={top:mesh.position.y+mesh.geometry.parameters.height/2,depth:mesh.geometry.parameters.height,last:t,value:closed&&!inside?1:0}
+ const dt=t-state.last
+ state.last=t
+ const until=Math.min(start>=t?start-t:Infinity,resume>=t?resume-t:Infinity)
+ const target=closed&&!inside?Math.min(1,until/2):0
+ if(dt<0||dt>3||!closed)state.value=target
+ else state.value+=Math.max(-dt/2,Math.min(dt/2,target-state.value))
+ const u=state.value,f=u*u*(3-2*u)
+ if(f===state.applied)return
+ state.applied=f
+ mesh.visible=f>0
+ mesh.scale.y=Math.max(.0001,f)
+ mesh.position.y=state.top-state.depth*f/2
+ if(mesh.material.map)mesh.material.map.repeat.y=Math.max(.0001,f)
+}
 function tick165(now){
- if(!front165.active||now<tick165.next)return
- tick165.next=now+90
+ if(!front165.active)return
+ const update=!(now<tick165.next)
+ if(update)tick165.next=now+90
  const t=schoolTime101().t
  for(const [anchor,{id,shutter,lamp,hoursPanel}] of front165.active){
   const actor=anchor.userData.seller72,open=open165(id,t)
   const inside=id!==9&&id!==5&&!h.rise216&&Math.abs(h.x-anchor.position.x)<2.38&&Math.abs(h.z-anchor.position.z-1.77)<2.65
-  shutter.visible=!open&&!inside;if(id===9&&hoursPanel)hoursPanel.visible=!open;lamp.visible=open||inside
+  const [start,,,resume]=hours165(id)
+  roll193(shutter,!open,t,start,resume,inside)
+  if(id===9&&hoursPanel)hoursPanel.visible=shutter.roll193.value>.83
+  if(!update)continue
+  lamp.visible=open||inside
   if(!actor){
    if(open)sellers72.ensure(anchor,id,true)
    continue
@@ -10060,7 +10082,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r192]',stack)
+ console.error('[r193]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -25169,11 +25191,11 @@ function tick174(){
   else{
    const open=open174(v.id,t)
    if(v.actor)v.actor.visible=open
-   v.shutter.visible=!open
+   roll193(v.shutter,!open,t,540)
    if(v.gate){
     const [i,j]=v.key.split(',').map(Number)
     const inside=!h.rise216&&Math.abs(h.x-i*8)<2.68&&Math.abs(h.z-j*8)<2.68
-    v.gate.visible=!open&&!inside
+    roll193(v.gate,!open,t,540,undefined,inside)
    }
   }
  }
@@ -25775,10 +25797,10 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r192] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r193] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
- if(a.hall97&&a.floor!==11){hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
+ if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
  effects40(r,performance.now())
  homeSigns15()
  lighting1414(r)
@@ -26466,6 +26488,23 @@ function decor107(){
    return [g,maps[i===1?1:0]]
   })
   lobby97.decor100={meshes,stone:maps[2]}
+ }
+}
+function lobbyLight193(r,a){
+ if(a.floor===8||a.floor<0)return
+ const day=Math.round(40*(1+sun1414()))/80
+ if(r.light193===day)return
+ r.light193=day
+ for(const m of r.scene.children){
+  const color=m.material?.color
+  if(!color||m.userData.pilot||m.userData.door33||m.userData.haven810)continue
+  const base=m.userData.tint193??=color.clone()
+  const {x,y}=m.position
+  const dist=a.floor?Math.abs(Math.abs(x)-1.9):Math.abs(x-.12)
+  const pool=Math.max(0,1-dist/2.1)
+  if(y>2.77&&y<2.98&&m.geometry.parameters?.height<.1)continue
+  color.copy(base).multiplyScalar(.34+.28*day+.23*pool)
+  color.b*=.85+.15*day
  }
 }
 function lobby97(a,scene,b,hits,walls){
@@ -33558,7 +33597,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r192.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r193.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
