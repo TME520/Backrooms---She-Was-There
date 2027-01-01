@@ -93,3 +93,6 @@ Les commandes occupées restent distinctes de sites, réservé aux chantiers vac
 
 ## r183 · Portée des achats
 Une boutique intégrée à l’agence évite de déplacer une parcelle ou de retirer un commerce. Les achats restent attachés au bail du petit logement. Le meuble mural conserve son emprise dans art, pour interdire les intersections dans les deux sens. Les variantes de compilation utilisent les matériaux du jeu, une caméra temporaire et une zone de dessin de deux pixels de côté au titre. Aucune modification des seuils de visibilité ou de population.
+
+## r184
+Le palier public 8 évite de remplacer une boutique. Le dialogue modal partagé avec le circuit ascenseur isole les commandes. Le moteur de course est distinct du déplacement 3D car il simule une piste 2D en pixels. Démonstration sans son ni débit et avec fréquence réduite.

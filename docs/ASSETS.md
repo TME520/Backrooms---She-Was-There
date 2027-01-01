@@ -24,3 +24,6 @@ Réutilisation des comptoirs Pearl et Tak Kee, des plaques et du guidage existan
 
 ## r183 · Jade Décor
 Le panneau sign183 réutilise le support de vitrine existant. pattern183 génère quatre textures de 512 pixels de côté mises en cache. Les rideaux conservent les plis et commandes de curtainPair. Les panneaux muraux conservent leur position. rug183 et plant183 partagent la géométrie des éléments 5 et 8 du chantier. shelf183 assemble du bois et des livres avec builder104. Aucun fichier de modèle supplémentaire.
+
+## Arcade r184
+assets/midnight184.js dessine le pixel art original 320 × 240. La borne utilise builder104, une CanvasTexture et le synthétiseur Ht pour la boucle et les effets.
