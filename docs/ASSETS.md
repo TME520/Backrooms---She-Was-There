@@ -75,3 +75,6 @@ Cinq modèles légers créés dans litterMesh199, avec couleurs de sommets. Text
 
 ## r200 · Paliers
 fabric200 partage six géométries de vêtements pliés selon les coupes et couleurs de night109. Les attaches sont dans hk137, la corde et les vêtements dans laundry200. Ne pas réintroduire les rectangles fixes sur les paliers.
+
+## r201 · Ling
+caveClothes201 réutilise le matériau de la cave sur les instances du trajet, du hall et du lavabo. La première tenue propre est créée après la douche, indépendamment de l’uniforme scolaire.

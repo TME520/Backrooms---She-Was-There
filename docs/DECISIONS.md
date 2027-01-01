@@ -141,3 +141,6 @@ Le paiement de chaque série vide uniquement le compteur de dix. La suspension c
 
 ## r200 · Lessive
 Les anciens rectangles fixes ne pouvaient pas refléter le résident ou l’heure. Deux pièces par lessive permettent de conserver les horaires de travail et d’école. Réutiliser les transitions 136 et leur solveur pour les mains. Quatre minutes de HK correspondent à cinq secondes de jeu actif.
+
+## r201 · Adoption
+Ne pas lier le départ du lavabo à la sortie du joueur. Les horaires ordinaires pouvaient placer Ling à l’école dès la fin de la douche. plan117 lui réserve donc le reste de la journée chez elle. Les arrivées avant 6 h 30 permettent de dormir avant le premier jour d’école.

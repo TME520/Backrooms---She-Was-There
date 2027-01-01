@@ -46,7 +46,7 @@ Pour la révision suivante, adapter les noms des fichiers de version et conserve
 - adopt111 conserve les conditions et le gain de réputation. begin164 part de la position courante. ask164 utilise talk055. Reporter le départ permet de relancer la question avec E.
 - route164 assemble les trajets locaux de path152, les volées de la tour et le graphe streets65 via town.road164. Le trajet utilise les coordonnées de la racine de cave, puis celles de HK et enfin celles du hall.
 - advance164 fait progresser un seul itinéraire par sauvegarde, même hors champ. position164 et step164 servent les scènes. Suspendre la routine habituelle et la présence à l’école durant cette transition.
-- Après le fondu dans l’ascenseur, sleep111 reprend le point de toilette de wash164. L’agenda ordinaire reprend à la sortie de la première visite du logement.
+- Depuis r201, après le fondu de l’ascenseur, sleep111 affiche Ling au lavabo puis reserve168 prend en charge sa première douche. tick164 termine la séquence, même si le joueur reste dans le logement.
 - Vérifier avec node electron/ling148.cjs et node electron/adoption164.cjs. Pour publier, voir .github/workflows/backrooms-r164.yml.
 
 ## r165 — Commerçants de Hong Kong
@@ -165,3 +165,6 @@ notices159 et track35 gèrent le contrat litter199. Le lot en cours, les gains e
 
 ## r200 · Lessive
 wash200 superpose deux sorties à des créneaux à domicile de plan117. activity117, travel109 et homeDoor136 utilisent les mêmes trajets. pieces200 déduit le contenu du fil de l’heure locale, sans minuterie ni champ de sauvegarde. Tester avec electron/laundry200.cjs.
+
+## r201 · Installation de Ling
+Le mode sink de trip164 dure 15 secondes de jeu actif, dont 12 sous la douche. Le champ seen des anciennes sauvegardes est ignoré. move201 mémorise le jour et la minute de sortie. L’agenda est recalculé pour Ling seule. Tester avec electron/arrival201.cjs et electron/adoption164.cjs.
