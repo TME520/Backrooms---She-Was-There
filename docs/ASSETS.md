@@ -69,3 +69,6 @@ Notes isolées déclenchées par le joueur via Ht. Livre ouvert construit par it
 
 ## r198 — Néons
 Géométrie et matériaux des immeubles existants. Aucun nouvel asset externe.
+
+## r199 — Ressources de HK
+Cinq modèles légers créés dans litterMesh199, avec couleurs de sommets. Textes fournis par le propriétaire du projet, Série des philosophes I à III, trois pages par ouvrage. Les enseignes reprennent les textures existantes.

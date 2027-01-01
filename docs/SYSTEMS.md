@@ -159,3 +159,6 @@ untilSeven197 utilise l’horloge existante de 1800 secondes. piano197 vérifie 
 
 ## r198 — Escaliers résidentiels
 stairShader04 appelle flights198 en coordonnées locales au-dessus du sous-sol. top198 indique la hauteur du dernier étage habité. Les positions suivent les tubes de cityDraw216. electron/stairs198.cjs vérifie le raccordement et les phases des travaux municipaux.
+
+## r199 — Collecte et enseignes
+notices159 et track35 gèrent le contrat litter199. Le lot en cours, les gains et les délais par emplacement suivent la sauvegarde. sites199 exclut le campus et utilise les axes de shopRow91 et les parcelles publiques du quartier. signs199 consulte open165 et open174 pour chaque matériau. Les trois livres de philosophers199 passent par recommend190 et paintBook065. Test electron/collection199.cjs.

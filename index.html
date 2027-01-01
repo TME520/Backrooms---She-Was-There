@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r198<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r199<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -4498,6 +4498,7 @@ function roll193(mesh,closed,t,start,resume,inside=false){
  if(mesh.material.map)mesh.material.map.repeat.y=Math.max(.0001,f)
 }
 function tick165(now){
+ signs199(schoolTime101().t)
  if(!front165.active)return
  const update=!(now<tick165.next)
  if(update)tick165.next=now+90
@@ -4830,6 +4831,24 @@ const HK66=(()=>{
  return {make,profile,vendor}
 })()
 HK137.vendor66=HK66.vendor
+// Cached fascias share a material per shop type. Keep them out of static street atlases.
+function sign199(mesh,id,plot=false){
+ mesh.name='shopSign199'
+ const list=sign199.list??=new Map()
+ list.set(mesh.material,{id,plot})
+ sign199.minute=-1
+}
+HK137.sign199=sign199
+function signs199(t){
+ if(!sign199.list||sign199.minute===Math.floor(t))return
+ sign199.minute=Math.floor(t)
+ const night=t<390||t>=1110
+ for(const [m,{id,plot}] of sign199.list){
+  const open=plot?open174(id,t):open165(id,t)
+  if(open)m.color.setRGB(1.87,1.71,1.38)
+  else m.color.setRGB(...(night?[.085,.098,.14]:[.54,.52,.49]))
+ }
+}
 HK137.equipment195=equipment195
 
 function disk063(){
@@ -10093,7 +10112,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r198]',stack)
+ console.error('[r199]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -20424,6 +20443,133 @@ function vacancy157(i,j,f,p){
   m.visible=true;m.position.set(v.x,f*3.2+1.29,v.z);m.rotation.y=p.turn*Math.PI/2
  }
 }
+function clock199(s){return (s.day17||0)*1800+(s.friday1414??600)}
+function contract199(s,key){
+ return {id:'litter199',key,done:[],paid:0,started:clock199(s),cool:{}}
+}
+function status199(j){return j.done.length+'/10 déchets · '+j.paid+' HK$ gagnés · Mode continu'}
+function collect199(s,j,item){
+ if(!j||j.id!=='litter199'||s.jobs17?.active!==j||!item||item.job!==j||clock199(s)<(j.cool[item.code]||0))return false
+ j.cool[item.code]=clock199(s)+105
+ j.done.push(item.code)
+ if(j.done.length===10){
+  const amount=jobs17.litter199.pay
+  wallet144(s).balance+=amount;j.paid+=amount;j.done.length=0
+ }
+ return true
+}
+function sites199(s,j){
+ const [cx,cz]=j.key.split(',').map(Number),sites=[]
+ function add(i,k,u,v,place,y=.002){
+  const code=i+','+k,seed=Math.abs(Math.imul(i,1973)^Math.imul(k,7127))
+  sites.push({job:j,code,y,x:8*i+u,z:8*k+v,seed,address:place,label:'Déchet · E pour ramasser'})
+ }
+ // The middle strip between the two commercial rows stays clear of the storefronts.
+ for(let i=-4;i<=4;i++)for(let k=-4;k<=4;k++){
+  if((i+k)%2===0||HK137.campus103(i,k))continue
+  const a=cx+i,b=cz+k,seed=Math.abs(Math.imul(a,107)^Math.imul(b,7187))
+  const along=(seed%47-23)*.1,cross=(seed%17-8)*.11
+  add(a,b,k%2?along:cross,k%2?cross:along,'Rue de Hong Kong')
+ }
+ for(const [key,p] of Object.entries(s.plots172||{})){
+  if(p.district!==j.key||![0,1,4].includes(p.id))continue
+  const [i,k]=key.split(',').map(Number)
+  add(i,k,p.id===4?-.88:.35,2.61,lots172[p.id][0],p.id===4?.026:p.id===1?.024:.016)
+ }
+ return sites
+}
+function live199(){
+ const j=h.jobs17?.active
+ if(j?.id!=='litter199')return []
+ const now=clock199(h),rev=h.revision174||0
+ let cache=live199.cache
+ if(cache?.j!==j||cache.rev!==rev)cache=live199.cache={j,rev,sites:sites199(h,j)}
+ if(cache.second!==Math.floor(now)||cache.progress!==j.paid+j.done.length){
+  cache.progress=j.paid+j.done.length;cache.second=Math.floor(now)
+  cache.visible=cache.sites.filter(p=>now>=(j.cool[p.code]||0)&&now-j.started>=Math.max(0,p.seed%18-9)*5)
+ }
+ return cache.visible
+}
+function litterMesh199(kind){
+ const cache=litterMesh199.cache??=[]
+ if(cache[kind])return cache[kind]
+ const pos=[],colors=[]
+ function tri(a,b,c,tint,k){
+  for(const p of [a,b,c]){
+   pos.push(...p)
+   for(const n of [16,8,0])colors.push(((tint>>n&255)/255)**2*k)
+  }
+ }
+ // Tapered, slightly crushed rings for cans, bottles, cups and folded paper.
+ function shell(rows,N,warp=0,X=0,Z=0){
+  let old
+  for(const [y,w,d,c] of rows){
+   const ring=Array.from({length:N},(_,i)=>{
+    const a=(i+.5)*Math.PI*2/N,f=1+warp*Math.sin(3*a+y*54)
+    return [X+w*f*Math.cos(a),y+warp*y*.31*Math.sin(a*5),Z+d*f*Math.sin(a)]
+   })
+   if(old)for(let i=0;i<N;i++){
+    const k=(i+1)%N,l=w===0?1:.68+.25*Math.cos(i*6.28/N)
+    tri(old[i],ring[i],ring[k],c,l);tri(old[i],ring[k],old[k],c,l)
+   }
+   old=ring
+  }
+ }
+ const silver=0xb9bdbb,paper=0xf5e9c8,red=0xc43e29
+ if(kind===0)shell([[0,.065,.065],[.012,.074,.074,silver],[.055,.067,.057,red],[.081,.073,.063,paper],[.125,.071,.071,red],[.134,.065,.065,silver],[.134,0,0,silver]],12,.19)
+ if(kind===1)shell([[0,.057,.057],[.05,.059,.059,0x326650],[.13,.059,.059,paper],[.17,.056,.056,0x427452],[.209,.023,.023,0x478457],[.26,.022,.022,0x476341],[.275,.025,.025,red],[.275,0,0,red]],10)
+ if(kind===2){
+  shell([[0,.225,.165],[.026,.223,.16,paper],[.028,0,0,paper]],4,.13)
+  for(let i=0;i<7;i++)shell([[.031,.128,.005],[.033,0,0,0x544c3c]],4,0,0,i*.021-.065)
+ }
+ if(kind===3)shell([[0,.17,.107],[.039,.167,.12,0xe8b33c],[.067,.124,.104,red],[.074,0,0,paper]],6,.34)
+ if(kind===4){
+  shell([[0,.054,.054],[.11,.075,.075,0xca8849],[.146,.08,.08,0x3c837c],[.18,.084,.084,paper],[.194,.09,.09,red],[.195,0,0,paper]],12)
+  shell([[.19,.008,.008],[.28,.008,.008,red],[.28,0,0,red]],6,0,.03)
+ }
+ const geo=new Ot()
+ geo.setAttribute('position',new ut(new Float32Array(pos),3))
+ geo.setAttribute('color',new ut(new Float32Array(colors),3))
+ const mat=new Ft({side:2,vertexColors:true})
+ return cache[kind]=[geo,mat]
+}
+function litter199(){
+ const pool=litter199.pool??=[]
+ let n=0
+ if(h.jobs17?.active?.id==='litter199'&&!h.inside145&&!h.deep04&&!h.cell110&&!h.rise216&&surface177()){
+  for(const p of live199()){
+   if((h.x-p.x)**2+(h.z-p.z)**2>26**2)continue
+   const [geo,mat]=litterMesh199(p.seed%5)
+   let o=pool[n]
+   if(!o)o=pool[n]=new ot(geo,mat)
+   if(o.parent!==pi)pi.add(o)
+   o.geometry=geo;o.material=mat;o.position.set(p.x,p.y,p.z)
+   o.rotation.y=p.seed%31*.31;o.visible=true;o.site199=p;n++
+  }
+ }
+ for(;n<pool.length;n++)pool[n].visible=false
+}
+function aim199(){
+ if(h.jobs17?.active?.id!=='litter199'||h.rise216||h.inside145||h.cell110||h.deep04||zt||!surface177())return
+ let best=.918,hit
+ for(const o of litter199.pool||[]){
+  const p=o.site199
+  if(!o.visible||p.job!==h.jobs17.active||!live199().includes(p))continue
+  const x=p.x-h.x,z=p.z-h.z,y=.12-kt.position.y
+  if(x*x+z*z>2.3**2)continue
+  const dot=(y*Math.sin(h.pitch)-(x*Math.sin(h.yaw)+z*Math.cos(h.yaw))*Math.cos(h.pitch))/Math.hypot(x,y,z)
+  if(dot>best){best=dot;hit={kind:'litter199',item:p}}
+ }
+ return hit
+}
+function use199(n){
+ const j=h.jobs17?.active
+ if(aim199()?.item!==n.item||!collect199(h,j,n.item))return false
+ memo31=null;litter199();Ht(0,420,960,.075,.09)
+ St(j.done.length?status199(j):'Collecte terminée · +50 HK$ · Nouvelle série',2300)
+ mt();return true
+}
+
 function panels157(){
  const list=panels157.list??=[]
  if(h.rise216!==-15||h.deep04||h.inside145){for(const m of list)m.visible=false;panels157.sig=null;return}
@@ -20473,7 +20619,7 @@ function panels157(){
  for(let i=count;i<list.length;i++)list[i].visible=false
 }
 
-const jobs17={tea182:{title:'Livraison de Bubble Tea',pay:100,employer:'Bubble Tea'},paint157:{title:'Peintre · Sous-sol',employer:'Ville de Hong Kong',pay:200},lamp157:{title:'Électricien · Sous-sol',employer:'Ville de Hong Kong',pay:150},fit:{title:'Aménagement',employer:'Propriétaire',pay:150},clean:{title:'Ménage des appartements',employer:'Propriétaire',pay:75},rats:{title:'Chasse aux rats',employer:'Propriétaire',pay:60},veg:{title:'Potager du toit',employer:'Mme Chan',pay:90},press:{pickup:{i:0,j:-2,label:'Retrait · Kiosque d’Oncle Ho'},title:'Tournée des journaux',pay:30,employer:'Oncle Ho',stops:{'-1,-1':'Nord-ouest','1,-1':'Nord-est','-1,1':'Sud-ouest','1,1':'Sud-est'}}}
+const jobs17={litter199:{title:'Ramassage des déchets',pay:50,employer:'Ville de Hong Kong'},tea182:{title:'Livraison de Bubble Tea',pay:100,employer:'Bubble Tea'},paint157:{title:'Peintre · Sous-sol',employer:'Ville de Hong Kong',pay:200},lamp157:{title:'Électricien · Sous-sol',employer:'Ville de Hong Kong',pay:150},fit:{title:'Aménagement',employer:'Propriétaire',pay:150},clean:{title:'Ménage des appartements',employer:'Propriétaire',pay:75},rats:{title:'Chasse aux rats',employer:'Propriétaire',pay:60},veg:{title:'Potager du toit',employer:'Mme Chan',pay:90},press:{pickup:{i:0,j:-2,label:'Retrait · Kiosque d’Oncle Ho'},title:'Tournée des journaux',pay:30,employer:'Oncle Ho',stops:{'-1,-1':'Nord-ouest','1,-1':'Nord-est','-1,1':'Sud-ouest','1,1':'Sud-est'}}}
 function tenant17(s,key){return leases15(s).some(a=>zone15(s,a)===key)}
 function work17(s,key,action,stop){
  if(!key||!tenant17(s,key))return false
@@ -20606,6 +20752,7 @@ function targets182(j){
  return j.orders.filter(a=>!j.done.includes(a.id)).map(a=>({...point96(a,.5,2.35),flat43:a,address:address15(h,a)+' · étage '+a.floor,label:'Bubble Tea · '+j.done.length+'/5'}))
 }
 function status17(job){
+ if(job.id==='litter199')return status199(job)
  if(job.id==='tea182')return status182(job)
  if(civic157(job))return report157(job)
  if(job.id==='fit')return progress44(job)
@@ -20628,6 +20775,8 @@ function notices159(key){
   const job=offer157(h,key,id)
   if(job)add(id,'Sous-sol municipal\n'+wall157(key,job.section,1).address,()=>hire157(h,key,id),report157(job))
  }
+ if(!all40(h).some(j=>j.key===key&&j.id==='litter199'))
+  add('litter199','Rues et parcs · 24 h/24\n10 déchets · Mode continu',()=>track35(h,contract199(h,key)),'E pour ramasser. Chaque série de 10 rapporte 50 HK$. Arrêt dans Inventaire → Jobs.')
  const fit=free('fit','fitPaid')&&offer44(key)
  const clean=free('clean','cleanPaid')&&offer43(key,fit)
  const flats=j=>j.sites.map(a=>address15(h,a).split(' · ')[0]+' · '+a.number).join('\n')
@@ -20772,8 +20921,9 @@ function library190(x,z,o,d){
   if(t<2.65&&Math.abs(x+t*d.x)<1.77&&o.y+t*d.y>.15&&o.y+t*d.y<2.31)return {kind:'library190'}
  }
 }
+function philosophers199(){return philosophers199.books??=[{"title": "LE MILIEU, TOUJOURS LE MILIEU", "series": "Série des philosophes — Livre I", "pages": ["Vous cherchez une entrée, une sortie, un centre : vous pensez encore en arbre. Les Backrooms n'ont ni racine pivotante ni couronne. Une salle se connecte à n'importe quelle salle, le bureau au péristyle, le néon à la brique crue, le vivant au souvenir. C'est un rhizome. Coupez-le, il reprend ailleurs, sur ses anciennes lignes ou sur de nouvelles.\n\nOn dit qu'elles séparent deux mondes, le physique et le spirituel. Elles sont surtout le plan d'immanence où ces deux fonctions se rencontrent, se ralentissent, captent des intensités. Un seul plan, où rien ne transcende rien. Corps sans organes : pas de ciel, pas de saisons, pas d'organes pour avaler ou digérer, et pourtant tout y circule, air, lumière, pas, désirs.\n\nLe noclip n'est pas un accident. C'est une déterritorialisation brusque : le corps quitte l'agencement-hôpital ou l'agencement-gare, et se retrouve aussitôt reterritorialisé sur la moquette, le plâtre, le bourdonnement.", "Les arpenteurs se plaignent : toujours les mêmes couloirs. Ils confondent la répétition du Même avec la répétition qui produit de la différence. Regardez bien. Chaque retour diffère en lui-même. Une moquette devient calcaire, un faux plafond cède et découvre la charpente grise, aussi vieille que le cosmos. Ce qui revient, ce n'est jamais l'identique, c'est le différentiel.\n\nLes cloisons, les panneaux, les doubles croissants gravés par l'alchimiste Tol Kartha strient l'espace : ils distribuent des points, des segments, des directions. Mais entre eux s'étend un espace lisse, que l'on occupe sans le mesurer, par la paume, par l'oreille, par l'odeur de pluie qui trahit une paroi amincie. Le lisse et le strié ne cessent de passer l'un dans l'autre.\n\nFaire la carte, donc, et non le calque. Une carte est ouverte, démontable, réversible, branchable sur tout. Les Backrooms elles-mêmes sont une carte qui se replie : chaque époque y laisse un pli, et le pli enveloppe d'autres plis, jusqu'à l'infini.", "Que désire le voyageur ? Sortir, prétend-il. Mais le désir ne manque de rien ; il produit. Des machines désirantes s'accouplent partout : machine-pas et machine-couloir, machine-main et machine-mur, machine-oreille et machine-tube fluorescent. Même les deux tasses de Modexa et Sashami coupent des flux et en relient d'autres.\n\nAlors, devenir. Devenir-couloir, devenir-indiscernable sous la lumière sans source, devenir-intensité. Attention pourtant : toute ligne de fuite ne libère pas. Une fuite peut tourner à l'abolition. Le Styx, fleuve de vide, retient les Deeprooms, où la mémoire se défait ; là-bas, les Ombres ont trop défait leur corps, et seule une ritournelle, quelques notes sifflées, leur trace encore un petit territoire.\n\nFuyez, mais sans faire de votre fuite une destruction. Construisez-vous une ritournelle. Le noclip inverse n'est qu'une ligne parmi d'autres, comme la mort vers le Shéol. Ni début ni fin : seulement des milieux, et, et, et."]}, {"title": "LES COULOIRS ONT CONGÉDIÉ LE MONDE", "series": "Série des philosophes — Livre II", "pages": ["1. Dans les villes, le spectacle représentait encore la vie. Dans les Backrooms, il a supprimé jusqu'au besoin de spectateurs : voici le décor, enfin autonome, qui se contemple lui-même sous des tubes fluorescents.\n\n2. Tout ce qui, là-haut, servait à circuler entre le travail et le repos survit ici sans travail et sans repos. Salles d'attente où l'on n'appelle personne, guichets sans employés, entrepôts sans marchandises. La forme marchande a atteint sa pureté : il ne reste que l'emballage.\n\n3. Ne vous laissez pas tromper par l'ancienneté de ces murs. Chaque époque, depuis Tol Kartha et ses galeries de calcaire, y reconnaît l'architecture de sa propre soumission et la croit éternelle.\n\n4. L'aliénation parfaite ne sépare plus seulement l'individu de ce qu'il a produit. Elle le sépare de toute direction : les panneaux verts indiquent des sorties qui ne donnent sur rien.", "5. La psychogéographie des Backrooms est d'une pauvreté révoltante, et c'est en cela qu'elle instruit. Les unités d'ambiance s'y réduisent au beige, au grésillement, à la moquette humide. Le pouvoir n'a plus besoin d'urbanistes : l'espace produit l'ennui, et l'ennui l'obéissance.\n\n6. Pourtant, même ici, la dérive reste possible. Abandonnez les raisons habituelles de marcher : chercher une issue, compter les portes, revenir sur vos pas. Suivez une odeur de pluie froide, un courant d'air tiède qui remonte d'une fissure, le bruit d'une portière entendu pendant trois secondes.\n\n7. Ces repères affectifs disent ce qu'aucun plan ne dira. Tel couloir apaise, tel autre épuise ; là où l'on a conservé l'histoire de Modexa et Sashami, le milieu change de nature.\n\n8. Le temps, lui aussi, est devenu un décor. Aucune horloge ne s'accorde avec la suivante. C'est le temps spectaculaire poussé à son terme : des instants interchangeables où rien n'arrive et où tout recommence.", "9. Au détournement, donc. Un panneau de sortie retourné contre le mur, une salle d'attente transformée en lieu de conversation, les conseils de Moffett lus à voix haute devant des chaises vides : ces gestes dérisoires rendent aux objets un usage que personne n'avait prévu.\n\n10. Les Deeprooms montrent l'avenir du spectacle : des Ombres sans mémoire ni volonté, qui marchent pour marcher. Pourtant, une mélodie sifflée les arrête. Un geste vivant, même minuscule, interrompt encore la circulation imposée.\n\n11. Le Styx protège, dit-on, contre l'oubli. Soit. Mais nous refusons que la peur tienne lieu de pensée, et que l'on confonde la prudence avec la résignation.\n\n12. On sort d'ici par un noclip ou par la mort. En attendant, il ne s'agit pas d'admirer le décor ni de s'y installer. Il faut vivre, et créer soi-même les moments de chaque salle. Le spectacle ne tombera pas seul : cessez de marcher comme il l'exige."]}, {"title": "LE BUREAU QUI PRÉCÉDAIT TOUS LES BUREAUX", "series": "Série des philosophes — Livre III", "pages": ["Vous croyez que les Backrooms imitent nos hôpitaux, nos parkings, nos immeubles de bureaux. C'est l'inverse. Ces salles existaient avant la première pierre, avant que quiconque éprouve le besoin d'un couloir. Le monde physique n'a fait que recopier, avec un retard considérable, ce décor sans modèle.\n\nNous voilà devant l'hyperréel accompli. Un bureau plus bureaucratique que tous les bureaux, puisque aucun employé n'y trouble l'administration. Une salle d'attente parfaite, puisque rien n'y sera jamais annoncé. La fonction a disparu ; le signe de la fonction demeure, lumineux, indestructible.\n\nAutrefois, l'image reflétait le réel, puis le masquait, puis masquait son absence, avant de rompre tout rapport avec lui. Les Backrooms sont ce dernier état, et n'ont peut-être jamais connu les précédents. Leur papier peint ne cache rien d'autre qu'une charpente grise, elle-même dépourvue d'origine.", "On nous assure que ce lieu forme un plan intermédiaire entre le monde physique et le monde spirituel. Hypothèse rassurante : elle suppose qu'il existe encore deux termes réels à séparer. Mais si l'intermédiaire a survécu aux deux extrêmes ? Si la matière et l'esprit n'étaient plus que les alibis d'une interface devenue universelle ?\n\nChaque siècle y trouve ses propres formes. Tol Kartha vit des galeries de calcaire, nous voyons des néons. La simulation ne ment pas : elle est polie. Elle offre à chacun la version de réalité la plus conforme à ses attentes ; nul ne peut la prendre en défaut.\n\nLe noclip lui-même est un aveu. On ne traverse pas un mur ; on découvre que le mur n'était qu'une convention d'affichage. Derrière soi, une tasse continue de refroidir, pour maintenir auprès des autres la fiction d'une continuité.\n\nCartographier ces salles ? Les arpenteurs tracent des plans, et les couloirs semblent les suivre. La carte précède le territoire, puis le territoire s'efface. Reste la carte, sur le désert du réel.", "Le sens ne meurt jamais faute d'information. Il implose sous l'excès de signes identiques. Mille portes, mille panneaux de sortie, mille lumières sans soleil : à force de tout signifier, chaque signe s'annule. Ouvrir une porte ne révèle que la possibilité d'en ouvrir une autre.\n\nMême l'au-delà s'organise en succession de services. Le Shéol, puis le Royaume d'Hadès, où les âmes attendent une prière comme on attend un numéro d'appel. La mort ne fait que prolonger le système.\n\nPlus loin, le Styx, fleuve sans eau : la frontière à l'état pur, réduite à son seul concept. De l'autre côté, les Ombres ont tout oublié, sauf la marche. Elles sont les usagers idéaux. Une musique les apaise un instant, ultime signal dans un univers saturé.\n\nEt celui qui réussit à sortir ? Il retrouve la rue, la pluie, le bruit des voitures. Il lui faudra quelques secondes pour comprendre que ces choses ressemblent terriblement à leur copie. Le désert était déjà dehors."]}]}
 function unread190(){
- return [...Object.values(volumes065),...poolBooks068].find(b=>b?.pages&&!h.books190?.includes(b.title))
+ return [...Object.values(volumes065),...poolBooks068,...philosophers199()].find(b=>b?.pages&&!h.books190?.includes(b.title))
 }
 function recommend190(){
  const next=unread190()
@@ -20789,11 +20939,20 @@ function recommend190(){
   b.textContent=label;b.onclick=()=>d.close(value);d.append(b)
  }
  if(next)choice('Lire','read')
+ const series=document.createElement('p')
+ series.style.cssText='color:#422336;margin:14px 0 0'
+ series.textContent='Série des philosophes'
+ d.append(series)
+ philosophers199().forEach((book,i)=>{
+  choice(book.title+(h.books190?.includes(book.title)?' · Lu':''),'ph'+i)
+  d.lastElementChild.style.cssText='display:block;text-align:left;width:100%;margin:5px 0;background:#f6dfb5;color:#38212f;border:1px solid #865d3d;padding:9px;font:16px Georgia'
+ })
  choice('Fermer','exit')
  d.onkeydown=e=>e.stopPropagation()
  d.onclose=()=>{
   d.remove()
-  if(next&&d.returnValue==='read'){book065=next;spread065=0;rt('tome065');paintBook065()}
+  const selected=d.returnValue==='read'?next:/^ph[0-2]$/.test(d.returnValue)?philosophers199()[+d.returnValue[2]]:null
+  if(selected){book065=selected;spread065=0;rt('tome065');paintBook065()}
   else rt('play')
  }
  Jt.clear();rt('dialogue');document.body.append(d);d.showModal()
@@ -22004,7 +22163,7 @@ function Ao(){zt&&(h.yaw=zt.yaw,h.pitch=zt.pitch,zt=null,Jt.clear(),Ws.pause(),W
  }
  if(n.kind==='office94'){if(open165(9,schoolTime101().t))office94(n.key);else St('Agence fermée · 9 h – 18 h · Pause 12 h 30 – 13 h 30');return true}
  if(n.kind==='machine46'){vend47(n.miso);return true}
- if(n.kind==='wall45')return true;if(n.kind==='box44')return lift44(n);if(n.kind==='place44')return true;if(n.kind==='clean43')return true;if(n.kind==='paint157'||n.kind==='lamp157')return use157(n);if(n.kind==='rat39')return chase39(n.rat);if(n.kind==='press32'){
+ if(n.kind==='wall45')return true;if(n.kind==='box44')return lift44(n);if(n.kind==='place44')return true;if(n.kind==='clean43')return true;if(n.kind==='paint157'||n.kind==='lamp157')return use157(n);if(n.kind==='litter199')return use199(n);if(n.kind==='rat39')return chase39(n.rat);if(n.kind==='press32'){
   if(n.key===local17()&&work17(h,n.key,'drop',n.stop)){
    mt();Ht(0,440,200,.08,.06)
    const count=task35(h,n.key,'press').done.length
@@ -24532,6 +24691,9 @@ function inventory40(ix=tab40){
   const a=leases15(h).find(v=>zone15(h,v)===j.key)
   add(row,'strong',j.id==='tea182'?j.address:spec.employer+' · '+(a?address15(h,a):j.key))
   add(row,'p',status17(j))
+  if(j.id==='litter199')add(row,'button','Arrêter la collecte').onclick=()=>{
+   remove35(h,q=>q===j);litter199();refreshTracking68();inventory40(4)
+  }
   add(row,'button',active?'Désactiver ce job':'Activer ce job').onclick=()=>{
    if(active)deactivate68(j)
    else activate40(j)
@@ -26029,7 +26191,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r198] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r199] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -28099,6 +28261,7 @@ function homeMap15(){
  }
 }
 function workTargets31(job=h.jobs17?.active){
+ if(job?.id==='litter199')return job===h.jobs17.active?live199().map(({x,z,label,address})=>({x,z,label,address})):[]
  if(!job)return []
  const [cx,cz]=job.key.split(',').map(Number),spec=jobs17[job.id]
  if(civic157(job)){
@@ -28208,6 +28371,15 @@ let memo31
 function pickup1430(){
  const job=h.jobs17?.active
  if(!job||h.noGuide31)return
+ if(job.id==='litter199'){
+  let best,dist=Infinity
+  for(const p of live199()){
+   const d=(p.x-h.x)**2+(p.z-h.z)**2
+   if(d<dist){best=p;dist=d}
+  }
+  if(!best)return
+  return {x:best.x,z:best.z,distance:Math.sqrt(dist),label:'Déchet · '+job.done.length+'/10',address:best.address,hint:h.inside145||h.rise216?'Rejoindre la rue':'Visez au sol · E'}
+ }
  const key=[job.key,job.home,job.carry?.id,job.carry?.i,job.id==='veg'?needs34(h,job).missing:job.loaded,job.done.join(';'),Math.round(h.x*4),Math.round(h.z*4),h.rise216||0,!!h.inside145].join('|')
  if(memo31?.job===job&&memo31.key===key)return memo31.p
  const choices=workTargets31(),local=local17()===job.key
@@ -28249,6 +28421,7 @@ function directory169(){
 function journal31(job=h.jobs17?.active){
  if(!job)return 'Aucune mission en cours. Consultez les panneaux dans les halls de votre quartier.'
  const spec=jobs17[job.id],next=job===h.jobs17.active?pickup1430():null
+ if(job.id==='litter199')return 'Collecte · 50 HK$ par série · '+status199(job)
  if(job.id==='tea182')return spec.title+' · 100 HK$ · '+status182(job)
  if(civic157(job))return spec.title+' · '+spec.pay+' HK$ · '+report157(job)
  if(job.id==='fit')return 'Aménagement · 150 HK$ · '+progress44(job)
@@ -28588,7 +28761,7 @@ function nearby140(room,object,lo,hi,pad){
   return true
  }finally{ray.direction.copy(dir)}
 }
-function jr(n){if(greet111())return {kind:'ling110'};if(h.cell110)return aim110();if(h.inside145)return aim145(n);if(h.deep04)return null;const bonus=aim157()||aim39()||reward04();if(bonus)return bonus;const gift=gift319();if(gift)return gift;if(zt)return Qi.set(0,0),{kind:"rise"};let e=document.pointerLockElement!==On;e&&n&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),e||Qi.set(0,0),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),kt.updateMatrixWorld(),Hn.setFromCamera(Qi,kt);const parcel=boxAim44();if(parcel)return parcel;const hatch=crawlAction068(Hn.ray);if(hatch)return hatch;if(h.inCrawl068)return null;const property94=aim174(Hn.ray)||aim94(Hn.ray);if(property94)return available192(property94);const bay46=aimBay46(Hn.ray);if(bay46)return bay46;const board17=aimBoard17(Hn.ray);if(board17)return board17;const plot16=aimGarden16(Hn.ray);if(plot16)return plot16;const act144=aim144(Hn.ray);if(act144)return act144;const a142=aim142(Hn.ray);if(a142)return a142;const bin624=aim624(Hn.ray);if(bin624)return bin624;const flat=apartment04(Hn.ray);if(flat)return {kind:order182(flat)?"tea182":"enter145",flat};if(door623(Hn.ray))return {kind:"locked04"};let t=J1();if(t)return t;for(let[i,r]of Tt)for(let s of r.printSlots||[]){let a=Hn.intersectObject(s,!1)[0];if(a&&!Hn.intersectObjects([...Tt.values()].filter(o=>Math.abs(o.i*8-h.x)<8&&Math.abs(o.j*8-h.z)<8).map(o=>o.mesh),!1).some(o=>o.distance<a.distance))return{id:i,r,art:s,kind:s.userData.index==null?"hangF":"takeF"}}for(let[i,r]of Tt){if(r.items.length&&Math.abs(h.x-r.i*8)<9&&Math.abs(h.z-r.j*8)<9){let d=Hn.intersectObject(r.mesh,!1)[0];for(const [lo,hi,kind] of r.items)if(kind==='tape'&&nearby140(r,r.mesh,lo,hi,.235))return {id:i,r,kind,lo,hi}
+function jr(n){if(greet111())return {kind:'ling110'};if(h.cell110)return aim110();if(h.inside145)return aim145(n);if(h.deep04)return null;const bonus=aim157()||aim39()||aim199()||reward04();if(bonus)return bonus;const gift=gift319();if(gift)return gift;if(zt)return Qi.set(0,0),{kind:"rise"};let e=document.pointerLockElement!==On;e&&n&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),e||Qi.set(0,0),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),kt.updateMatrixWorld(),Hn.setFromCamera(Qi,kt);const parcel=boxAim44();if(parcel)return parcel;const hatch=crawlAction068(Hn.ray);if(hatch)return hatch;if(h.inCrawl068)return null;const property94=aim174(Hn.ray)||aim94(Hn.ray);if(property94)return available192(property94);const bay46=aimBay46(Hn.ray);if(bay46)return bay46;const board17=aimBoard17(Hn.ray);if(board17)return board17;const plot16=aimGarden16(Hn.ray);if(plot16)return plot16;const act144=aim144(Hn.ray);if(act144)return act144;const a142=aim142(Hn.ray);if(a142)return a142;const bin624=aim624(Hn.ray);if(bin624)return bin624;const flat=apartment04(Hn.ray);if(flat)return {kind:order182(flat)?"tea182":"enter145",flat};if(door623(Hn.ray))return {kind:"locked04"};let t=J1();if(t)return t;for(let[i,r]of Tt)for(let s of r.printSlots||[]){let a=Hn.intersectObject(s,!1)[0];if(a&&!Hn.intersectObjects([...Tt.values()].filter(o=>Math.abs(o.i*8-h.x)<8&&Math.abs(o.j*8-h.z)<8).map(o=>o.mesh),!1).some(o=>o.distance<a.distance))return{id:i,r,art:s,kind:s.userData.index==null?"hangF":"takeF"}}for(let[i,r]of Tt){if(r.items.length&&Math.abs(h.x-r.i*8)<9&&Math.abs(h.z-r.j*8)<9){let d=Hn.intersectObject(r.mesh,!1)[0];for(const [lo,hi,kind] of r.items)if(kind==='tape'&&nearby140(r,r.mesh,lo,hi,.235))return {id:i,r,kind,lo,hi}
  if(d){for(let[f,m,x]of r.items)if((x!=="read"||Hf(i))&&d.face.a>=f&&d.face.a<m){if(["sit","sofa","trenchSeat","parkSeat","emptyFrame","tape"].includes(x)&&[...Tt.values()].some(y=>y!==r&&Math.abs(y.i*8-h.x)<8&&Math.abs(y.j*8-h.z)<8&&Hn.intersectObject(y.mesh,!1)[0]?.distance<d.distance))continue;return{id:i,r,kind:x,lo:f,hi:m}}}}let s=r.drawer;if(!s)continue;let a=h.x-s.x,o=h.z-s.z;if(Math.abs(a)>1.33||o<.36||o>2.78)continue;let l=Hn.intersectObject(r.mesh,!1)[0]
  const hit=s.cargo&&Hn.intersectObject(s.cargo,!1)[0]
  if(hit&&(!l||hit.distance<l.distance)||s.cargo&&nearby140(r,s.cargo,0,s.cargo.geometry.attributes.position.count,.22)){
@@ -28598,7 +28771,7 @@ function jr(n){if(greet111())return {kind:'ling110'};if(h.cell110)return aim110(
  let u=false;if((l&&l.face.a>=s.first&&l.face.a<s.end||nearby140(r,r.mesh,s.first,s.end,.225))&&!(!s.open&&o<1.26&&Math.abs(a)<.91&&!er(h.x,s.z+1.27)))return{id:i,r,a:s,dx:a,dz:o,take:u}}}var Pi=!1,fi=null;function Fo(){Pi&&(Pi=!1,fi=null,mt())}function nv(){if(h.inside145?.swimmer162?.wet)return;if(h.crawlTransit068)return;if(jump217.speed||jump217.lift)return;if(!zt){if(h.crouch&&(h.deep04?!!h.cell110&&h.deep04.z>1.6:!er(h.x,h.z,!1))){St("Plafond trop bas pour se relever");return}h.crouch=!h.crouch,St(h.crouch?"Accroupi":"Debout",950),mt()}}function iv(n,e){let t=n.geometry.attributes.position,i=[],r=[];for(let[a,o]of n.userData.floor)for(let l=a;l<o;l+=3){let c=t.getX(l+1)-t.getX(l),u=t.getZ(l+1)-t.getZ(l),d=t.getX(l+2)-t.getX(l),f=t.getZ(l+2)-t.getZ(l);if(!(u*d-c*f<=0))for(let m=l;m<l+3;m++){let x=t.getX(m),y=t.getZ(m);i.push(x,t.getY(m)+.004,y),r.push(.5+(x-e.p[0])/8,.5-(y-e.p[2])/8)}}let s=new Ot;return s.setAttribute("position",new ut(i,3)),s.setAttribute("uv",new ut(r,2)),s}function jf(n,e){let t=document.createElement("canvas");t.width=Math.ceil(e.width*144),t.height=Math.ceil(e.height*144);let i=new ui(t);i.generateMipmaps=!1,i.minFilter=xn;let r=new ot(e.floor?iv(n,e):new Gt(e.width,e.height),new Ft({map:i,transparent:!0,depthWrite:!1}));e.floor||(r.position.fromArray(e.p),r.rotation.y=e.angle),r.userData.ink=!0,n.add(r);let s=t.getContext("2d"),a=document.createElement("canvas");a.width=a.height=18;let o=a.getContext("2d"),l=o.createRadialGradient(9,9,0,9,9,9);l.addColorStop(0,"rgba(151,24,10,.89)"),l.addColorStop(.45,"rgba(150,18,9,.54)"),l.addColorStop(1,"rgba(142,22,6,0)"),o.fillStyle=l,o.fillRect(0,0,18,18);let c=183;for(let d=0;d<44;d++)c=c*16807%2147483647,o.fillStyle="#7a191460",o.fillRect(c%18,Math.floor(c/31)%18,1,1);function u(d,f){s.drawImage(a,d-9,f-9)}for(let d=0;d<e.dots.length;d+=2)u(e.dots.charCodeAt(d)-64,e.dots.charCodeAt(d+1)-64);return r.userData.paint=e,r.userData.stamp=(d,f)=>{u(d,f),i.needsUpdate=!0,e.dots+=String.fromCharCode(d+64,f+64)},r}function Oo(n){if(!n){fi=null;return}let e=Tt.get(n.key).mesh,t=n.floor?n.center:n.pos.clone();n.floor||(t[n.axis]=n.mid,t.y=(n.bottom+n.top)/2);let i=(h.paint??={})[n.key]??=[],r=i.find(m=>!!m.floor==!!n.floor&&m.angle===n.angle&&m.p.every((x,y)=>Math.abs(x-t.getComponent(y))<.001));r||(r={floor:n.floor,p:t.toArray(),angle:n.angle,width:n.span,height:n.top-n.bottom,dots:""},i.push(r));let s=e.children.find(m=>m.userData.paint===r)||jf(e,r),a=s.material.map.image,o=n.axis==="x"?Math.sign(Math.cos(n.angle)):-Math.sign(Math.sin(n.angle)),l=Math.round((.5+o*(n.pos[n.axis]-n.mid)/r.width)*a.width),c=Math.round((n.floor?.5+(n.pos.z-t.z)/8:(n.top-n.pos.y)/r.height)*a.height);if(n.floor&&fi?.m.floor&&fi.m!==r){let m=fi,x=m.x+(m.m.p[0]-r.p[0])*144,y=m.y+(m.m.p[2]-r.p[2])*144,g=Math.ceil(Math.hypot(l-x,c-y)/3);if(g<=20)for(let p=1;p<g;p++){let v=Math.round(x+(l-x)*p/g),M=Math.round(y+(c-y)*p/g);v>=-9&&M>=-9&&v<=1161&&M<=1161&&s.userData.stamp(v,M);let b=v-x+m.x,O=M-y+m.y;b>=-9&&O>=-9&&b<=1161&&O<=1161&&m.layer.userData.stamp(b,O)}}let u=fi?.m===r?fi:{x:l,y:c},d=Math.hypot(l-u.x,c-u.y);if(fi?.m===r&&d<1.5)return;let f=d>60?1:Math.max(1,Math.ceil(d/3));for(let m=1;m<=f;m++)s.userData.stamp(Math.round(u.x+(l-u.x)*m/f),Math.round(u.y+(c-u.y)*m/f));fi={x:l,y:c,m:r,layer:s}}function rv(n,e){if(e.trim().toLowerCase()!=="cathy")return null;let t=Math.min(n.span-.08,1.52),i=(n.span-t)/2-.03,r=n.pos.clone();return r[n.axis]=Math.max(n.mid-i,Math.min(n.mid+i,r[n.axis])),r.y+=r.y-.36>n.bottom?-.235:.235,{p:r.toArray(),w:t}}function Jf(n,e){let t=e.reply,i=new jt({uniforms:{hand:{value:t.texture||N1},clock:zn,start:{value:t.start??-10}},transparent:!0,depthWrite:!1,vertexShader:"varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:`varying vec2 st;uniform sampler2D hand;uniform float clock,start;
   void main(){float t=(clock-start-.75)/4.5;
   float a=texture2D(hand,st).a*smoothstep(st.x-.04,st.x+.14,t);
-  gl_FragColor=vec4(.89,.18,.48,a*.96);}`}),r=new ot(new Gt(t.w,t.w*111/794),i);r.position.fromArray(t.p),r.rotation.y=e.angle,r.userData.reply=!0,n.add(r)}var hf=document.fonts?.load("700 100px SwhMarker").catch(()=>[]);function ff(n,e){let t=Array.from(e.text),i=t.reduce((l,c)=>Math.imul(l^c.codePointAt(0),16777619),123);function r(){return i=Math.imul(1664525,i)+1013904223>>>0,i/4294967296-.5}n.clearRect(0,0,1024,144),n.font="700 101px SwhMarker,cursive",n.fillStyle="#000000",n.textBaseline="alphabetic",n.textAlign="center";let s=t.map(l=>n.measureText(l).width+1.5+r()*2),a=s.reduce((l,c)=>l+c,0);n.save(),n.translate(512,98),n.scale(Math.min(1,977/Math.max(1,a)),1);let o=-a/2;return t.forEach((l,c)=>{let u=o+s[c]/2;n.save(),n.translate(u,2.6*Math.sin(c*.79)+r()*4-u*.009),n.rotate(r()*.082),n.transform(1,0,.06,1+r()*.066,0,0),n.globalAlpha=.95+r()*.08,n.fillText(l,0,0),n.restore(),o+=s[c]}),n.restore(),Math.min(977,a)+24}function Kf(n,e){e.reply&&Jf(n,e);let t=document.createElement("canvas"),i=t.getContext("2d");t.width=1024,t.height=144;let r=ff(i,e),s=new ui(t),a=new Ft({map:s,transparent:!0,depthWrite:!1}),o=new ot(new Gt(e.w*1024/r,.235),a);hf&&!document.fonts.check("700 100px SwhMarker")&&hf.then(()=>{n.parent&&(o.scale.x=r/ff(i,e),s.needsUpdate=!0)}),o.position.fromArray(e.p),o.rotation.y=e.angle,o.userData.ink=!0,n.add(o)}function Jr(n=!0){if(h.inside145||h.inCrawl068)return;if(!(h.marker||h.spray||Yn&&Ks()>0)||zt)return;let e,t,i;for(let[u,d]of Tt){if(Math.abs(h.x-d.i*8)>6.65||Math.abs(h.z-d.j*8)>6.65)continue;let f=Hn.intersectObject(d.mesh,!1)[0];f&&(!e||f.distance<e.distance)&&(e=f,t=d,i=u)}if(!e||e.distance>2.6)return;let{point:r,face:s}=e,a=s.normal;if(n&&h.spray&&a.y>.5&&t.mesh.userData.floor.some(([u,d])=>s.a>=u&&s.a<d)){let u=new z(t.i*8,0,t.j*8);return{floor:!0,center:u,key:i,axis:"x",span:8,top:8,bottom:0,mid:u.x,pos:r,angle:0}}if(e.distance>1.65)return;let o=t.walls.find(u=>s.a>=u.start&&s.a<u.start+36);if(!o||Math.abs(a.y)>.01||r.y<.31)return;let l=Math.abs(a.x)>.5?"z":"x",c=l==="x"?o.a:o.b;if(!(c<.55||r.y<o.bottom+.14||r.y>o.top-.14))return{bottom:o.bottom,top:o.top,key:i,axis:l,span:c,mid:o[l],pos:r.clone().addScaledVector(a,.009),angle:Math.atan2(a.x,a.z)}}function sv(n){rt("writing");let e=document.createElement("dialog");e.style.cssText="background:#f8ebce;color:#332712;border:0;padding:28px;box-shadow:0 12px 80px #110b04aa;font:20px Georgia",e.innerHTML='<form method="dialog"><label>\xC9crire sur le mur<br><input maxlength="32" autocomplete="off" autofocus style="background:transparent;color:#000000;font:bold 29px SwhMarker,cursive;width:min(70vw,440px);border:0;border-bottom:1px solid #917f62;padding:12px 0;margin:14px 0"></label><br><button value="ok" style="color:#332712;border:1px solid #917f62">Inscrire \u21B5</button> <button value="cancel" style="color:#332712;border:0">Annuler</button></form>',document.body.append(e);let t=e.querySelector("input");e.onclose=()=>{let i=t.value.trim();if(e.returnValue==="ok"&&i){let r=Math.min(n.span-.12,1.65,.13*Array.from(i).length+.05),s=(n.span-r)/2-.045;n.pos[n.axis]=Math.max(n.mid-s,Math.min(n.mid+s,n.pos[n.axis]));let a={p:n.pos.toArray(),angle:n.angle,w:r,text:i,reply:rv(n,i)};a.reply&&Object.defineProperty(a.reply,"start",{value:zn.value}),((h.ink??={})[n.key]??=[]).push(a),Kf(Tt.get(n.key).mesh,a),mt()}e.remove(),rt("play")},e.showModal(),t.focus()}function df(n){return'<svg aria-label="Clic '+(n?"droit":"gauche")+'" role="img" width="19" height="25" style="vertical-align:middle" viewBox="0 0 20 26"><rect x="1" y="1" width="18" height="24" rx="8" fill="#fff9ed"/><g stroke="#17120e" stroke-width="1"><path d="M10 1V12M1 12H19"/><path transform="'+(n?"translate(20 0) scale(-1 1)":"translate(0 0)")+'" fill="#0b0907" d="M3 10.5V9Q3 3 8.5 3V10.5Z"/></g></svg>'}function av(n,e,t){let i=t?df(!0):"";return[n?"E \xB7 Placer un cadre":"",e?df(!1)+" Spray":"",t?e?"Marqueur "+i:i+" Marqueur":""].filter(Boolean).join(" / ")}function ov(){let n=ladder620()?(Qi.set(0,0),{kind:"ladder620"}):clerkAim613()?(Qi.set(0,0),{kind:"clerk613"}):liftAim617()?(Qi.set(0,0),{kind:"lift617"}):vendingAim613()?(Qi.set(0,0),{kind:"vending613"}):jr(),e=!n&&Jr();if(Pi){Oo(e),Yr.hidden=!0;return}if(e&&(h.spray||h.marker&&!e.floor||ou(e))&&(n={kind:"write"}),Yr.hidden=!n,n){let t=n.kind?.startsWith("memory")?"Examiner l\u2019affiche":n.kind?.startsWith("portrait")?"Examiner la photo":n.kind?.startsWith("poster")?"Examiner":n.kind?{clerk613:"Parler à la caissière",ladder620:"Remonter",lift617:"Ascenseur · étage suivant",vending613:"Actionner le distributeur",slideCrawl:"Faire glisser la plaque",enterCrawl:"Descendre",exitCrawl:"Remonter",box44:n.j?.carry?'Reposer le colis':'Prendre · '+(n.j?missing44(n.j,n.a)[0]:''),place44:'Installer · '+pieces44[n.i]+' · '+(press44?Math.floor(press44.time*50)+' %':'Maintenir 2 s'),clean43:chores43[n.i]+' · '+(hold43?Math.floor(hold43.time*50)+' %':'Maintenir 2 s'),school145:schoolTime101().open?"Entrer · Kam Tin Primary School":"École fermée · Lun–Ven 8 h – 15 h 30",board145:"Lire le tableau",notice145:"Lire l’affiche",map145:"Étudier la carte",arcade184:"Jouer",cash174:"Parler au commerçant",quiet194:"S’asseoir",sofa190:"S’asseoir",library190:"Mme Leung · Demander un conseil de lecture",jade183:"Jade Décor · Acheter",office94:"Consulter les annonces immobilières",machine46:n.miso?"Acheter une soupe miso":"Acheter une boisson",dumpling46:"Commander des dumplings",ling110:"Parler à Ling",paint157:"Peindre le mur",lamp157:"Installer la lampe",rat39:"Chasser le rat" ,camera04:"Prendre l’appareil photo",foyer145:"Victoria Heights · Entrer",visit145:"Entrer dans le logement",lift145:"Ascenseur · Choisir l’étage",street145:"Sortir dans la rue",tea182:"Livrer le Bubble Tea",enter145:"Entrer",exit145:"Sortir",lingBed145:'Chambre de Ling',bed145:'Dormir jusqu’à 7 heures',chair145:"S’assoir",wall45:n.label,hang146:"Accrocher",remove146:n.art?.type==='shelf183'?"Décrocher l’étagère":"Décrocher" ,switch145:h.dark1414?.[h.inside145?.id]?"Allumer la lumière":"Éteindre la lumière",landingCurtain145:h.curtains147?.[h.inside145?.id+":landing"]?"Ouvrir les rideaux":"Fermer les rideaux",sideCurtain145:h.curtains147?.[h.inside145?.id+":sideCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",northCurtain145:h.curtains147?.[h.inside145?.id+":northCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",slide145:h.curtains147?.[h.inside145?.id+":door105"]?"Fermer la baie vitrée":"Ouvrir la baie vitrée",leftCurtain145:h.curtains147?.[h.inside145?.id+":leftCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",rightCurtain145:h.curtains147?.[h.inside145?.id+":rightCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",curtain145:h.curtains147?.[h.inside145?.id]?"Ouvrir les rideaux":"Fermer les rideaux",kTap145:label40('kTap145'),bTap145:label40('bTap145'),shower145:label40('shower145'),bath145:label40('bath145'),flush145:label40('flush145'),gas145:label40('gas145'),tv145:label40('tv145'),phone145:"Appeler le propriétaire",press32:"Déposer journal",board17:"Lire les annonces",plant16:"Planter",water16:"Arroser",tap16:"Remplir l’arrosoir",check16:"Examiner la pousse",pick16:"Récolter",talk144:"Parler" ,lightOn23:"Allumer la lumière",lightOff23:"Éteindre la lumière",pullOpen22:"Ouvrir les rideaux",pullShut22:"Fermer les rideaux",open142:"Ouvrir boîte aux lettres",close142:"Fermer boîte aux lettres",open624:"Ouvrir poubelle",close624:"Fermer poubelle",locked04:"Ouvrir",bed:h.bedRead?"S\u2019allonger":"Lire le mot",rise:zt?.piano197?'Se relever · 1–8 : jouer':'Se relever',sit:"S\u2019asseoir",sofa:"S\u2019asseoir",bench:"S\u2019asseoir",ferry:"S\u2019asseoir",parkSeat:"S’asseoir",trenchSeat:"S\u2019asseoir",takeF:n.r?.spinPhoto?"Ramasser le Polaroid":"D\xE9crocher le poster",hangF:"Accrocher le poster",letter:h.bedRead?"S\u2019allonger":"Lire le mot",vinyl:cn.paused?"\xC9couter le disque":"Arr\xEAter le disque",read:"Lire",polar:"Examiner",tape:"Prendre la K7",player:"Prendre le Walkman",spray:"Prendre la bombe",marker:"Prendre le marqueur",flash:"Prendre la lampe"}[n.kind]:n.take?"Prendre la photo":n.a.open?"Fermer":"Ouvrir";n.kind?.startsWith("frame")&&(t="Changer la photo / reprendre"),n.kind==="mother"&&(t="Lire le mot pour maman"),n.kind==="emptyFrame"&&(t="Prendre le cadre"),n.kind==="sketch"&&(t="Examiner le dessin");let i=n.kind==="write"?av(ou(e),h.spray,h.marker&&!e.floor):(n.kind==="arcade184"?"Entrée \xB7 ":"E \xB7 ")+t,r=re("act");if(n.slot190)i=(n.kind==='decor190'?'':i+'   /   ')+'G · '+label190(n.slot190);r.last2131!==i&&(r.last2131=i,n.kind==="write"?r.innerHTML=i:r.textContent=i),Yr.style.left=(Qi.x+1)*50+"%",Yr.style.top=(1-Qi.y)*50+"%"}}function wo(n=!1,e=null){if(h.cell110)return rewardAction04(caveAction04());if(h.bridge810&&commerce64())return true;if(use068())return true;if(can055()){talk055(ferryman055);return true}if(h.deep04)return rewardAction04(caveAction04());let t=jr(e);if(!t){if(!n&&Yn&&Ks()>0){let d=ou(Jr(!1));if(d)return Gf("place",d),!0}return!1}if(t.kind==="vinyl"&&n&&cn.paused)return!1;if(t.kind)return ev(t);let{id:i,r,a:s,dx:a,dz:o,take:l}=t,c=kt.getWorldDirection(new z);if(Yr.hidden=!0,!s.open){if(delete h.closed[i],!Object.hasOwn(h.open,i)){let d=new Set([...h.prints,...Object.values(h.open)]),f=Array.from({length:24},(g,p)=>p).filter(g=>!d.has(g)),m=mu(r.i,r.j),x=!1;m==="gold"&&!h.marker&&!Object.values(h.open).includes(-4)&&(h.goldCount=(h.goldCount||0)+1,x=h.goldCount>=1+Math.floor(lt(0,0,2998)*5));let y=!1;m==="gold"&&!x&&!h.spray&&!Object.values(h.open).includes(-5)&&(h.sprayCount=(h.sprayCount||0)+1,y=h.sprayCount>=1+Math.floor(lt(0,0,2919)*5)),h.open[i]=y?-5:x?-4:m==="silver"?f[Math.floor(lt(r.i,r.j,133)*f.length)]:m==="wood"&&!h.flash&&lt(r.i,r.j,814)<1/10?-3:-1}return o<1.26&&Math.abs(a)<.91&&(h.z=s.z+1.27),cf(),updateDrawer064(r,i),scheduleSave064(),!0}if(!l)return h.closed[i]=!0,cf(),updateDrawer064(r,i),scheduleSave064(),!0;h.open[i]=-2,h.prints.push(r.index),h.found.push(i),Co();let u=Wf()
+  gl_FragColor=vec4(.89,.18,.48,a*.96);}`}),r=new ot(new Gt(t.w,t.w*111/794),i);r.position.fromArray(t.p),r.rotation.y=e.angle,r.userData.reply=!0,n.add(r)}var hf=document.fonts?.load("700 100px SwhMarker").catch(()=>[]);function ff(n,e){let t=Array.from(e.text),i=t.reduce((l,c)=>Math.imul(l^c.codePointAt(0),16777619),123);function r(){return i=Math.imul(1664525,i)+1013904223>>>0,i/4294967296-.5}n.clearRect(0,0,1024,144),n.font="700 101px SwhMarker,cursive",n.fillStyle="#000000",n.textBaseline="alphabetic",n.textAlign="center";let s=t.map(l=>n.measureText(l).width+1.5+r()*2),a=s.reduce((l,c)=>l+c,0);n.save(),n.translate(512,98),n.scale(Math.min(1,977/Math.max(1,a)),1);let o=-a/2;return t.forEach((l,c)=>{let u=o+s[c]/2;n.save(),n.translate(u,2.6*Math.sin(c*.79)+r()*4-u*.009),n.rotate(r()*.082),n.transform(1,0,.06,1+r()*.066,0,0),n.globalAlpha=.95+r()*.08,n.fillText(l,0,0),n.restore(),o+=s[c]}),n.restore(),Math.min(977,a)+24}function Kf(n,e){e.reply&&Jf(n,e);let t=document.createElement("canvas"),i=t.getContext("2d");t.width=1024,t.height=144;let r=ff(i,e),s=new ui(t),a=new Ft({map:s,transparent:!0,depthWrite:!1}),o=new ot(new Gt(e.w*1024/r,.235),a);hf&&!document.fonts.check("700 100px SwhMarker")&&hf.then(()=>{n.parent&&(o.scale.x=r/ff(i,e),s.needsUpdate=!0)}),o.position.fromArray(e.p),o.rotation.y=e.angle,o.userData.ink=!0,n.add(o)}function Jr(n=!0){if(h.inside145||h.inCrawl068)return;if(!(h.marker||h.spray||Yn&&Ks()>0)||zt)return;let e,t,i;for(let[u,d]of Tt){if(Math.abs(h.x-d.i*8)>6.65||Math.abs(h.z-d.j*8)>6.65)continue;let f=Hn.intersectObject(d.mesh,!1)[0];f&&(!e||f.distance<e.distance)&&(e=f,t=d,i=u)}if(!e||e.distance>2.6)return;let{point:r,face:s}=e,a=s.normal;if(n&&h.spray&&a.y>.5&&t.mesh.userData.floor.some(([u,d])=>s.a>=u&&s.a<d)){let u=new z(t.i*8,0,t.j*8);return{floor:!0,center:u,key:i,axis:"x",span:8,top:8,bottom:0,mid:u.x,pos:r,angle:0}}if(e.distance>1.65)return;let o=t.walls.find(u=>s.a>=u.start&&s.a<u.start+36);if(!o||Math.abs(a.y)>.01||r.y<.31)return;let l=Math.abs(a.x)>.5?"z":"x",c=l==="x"?o.a:o.b;if(!(c<.55||r.y<o.bottom+.14||r.y>o.top-.14))return{bottom:o.bottom,top:o.top,key:i,axis:l,span:c,mid:o[l],pos:r.clone().addScaledVector(a,.009),angle:Math.atan2(a.x,a.z)}}function sv(n){rt("writing");let e=document.createElement("dialog");e.style.cssText="background:#f8ebce;color:#332712;border:0;padding:28px;box-shadow:0 12px 80px #110b04aa;font:20px Georgia",e.innerHTML='<form method="dialog"><label>\xC9crire sur le mur<br><input maxlength="32" autocomplete="off" autofocus style="background:transparent;color:#000000;font:bold 29px SwhMarker,cursive;width:min(70vw,440px);border:0;border-bottom:1px solid #917f62;padding:12px 0;margin:14px 0"></label><br><button value="ok" style="color:#332712;border:1px solid #917f62">Inscrire \u21B5</button> <button value="cancel" style="color:#332712;border:0">Annuler</button></form>',document.body.append(e);let t=e.querySelector("input");e.onclose=()=>{let i=t.value.trim();if(e.returnValue==="ok"&&i){let r=Math.min(n.span-.12,1.65,.13*Array.from(i).length+.05),s=(n.span-r)/2-.045;n.pos[n.axis]=Math.max(n.mid-s,Math.min(n.mid+s,n.pos[n.axis]));let a={p:n.pos.toArray(),angle:n.angle,w:r,text:i,reply:rv(n,i)};a.reply&&Object.defineProperty(a.reply,"start",{value:zn.value}),((h.ink??={})[n.key]??=[]).push(a),Kf(Tt.get(n.key).mesh,a),mt()}e.remove(),rt("play")},e.showModal(),t.focus()}function df(n){return'<svg aria-label="Clic '+(n?"droit":"gauche")+'" role="img" width="19" height="25" style="vertical-align:middle" viewBox="0 0 20 26"><rect x="1" y="1" width="18" height="24" rx="8" fill="#fff9ed"/><g stroke="#17120e" stroke-width="1"><path d="M10 1V12M1 12H19"/><path transform="'+(n?"translate(20 0) scale(-1 1)":"translate(0 0)")+'" fill="#0b0907" d="M3 10.5V9Q3 3 8.5 3V10.5Z"/></g></svg>'}function av(n,e,t){let i=t?df(!0):"";return[n?"E \xB7 Placer un cadre":"",e?df(!1)+" Spray":"",t?e?"Marqueur "+i:i+" Marqueur":""].filter(Boolean).join(" / ")}function ov(){let n=ladder620()?(Qi.set(0,0),{kind:"ladder620"}):clerkAim613()?(Qi.set(0,0),{kind:"clerk613"}):liftAim617()?(Qi.set(0,0),{kind:"lift617"}):vendingAim613()?(Qi.set(0,0),{kind:"vending613"}):jr(),e=!n&&Jr();if(Pi){Oo(e),Yr.hidden=!0;return}if(e&&(h.spray||h.marker&&!e.floor||ou(e))&&(n={kind:"write"}),Yr.hidden=!n,n){let t=n.kind?.startsWith("memory")?"Examiner l\u2019affiche":n.kind?.startsWith("portrait")?"Examiner la photo":n.kind?.startsWith("poster")?"Examiner":n.kind?{clerk613:"Parler à la caissière",ladder620:"Remonter",lift617:"Ascenseur · étage suivant",vending613:"Actionner le distributeur",slideCrawl:"Faire glisser la plaque",enterCrawl:"Descendre",exitCrawl:"Remonter",box44:n.j?.carry?'Reposer le colis':'Prendre · '+(n.j?missing44(n.j,n.a)[0]:''),place44:'Installer · '+pieces44[n.i]+' · '+(press44?Math.floor(press44.time*50)+' %':'Maintenir 2 s'),clean43:chores43[n.i]+' · '+(hold43?Math.floor(hold43.time*50)+' %':'Maintenir 2 s'),school145:schoolTime101().open?"Entrer · Kam Tin Primary School":"École fermée · Lun–Ven 8 h – 15 h 30",board145:"Lire le tableau",notice145:"Lire l’affiche",map145:"Étudier la carte",arcade184:"Jouer",cash174:"Parler au commerçant",quiet194:"S’asseoir",sofa190:"S’asseoir",library190:"Mme Leung · Demander un conseil de lecture",jade183:"Jade Décor · Acheter",office94:"Consulter les annonces immobilières",machine46:n.miso?"Acheter une soupe miso":"Acheter une boisson",dumpling46:"Commander des dumplings",ling110:"Parler à Ling",litter199:"Ramasser",paint157:"Peindre le mur",lamp157:"Installer la lampe",rat39:"Chasser le rat" ,camera04:"Prendre l’appareil photo",foyer145:"Victoria Heights · Entrer",visit145:"Entrer dans le logement",lift145:"Ascenseur · Choisir l’étage",street145:"Sortir dans la rue",tea182:"Livrer le Bubble Tea",enter145:"Entrer",exit145:"Sortir",lingBed145:'Chambre de Ling',bed145:'Dormir jusqu’à 7 heures',chair145:"S’assoir",wall45:n.label,hang146:"Accrocher",remove146:n.art?.type==='shelf183'?"Décrocher l’étagère":"Décrocher" ,switch145:h.dark1414?.[h.inside145?.id]?"Allumer la lumière":"Éteindre la lumière",landingCurtain145:h.curtains147?.[h.inside145?.id+":landing"]?"Ouvrir les rideaux":"Fermer les rideaux",sideCurtain145:h.curtains147?.[h.inside145?.id+":sideCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",northCurtain145:h.curtains147?.[h.inside145?.id+":northCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",slide145:h.curtains147?.[h.inside145?.id+":door105"]?"Fermer la baie vitrée":"Ouvrir la baie vitrée",leftCurtain145:h.curtains147?.[h.inside145?.id+":leftCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",rightCurtain145:h.curtains147?.[h.inside145?.id+":rightCurtain145"]?"Ouvrir les rideaux":"Fermer les rideaux",curtain145:h.curtains147?.[h.inside145?.id]?"Ouvrir les rideaux":"Fermer les rideaux",kTap145:label40('kTap145'),bTap145:label40('bTap145'),shower145:label40('shower145'),bath145:label40('bath145'),flush145:label40('flush145'),gas145:label40('gas145'),tv145:label40('tv145'),phone145:"Appeler le propriétaire",press32:"Déposer journal",board17:"Lire les annonces",plant16:"Planter",water16:"Arroser",tap16:"Remplir l’arrosoir",check16:"Examiner la pousse",pick16:"Récolter",talk144:"Parler" ,lightOn23:"Allumer la lumière",lightOff23:"Éteindre la lumière",pullOpen22:"Ouvrir les rideaux",pullShut22:"Fermer les rideaux",open142:"Ouvrir boîte aux lettres",close142:"Fermer boîte aux lettres",open624:"Ouvrir poubelle",close624:"Fermer poubelle",locked04:"Ouvrir",bed:h.bedRead?"S\u2019allonger":"Lire le mot",rise:zt?.piano197?'Se relever · 1–8 : jouer':'Se relever',sit:"S\u2019asseoir",sofa:"S\u2019asseoir",bench:"S\u2019asseoir",ferry:"S\u2019asseoir",parkSeat:"S’asseoir",trenchSeat:"S\u2019asseoir",takeF:n.r?.spinPhoto?"Ramasser le Polaroid":"D\xE9crocher le poster",hangF:"Accrocher le poster",letter:h.bedRead?"S\u2019allonger":"Lire le mot",vinyl:cn.paused?"\xC9couter le disque":"Arr\xEAter le disque",read:"Lire",polar:"Examiner",tape:"Prendre la K7",player:"Prendre le Walkman",spray:"Prendre la bombe",marker:"Prendre le marqueur",flash:"Prendre la lampe"}[n.kind]:n.take?"Prendre la photo":n.a.open?"Fermer":"Ouvrir";n.kind?.startsWith("frame")&&(t="Changer la photo / reprendre"),n.kind==="mother"&&(t="Lire le mot pour maman"),n.kind==="emptyFrame"&&(t="Prendre le cadre"),n.kind==="sketch"&&(t="Examiner le dessin");let i=n.kind==="write"?av(ou(e),h.spray,h.marker&&!e.floor):(n.kind==="arcade184"?"Entrée \xB7 ":"E \xB7 ")+t,r=re("act");if(n.slot190)i=(n.kind==='decor190'?'':i+'   /   ')+'G · '+label190(n.slot190);r.last2131!==i&&(r.last2131=i,n.kind==="write"?r.innerHTML=i:r.textContent=i),Yr.style.left=(Qi.x+1)*50+"%",Yr.style.top=(1-Qi.y)*50+"%"}}function wo(n=!1,e=null){if(h.cell110)return rewardAction04(caveAction04());if(h.bridge810&&commerce64())return true;if(use068())return true;if(can055()){talk055(ferryman055);return true}if(h.deep04)return rewardAction04(caveAction04());let t=jr(e);if(!t){if(!n&&Yn&&Ks()>0){let d=ou(Jr(!1));if(d)return Gf("place",d),!0}return!1}if(t.kind==="vinyl"&&n&&cn.paused)return!1;if(t.kind)return ev(t);let{id:i,r,a:s,dx:a,dz:o,take:l}=t,c=kt.getWorldDirection(new z);if(Yr.hidden=!0,!s.open){if(delete h.closed[i],!Object.hasOwn(h.open,i)){let d=new Set([...h.prints,...Object.values(h.open)]),f=Array.from({length:24},(g,p)=>p).filter(g=>!d.has(g)),m=mu(r.i,r.j),x=!1;m==="gold"&&!h.marker&&!Object.values(h.open).includes(-4)&&(h.goldCount=(h.goldCount||0)+1,x=h.goldCount>=1+Math.floor(lt(0,0,2998)*5));let y=!1;m==="gold"&&!x&&!h.spray&&!Object.values(h.open).includes(-5)&&(h.sprayCount=(h.sprayCount||0)+1,y=h.sprayCount>=1+Math.floor(lt(0,0,2919)*5)),h.open[i]=y?-5:x?-4:m==="silver"?f[Math.floor(lt(r.i,r.j,133)*f.length)]:m==="wood"&&!h.flash&&lt(r.i,r.j,814)<1/10?-3:-1}return o<1.26&&Math.abs(a)<.91&&(h.z=s.z+1.27),cf(),updateDrawer064(r,i),scheduleSave064(),!0}if(!l)return h.closed[i]=!0,cf(),updateDrawer064(r,i),scheduleSave064(),!0;h.open[i]=-2,h.prints.push(r.index),h.found.push(i),Co();let u=Wf()
  if(u&&Tt.has(h.camp))Tt.get(h.camp).refresh319=true
  return updateDrawer064(r,i),Lo(h.found.length-1,"play"),Q1(u),B1(),!0}var Ui=re("plan"),lv=Ui.getContext("2d"),Dt=13,qs=0,Zs=0,vu=!1;// Discover the whole street plan on first entry. No new save fields.
 let districts216=[],normalZoom216=13,cityView216=false
@@ -33127,6 +33300,7 @@ addEventListener('keydown',e=>{
 },true)
 function draw04(){
  optional177('panels157',panels157)
+ optional177('litter199',litter199)
  optional177('refresh16',refresh16)
  optional177('homeSigns15',homeSigns15)
  optional177('landingView148',landingView148)
@@ -33205,6 +33379,11 @@ function paintBook065(){
   if(!num){
    const cover=document.createElement('div')
    cover.className='cover';cover.textContent=book065.title
+   if(book065.series){
+    const subtitle=document.createElement('small')
+    subtitle.style.cssText='display:block;font-size:55%;margin-top:1em'
+    subtitle.textContent=book065.series;cover.append(subtitle)
+   }
    page.append(cover);return
   }
   const head=document.createElement('header'),body=document.createElement('div'),foot=document.createElement('footer')
@@ -33971,7 +34150,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r198.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r199.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

@@ -135,3 +135,6 @@ Le piano dépend du siège actif et des touches numériques, sans capturer les a
 
 ## r198 — Éclairage
 Calcul analytique limité aux deux tubes proches par fragment, sans ajout de sources dynamiques ni de passes de rendu. Conserver landing04 pour les niveaux négatifs.
+
+## r199 — Collecte en continu
+Le paiement de chaque série vide uniquement le compteur de dix. La suspension conserve la progression. Arrêter retire le contrat. Le délai de 105 secondes de jeu utilise le même temps que les commerces. Les enseignes dynamiques restent hors des regroupements statiques.

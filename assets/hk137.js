@@ -659,6 +659,7 @@ function front94(p,parent,X,Z,box,Mesh,Plane,Material,Texture,k){
   }
   const m=new Mesh(new Plane(w,d),cache.get(name))
   m.position.set(X+x,y,Z+z);parent.add(m)
+  if(office&&key==='name4')HK137.sign199(m,9)
  }
  box(0,1.59,office?-.58:0,3.8,3.18,office?2.62:3.8,0xffffff,64)
  for(const q of [-1,1])box(1.8*q,1.54,1.38,.22,3.08,1.1,0xffffff,64)
@@ -764,7 +765,7 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
   box(s*1.14,3.02,.16,1.35,.065,.2,0xffefac)
  }
  box(0,2.81,2.29,4.74,.74,.15,accent)
- panel('hkSign'+id,0,2.81,2.374,4.72,.72,()=>board(false))
+ HK137.sign199(panel('hkSign'+id,0,2.81,2.374,4.72,.72,()=>board(false)),id===185?7:id)
  block(0,-1.16,3.4,.59,.475,.91,accent)
  box(0,.962,-1.16,3.51,.07,.67,cream)
  for(let i=-7;i<=7;i++)box(i*.218,.48,-.855,.025,.8,.025,metal)
@@ -1725,6 +1726,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    function front46(name,mat,x,y,z,w,h){
     const [u,v]=rect(p,x,z),m=new Mesh(new Plane(w,h),mat)
     m.position.set(X+u,y,Z+v);m.rotation.y=p.turn*Math.PI/2;m.name=name;parent.add(m)
+    if(name==='sign46')HK137.sign199(m,5)
     return m.geometry.attributes.uv
    }
    if(!books){
@@ -1902,6 +1904,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   }
   const m=new Mesh(new Plane(w,w*.22),cache.get(id))
   m.name='enamel31';m.position.set(X+x,y,Z+z);m.rotation.y=angle;parent.add(m)
+  if(p.plot172?.id>=5)HK137.sign199(m,p.plot172.id,true)
  }
  if(p.type===21){
   const [u,v]=rect(p,0,3.94)
