@@ -168,3 +168,6 @@ wash200 superpose deux sorties à des créneaux à domicile de plan117. activity
 
 ## r201 · Installation de Ling
 Le mode sink de trip164 dure 15 secondes de jeu actif, dont 12 sous la douche. Le champ seen des anciennes sauvegardes est ignoré. move201 mémorise le jour et la minute de sortie. L’agenda est recalculé pour Ling seule. Tester avec electron/arrival201.cjs et electron/adoption164.cjs.
+
+## r202 · École de Ling
+restDay202 compare le jour d’adoption au jour courant et à la fin de la douche. Utiliser cette même condition pour le planning et la présence en classe. Ne pas prolonger le congé après une nuit passée.

@@ -4,7 +4,7 @@ const h={},leases15=()=>[],all40=()=>[],lt=(x,z,n)=>Math.abs(Math.sin(x+3*z+n))*
 let town109
 const pent96=a=>a.ph,medium95=a=>!a.ph
 let Xe='play'
-eval(part('profile154','function homeDoor136(')+part('break151','function bond148(')+part('schoolTime101','function enroll101(')+part('path152','function cavePath151(')+part('arrival142','function evening127(')+part('walk111','function street111(')+part('residents109','function look109(')+part('streets65','const crowd65=')+part('tick164','function adopt111(')+part('bed111','function lingAgenda117(')+part('space168','function screen168(')+part('caveClothes201','function drop110(')+`
+eval(part('profile154','function homeDoor136(')+part('break151','function bond148(')+part('schoolTime101','// Cache immutable box')+part('path152','function cavePath151(')+part('arrival142','function evening127(')+part('walk111','function street111(')+part('residents109','function look109(')+part('streets65','const crowd65=')+part('tick164','function adopt111(')+part('bed111','function lingAgenda117(')+part('space168','function screen168(')+part('caveClothes201','function drop110(')+`
 const cloth={name:'clothes',onBeforeCompile(){}},model={traverse(fn){fn({isMesh:true,material:cloth})}}
 caveClothes201(model);caveClothes201(model)
 assert.equal(cloth.customProgramCacheKey(),'ling110')
@@ -46,4 +46,16 @@ for(const ph of [false,true])for(const start of [120,600,1070,1190,1320]){
  assert.equal(routine168(a,next,activity117(next,1196),1196,true),ph?'bath145':'shower145')
 }
 console.log('Ling: save, pause, first wash, daytime/night exit and next school day OK')
+const sample={day17:8,friday1414:670,family111:{day:7,key:'2,3',move201:{day:8,start:449}},enrollment101:{'2,3':{name:'Ling'}}}
+for(const save of process.argv.length>2?process.argv.slice(2).map(file=>JSON.parse(require('fs').readFileSync(file)).state):[sample]){
+ town109=null
+ const {day17,friday1414,family111,enrollment101}=save
+ Object.assign(h,{day17,friday1414,family111,enrollment101})
+ const key=family111.key,p=residents109(key).ling111,t=schoolTime101().t
+ assert(!settling201(key))
+ assert.equal(enroll101(key).name,'Ling')
+ assert.equal(activity117(p,t).kind,'school')
+ assert.equal(activity117(p,1100).kind,'home')
+ console.log('HK',t,p.start,p.arrive,p.leave,activity117(p,t).label)
+}
 `)
