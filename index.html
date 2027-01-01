@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r209<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r210<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10152,7 +10152,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r209]',stack)
+ console.error('[r210]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10754,7 +10754,7 @@ function evening127(r,town,p,a,state,ling){
  o.prev127=q
  if(q.kind==='lie'){
   if(!o.target127){
-   const target=o.target127=ling?night109(null,{child:true,id:2,a,look110:look111}):night109(town,p)
+   const target=o.target127=ling?night109(null,{child:true,id:2,a,look110:look111,ling210:true}):night109(town,p)
    const bones=[],dest=[]
    actor.traverse(b=>{if(b.isBone)bones.push([b,b.quaternion.clone()])})
    target.traverse(b=>{if(b.isBone)dest.push(b.quaternion.clone())})
@@ -10769,7 +10769,11 @@ function evening127(r,town,p,a,state,ling){
   }
   const {bones,dest,rot,pos}=o.blend127,goal=o.target127.children[0]
   o.position.z=z+(o.target127.position.z-z)*u
-  if(ling)o.position.z=z+(bed111(a)[1]-z)*u
+  if(ling){
+   o.position.z=z+(bed111(a)[1]-z)*u
+   const pillow=r.scene.userData?.pillow210
+   if(pillow)pillow.position.z=2*bed111(a)[1]-(o.target127.userData.offset210||0)*u
+  }
   actor.quaternion.slerpQuaternions(rot,goal.quaternion,u)
   actor.position.lerpVectors(pos,goal.position,u)
 
@@ -10905,6 +10909,8 @@ function hello117(t){
 function sleep111(r){
  const a=r.flat44
  if(!family111(a))return
+ const pillow=r.scene.userData?.pillow210
+ if(pillow)pillow.position.z=2*bed111(a)[1]-(r.sleeper?.userData.offset210||0)
  const j=h.family111.trip164
  if(j&&j.mode!=='sink')return
  const [x,z]=bed111(a)
@@ -10935,8 +10941,9 @@ function sleep111(r){
  if(state.kind!=='sleep'){if(r.sleeper){r.scene.remove(r.sleeper);r.sleeper.userData.free109();r.sleeper=null}return}
  if(r.sleeper)return
  if(!ready109){if(!sleep109.loading)sleep109.loading=load89().then(()=>ready109=true);return}
- const o=r.sleeper=night109(null,{child:true,id:2,a,look110:look111})
+ const o=r.sleeper=night109(null,{child:true,id:2,a,look110:look111,ling210:true})
  o.position.set(x-.045,0,z);o.rotation.y=Math.PI;r.scene.add(o)
+ if(pillow)pillow.position.z=2*z-(o.userData.offset210||0)
  
 }
 // Sample the existing pedestrian graph by game time, including after a save/load.
@@ -24487,9 +24494,19 @@ function night109(town,p){
   twist(spine,[1,0,0],.28)
  }
  feet157(actor)
+ // Keep the same night across midnight. Prone recurs every fourth night.
+ const lingBed=prone&&!p.awake116&&!p.read197&&!p.sun203&&p.ling210&&p.a?.large94&&p.a.area===50
+ const edge210=lingBed&&!(Math.floor(((h.day17||0)+(schoolTime101().t>=720?1:0))/4)%2)
+ if(lingBed&&!edge210){
+  for(const sign of [-1,1]){
+   const key=sign>0?'Left':'Right'
+   align(bones[key+'Foot'],bones[key+'ToeBase'],sign*.5,-1,sign>0?-.085:.012)
+  }
+ }
  actor.rotation.set(-Math.PI/2,flank*Math.PI/2+(prone?Math.PI:0),0,'XYZ');actor.updateMatrixWorld(true)
  const H=pos(bones.Head),scale=look.height/1.7
  actor.position.add(actor.position.clone().set(flank*.027,.574+scale*(p.read197?.285:flank?.176:prone?.123:.112),p.read197?-.54:-.667).sub(H))
+ if(edge210){actor.position.z+=.635;group.userData.offset210=.635}
  if(p.sun203){
   actor.updateMatrixWorld(true)
   actor.position.add(actor.position.clone().set(0,.704,-.19).sub(pos(bones.Hips)))
@@ -26540,7 +26557,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r209] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r210] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -28178,6 +28195,7 @@ function room145(a,preparing143=false){
  b(bx,.403,bz,.74,.11,1.8,0xf3e7cf,-1,false,'bed145')
  bedding(0,.457,.74,1.8,.052,0)
  bedding(-.671,.511,.616,.364,.115,2)
+ if(mid&&flip)scene.userData.pillow210=scene.children.at(-1)
  bedding(.239,.493,.789,1.405,.084,1)
  b(bx,.574,bz-.396,.746,.024,.09,0xf5ead6,-1,false,'bed145')
  for(const o of scene.children.slice(begin)){if(flip){o.rotation.y=Math.PI;o.position.x=2*bx-o.position.x;o.position.z=2*bz-o.position.z}if(ph||mid)o.userData.rest95={x:bx,z:bz,yaw:flip?0:Math.PI}}}
@@ -34501,7 +34519,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r209.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r210.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

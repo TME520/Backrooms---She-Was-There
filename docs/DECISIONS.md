@@ -162,3 +162,8 @@ Les tables de terrasse ont des places limitées. Conserver les priorités d’é
 ## r209 · Stand et aire de jeu
 
 La marche standard glisse sur les marches courtes du toboggan. Utiliser la pose de cheville plant167 et deux cibles indépendantes. La selle et la prise des mains gardent le même pivot malgré la correction de hauteur du bassin.
+
+
+## r210 · Sommeil de Ling
+
+Le cycle de sommeil comporte quatre poses. Alterner les deux variantes ventrales par blocs de quatre nuits et conserver la même nuit après minuit sans modifier les sauvegardes.

@@ -96,3 +96,8 @@ Dans assets/hk137.js, shop144 utilise les profils arrondis part208 du Kam Wah (t
 ## r209 · Stand et aire de jeu
 
 Les six marches de build174 ont un giron de 23 cm. Le plateau est à 1,43 m. Le siège pivote à 2,06 m de la traverse.
+
+
+## r210 · Sommeil de Ling
+
+Le coussin existant du second lit makeBed95 est référencé par scene.userData.pillow210 dans le 50 m².

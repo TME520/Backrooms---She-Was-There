@@ -195,3 +195,8 @@ plan117 appelle terrace208 après les cours et durant la pause des vendeurs. vis
 ## r209 · Stand et aire de jeu
 
 plan117 rejoint le stand par son axe frontal. ride174 définit les cibles des pieds et pose174 résout les jambes de Walk88. Tester electron/contact209.cjs.
+
+
+## r210 · Sommeil de Ling
+
+night109 utilise ling210 pour la pose ventrale du 50 m². Le coucher et sleep111 partagent le décalage de l’oreiller. Tester electron/bed210.cjs.
