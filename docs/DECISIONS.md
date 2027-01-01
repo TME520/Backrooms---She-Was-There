@@ -99,3 +99,6 @@ Le palier public 8 évite de remplacer une boutique. Le dialogue modal partagé 
 
 ## r185 · Remplace la décision r183 pour la boutique
 Local autonome sur une façade inactive. Les identifiants des vendeurs historiques restent inchangés. Les baux compacts sign145 sans largeur sont identifiés par leur identifiant canonique de logement ordinaire et vérifiés par rented15 et zone15.
+
+## r186
+Le thème est réservé à l’écran-titre interactif. La démo de la borne reste silencieuse. Rendu statique du décor mis en cache à 320 × 240.

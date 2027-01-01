@@ -17,9 +17,10 @@ for(let i=0;i<3;i++){
 }
 assert(r.done)
 const t=race();t.time=.001;step(t);assert(t.done)
-let dlg
+let dlg,theme
+global.Audio=class {constructor(src){this.src=src;theme=this} play(){this.playing=true;return Promise.resolve()}pause(){this.playing=false}removeAttribute(){}load(){}}
 global.document={body:{append(){}},createElement(type){
- const el={style:{},getContext:()=>({fillRect(){},fillText(){}}),append(){},showModal(){},remove(){},close(){this.onclose()}}
+ const el={style:{},getContext:()=>({fillRect(){},fillText(){},strokeText(){},save(){},restore(){},transform(){},createLinearGradient(){return {addColorStop(){}}},drawImage(){}}),append(){},showModal(){},remove(){},close(){this.onclose()}}
  if(type==='dialog')dlg=el
  return el
 }}
@@ -32,3 +33,17 @@ open(save,wallet,()=>commits++,()=>closed=true,()=>{})
 for(const key of ['Enter','Escape'])dlg.onkeydown({type:'keydown',key,stopPropagation(){},preventDefault(){}})
 assert.equal(commits,1);assert.equal(wallet.balance,0);assert(closed)
 console.log('Midnight Courier OK')
+function hit(code,repeat=false){
+ dlg.onkeydown({code,key:code==='Enter'?'Enter':code.slice(3),repeat,type:'keydown',stopPropagation(){},preventDefault(){}})
+}
+for(const k of ['title','play','pause','empty']){
+ closed=false;commits=0;wallet.balance=k==='empty'?0:2
+ open(save,wallet,()=>commits++,()=>closed=true,()=>{})
+ assert(theme.playing&&theme.loop);assert.equal(theme.src,'assets/midnight186.mp3')
+ hit('KeyE',true);assert(!closed);assert.equal(commits,0)
+ if(k!=='title')hit('Enter')
+ if(k==='pause')hit('KeyP')
+ const paid=k==='play'||k==='pause'
+ assert.equal(commits,+paid);assert.equal(theme.playing,!paid)
+ hit('KeyE');assert(closed);assert(!theme.playing)
+}

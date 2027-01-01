@@ -30,3 +30,6 @@ assets/midnight184.js dessine le pixel art original 320 × 240. La borne utilise
 
 ## r185 · Jade Décor
 assets/hk137.js réutilise shop144 et ses vitrines, enseigne, panneaux et comptoir avec des présentoirs de tissus. Le plan de HK indique JADE.
+
+## r186
+Midnight Courier • Illustration et sprites originaux en Canvas. assets/midnight186.mp3 est le thème instrumental fourni par tme520, fichier original inchangé.
