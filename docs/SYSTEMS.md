@@ -171,3 +171,6 @@ Le mode sink de trip164 dure 15 secondes de jeu actif, dont 12 sous la douche. L
 
 ## r202 · École de Ling
 restDay202 compare le jour d’adoption au jour courant et à la fin de la douche. Utiliser cette même condition pour le planning et la présence en classe. Ne pas prolonger le congé après une nuit passée.
+
+## r203 · Escaliers et balcon de Ling
+flight203 déduit les marches du trajet de position164, même pour une sauvegarde en cours. tread121 mesure les sommets animés dans le repère du parent après la pose accroupie. pause203 emprunte la plage Temps libre et le mobilier de balcony195(false). Tester electron/ling203.cjs et electron/adoption164.cjs.
