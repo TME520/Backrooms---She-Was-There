@@ -120,3 +120,6 @@ Ajouter M. Tang après les autres vendeurs conserve les identifiants existants. 
 
 ## r193 — Éclairage nocturne
 Atténuer la réflexion de la pierre et simuler une lumière chaude au porche dans le shader existant. Éviter une passe supplémentaire par source de lumière.
+
+## r194 — Implantation
+Le café reste constructible sur une parcelle de 8 × 8 m, sans adresse prédéfinie. Prix 3 000 HK$, vente 20 HK$. Pondération double près des espaces verts ou places adjacents. Les anciennes notes Emeyr sont cumulées une seule fois, avec les dates les plus récentes par interaction.

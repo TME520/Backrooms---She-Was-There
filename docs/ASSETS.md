@@ -51,3 +51,6 @@ Réemploi du modèle masculin 10, de la façade front94 et des éléments de fro
 
 ## r193 — Rendu
 Réemploi des textures de volet et des matériaux de Victoria Heights, sans nouveaux modèles ni éclairage dynamique supplémentaire.
+
+## r194 — Mobilier
+Réutilisation de seat98, round_wooden_table_01, parks173 et decor107. Piano droit décoratif en volumes simples. Bruitages synthétiques Ht pour le café.

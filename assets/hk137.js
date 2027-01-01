@@ -1464,6 +1464,14 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
       for(const v of (ph&&door?[.06,2.49]:[door?.06:.84,2.12,2.49]))band(0,v,W,.047,.118,brass)
      }
      box(0,y+3.035,0,7.91,.13,7.91,0xcab595)
+     if(f===9){
+      wall(0,-3.64,7.6,.08)
+      for(const q of [-1,1]){
+       glass(3.76*q,0,7.12,true)
+       glass(q*1.88,3.56,3.76)
+      }
+      continue
+     }
      if(!ph&&!mid){wall(0,0,7.74,7.74);continue}
      const left=ph?3:-.27,back=ph?-.37:-1.68,D=ph?3.09:3.82,W=ph?5.9:3.82
      wall(-W,0,.1,2*D);wall(0,D,2*W,.1);wall(W,(D+back)/2,.1,D-back)

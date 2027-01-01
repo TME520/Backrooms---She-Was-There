@@ -144,3 +144,6 @@ Harbour Property au (0,-4) utilise le vendeur 9, objectif 10, hours165 et front1
 
 ## r193 — Volets et éclairage
 roll193 utilise les minutes de jeu et garde le linteau fixe. Préouvrir deux minutes avant le service. Les horaires de vente et les sorties restent indépendants. Tester electron/rollers193.cjs. lobbyLight193 quantifie la lumière des paliers. sunShader14 limite la lueur des matériaux clairs au centre de HK.
+
+## r194 — Salon, café et identité
+Le salon utilise hall97, lobby97 et vista136 à 28,72 m au-dessus de la case centrale du quartier courant. The Quiet Leaf est le lot 7, soumis à check172. Les tables utilisent tables194 et les visites réservent la chaise intérieure. Les recettes passent par sale174 et collect174. merge194 unifie les anciennes fiches Emeyr. Exécuter electron/quiet194.cjs.
