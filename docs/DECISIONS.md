@@ -67,3 +67,6 @@ K1 examine aussi des cases visitées avant le premier rendu. Déclarer lots172 e
 
 ### r176 • Bras sur la balançoire
 La rotation locale identique des deux bras les faisait traverser le torse. La cible de la main est définie dans le repère du siège. Contrairement au geste ponctuel de poignée de porte, il faut contraindre les deux coudes vers l’extérieur et orienter aussi les doigts autour des chaînes. La pose est calculée avant l’inclinaison commune du corps et du siège.
+
+### r177 • Continuité de la caméra
+Le HUD est dessiné avant la scène. Une exception récurrente entre ces deux étapes pouvait donc laisser la dernière image affichée. Utiliser le rendu direct de la même scène après restauration des objets, sans déplacement, réinitialisation de sauvegarde ou modification des réglages GPU. Ne pas substituer la scène de surface aux intérieurs et aux souterrains.
