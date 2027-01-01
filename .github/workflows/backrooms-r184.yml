@@ -51,6 +51,7 @@ jobs:
       - run: node electron/door179.cjs
       - run: node electron/tea182.cjs
       - run: node electron/home183.cjs
+      - run: node --check assets/midnight184.js
       - run: node electron/arcade184.cjs
       - run: node electron/landing180.cjs
       - run: node electron/urban172.cjs
