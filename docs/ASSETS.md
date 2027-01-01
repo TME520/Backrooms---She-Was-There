@@ -9,3 +9,7 @@ Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au r
 ## r179 · Porte de mission
 
 Plaque dorée de 68 × 28,3 cm générée avec canvas157 et réutilisée par scène. Aucune ressource externe.
+
+## r180 · Paliers HK
+
+Les affiches paper157 sont indépendantes par porte. Le logement B peut recevoir la première affiche. Réutilisation des cartons parcel44.

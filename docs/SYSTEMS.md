@@ -99,3 +99,7 @@ Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au r
 ## r179 · Porte de mission
 
 plaque179 suit pickup1430 via markDoors57 et hallDoor136. Test dans electron/door179.cjs.
+
+## r180 · Paliers HK
+
+landingView148 valide les deux logements du palier. Test de régression dans electron/landing180.cjs.

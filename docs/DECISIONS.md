@@ -78,3 +78,7 @@ Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au r
 ## r179 · Porte de mission
 
 Les cadres de markDoors57 couvrent plusieurs logements. Une plaque distincte suit la seule destination active sans modifier les textures partagées et respecte la réduction des animations.
+
+## r180 · Paliers HK
+
+Isoler vacancy157 du chargement du palier pour qu’une erreur d’affichage ne bloque ni les logements ni le rendu hors HK.
