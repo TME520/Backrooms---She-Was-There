@@ -10,7 +10,7 @@ for(const h of fixtures){
  const performance={now:()=>now},voyage057=false,noop=()=>{},fault137=e=>errors.push(e.message)
  const pi={},kt={updateMatrixWorld:noop},Ro={setRenderTarget:noop,setScissorTest:noop,setViewport:noop,domElement:{width:1280,height:720},getPixelRatio:()=>1,autoClear:false,resetState(){reset++},render(a,b){assert.equal(a,pi);assert.equal(b,kt);direct++}}
  const tickCanyon068=noop,HK137={tick:noop,setTorch04:noop},Zr={uniforms:{torch:{}}}
- const panels157=noop,refresh16=noop,homeSigns15=noop,animateShop613=noop,vista052=noop,tick110=noop,cellar04=noop,caveWorld04=null,draw054=noop,carry44=noop
+ const litter199=noop,panels157=noop,refresh16=noop,homeSigns15=noop,animateShop613=noop,vista052=noop,tick110=noop,cellar04=noop,caveWorld04=null,draw054=noop,carry44=noop
  function broken(){if(fail)throw Error('injected')}
  const landingView148=broken,crowd65={frame:broken}
  function render123(){normal++;broken()}

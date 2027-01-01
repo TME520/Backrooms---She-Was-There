@@ -84,3 +84,4 @@ jobs:
           gh api repos/"$GITHUB_REPOSITORY"/releases/tags/v0.6.14-r199 --jq '.assets[] | select(.name|endswith(".AppImage")) | .digest' | grep -Fx "sha256:$(sha256sum "$file" | cut -d' ' -f1)"
 
 # Include isolated shop counter test with sign stub
+# Exercise render recovery with the optional collection stage
