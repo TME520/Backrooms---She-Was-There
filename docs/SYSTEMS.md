@@ -103,3 +103,7 @@ plaque179 suit pickup1430 via markDoors57 et hallDoor136. Test dans electron/doo
 ## r180 · Paliers HK
 
 landingView148 valide les deux logements du palier. Test de régression dans electron/landing180.cjs.
+
+## r181 · Plaque de mission
+
+plaque179 cible le matériau de la tour et le panneau existant de Victoria Heights. Test actualisé dans electron/door179.cjs.

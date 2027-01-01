@@ -13,3 +13,7 @@ Plaque dorée de 68 × 28,3 cm générée avec canvas157 et réutilisée par sc�
 ## r180 · Paliers HK
 
 Les affiches paper157 sont indépendantes par porte. Le logement B peut recevoir la première affiche. Réutilisation des cartons parcel44.
+
+## r181 · Plaque de mission
+
+streetAtlas216 contient déjà les numéros dans les textures 32 à 51. La plaque en laiton occupe les pixels 68–187 et 55–93 de chaque case.

@@ -82,3 +82,7 @@ Les cadres de markDoors57 couvrent plusieurs logements. Une plaque distincte sui
 ## r180 · Paliers HK
 
 Isoler vacancy157 du chargement du palier pour qu’une erreur d’affichage ne bloque ni les logements ni le rendu hors HK.
+
+## r181 · Plaque de mission
+
+La luminosité varie uniquement sur la plaque existante de la tour ciblée. Aucun texte ni plan supplémentaire sur la porte.
