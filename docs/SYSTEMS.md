@@ -162,3 +162,6 @@ stairShader04 appelle flights198 en coordonnées locales au-dessus du sous-sol. 
 
 ## r199 — Collecte et enseignes
 notices159 et track35 gèrent le contrat litter199. Le lot en cours, les gains et les délais par emplacement suivent la sauvegarde. sites199 exclut le campus et utilise les axes de shopRow91 et les parcelles publiques du quartier. signs199 consulte open165 et open174 pour chaque matériau. Les trois livres de philosophers199 passent par recommend190 et paintBook065. Test electron/collection199.cjs.
+
+## r200 · Lessive
+wash200 superpose deux sorties à des créneaux à domicile de plan117. activity117, travel109 et homeDoor136 utilisent les mêmes trajets. pieces200 déduit le contenu du fil de l’heure locale, sans minuterie ni champ de sauvegarde. Tester avec electron/laundry200.cjs.

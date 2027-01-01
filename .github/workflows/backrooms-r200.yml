@@ -1,0 +1,88 @@
+name: Backrooms Linux r200
+on:
+  push:
+    branches: [br-swt-0.6.14]
+    paths: [.github/workflows/backrooms-r200.yml]
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'TME520/Backrooms---She-Was-There'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /*.js
+            /*.png
+            /*.webp
+            /CREDITS-r*
+            /assets/
+            /electron/
+            /launcher/yt611/
+            /releases/0.6.14/r200.md
+            /releases/0.6.14/Backrooms-r200.sh
+      - run: sudo apt-get update -qq && sudo apt-get install -y squashfs-tools
+      - run: node electron/women156.cjs
+      - run: node electron/children154.cjs
+      - run: node electron/ling148.cjs
+      - run: node electron/warm150.cjs
+      - run: node electron/civic158.cjs
+      - run: node electron/light160.cjs
+      - run: node electron/pool161.cjs
+      - run: node electron/swim162.cjs
+      - run: node electron/men163.cjs
+      - run: node electron/adoption164.cjs
+      - run: node electron/vendors165.cjs
+      - run: node electron/feet167.cjs
+      - run: node electron/privacy168.cjs
+      - run: node electron/hk169.cjs
+      - run: node electron/counters170.cjs
+      - run: node electron/collection199.cjs
+      - run: node electron/laundry200.cjs
+      - run: node electron/stairs198.cjs
+      - run: node --check electron/main.js
+      - run: node electron/evening197.cjs
+      - run: node electron/salon196.cjs
+      - run: node electron/victoria195.cjs
+      - run: node electron/quiet194.cjs
+      - run: node electron/rollers193.cjs
+      - run: node electron/agency192.cjs
+      - run: node electron/motion171.cjs
+      - run: node electron/start175.cjs
+      - run: node electron/render177.cjs
+      - run: node electron/hud178.cjs
+      - run: node electron/door179.cjs
+      - run: node electron/tea182.cjs
+      - run: node electron/home183.cjs
+      - run: node --check assets/midnight184.js
+      - run: node electron/arcade184.cjs
+      - run: node electron/hk188.cjs
+      - run: node electron/parks189.cjs
+      - run: node electron/library190.cjs
+      - run: node electron/jade185.cjs
+      - run: test -s assets/midnight186.mp3
+      - run: node electron/landing180.cjs
+      - run: node electron/urban172.cjs
+      - run: node electron/trade174.cjs
+      - run: python3 electron/studio166.py Atelier-r200.html --inline
+      - run: node electron/studio166.cjs Atelier-r200.html
+      - run: bash electron/package-r200.sh
+      - name: Publish and verify Linux
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=Backrooms-0.6.14-Electron-r200-x86_64.AppImage
+          sha256sum "$file" > "$file.sha256"
+          gh release create v0.6.14-r200 --target "$GITHUB_SHA" --title 'Backrooms 0.6.14 r200 · Linux' --notes-file releases/0.6.14/r200.md "$file" "$file.sha256" releases/0.6.14/Backrooms-r200.sh Atelier-r200.html
+          gh api repos/"$GITHUB_REPOSITORY"/releases/tags/v0.6.14-r200 --jq '.assets[] | select(.name|endswith(".AppImage")) | .digest' | grep -Fx "sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+
+# Include isolated shop counter test with sign stub
+# Exercise render recovery with the optional collection stage

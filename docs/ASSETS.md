@@ -72,3 +72,6 @@ Géométrie et matériaux des immeubles existants. Aucun nouvel asset externe.
 
 ## r199 — Ressources de HK
 Cinq modèles légers créés dans litterMesh199, avec couleurs de sommets. Textes fournis par le propriétaire du projet, Série des philosophes I à III, trois pages par ouvrage. Les enseignes reprennent les textures existantes.
+
+## r200 · Paliers
+fabric200 partage six géométries de vêtements pliés selon les coupes et couleurs de night109. Les attaches sont dans hk137, la corde et les vêtements dans laundry200. Ne pas réintroduire les rectangles fixes sur les paliers.

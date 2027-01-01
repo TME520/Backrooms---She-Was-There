@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r199<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r200<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10112,7 +10112,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r199]',stack)
+ console.error('[r200]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10273,7 +10273,8 @@ function react154(q,town,dt,shift){
 }
 function homeDoor136(r,town,p,a,ling,hall=false){
  const t=schoolTime101().t
- for(const trip of p.agenda){
+ const extra=p.wash200?.trips
+ for(const trip of extra?[...p.agenda,...extra]:p.agenda){
   if(!trip.out136&&!trip.in136)continue
   const leaving=!!trip.out136,time=(t-(leaving?trip.start:trip.end))/.8
   const reach=leaving!==hall
@@ -10406,6 +10407,7 @@ function streetStep117(o,q,light,d){
  }
  if(!q.rail197&&o.lean197){o.rail1=o['rail-1']=null}
  o.lean197=!!q.rail197&&!q.stride
+ if(q.laundry200||o.washing200)pose200(o,q)
  if(q.stair121)tread121(o,q)
  if(q.door136)fade136(o,q.door136,q.target136)
 }
@@ -23967,7 +23969,110 @@ function plan117(town,p,road,measure,ling=false){
   if(school){p.arrive=school.start;p.leave=school.end}
  }
 }
+// Two pieces, four game minutes per piece (five seconds). Keep work and school anchored.
+function wash200(p){
+ if(p.washAgenda200===p.agenda)return p.wash200
+ p.washAgenda200=p.agenda;p.wash200=null
+ if(!p.a?.floor||p.a.large94||p.a.hall97||p.id===48||!p.line?.length)return null
+ const slots=p.agenda.filter(s=>s.kind==='home'&&s.end-s.start>=15&&!/Toilette|Devoirs|Réveil/.test(s.label))
+ const am=slots.find(s=>s.end<=720),pm=slots.filter(s=>s.start>=960&&(!p.child||s.end<=1140)).at(-1)
+ if(!am||!pm)return null
+ const origin=p.line[0],end=p.line[1],side=p.a.side
+ const angle=Math.atan2((end.z-origin.z)*side,(origin.x-end.x)*side)
+ // Door centre to railing in the building's rotated frame.
+ const yaw=Math.round(angle/(Math.PI/2))*Math.PI/2
+ const pos=(u,v)=>({x:origin.x+u*Math.cos(yaw)+v*Math.sin(yaw),z:origin.z-u*Math.sin(yaw)+v*Math.cos(yaw),y:origin.y})
+ const rail=pos(0,3.78-1.635),spot=pos(0,3.39-1.635)
+ function round(s,bring){
+  const start=s.start+1.54+Math.min(s.end-s.start-15,((p.id*17+p.a.floor*3)%19))
+  const at=start+.64+1.14,leave=at+8.32,finish=leave+1.14+1.52
+  function leg(a,b,start,end,out){
+   return {kind:'walk',label:out?'Vers le fil à linge':'Retour du palier',out136:out,in136:!out,start,end,length:1.755,line:[{...a,d:0},{...b,d:1.755}]}
+  }
+  return [leg(origin,spot,start,at,true),{kind:'laundry',start:at,end:leave,bring,label:bring?'Rentrer le linge':'Étendre le linge',...spot,angle:yaw},leg(spot,origin,leave,finish,false)]
+ }
+ return p.wash200={rail,yaw,trips:[...round(am,false),...round(pm,true)]}
+}
+function pieces200(w,t){
+ const a=w.trips[1].start,b=w.trips[4].start
+ return t<a+4||t>=b+8?0:t<a+8||t>=b+4?1:2
+}
+function pose200(o,q){
+ const d=q.laundry200
+ if(!d){if(o.washing200){o.washing200=false;o.washL200=o.washR200=null}return}
+ o.washing200=true
+ const a=q.angle,dt=d.time,second=dt>=4.25,index=d.bring!==second?1:0
+ const amount=Math.max(0,Math.min(1,(dt-(second?4.25:0))/2,((second?8.32:4.25)-dt)/.25))
+ for(const sign of [-1,1]){
+  const u=(index?1:-1)*.31+sign*.13
+  hand136(o,o.position.clone().set(q.x+Math.cos(a)*u+Math.sin(a)*.39,q.y+(q.p.child?1.39:1.55),q.z-Math.sin(a)*u+Math.cos(a)*.39),amount,sign<0?'washR200':'washL200',sign<0)
+ }
+}
+// Shared folded cloth panels. Colours and cuts follow night109.
+function fabric200(id,bottom){
+ const cache=fabric200.cache??=[],key=id*2+Number(bottom)
+ if(cache[key])return cache[key]
+ const pos=[],colors=[],tint=[[1,.63,.72],[.73,.75,.77],[.96,.32,.52]][id]
+ const size=id===2?.78:1
+ function panel(x,y,w,length,shade,peg=false){
+  const n=peg?1:8
+  for(let k=0;k<n;k++)for(const [i,j] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+   const f=(k+i)/n,z=peg?-.032:Math.cos(f*15)*(.009+j*.014)
+   pos.push((x+w*(f-.5)*(1+j*.05))*size,-(y+j*length)*size,z)
+   for(const c of peg?[.75,.42,.18]:tint)colors.push(c*shade*(.83+.14*Math.cos(f*15)-j*.06))
+  }
+ }
+ if(bottom){
+  panel(0,0,.38,.18,.9)
+  for(const s of [-1,1])panel(.1*s,.18,.173,id===1?.69:.16,1)
+ }else{
+  panel(0,0,.36,.55,1)
+  for(const s of [-1,1])panel(.225*s,.014,.09,id===2?.47:.19,.95)
+  panel(0,.55,.36,.023,.78)
+ }
+ for(const s of [-1,1])panel(.145*s,-.027,.021,.082,1,true)
+ const geo=new Ot()
+ geo.setAttribute('position',new ut(new Float32Array(pos),3))
+ geo.setAttribute('color',new ut(new Float32Array(colors),3))
+ return cache[key]=geo
+}
+function laundry200(city,t){
+ const pool=laundry200.pool??=[]
+ let n=0
+ if(city){
+  const mat=laundry200.mat??=new Ft({side:2,vertexColors:true})
+  mat.color.setScalar(.61+.35*sun1414())
+  for(const p of city.list){
+   const w=wash200(p)
+   if(!w)continue
+   const {rail:r,yaw}=w
+   if((h.x-r.x)**2+(h.z-r.z)**2>42*42)continue
+   const rope=laundry200.rope??=new Ot()
+   if(!rope.attributes.position){
+    rope.setAttribute("position",new ut(new Float32Array([-.78,0,0,.78,0,0,.78,.012,0,-.78,0,0,.78,.012,0,-.78,.012,0]),3))
+    rope.setAttribute("color",new ut(new Float32Array(18).fill(.59),3))
+   }
+   const line=pool[n]??=new ot(rope,mat)
+   if(line.parent!==pi)pi.add(line)
+   line.geometry=rope;line.visible=true;line.rotation.set(0,yaw,0);line.position.set(r.x,r.y+(p.child?1.39:1.55),r.z);n++
+   const count=pieces200(w,t)
+   for(let i=0;i<count;i++){
+    const geo=fabric200((w.look??=look109(city,p)).id,i===1)
+    const o=pool[n]??=new ot(geo,mat)
+    if(o.parent!==pi)pi.add(o)
+    const u=i?.31:-.31
+    o.geometry=geo;o.visible=true
+    o.position.set(r.x+u*Math.cos(yaw)-.038*Math.sin(yaw),r.y+(p.child?1.39:1.55),r.z-u*Math.sin(yaw)-.038*Math.cos(yaw))
+    o.rotation.set(-.038+.035*Math.sin(t*2.2+p.id+i*.45),yaw,0,'YXZ')
+    n++
+   }
+  }
+ }
+ for(;n<pool.length;n++)pool[n].visible=false
+}
 function activity117(p,t){
+ const plan=wash200(p)
+ if(plan)for(const q of plan.trips)if(t>=q.start&&t<q.end)return q
  const a=p.agenda
  let i=p.slot136||0
  if(!a[i]||t<a[i].start)i=0
@@ -23980,6 +24085,7 @@ function sample117(p,segment,t){
 }
 function travel109(p,t){
  const segment=activity117(p,t)
+ if(segment.kind==='laundry')return {...segment,p,stride:0,phase:0,laundry200:{time:t-segment.start,bring:segment.bring}}
  if(segment.park189){
   const q=park189(segment,t,p)
   if(q.bench189&&zt?.chair&&Math.hypot(zt.x-q.x,zt.z-q.z)<1.4){
@@ -24325,7 +24431,7 @@ const crowd65=(()=>{
   try{localStorage.setItem(key,String(mode))}catch{}
   if(!mode)reset()
  }
- function reset(){clear109();city=null;people=[];if(mesh)mesh.visible=false;nextSpawn=steps=0}
+ function reset(){if(city)laundry200(null,0);clear109();city=null;people=[];if(mesh)mesh.visible=false;nextSpawn=steps=0}
  function budget(){const {t}=schoolTime101(),n=[0,4,8,12,limit][mode];return t>=1320||t<420?Math.floor(n/2):n}
  function sample(dt){
   if(Xe!=='play'||dt<=0||dt>1){elapsed=frames=0;return}
@@ -24486,10 +24592,12 @@ const crowd65=(()=>{
     reset();city=next;people=city.list;city.live=true;slow=fast=0;limit=12
    }
   }else reset()
+  if(city&&(h.inside145||h.deep04||(h.rise216||0)<-1))laundry200(null,0)
   if(city&&ready71&&!h.inside145&&!h.deep04&&(h.rise216||0)>=-1){
    kt.updateMatrixWorld()
    const t=schoolTime101().t,cap=budget(),near=city.near136??=[]
    near.length=0
+   laundry200(city,t)
    // A landing window can be seen even when its interior is unloaded.
    const minute197=Math.floor(t)+1440*(h.day17||0)
    if(city.minute197!==minute197){
@@ -26191,7 +26299,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r199] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r200] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -33825,7 +33933,7 @@ function avoid121(town,list,dt){
   const p=q.p
   if(!p.tag121||p.id===48&&!p.tag121.address.startsWith('Victoria'))p.tag121=p.id===48?ling121():person121(town.key,p)
   q.rawX=q.x;q.rawZ=q.z
-  if(q.door136||q.ride174){p.walk171=null;p.last121=null;walkers.push(q);continue}
+  if(q.door136||q.ride174||q.laundry200){p.walk171=null;p.last121=null;walkers.push(q);continue}
   const last=p.last121
   if(last&&Math.hypot(last.x-q.x,last.z-q.z)<1.2&&last.y===q.y){
    const decay=Math.exp(-dt*4);q.x+=last.dx*decay;q.z+=last.dz*decay
@@ -33833,7 +33941,7 @@ function avoid121(town,list,dt){
   walkers.push(q)
  }
  function shift(q,x,z){
-  if(q.door136||q.ride174)return
+  if(q.door136||q.ride174||q.laundry200)return
   if(q.y>.01){
    const a=Math.cos(q.angle),b=-Math.sin(q.angle),s=x*a+z*b
    x=a*s;z=b*s
@@ -34150,7 +34258,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r199.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r200.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
