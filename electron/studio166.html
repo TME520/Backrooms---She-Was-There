@@ -66,6 +66,11 @@ function box(parent,x,y,z,w,H,d,color){
 }
 for(let i=-12;i<=12;i++)for(const k of [0,1])box(floor,k?0:i/4,0,k?i/4:0,k?6:.004,.002,k?.004:6,i%4?0x47595a:0x637675)
 const bed=new Gn(),chair=new Gn(),door=new Gn(),stairs=new Gn()
+const rail212=new Gn()
+props.add(rail212)
+for(const y of [.12,.58,1.09])box(rail212,0,y,.39,2.45,.048,.06,0x607779)
+for(let i=-4;i<=4;i++)box(rail212,i*.301,.55,.39,.035,1.09,.035,0x607779)
+for(const x of [-.78,.78])box(rail212,x,1.36,.39+.27*Math.tan(Math.PI/9),.027,.59/Math.cos(Math.PI/9),.027,0x607779).rotation.x=Math.PI/9
 const bed211=new Gn()
 buildBed211(bed211)
 props.add(bed,chair,door,stairs,bed211)
@@ -80,7 +85,7 @@ for(const x of [-.46,.46])box(door,x,1,.37,.04,2,.05,0xb08b60)
 box(door,0,2,.37,.96,.05,.05,0xb08b60);box(door,-.245,1,.34,.21,.034,.04,0xffcb73)
 for(let i=1;i<=9;i++)box(stairs,0,i*1.6/9-.09,(i-.5)*.33,1.1,.18,.328,i%2?0x607779:0x789291)
 let t=0,last=0,duration=1,playing=true,yaw=.38,pitch=.14,radius=3.55,pan=0,across=0,ling,look,p,a,plan,parts=[],key,root,actor,clear,active=-1
-const Xe='studio',labels={edge211:'50 m² · Sur le ventre, pieds hors du lit',toe211:'50 m² · Sur le ventre, pieds sur la couette',deck203:'Balcon · Sur le dos sur le transat',white203:'Balcon · Assise sur la chaise blanche',swing:'Balançoire',slide:'Toboggan',privacy:'Intimité',flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain',counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
+const Xe='studio',labels={hang212:'Étendre le linge',bring212:'Récupérer le linge',out212:'Sortie',line212:'Vers le fil',first212:'Premier vêtement',second212:'Deuxième vêtement',back212:'Retour',in212:'Entrée',edge211:'50 m² · Sur le ventre, pieds hors du lit',toe211:'50 m² · Sur le ventre, pieds sur la couette',deck203:'Balcon · Sur le dos sur le transat',white203:'Balcon · Assise sur la chaise blanche',swing:'Balançoire',slide:'Toboggan',privacy:'Intimité',flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain',counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
 function options(el,items){el.replaceChildren(...items.map(([v,label])=>new Option(label,v)))}
 function choose(){
  const i=cast.selectedIndex
@@ -93,7 +98,7 @@ function chooseModel(){
  const i=cast.selectedIndex,id=[1,0,2][i]
  look=ling?look111:i===4?vendorLook165(+model.value):{id,index:+model.value,height:[1.71,1.79,1.34][id]}
  const old=clip.value
- options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle','privacy',...(look.id===2?['class','recess','low','swing','slide']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave','deck203','white203','edge211','toe211']:[])].map(k=>[k,labels[k]]))
+ options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle','privacy',...(!ling?['hang212','bring212']:[]),...(look.id===2?['class','recess','low','swing','slide']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave','deck203','white203','edge211','toe211']:[])].map(k=>[k,labels[k]]))
  if([...clip.options].some(o=>o.value===old))clip.value=old
  setup()
 }
@@ -109,11 +114,19 @@ function setup(){
  a={side:1,d:ling?3.9:2.46};p={id:0,a,pose116:pose.selectedIndex,look110:look,child:look.id===2}
  t=0;active=-1;key=null;parts=[];duration=0
  function add(k,s,data={}){parts.push({k,start:duration,s,...data});duration+=s}
- wear.disabled=['edge211','toe211','deck203','white203','privacy','sleep','bed','cycle','class','adopt','clap'].includes(c)
+ wear.disabled=['hang212','bring212','edge211','toe211','deck203','white203','privacy','sleep','bed','cycle','class','adopt','clap'].includes(c)
  wear.hidden=wear.disabled
  document.querySelector('label[for=wear]').hidden=wear.disabled
  document.querySelector('label[for=wear]').style.display=wear.disabled?'none':'block'
- if(c==='privacy'){
+ if(c==='hang212'||c==='bring212'){
+  a.floor=1
+  p.line=[{x:0,z:-1.755,y:0},{x:-1.3,z:-1.77,y:0}]
+  p.agenda=[{kind:'home',start:400,end:445,label:'Matin'},{kind:'home',start:960,end:1010,label:'Soir'}]
+  const w=wash200(p),index=c==='hang212'?0:3
+  p.begin212=w.trips[index].start
+  const work=w.trips[index+1],last=w.trips[index+2]
+  for(const [label,end] of [['out212',p.begin212+.64],['line212',work.start],['first212',work.start+4],['second212',work.end],['back212',last.end-1.52],['in212',last.end]])add(label,(end-p.begin212)/.8-duration)
+ }else if(c==='privacy'){
   for(const kind of ['flush145','bTap145','shower145','bath145'])add(kind,5)
  }else if(c==='adopt'){
   add('clap',2);add('ask',2)
@@ -194,7 +207,16 @@ function draw(){
  bed.position.set(0,0,0);chair.position.set(0,0,0)
  if(c==='edge'){bed.visible=true;bed.position.z=-.815}
  for(const group of seats204.values())group.visible=false
- if(balcony){
+ rail212.visible=c==='hang212'||c==='bring212'
+ door.rotation.y=0;door.position.z=0
+ if(rail212.visible){
+  door.visible=true;door.position.set(0,0,-1.745);door.rotation.y=Math.PI
+  const clock=p.begin212+Math.min(t,duration-.00001)*.8
+  const q=travel109(p,clock)
+  laundry200({list:[p]},clock,rail212)
+  streetStep117(actor,q,1,1)
+  Z=q.z*.72
+ }else if(balcony){
   const index=c==='deck203'?1:0
   furniture204(index).visible=true
   const [,x,z]=balcony195(false)[index]

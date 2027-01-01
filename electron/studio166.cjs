@@ -24,3 +24,5 @@ assert(seats.plastic[4].length>0)
 for(const key of ['edge211','toe211','buildBed211','pillow210','ling210:true'])assert(scene.includes(key))
 const bedSource=index.slice(index.indexOf('function makeBed95('),index.indexOf('\n if(ph){',index.indexOf('function makeBed95(')))
 assert(scene.includes(bedSource))
+
+for(const key of ['hang212','bring212','rail212','pose200','pieces200','fabric200','laundry200'])assert(scene.includes(key),key)

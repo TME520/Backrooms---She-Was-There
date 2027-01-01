@@ -106,3 +106,8 @@ Le coussin existant du second lit makeBed95 est référencé par scene.userData.
 ## r211 · Atelier et cordes à linge
 
 buildBed211 reprend directement makeBed95 du logement de 50 m². Les supports de linge sont inclinés dans la géométrie groupée de cityDraw216.
+
+
+## r212 · Atelier et déplacements
+
+rail212 présente la rambarde du palier et les supports à 20°. laundry200 partage les géométries du fil, des pinces et des vêtements.

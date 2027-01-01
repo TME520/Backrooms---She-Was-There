@@ -172,3 +172,8 @@ Le cycle de sommeil comporte quatre poses. Alterner les deux variantes ventrales
 ## r211 · Atelier et cordes à linge
 
 Incliner les deux supports de 20° depuis la rambarde à 1,09 m. Les habits restent suspendus à la verticale et suivent le déplacement du fil vers la rue.
+
+
+## r212 · Atelier et déplacements
+
+Conserver la position de navigation et les angles imposés aux interactions. Interpoler uniquement les orientations des pas consécutifs sur le CPU.
