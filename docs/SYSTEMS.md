@@ -200,3 +200,8 @@ plan117 rejoint le stand par son axe frontal. ride174 définit les cibles des pi
 ## r210 · Sommeil de Ling
 
 night109 utilise ling210 pour la pose ventrale du 50 m². Le coucher et sleep111 partagent le décalage de l’oreiller. Tester electron/bed210.cjs.
+
+
+## r211 · Atelier et cordes à linge
+
+Atelier Ling : edge211 et toe211 appellent night109 avec les nuits 0 et 4. wash200 fournit le déport du fil et des prises de main. Tester studio166.cjs et laundry200.cjs.

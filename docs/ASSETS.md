@@ -101,3 +101,8 @@ Les six marches de build174 ont un giron de 23 cm. Le plateau est à 1,43 m. Le 
 ## r210 · Sommeil de Ling
 
 Le coussin existant du second lit makeBed95 est référencé par scene.userData.pillow210 dans le 50 m².
+
+
+## r211 · Atelier et cordes à linge
+
+buildBed211 reprend directement makeBed95 du logement de 50 m². Les supports de linge sont inclinés dans la géométrie groupée de cityDraw216.

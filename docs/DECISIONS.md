@@ -167,3 +167,8 @@ La marche standard glisse sur les marches courtes du toboggan. Utiliser la pose 
 ## r210 · Sommeil de Ling
 
 Le cycle de sommeil comporte quatre poses. Alterner les deux variantes ventrales par blocs de quatre nuits et conserver la même nuit après minuit sans modifier les sauvegardes.
+
+
+## r211 · Atelier et cordes à linge
+
+Incliner les deux supports de 20° depuis la rambarde à 1,09 m. Les habits restent suspendus à la verticale et suivent le déplacement du fil vers la rue.

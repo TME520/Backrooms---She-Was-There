@@ -66,7 +66,9 @@ function box(parent,x,y,z,w,H,d,color){
 }
 for(let i=-12;i<=12;i++)for(const k of [0,1])box(floor,k?0:i/4,0,k?i/4:0,k?6:.004,.002,k?.004:6,i%4?0x47595a:0x637675)
 const bed=new Gn(),chair=new Gn(),door=new Gn(),stairs=new Gn()
-props.add(bed,chair,door,stairs)
+const bed211=new Gn()
+buildBed211(bed211)
+props.add(bed,chair,door,stairs,bed211)
 const play174=new Gn(),plot174={bx:0,bz:0,plot172:{id:4},props173:[]}
 props.add(play174)
 build174(plot174,(...args)=>box(play174,...args),()=>{},()=>{})
@@ -78,7 +80,7 @@ for(const x of [-.46,.46])box(door,x,1,.37,.04,2,.05,0xb08b60)
 box(door,0,2,.37,.96,.05,.05,0xb08b60);box(door,-.245,1,.34,.21,.034,.04,0xffcb73)
 for(let i=1;i<=9;i++)box(stairs,0,i*1.6/9-.09,(i-.5)*.33,1.1,.18,.328,i%2?0x607779:0x789291)
 let t=0,last=0,duration=1,playing=true,yaw=.38,pitch=.14,radius=3.55,pan=0,across=0,ling,look,p,a,plan,parts=[],key,root,actor,clear,active=-1
-const Xe='studio',labels={deck203:'Balcon · Sur le dos sur le transat',white203:'Balcon · Assise sur la chaise blanche',swing:'Balançoire',slide:'Toboggan',privacy:'Intimité',flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain',counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
+const Xe='studio',labels={edge211:'50 m² · Sur le ventre, pieds hors du lit',toe211:'50 m² · Sur le ventre, pieds sur la couette',deck203:'Balcon · Sur le dos sur le transat',white203:'Balcon · Assise sur la chaise blanche',swing:'Balançoire',slide:'Toboggan',privacy:'Intimité',flush145:'Toilettes',bTap145:'Lavabo',shower145:'Douche',bath145:'Bain',counter:'Service au comptoir',edge:'Bord du lit',cave:'Ling sur sa chaise',recess:'Course dans la cour',walk:'Marche',idle:'Debout',sit:'Assis',upstairs:'Montée des marches',downstairs:'Descente des marches',in:'Entrée appartement',out:'Sortie appartement',home:'Retour au domicile',bed:'Coucher complet',sleep:'Sommeil',cycle:'Les quatre sommeils',class:'En classe',teach:'Cours de Mme Lee',adopt:'Adoption de Ling',clap:'Applaudissements',low:'Passage accroupi',light:'Interrupteur',lower:'S’asseoir',lie:'S’allonger',basin:'Devant le lavabo',beside:'Près de la chaise',sink:'Lavabo',switch:'Interrupteur',entry:'Devant la porte',ask:'Je peux aller dans ma chambre tout de suite ?',miel:'Miel',base:'Au pied des marches',down:'S’accroupir',up:'Se relever',door:'Porte de Victoria Heights',appear:'Arrivée dans le hall',lift:'Ascenseur',fade:'Fondu',rise:'Escaliers',city:'Dans Hong Kong'}
 function options(el,items){el.replaceChildren(...items.map(([v,label])=>new Option(label,v)))}
 function choose(){
  const i=cast.selectedIndex
@@ -91,7 +93,7 @@ function chooseModel(){
  const i=cast.selectedIndex,id=[1,0,2][i]
  look=ling?look111:i===4?vendorLook165(+model.value):{id,index:+model.value,height:[1.71,1.79,1.34][id]}
  const old=clip.value
- options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle','privacy',...(look.id===2?['class','recess','low','swing','slide']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave','deck203','white203']:[])].map(k=>[k,labels[k]]))
+ options(clip,['walk','idle','sit','edge','upstairs','downstairs','in','out','home','bed','sleep','cycle','privacy',...(look.id===2?['class','recess','low','swing','slide']:[]),...(cast.selectedIndex===4?['counter']:[]),...(look.id===0?['teach']:[]),...(ling?['clap','adopt','cave','deck203','white203','edge211','toe211']:[])].map(k=>[k,labels[k]]))
  if([...clip.options].some(o=>o.value===old))clip.value=old
  setup()
 }
@@ -107,7 +109,7 @@ function setup(){
  a={side:1,d:ling?3.9:2.46};p={id:0,a,pose116:pose.selectedIndex,look110:look,child:look.id===2}
  t=0;active=-1;key=null;parts=[];duration=0
  function add(k,s,data={}){parts.push({k,start:duration,s,...data});duration+=s}
- wear.disabled=['deck203','white203','privacy','sleep','bed','cycle','class','adopt','clap'].includes(c)
+ wear.disabled=['edge211','toe211','deck203','white203','privacy','sleep','bed','cycle','class','adopt','clap'].includes(c)
  wear.hidden=wear.disabled
  document.querySelector('label[for=wear]').hidden=wear.disabled
  document.querySelector('label[for=wear]').style.display=wear.disabled?'none':'block'
@@ -147,9 +149,10 @@ const r={scene,walls:[],rocker:new Gn()},veilRoom={},studioZone={gate:[0,0,1.08,
 function draw(){
  const c=clip.value,i=parts.findLastIndex(q=>q.start<=t),part=parts[i],u=t-part.start,k=part.k
  const balcony=c==='deck203'||c==='white203'
- const sleeping=['sleep','cycle'].includes(c)||c==='bed'&&k==='sleep'
+ const preview211=c==='edge211'||c==='toe211'
+ const sleeping=preview211||['sleep','cycle'].includes(c)||c==='bed'&&k==='sleep'
  const internal=!!part.q,night=!wear.disabled&&wear.value==='night'
- const mode=part.mode??pose.selectedIndex
+ const mode=preview211?3:part.mode??pose.selectedIndex
  const privateKind=c==='privacy'?k:internal&&(k==='basin'||k==='sink')?'bTap145':null
  const state=privateKind?'private':internal?(k==='lie'?'lie':'routine'):sleeping?'sleep'+mode:c==='adopt'?k:c==='low'?k:c
  if(key!==state){
@@ -157,7 +160,14 @@ function draw(){
   if(privateKind)clear=()=>veil168(veilRoom,null,studioZone,scene)
   else if(internal||balcony)clear=()=>clear117(r)
   else{
-   root=sleeping||night?night109(town,{...p,pose116:mode,awake116:!sleeping}):new Gn()
+   if(preview211){
+    const day=h.day17
+    try{
+     h.day17=c==='edge211'?0:4
+     root=night109(null,{id:2,child:true,ling210:true,pose116:3,look110:look111,a:{side:1,large94:true,area:50}})
+    }finally{h.day17=day}
+    bed211.userData.pillow210.position.z=-(root.userData.offset210||0)
+   }else root=sleeping||night?night109(town,{...p,pose116:mode,awake116:!sleeping}):new Gn()
    if(!sleeping&&!night)root.add(create())
    actor=root.children[0];root.position.set(0,0,0);scene.add(root)
    clear=()=>{root.removeFromParent();if(root.userData.free109)root.userData.free109();else actor.dispose88()}
@@ -179,7 +189,7 @@ function draw(){
   }
  }
  let X=0,Y=0,Z=0
- bed.visible=sleeping;chair.visible=['sit','class','cave'].includes(c);door.visible=c==='in'||c==='out'
+ bed211.visible=preview211;bed.visible=sleeping&&!preview211;chair.visible=['sit','class','cave'].includes(c);door.visible=c==='in'||c==='out'
  stairs.visible=['upstairs','downstairs'].includes(c)
  bed.position.set(0,0,0);chair.position.set(0,0,0)
  if(c==='edge'){bed.visible=true;bed.position.z=-.815}
@@ -205,7 +215,7 @@ function draw(){
   const phase=t*.8,f=Math.min(1,phase/2,(18-phase)/2)
   actor.step({x:(model.value==='5'?.18:.39)*f,z:0,stride:f<1?.38:0,phase:t*6,angle:0},.94,1)
  }else if(c==='recess')actor.step({x:0,z:0,stride:1,phase:2*Math.PI*t/duration,angle:0},1,1)
- else if(sleeping){root.rotation.y=ling?Math.PI:0;root.userData.breathe116(u)}
+ else if(sleeping){if(preview211)root.position.x=-.045;root.rotation.y=ling?Math.PI:0;root.userData.breathe116(u)}
  else if(internal){
   const q=part.q,e=q.start+u*.8
   r.rocker.position.set(q.to[0]-.37,1,q.to[1])

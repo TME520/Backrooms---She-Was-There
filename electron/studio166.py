@@ -20,6 +20,11 @@ seats=json.loads(Path('assets/interiors99.js').read_text().split('window.assets9
 game+='const cache98=new Map(),Nt=new Rs(),assets98='+json.dumps({k:seats[k] for k in ('plastic','sun')})+';\n'
 game+=span('function medium95(', '\n')+'\n'
 game+=''.join(fn(k) for k in ('seatAsset135','seat98','balcony195','pause203','balconyLing203','route151'))
+game+="""
+function buildBed211(scene){
+ const walls=[],hits=[],mid=true,ph=false,s=1
+ const b=(...args)=>box(scene,...args)
+"""+span('function makeBed95(', '\n if(ph){')+'\n makeBed95(0,0,true)\n}\n'
 html=Path('electron/studio166.html').read_text()
 lib=Path('people88.js').read_text()
 names=['Alina','Wong','Walk']

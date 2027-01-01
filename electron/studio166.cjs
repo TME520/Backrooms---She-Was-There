@@ -20,3 +20,7 @@ for(const key of ['deck203','white203','balconyLing203','furniture204','seatAsse
 const seats=JSON.parse(scene.match(/Nt=new Rs\(\),assets98=(.+);/)[1])
 for(const seat of ['plastic','sun'])assert(seats[seat].slice(0,4).every(v=>v.length>0))
 assert(seats.plastic[4].length>0)
+
+for(const key of ['edge211','toe211','buildBed211','pillow210','ling210:true'])assert(scene.includes(key))
+const bedSource=index.slice(index.indexOf('function makeBed95('),index.indexOf('\n if(ph){',index.indexOf('function makeBed95(')))
+assert(scene.includes(bedSource))

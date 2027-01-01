@@ -1901,7 +1901,12 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
      box(side*3.12,y+2.58,1.5,.87,.52,.49,0xffffff,7)
      for(const brace of [-1,1])box(side*3.12+brace*.34,y+2.292,1.47,.038,.054,.52,0x54443a)
      box(side*3.64,y+1.6,1.41,.065,3.2,.065,steel)
-     for(const u of [-.78,.78])box(side*2.09+u,y+1.36,3.78,.027,.59,.027,steel)
+     for(const u of [-.78,.78]){
+      const first=xyz.length
+      box(side*2.09+u,y+1.36,3.78,.027,.59,.027,steel)
+      // Lean from the top rail towards the street, before tower rotation.
+      for(let j=first;j<xyz.length;j+=3)xyz[j+2]+=(xyz[j+1]-y-1.09)*Math.tan(Math.PI/9)
+     }
     }
     for(const h of [.12,.58,1.09])box(0,y+h,3.78,7.5,.048,.06,steel)
     for(let j=-12;j<=12;j++)box(j*.301,y+.55,3.78,.035,1.09,.035,steel)

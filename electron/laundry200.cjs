@@ -4,6 +4,7 @@ const h={},leases15=()=>[],all40=()=>[],lt=(x,z,n)=>Math.abs(Math.sin(x+3*z+n))*
 let town109
 const Ot=class{setAttribute(k,v){this[k]=v.data}},ut=class{constructor(data){this.data=data}}
 eval(part('profile154','function homeDoor136(')+part('break151','function indoor151(')+part('schoolTime101','function enroll101(')+part('path152','function cavePath151(')+part('arrival142','function evening127(')+part('walk111','function street111(')+part('residents109','function look109(')+part('streets65','const crowd65=')+`
+const turns=new Set()
 let total=0,skipped=0
 const Et=(i,j)=>cityProfile216(i,j,[i-town109.cx,j-town109.cz])
 for(let x=0;x<10;x++)for(let day=0;day<5;day++){
@@ -14,6 +15,19 @@ for(let x=0;x<10;x++)for(let day=0;day<5;day++){
   total++
   const w=wash200(p)
   if(!w){skipped++;continue}
+  turns.add((Math.round(w.yaw/(Math.PI/2))+4)%4)
+  const height=p.child?1.39:1.55
+  assert(Math.abs(Math.atan2(w.reach211,height-1.09)-Math.PI/9)<1e-7)
+  // Every vertex stays outside the outer face of the 6 cm top rail, even at peak sway.
+  for(const bottom of [false,true]){
+   const pos=fabric200(p.child?2:1,bottom).position
+   for(let i=0;i<pos.length;i+=3){
+    for(const angle of [-.073,-.003]){
+     const depth=w.reach211+pos[i+1]*Math.sin(angle)+pos[i+2]*Math.cos(angle)
+     assert(depth>.03)
+    }
+   }
+  }
   const [a,b,c,d,e,f]=w.trips
   assert.equal(pieces200(w,b.start),0)
   for(const [s,v] of [[b,[0,1,2]],[e,[2,1,0]]]){
@@ -30,7 +44,7 @@ for(let x=0;x<10;x++)for(let day=0;day<5;day++){
   }
  }
 }
-console.log({total,skipped})
+assert.equal(turns.size,4);console.log({total,skipped})
 assert(skipped<total*.05)
 assert.equal(wash200({agenda:[],a:{large94:true,floor:1}}),null)
 for(let id=0;id<3;id++)for(const bottom of [false,true]){
