@@ -1,3 +1,4 @@
+const signs199=()=>{} // Sign materials are tested separately in collection199.cjs
 const assert=require('node:assert/strict'),s=require('fs').readFileSync('index.html','utf8')
 function part(a,b){const start=s.indexOf(a);assert(start>=0);return s.slice(start,s.indexOf(b,start))}
 const h={x:0,z:0},front165={active:new Map()},schoolTime101=()=>({t}),load89=()=>Promise.resolve()
