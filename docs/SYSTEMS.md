@@ -135,3 +135,6 @@ Le planificateur plan117 réserve les visites avec outing189. Les trajets utilis
 
 ## r190 — Intérieurs et bibliothèque
 G utilise le résultat de aim145 et filtre decorMenu183 par slot190. Garder E pour les rideaux et cadres. Bibliothèque au lot (2,-2), commerçante 8, objectif 16. library190 utilise le rayon du commerce. paintBook065 enregistre chaque titre ouvert dans books190. Tester avec electron/library190.cjs.
+
+## r191 — Démarrage
+F1 crée le canapé de la bibliothèque dès le premier nn(). Initialiser assets98 et cache98 avant cet appel. electron/start191.cjs vérifie cet ordre et exerce seat98 avec des doublures sur le HTML empaqueté.
