@@ -177,3 +177,6 @@ flight203 déduit les marches du trajet de position164, même pour une sauvegard
 
 ## r204 · Atelier
 Les deux poses du balcon dans le menu de Ling appellent balconyLing203 avec un instant de repos du créneau de temps libre. Le bouton Décor masque le mobilier pour inspecter le squelette habillé.
+
+## r205 · Sommeil du joueur
+sleep205 avance le temps jusqu’au prochain 07 h 00. tick1414 préserve les effets du changement de jour et suspend la progression de HK durant le fondu. Ao libère le lit au réveil. Tester electron/sleep205.cjs.

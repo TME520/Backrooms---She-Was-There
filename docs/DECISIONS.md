@@ -147,3 +147,6 @@ Ne pas lier le départ du lavabo à la sortie du joueur. Les horaires ordinaires
 
 ## r203 · Appuis
 La descente de la cave est constituée de 36 boîtes dont la dernière rejoint le sol. Les volées suivantes comptent neuf marches par demi-étage de 1,50 m. Les marches des appartements conservent leur hauteur précédente. La baie vitrée suit le trajet de Ling sans modifier le choix enregistré du joueur.
+
+## r205 · Réveil
+Fixer la cible absolue à 525 secondes dans le cycle de 1 800 secondes évite les erreurs d’arrondi juste avant 07 h 00. Avant cette heure, conserver le jour en cours. À partir de cette heure, passer au lendemain.
