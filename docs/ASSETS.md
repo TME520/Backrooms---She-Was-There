@@ -66,3 +66,6 @@ Positions recentrées et redimensionnées à 1,91 m, deux groupes de triangles r
 
 ## r197 — Piano et lecture
 Notes isolées déclenchées par le joueur via Ht. Livre ouvert construit par item117, squelettes hk88 et piano du salon réutilisés. Aucun enregistrement ajouté.
+
+## r198 — Néons
+Géométrie et matériaux des immeubles existants. Aucun nouvel asset externe.

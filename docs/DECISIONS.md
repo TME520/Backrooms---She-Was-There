@@ -132,3 +132,6 @@ Un maillage par meuble, avec couleurs de sommets. Piano original adapté au tabo
 
 ## r197 — Interactions
 Le piano dépend du siège actif et des touches numériques, sans capturer les actions courantes. La TV des PNJ est temporaire et conserve les réglages manuels. Les rideaux retrouvent leur état précédent au réveil. La pause au palier ne raccourcit aucun trajet.
+
+## r198 — Éclairage
+Calcul analytique limité aux deux tubes proches par fragment, sans ajout de sources dynamiques ni de passes de rendu. Conserver landing04 pour les niveaux négatifs.

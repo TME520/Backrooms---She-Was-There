@@ -156,3 +156,6 @@ salon196 construit les lampes et le piano du salon dans lobby97. bindings196 pro
 
 ## r197 — Soirées
 untilSeven197 utilise l’horloge existante de 1800 secondes. piano197 vérifie le siège, le mode et l’étage. plan117 réserve six minutes sur un créneau de retour suffisamment long. travel109 place le passant à la rambarde en coordonnées locales tournées et conserve le fondu de porte. curtains197 accompagne lights127. evening127 utilise les créneaux existants, la TV de effects40 et la pose éveillée de night109. Test electron/evening197.cjs.
+
+## r198 — Escaliers résidentiels
+stairShader04 appelle flights198 en coordonnées locales au-dessus du sous-sol. top198 indique la hauteur du dernier étage habité. Les positions suivent les tubes de cityDraw216. electron/stairs198.cjs vérifie le raccordement et les phases des travaux municipaux.

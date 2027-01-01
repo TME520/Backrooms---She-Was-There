@@ -572,10 +572,34 @@ function beam217(shader){
 const towerLights04=new WeakMap()
 function stairShader04(shader){
  beam217(shader)
- shader.vertexShader='varying vec3 local04, face04;\n'+shader.vertexShader.replace('#include <project_vertex>',
-   'local04=position; face04=normal;\n#include <project_vertex>')
+ shader.vertexShader='attribute float top198; varying float last198; varying vec3 local04, face04;\n'+shader.vertexShader.replace('#include <project_vertex>',
+   'local04=position; face04=normal; last198=top198;\n#include <project_vertex>')
  shader.fragmentShader=`
  varying vec3 local04, face04;
+ varying float last198;
+ // Closest point on a horizontal fluorescent tube. All coordinates are tower-local.
+ float fluorescent198(vec3 p,vec3 n,float z,float height,float halfWidth){
+   vec3 ray=vec3(clamp(p.x,-halfWidth,halfWidth)-p.x,height-p.y,z-p.z);
+   if(ray.y<0.||ray.y>3.2)return 0.;
+   float r2=dot(ray,ray);
+   vec3 L=ray*inversesqrt(.04+r2);
+   float incidence=max(dot(n,L),0.);
+   float cutoff=(1.-smoothstep(3.04,3.2,ray.y))*(1.-smoothstep(11.,21.,r2));
+   return cutoff*(.085+incidence)*(.19+.81*L.y)/(1.+.41*r2);
+ }
+ float flights198(vec3 p,vec3 n){
+   if(p.y<0.||p.y>=last198+3.18||dot(n,n)<.5||abs(p.x)>3.79||p.z>3.82||p.z< -3.90)return 0.;
+   float side=1.-smoothstep(1.601,1.64,abs(p.x));
+   float front=smoothstep(.99,1.22,p.z);
+   float aperture=mix(side,1.,front);
+   if(aperture<=0.)return 0.;
+   float floorY=3.2*floor((p.y+.025)/3.2);
+   float halfY=3.2*floor((p.y+1.625)/3.2)-1.6;
+   float nearLight=floorY<=last198+.01?fluorescent198(p,n,1.98,floorY+2.97,.53):0.;
+   float farLight=halfY>0.?fluorescent198(p,n,-2.86,halfY+3.,.465):0.;
+   return nearLight*aperture*(1.-smoothstep(2.92,3.79,abs(p.x)))+
+          farLight*side*(1.-smoothstep(.86,1.21,p.z));
+ }
  float tube04(vec3 p,vec3 n,float z,float first){
    // The first fixture above this point, bounded to the five real flights.
    float level=clamp(floor((first-p.y)/3.),0.,4.);
@@ -598,7 +622,7 @@ function stairShader04(shader){
    return vec3(1.,.86,.65)*glow*edge;
  }
  `+shader.fragmentShader.replace('if(cityTorch217>.5){',
-   'diffuseColor.rgb+=albedo217*landing04(local04,face04);\nif(cityTorch217>.5){')
+   'if(local04.y<0.)diffuseColor.rgb+=albedo217*landing04(local04,face04);\nelse diffuseColor.rgb+=vec3(1.,.875,.695)*(.055+albedo217)*flights198(local04,face04)*mix(1.48,.63,smoothstep(-.65,.75,sunH14));\nif(cityTorch217>.5){')
 }
 function stairMat04(base){
  if(!towerLights04.has(base)){
@@ -1339,7 +1363,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    const lamp=col===0xffebb4||col===0xffe6ad||col===0xfff1c3||col===0xfff2b7||col===0xffefac
    if(tower){
     const normal=unit.attributes.normal
-    if(y<0&&!lamp)faces04.push(normal.getX(k),normal.getY(k),normal.getZ(k))
+    if(!lamp)faces04.push(normal.getX(k),normal.getY(k),normal.getZ(k))
     else faces04.push(0,0,0)
    }
    const neon=id>=16&&id<24&&side===front
@@ -1922,7 +1946,10 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
  for(const mat of materials)if(mat.onBeforeCompile!==beam217){mat.onBeforeCompile=beam217;mat.needsUpdate=true}
  const indices196=ix.concat(lining,market,returnsHK,tile98,glazing195)
  g.setIndex(spines196.length?indices196.concat(spines196):indices196)
- if(tower)g.setAttribute('normal',new position.constructor(new Float32Array(faces04),3))
+ if(tower){
+  g.setAttribute('normal',new position.constructor(new Float32Array(faces04),3))
+  g.setAttribute('top198',new position.constructor(new Float32Array(faces04.length/3).fill(p.floors*3.2),1))
+ }
  const model=new Mesh(g,tower?materials.map(stairMat04):materials)
  if(tower){
   model.walls123=[]
