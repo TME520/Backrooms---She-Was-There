@@ -111,3 +111,6 @@ Identifiants stables et calendrier du vendredi. Un résultat de borne par visite
 
 ## r189 — Fréquentation des espaces publics
 Les sorties utilisent les habitants existants. Les obligations scolaires et professionnelles et la durée des trajets priment sur les loisirs. Réserver les places par créneau.
+
+## r190 — Compatibilité
+Les anciennes sauvegardes ne suivent pas les titres. Commencer le suivi à la première ouverture, sans consommer les indices des Backrooms. Ajouter Mme Leung après les autres vendeurs pour préserver leurs identifiants.

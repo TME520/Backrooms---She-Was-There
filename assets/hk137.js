@@ -671,10 +671,10 @@ function shopRow91(i,j,side){
 }
 function jade185(i,j){return i===-2&&j===-2}
 function lot144(i,j){
- return ({'0,0':0,'-2,0':1,'2,0':2,'0,-2':3,'0,2':4})[i+','+j]
+ return ({'0,0':0,'-2,0':1,'2,0':2,'0,-2':3,'0,2':4,'2,-2':8})[i+','+j]
 }
 function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
- const [cn,en,bg]=id===185?['翠玉家飾','JADE DÉCOR','#154940']:signs144[id],accent=parseInt(bg.slice(1),16),cream=0xffedc3,metal=0x354945
+ const [cn,en,bg]=id===8?['公共圖書館','LIBRARY','#543543']:id===185?['翠玉家飾','JADE DÉCOR','#154940']:signs144[id],accent=parseInt(bg.slice(1),16),cream=0xffedc3,metal=0x354945
  function block(x,z,w,d,y,h,color,t=0){
   box(x,y,z,w,h,d,color,t);solid(x,z,w,d)
  }
@@ -746,7 +746,7 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
   }
   box(0,.035,.73,1.54,.012,2.56,0x922e3d)
   for(const s of [-1,1])box(s*.685,.043,.73,.026,.005,2.45,0xf7c370)
-  panel('jadeCatalog185',0,1.56,-1.39,1.53,.76,()=>{
+  panel('jadeCatalog185',-1.04,1.46,-1.39,1.21,.60,()=>{
    const c=document.createElement('canvas');c.width=768;c.height=384
    const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,768,384)
    g.strokeStyle=g.fillStyle='#ffe4aa';g.lineWidth=6;g.strokeRect(12,12,744,360)
@@ -755,10 +755,31 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
    g.font='34px Georgia';g.fillText('Tapis · Tissus · Étagères · Plantes',384,311)
    return c
   })
-  box(0,1.105,-1.42,.075,.23,.075,metal)
+  box(-1.04,1.09,-1.42,.075,.21,.075,metal)
   return
  }
  HK137.vendor66(parent,id,X,Z-1.77,0,true)
+ if(id===8){
+  // Two bookcases, leaving the south-west window for the sofa.
+  for(const side of [-1,1]){
+   const depth=side<0?2.02:2.86,z=depth/2-.76
+   block(side*2.20,z,.08,depth,1.2,2.4,0x54311d)
+   solid(side*2.04,z,.41,depth)
+   for(const edge of [-1,1])box(side*2.04,1.20,z+edge*depth/2,.39,2.4,.05,0x79472d)
+   for(let row=0;row<=6;row++){
+    const y=.09+row*.38
+    box(side*2.04,y,z,.41,.038,depth,0x946039)
+    if(row===6)break
+    for(let i=0;i<Math.floor((depth-.06)/.085);i++){
+     const height=.24+.016*((i*13+row*3)%7),u=-.69+i*.085
+     box(side*2.034,y+.02+height/2,u,.235,height,.079,[0x923e36,0x245453,0xb48b47,0x3a4562,0x674133][(i*7+row)%5])
+     box(side*1.913,y+.083,u,.009,.012,.077,cream)
+    }
+   }
+  }
+  solid(-1.43,1.82,1.42,.76)
+  return
+ }
  if(!id){
   // Counter service. Only the selected dish is displayed.
   function dish(slot,x,y,z,w,h,d,color){

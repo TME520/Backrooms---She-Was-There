@@ -42,3 +42,6 @@ Réemploi de vendorLook165, pupil101, hand136, du CRT de Midnight Courier et du 
 
 ## r189 — Espaces publics
 Réutilisation des bancs, de la statue de Ling, des jeux et des poses existantes. Aucun nouvel actif.
+
+## r190 — Bibliothèque
+Réemploi de shop144, des rayonnages en volumes groupés, du canapé Poly Haven seat98 couch et des douze volumes de volumes065 et poolBooks068.

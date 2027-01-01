@@ -132,3 +132,6 @@ rounds188 suit les visites de plan117 en temps simulé. guest188 place les visit
 
 ## r189 — Sorties à HK
 Le planificateur plan117 réserve les visites avec outing189. Les trajets utilisent roads174. Conserver la synchronisation des deux agendas pour les sorties accompagnées. Tester avec node electron/parks189.cjs.
+
+## r190 — Intérieurs et bibliothèque
+G utilise le résultat de aim145 et filtre decorMenu183 par slot190. Garder E pour les rideaux et cadres. Bibliothèque au lot (2,-2), commerçante 8, objectif 16. library190 utilise le rayon du commerce. paintBook065 enregistre chaque titre ouvert dans books190. Tester avec electron/library190.cjs.
