@@ -74,3 +74,7 @@ Le HUD est dessiné avant la scène. Une exception récurrente entre ces deux é
 ## r178 · Guidage des missions
 
 Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au retour pour paiement. Animation CSS désactivée en mode mouvement réduit. Aucun nouvel asset. Test dans electron/hud178.cjs.
+
+## r179 · Porte de mission
+
+Les cadres de markDoors57 couvrent plusieurs logements. Une plaque distincte suit la seule destination active sans modifier les textures partagées et respecte la réduction des animations.

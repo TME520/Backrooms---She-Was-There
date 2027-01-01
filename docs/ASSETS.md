@@ -5,3 +5,7 @@ Le jeu et l’atelier partagent grip176 et le squelette Walk88. Conserver le dé
 ## r178 · Guidage des missions
 
 Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au retour pour paiement. Animation CSS désactivée en mode mouvement réduit. Aucun nouvel asset. Test dans electron/hud178.cjs.
+
+## r179 · Porte de mission
+
+Plaque dorée de 68 × 28,3 cm générée avec canvas157 et réutilisée par scène. Aucune ressource externe.

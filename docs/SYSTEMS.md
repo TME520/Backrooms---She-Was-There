@@ -95,3 +95,7 @@ scene177 isole les mises à jour secondaires. world177 retente le rendu optimis�
 ## r178 · Guidage des missions
 
 Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au retour pour paiement. Animation CSS désactivée en mode mouvement réduit. Aucun nouvel asset. Test dans electron/hud178.cjs.
+
+## r179 · Porte de mission
+
+plaque179 suit pickup1430 via markDoors57 et hallDoor136. Test dans electron/door179.cjs.

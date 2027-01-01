@@ -348,7 +348,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r178<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r179<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10017,7 +10017,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r178]',stack)
+ console.error('[r179]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10206,6 +10206,7 @@ function homeDoor136(r,town,p,a,ling,hall=false){
  return false
 }
 function hallDoor136(a,r){
+ plaque179(r.scene,a)
  const j=h.family111?.trip164,q=j&&position164(j)
  if(a.floor===0&&a.key===h.family111?.key&&q?.zone==='hall')return actor164(r,q,j)
  if(r.awake117?.arrival164)clear117(r)
@@ -25302,7 +25303,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r178] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r179] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);Ro.render(r.scene,kt);return}
@@ -27081,7 +27082,7 @@ function workTargets31(job=h.jobs17?.active){
  }
  const home94=leases15(h).find(a=>a.id===job.home&&a.large94)
  if(home94&&((job.id==='fit'&&due44(job))||(job.id==='clean'&&job.done.length===12)||(job.id==='rats'&&job.done.length===6)))
-  return [{...(home94.vh97?{x:home94.i*8,z:home94.j*8-3.90}:{x:home94.i*8,z:home94.j*8+2.85}),number178:home94.number,address:home94.address94,label:'Paie · Téléphone du logement'}]
+  return [{...(home94.vh97?{x:home94.i*8,z:home94.j*8-3.90}:{x:home94.i*8,z:home94.j*8+2.85}),home179:home94,number178:home94.number,address:home94.address94,label:'Paie · Téléphone du logement'}]
  if(job.id==='fit')return targets44(job)
  if(job.id==='clean')return targets43(job)
  if(job.id==='rats'&&job.done.length===6){
@@ -27322,7 +27323,42 @@ function entrance60(n,a,label){
  o.rotation.y=t;o.visible=true
  o.material.opacity=.89+.11*Math.sin(performance.now()*.004)
 }
+function placement179(a,hall){
+ if(!a||a.number==null)return
+ if(hall){
+  if(a.vh97&&a.id==='VH97:'+hall.key+':'+hall.floor)return [2.5,1.77,-.55,0]
+  return
+ }
+ if(h.inside145||h.deep04||h.deep057||h.outside||a.vh97||Math.hypot(h.x-a.i*8,h.z-a.j*8)>6)return
+ if(a.large94)return Math.abs(h.rise216)<1.6?[a.i*8,1.77,a.j*8+2.10,0]:undefined
+ if(Math.abs(h.rise216-a.floor*3.2)>1.6)return
+ const v=point96(a,a.side*2.09,1.30)
+ return [v.x,a.floor*3.2+1.77,v.z,Et(a.i,a.j).turn*Math.PI/2]
+}
+function plaque179(scene,hall){
+ let m=scene.jobPlate179
+ const p=pickup1430(),a=p?.flat43??p?.home179
+ const pos=placement179(a,hall)
+ if(!pos){if(m)m.visible=false;return}
+ if(!m){
+  const map=canvas157(384,160,()=>{})
+  m=scene.jobPlate179=new ot(new Gt(.68,.283),new Ft({map,transparent:true,depthWrite:false,toneMapped:false}))
+  m.reduce179=window.matchMedia('(prefers-reduced-motion: reduce)')
+  scene.add(m)
+ }
+ if(m.number179!==a.number){
+  const t=m.material.map,c=t.image.getContext('2d')
+  c.fillStyle='#16242a';c.fillRect(0,0,384,160)
+  c.strokeStyle=c.fillStyle='#ffdc86';c.lineWidth=7;c.strokeRect(5,5,374,150)
+  c.textAlign='center';c.textBaseline='middle';c.font='bold 132px sans-serif'
+  c.fillText(String(a.number),192,86,350)
+  t.needsUpdate=true;m.number179=a.number
+ }
+ m.position.set(pos[0],pos[1],pos[2]);m.rotation.y=pos[3];m.visible=true
+ m.material.opacity=m.reduce179.matches?1:.70+.30*Math.cos(performance.now()*2*Math.PI/1250)
+}
 function markDoors57(){
+ plaque179(pi)
  const job=h.jobs17?.active
  const fit=job?.id==='fit',pool=fit?fitDoors58:cleanDoors57
  for(const o of fit?cleanDoors57:fitDoors58)o.visible=false
@@ -32849,7 +32885,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r178.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r179.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
