@@ -78,3 +78,6 @@ fabric200 partage six géométries de vêtements pliés selon les coupes et coul
 
 ## r201 · Ling
 caveClothes201 réutilise le matériau de la cave sur les instances du trajet, du hall et du lavabo. La première tenue propre est créée après la douche, indépendamment de l’uniforme scolaire.
+
+## r203 · Balcon
+Réutiliser les modèles sun et plastic, la tenue de ville de Ling, sa pose assise et la pose dorsale 116 avec un buste incliné pour le dossier. Aucun nouveau fichier de modèle.

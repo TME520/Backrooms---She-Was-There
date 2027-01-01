@@ -144,3 +144,6 @@ Les anciens rectangles fixes ne pouvaient pas refléter le résident ou l’heur
 
 ## r201 · Adoption
 Ne pas lier le départ du lavabo à la sortie du joueur. Les horaires ordinaires pouvaient placer Ling à l’école dès la fin de la douche. plan117 lui réserve donc le reste de la journée chez elle. Les arrivées avant 6 h 30 permettent de dormir avant le premier jour d’école.
+
+## r203 · Appuis
+La descente de la cave est constituée de 36 boîtes dont la dernière rejoint le sol. Les volées suivantes comptent neuf marches par demi-étage de 1,50 m. Les marches des appartements conservent leur hauteur précédente. La baie vitrée suit le trajet de Ling sans modifier le choix enregistré du joueur.
