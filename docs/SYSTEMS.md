@@ -153,3 +153,6 @@ Dans cityDraw216, interior195 utilise les coordonnées locales des logements. Le
 
 ## r196 — Salon et bibliothèque
 salon196 construit les lampes et le piano du salon dans lobby97. bindings196 produit un atlas partagé par les deux rayonnages du commerce 8. Test dans electron/salon196.cjs.
+
+## r197 — Soirées
+untilSeven197 utilise l’horloge existante de 1800 secondes. piano197 vérifie le siège, le mode et l’étage. plan117 réserve six minutes sur un créneau de retour suffisamment long. travel109 place le passant à la rambarde en coordonnées locales tournées et conserve le fondu de porte. curtains197 accompagne lights127. evening127 utilise les créneaux existants, la TV de effects40 et la pose éveillée de night109. Test electron/evening197.cjs.

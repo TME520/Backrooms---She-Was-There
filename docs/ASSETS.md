@@ -63,3 +63,6 @@ Kenney, Furniture Kit, CC0 https://kenney.nl/assets/furniture-kit
 lampRoundFloor.glb via https://github.com/laanlabs/openPlan3D/blob/main/static/models/lampRoundFloor.glb
 SHA-256 50fe1b5b588edf15bfa9cc880f71a02a4fda6036350b24733d0ef4de5cc5e908
 Positions recentrées et redimensionnées à 1,91 m, deux groupes de triangles recolorés. Piano droit et atlas des reliures originaux générés en JavaScript.
+
+## r197 — Piano et lecture
+Notes isolées déclenchées par le joueur via Ht. Livre ouvert construit par item117, squelettes hk88 et piano du salon réutilisés. Aucun enregistrement ajouté.

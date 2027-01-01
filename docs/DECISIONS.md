@@ -129,3 +129,6 @@ room145 installe aussi interactions et collisions. Pour éviter sept appartement
 
 ## r196 — Salon
 Un maillage par meuble, avec couleurs de sommets. Piano original adapté au tabouret et aux collisions existantes. Les rayonnages conservent le volume des livres et partagent une seule texture créée au premier usage.
+
+## r197 — Interactions
+Le piano dépend du siège actif et des touches numériques, sans capturer les actions courantes. La TV des PNJ est temporaire et conserve les réglages manuels. Les rideaux retrouvent leur état précédent au réveil. La pause au palier ne raccourcit aucun trajet.
