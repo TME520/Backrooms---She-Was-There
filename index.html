@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r208<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r209<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10152,7 +10152,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r208]',stack)
+ console.error('[r209]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10429,6 +10429,7 @@ function hallDoor136(a,r){
  if(r.awake117?.door136)clear117(r)
 }
 function streetStep117(o,q,light,d){
+ if(q.feet209&&o.riding174){o.rotation.x=0;o.riding174=false}
  if((q.seated||o.riding174)&&pose174(o,q))return
  if(!q.door136&&o.fade136)fade136(o,null)
  if(q.stride&&o.userData.idle117)o.step({...q,phase:q.phase+Math.PI},light,d)
@@ -10449,6 +10450,7 @@ function streetStep117(o,q,light,d){
  o.lean197=!!q.rail197&&!q.stride
  if(q.laundry200||o.washing200)pose200(o,q)
  if(q.stair121)tread121(o,q)
+ if(q.feet209)pose174(o,q)
  if(q.door136)fade136(o,q.door136,q.target136)
 }
 function clear117(r){
@@ -23605,7 +23607,7 @@ function plan117(town,p,road,measure,ling=false){
    for(let r=0;r<tower.turn;r++)[x,z]=[z,-x]
    const point={x:(cx+i)*8+x,z:(cz+j)*8+z,y:0}
    const node=goals[k+25].links[0]
-   stall.push({node,tail:[{x:node.x+(tower.turn%2?0:x),z:node.z+(tower.turn%2?z:0),y:0},point],angle:Math.PI+tower.turn*Math.PI/2})
+   stall.push({node,tail:[{x:tower.turn%2?point.x:node.x,z:tower.turn%2?node.z:point.z,y:0},point],angle:Math.PI+tower.turn*Math.PI/2})
   }
  }
  town.mapped117=true
@@ -25560,13 +25562,13 @@ function build174(p,box,solid,sign){
   }
   box(-1.4,2.66,-.3,2.94,.16,.18,red)
   solid(-1.4,-.3,2.86,2.82)
-  solid(1.68,-.13,1.1,4.22)
+  solid(1.68,-.52,1.1,5)
   for(const x of [1.23,2.13]){
    for(const z of [-1.59,-.91])box(x,1.06,z,.088,2.12,.088,mint)
    box(x,2.13,-1.25,.1,.1,.79,red)
    box(x,1.68,-1.25,.09,.6,.77,gold)
   }
-  for(let i=1;i<=6;i++)box(1.68,.23*i,-2.18+.1*i,.9,.065,.2,wood)
+  for(let i=1;i<=6;i++)box(1.68,1.43*i/6-.0325,-3.125+.23*i,.9,.065,.23,wood)
   box(1.68,1.38,-1.24,1,.1,.78,gold)
   sign('KAM TIN PLAYGROUND',-1.4,2.69,-.19,0,2.26)
   return
@@ -25678,7 +25680,7 @@ function install174(parent,p,X,Z){
    const angle=Math.atan2(y(a)-y(b),2.8/14),d=Math.hypot(y(a)-y(b),2.8/14)
    for(const s of [-1,0,1])part('chute',1.68+s*.44,(y(a)+y(b))/2+(s?.074:-.031),-.85+2.8*(a+b)/2,s?0xb73c25:0xe3aa3d,s?.065:.87,s?.19:.065,d+.008).rotation.x=angle
   }
-  for(const x of [1.25,2.11])part('rail',x,.74,-1.89,0x207468,.068,1.56,.07).rotation.x=.41
+  for(const x of [1.25,2.11])part('rail',x,.715,-2.435,0x207468,.068,1.99,.07).rotation.x=Math.atan2(1.38,1.43)
   return
  }
  const z=id===7?-1.42:id===5?1.45:-.65
@@ -25769,7 +25771,7 @@ function ride174(a,t,p){
   if(f===1){
    const w=Math.min(1,(u-2.3)/1.6,(left-2.3)/1.6)
    q.swing=.49*Math.sin((u-2.3)*2.87)*w
-   q.z-=2.06*Math.sin(q.swing);q.y=2.06*(1-Math.cos(q.swing))+.068
+   q.z-=2.06*Math.sin(q.swing);q.y=2.06*(1-Math.cos(q.swing))+.173
    q.angle=0;q.stride=0;q.seated=true
   }
   return q
@@ -25778,11 +25780,19 @@ function ride174(a,t,p){
  if(u>=Math.floor((a.end-a.start)/cycle)*cycle){q.stride=0;return q}
  const s=u%cycle
  if(s<1.3){q.x-=s;q.angle=-Math.PI/2}
- else if(s<5.3){q.x-=1.3;q.z-=(s-1.3)*1.2}
- else if(s<6.6){q.x-=6.6-s;q.z-=4.8;q.angle=Math.PI/2}
+ else if(s<5.3){q.x-=1.3;q.z-=(s-1.3)*5.675/4}
+ else if(s<6.6){q.x-=6.6-s;q.z-=5.675;q.angle=Math.PI/2}
  else if(s<9.6){
-  const f=(s-6.6)/3
-  q.z=-2.25+z-2.55+1.4*f;q.y=1.43*f;q.angle=0;q.phase=f*6*Math.PI
+  // Alternate support feet on six treads, then cross the landing.
+  const tick=(s-6.6)*11/3,k=Math.min(10,Math.floor(tick)),f=tick-k
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  const step=i=>({z:z-5.675+.23*i,y:1.43*Math.min(6,i)/6})
+  const fixed=step(k),from=step(Math.max(0,k-1)),to=step(Math.min(10,k+1))
+  const moving={z:from.z+(to.z-from.z)*ease((f-.25)/.73),y:from.y+(to.y-from.y)*ease(f/.34)+.048*Math.sin(f*Math.PI)}
+  q.feet209=k%2?[fixed,moving]:[moving,fixed]
+  q.z=(moving.z+fixed.z)/2
+  q.y=(moving.y+fixed.y)/2
+  q.angle=0;q.phase=tick*Math.PI
  }else if(s<12.8){
   const f=((s-9.6)/3.2)**1.45
   q.z+=-3.4+2.8*f;q.y=1.43-1.24*f*f*(3-2*f)+.068
@@ -25793,7 +25803,7 @@ function ride174(a,t,p){
 function grip176(o,q){
  // Solve in the upright seat frame, then rotate around the same seat as the chains.
  const v=o.position.clone(),pos=b=>b.getWorldPosition(v.clone())
- const seat=o.parent.localToWorld(v.clone().set(q.x,q.y+.442,q.z))
+ const seat=o.parent.localToWorld(v.clone().set(q.x,q.y+.337,q.z))
  function rotate(b,world){
   const parent=b.parent.getWorldQuaternion(b.quaternion.clone())
   b.quaternion.premultiply(parent.clone().invert().multiply(world).multiply(parent))
@@ -25838,6 +25848,37 @@ function grip176(o,q){
  o.updateMatrixWorld(true)
 }
 function pose174(o,q){
+ if(q.feet209){
+  // Solve each two-link leg in world space. Keep ankles in their flat bind pose.
+  const v=o.position.clone(),world=b=>b.getWorldPosition(v.clone())
+  const legs=o.legs209??=['Left','Right'].map(side=>['UpLeg','Leg','Foot'].map(n=>o.getObjectByName('rig'+side+n)))
+  if(!legs.flat().every(Boolean))return true
+  o.updateMatrixWorld(true)
+  const scale=(o.userData.look?.height||1.34)/1.31
+  const goals=q.feet209.map(({y,z},i)=>o.parent.localToWorld(v.clone().set(q.x+(i?-.083:.083),y+.060*scale,z-.047*scale)))
+  function aim(b,tip,goal){
+   const a=world(b),rot=b.parent.getWorldQuaternion(b.quaternion.clone())
+   const delta=rot.clone().setFromUnitVectors(world(tip).sub(a).normalize(),goal.clone().sub(a).normalize())
+   b.quaternion.premultiply(rot.clone().invert().multiply(delta).multiply(rot));b.updateMatrixWorld(true)
+  }
+  let lift=Infinity
+  for(const [i,[hip,knee,foot]] of legs.entries()){
+   const a=world(hip),b=world(knee),c=world(foot),r=a.distanceTo(b)+b.distanceTo(c)-.008
+   const d=goals[i]
+   lift=Math.min(lift,d.y+Math.sqrt(Math.max(0,r*r-(a.x-d.x)**2-(a.z-d.z)**2))-a.y)
+  }
+  o.position.y+=lift;o.updateMatrixWorld(true)
+  for(const [i,[hip,knee,foot]] of legs.entries()){
+   const a=world(hip),b=world(knee),c=world(foot),r=a.distanceTo(b),l=b.distanceTo(c)
+   const axis=goals[i].clone().sub(a),dist=Math.max(.001,axis.length());axis.normalize()
+   const reach=(r*r-l*l+dist*dist)/(2*dist)
+   const forward=v.set(0,0,1);forward.addScaledVector(axis,-axis.dot(forward)).normalize()
+   aim(hip,knee,a.addScaledVector(axis,reach).addScaledVector(forward,Math.sqrt(Math.max(0,r*r-reach*reach))))
+   aim(knee,foot,goals[i])
+  }
+  plant167(o)
+  return true
+ }
  if(o.riding174)o.rotation.x=0
  if(!q.seated){
   if(o.riding174){o.riding174=false;o.userData.idle117=false;o.step({...q,stride:1,phase:0},1,1)}
@@ -25846,10 +25887,11 @@ function pose174(o,q){
  o.riding174=true
  o.step(q,1,1);rest117(o,true)
  o.position.y+=q.y
+ if(q.swing!=null)o.position.y+=.1*(o.userData.look.height-1.34)
  for(const side of ['Left','Right']){
   const bone=name=>o.getObjectByName('rig'+side+name)
   const leg=bone('Leg')
-  if(leg)leg.rotateX(q.slide?-1.12:(q.swing||0)*.8)
+  if(leg)leg.rotateX(q.slide?-1.12:(q.swing||0)*.24)
  }
  if(!q.slide&&!q.bench189)grip176(o,q)
  return true
@@ -26498,7 +26540,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r208] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r209] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -34459,7 +34501,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r208.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r209.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

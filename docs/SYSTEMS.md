@@ -190,3 +190,8 @@ series207 regroupe les séries affichées au comptoir et alimente les recommanda
 ## r208 · The Quiet Leaf et Kam Wah
 
 plan117 appelle terrace208 après les cours et durant la pause des vendeurs. visit174 réserve le trajet et le siège selon le temps restant pour rentrer. Vérifier electron/terrace208.cjs, quiet194.cjs et hk188.cjs.
+
+
+## r209 · Stand et aire de jeu
+
+plan117 rejoint le stand par son axe frontal. ride174 définit les cibles des pieds et pose174 résout les jambes de Walk88. Tester electron/contact209.cjs.

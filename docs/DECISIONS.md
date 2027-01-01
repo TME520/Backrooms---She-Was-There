@@ -157,3 +157,8 @@ L’ancienne mise à jour séparée de la séquence d’adoption ignorait le sau
 ## r208 · The Quiet Leaf et Kam Wah
 
 Les tables de terrasse ont des places limitées. Conserver les priorités d’école et de service, annuler une visite sans créneau suffisant. Les volumes simples existants du Kam Wah ne permettaient pas de modeler les rembourrages. Les nouveaux profils locaux conservent les empreintes de collision.
+
+
+## r209 · Stand et aire de jeu
+
+La marche standard glisse sur les marches courtes du toboggan. Utiliser la pose de cheville plant167 et deux cibles indépendantes. La selle et la prise des mains gardent le même pivot malgré la correction de hauteur du bassin.

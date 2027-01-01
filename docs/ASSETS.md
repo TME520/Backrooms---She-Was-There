@@ -91,3 +91,8 @@ Les trois textes de la Série des boxeurs ont été fournis par le propriétaire
 ## r208 · The Quiet Leaf et Kam Wah
 
 Dans assets/hk137.js, shop144 utilise les profils arrondis part208 du Kam Wah (tables, banquettes, comptoir, caisse et distributeurs). Les deux faces de blade208 partagent une texture Canvas par boutique et suivent sign199.
+
+
+## r209 · Stand et aire de jeu
+
+Les six marches de build174 ont un giron de 23 cm. Le plateau est à 1,43 m. Le siège pivote à 2,06 m de la traverse.
