@@ -96,3 +96,6 @@ Une boutique intégrée à l’agence évite de déplacer une parcelle ou de ret
 
 ## r184
 Le palier public 8 évite de remplacer une boutique. Le dialogue modal partagé avec le circuit ascenseur isole les commandes. Le moteur de course est distinct du déplacement 3D car il simule une piste 2D en pixels. Démonstration sans son ni débit et avec fréquence réduite.
+
+## r185 · Remplace la décision r183 pour la boutique
+Local autonome sur une façade inactive. Les identifiants des vendeurs historiques restent inchangés. Les baux compacts sign145 sans largeur sont identifiés par leur identifiant canonique de logement ordinaire et vérifiés par rented15 et zone15.

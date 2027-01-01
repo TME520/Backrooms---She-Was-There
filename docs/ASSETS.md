@@ -27,3 +27,6 @@ Le panneau sign183 réutilise le support de vitrine existant. pattern183 génèr
 
 ## Arcade r184
 assets/midnight184.js dessine le pixel art original 320 × 240. La borne utilise builder104, une CanvasTexture et le synthétiseur Ht pour la boucle et les effets.
+
+## r185 · Jade Décor
+assets/hk137.js réutilise shop144 et ses vitrines, enseigne, panneaux et comptoir avec des présentoirs de tissus. Le plan de HK indique JADE.

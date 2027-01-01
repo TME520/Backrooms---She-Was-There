@@ -117,3 +117,6 @@ Le menu office94 et la vitrine de gauche ouvrent store183. Les droits d’achat 
 
 ## Midnight Courier r184
 level97 et hall97 ouvrent la salle au 8e. lobby97 construit la borne, aim145 et ev lancent Midnight184.open avec wallet144 et mt. Le top dix arcade184 est initialisé pour les anciennes sauvegardes. Test electron/arcade184.cjs.
+
+## r185 · Jade Décor
+HK137.jade185 réserve le local décoratif (-2,-2). shop144 dessine la boutique en libre-service. aim94 vise le catalogue, store183 partage la fenêtre modale de office94 sans entrée à l’agence. Test electron/jade185.cjs.
