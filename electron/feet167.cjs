@@ -42,7 +42,7 @@ async function test(){
      const point=bone=>o.getObjectByName('rig'+side+bone).getWorldPosition(o.position.clone())
      const palm=point('HandMiddle1').lerp(point('HandMiddle2'),.5)
      const dx=palm.x-frame.x-sign*.258
-     const dz=(palm.z-frame.z)*Math.cos(frame.swing)-(palm.y-frame.y-.442)*Math.sin(frame.swing)
+     const dz=(palm.z-frame.z)*Math.cos(frame.swing)-(palm.y-(2.57-2.06*Math.cos(frame.swing)))*Math.sin(frame.swing)
      assert(Math.hypot(dx,dz)<.023,'Chain contact '+side+' '+t+' '+dx+' '+dz)
      assert(sign*(point('ForeArm').x-frame.x)>.10,'Elbow crossed torso')
     }

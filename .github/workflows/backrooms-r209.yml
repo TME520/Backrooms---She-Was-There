@@ -41,7 +41,8 @@ jobs:
       - run: node electron/adoption164.cjs
       - run: node electron/arrival201.cjs
       - run: node electron/vendors165.cjs
-      - run: node electron/feet167.cjs
+      - name: Check feet and chain contact against the swing pivot
+        run: node electron/feet167.cjs
       - run: node electron/ling203.cjs
       - run: node electron/privacy168.cjs
       - run: node electron/hk169.cjs
