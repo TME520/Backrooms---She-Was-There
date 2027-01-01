@@ -631,7 +631,7 @@ function front94(p,parent,X,Z,box,Mesh,Plane,Material,Texture,k){
   a.font='bold 35px serif';a.fillText(k===3?'ROOFTOPS · 1–16':names94[k].toUpperCase(),384,125)
  })
  if(office){
-  HK137.vendor66(parent,Math.abs(p.bx+Math.floor(p.bz/2))%2?1:0,X+.92,Z+1.23)
+  HK137.vendor66(parent,9,X+.92,Z+1.23,0,true)
   box(.89,.46,1.75,1.52,.92,.34,trim);box(.89,.95,1.75,1.58,.06,.39,0xe3bd88)
   box(-.8,1.15,1.82,1.84,2.3,.12,trim)
   box(0,2.27,1.54,3.52,.055,.7,0xffe8ae)

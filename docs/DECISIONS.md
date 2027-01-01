@@ -114,3 +114,6 @@ Les sorties utilisent les habitants existants. Les obligations scolaires et prof
 
 ## r190 — Compatibilité
 Les anciennes sauvegardes ne suivent pas les titres. Commencer le suivi à la première ouverture, sans consommer les indices des Backrooms. Ajouter Mme Leung après les autres vendeurs pour préserver leurs identifiants.
+
+## r192 — Horaires
+Ajouter M. Tang après les autres vendeurs conserve les identifiants existants. Mettre à jour les rideaux des commerces construits même si les trajets PNJ sont indisponibles.

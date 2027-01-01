@@ -354,7 +354,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r191<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r192<br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -4455,37 +4455,38 @@ function load89(){
  }).then(()=>window.hk88.load()).catch(err=>{library89=null;throw err})
 }
 function front165(anchor,id){
- const kiosk=id===5,z=kiosk?1.23:4.17,x=kiosk?.34:0
+ const office=id===9,kiosk=id===5,z=office?.81:kiosk?1.23:4.17,x=office?-.92:kiosk?.34:0
  const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+'h'+String(t%60).padStart(2,'0')
  const [a,b,c,d]=hours165(id).map(fmt)
  function plane(w,H,X,Y,Z,mat){
   const obj=new ot(new Gt(w,H),new Ft({side:2,...mat}))
   obj.position.set(X,Y,Z);obj.userData.owned068=true;anchor.add(obj);return obj
  }
- const shutter=plane(kiosk?2.1:4.73,kiosk?2.28:2.44,x,kiosk?1.12:1.2,z,{map:canvas157(128,512,g=>{
+ const shutter=plane(office?3.8:kiosk?2.1:4.73,office?2.21:kiosk?2.28:2.44,x,office?1.105:kiosk?1.12:1.2,z,{map:canvas157(128,512,g=>{
   for(let j=0;j<512;j+=16){
    const grad=g.createLinearGradient(0,j,0,j+16)
    grad.addColorStop(0,'#252c2b');grad.addColorStop(.22,'#868980');grad.addColorStop(1,'#414845')
    g.fillStyle=grad;g.fillRect(0,j,128,16)
   }
  })})
- plane(kiosk?1.42:1.36,.49,kiosk?x:1.54,kiosk?.57:1.65,z+.025,{map:canvas157(600,216,g=>{
+ const hoursPanel=plane(kiosk?1.42:1.36,.49,office?x:kiosk?x:1.54,kiosk?.57:1.65,z+.025,{map:canvas157(600,216,g=>{
   g.fillStyle='#163733';g.fillRect(0,0,600,216);g.strokeStyle=g.fillStyle='#ffe4af';g.lineWidth=5;g.strokeRect(7,7,586,202)
   g.textAlign='center';g.font='bold 61px serif';g.fillText(a+' – '+b,300,86)
   g.font='46px serif';g.fillText('Pause  '+c+' – '+d,300,167)
  })})
- const lamp=plane(1.25,.14,x,kiosk?2.22:2.95,kiosk?.98:1.92,{color:0xffefb5})
+ const lamp=plane(1.25,.14,x,office?2.22:kiosk?2.22:2.95,office?.55:kiosk?.98:1.92,{color:0xffefb5})
  lamp.rotation.x=Math.PI/2
- ;(front165.active??=new Map()).set(anchor,{id,shutter,lamp})
+ if(office){shutter.visible=hoursPanel.visible=!open165(id,schoolTime101().t)}
+ ;(front165.active??=new Map()).set(anchor,{id,shutter,lamp,hoursPanel})
 }
 function tick165(now){
  if(!front165.active||now<tick165.next)return
  tick165.next=now+90
  const t=schoolTime101().t
- for(const [anchor,{id,shutter,lamp}] of front165.active){
+ for(const [anchor,{id,shutter,lamp,hoursPanel}] of front165.active){
   const actor=anchor.userData.seller72,open=open165(id,t)
-  const inside=id!==5&&!h.rise216&&Math.abs(h.x-anchor.position.x)<2.38&&Math.abs(h.z-anchor.position.z-1.77)<2.65
-  shutter.visible=!open&&!inside;lamp.visible=open||inside
+  const inside=id!==9&&id!==5&&!h.rise216&&Math.abs(h.x-anchor.position.x)<2.38&&Math.abs(h.z-anchor.position.z-1.77)<2.65
+  shutter.visible=!open&&!inside;if(id===9&&hoursPanel)hoursPanel.visible=!open;lamp.visible=open||inside
   if(!actor){
    if(open)sellers72.ensure(anchor,id,true)
    continue
@@ -10059,7 +10060,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r191]',stack)
+ console.error('[r192]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -20643,6 +20644,13 @@ function serve144(slot){
  clearTimeout(room.serviceTimer144)
  room.serviceTimer144=setTimeout(()=>{for(const o of tray)o.visible=false},15000)
 }
+function available192(action){
+ if(!action)return
+ const id=action.kind==='office94'?9:action.kind==='library190'?8:action.kind==='jade183'?7:null
+ if(id!=null&&!open165(id,schoolTime101().t))return
+ if(action.kind==='cash174'&&!open174(h.plots172[action.key].id,schoolTime101().t))return
+ return action
+}
 function library190(x,z,o,d){
  if(Math.abs(x)>2.22||z<-.85||z>2.22)return
  if(d.z>.05&&z<1.48){
@@ -20687,7 +20695,7 @@ function aim144({origin:o,direction:d}){
  const i=Math.round(o.x/8),j=Math.round(o.z/8),cell=h.city216?.[i+','+j]
  if(!cell)return
  const id=HK137.lot144(...cell),x=o.x-i*8,z=o.z-j*8
- if(id===8)return library190(x,z,o,d)
+ if(id===8)return available192(library190(x,z,o,d))
  if(id==null||!open165(id,schoolTime101().t)||Math.abs(x)>2.19||z<-.86||z>2.23)return
  if(d.z<-.1){
   const t=(-1.65-z)/d.z,y=o.y+t*d.y
@@ -21875,7 +21883,7 @@ function Ao(){zt&&(h.yaw=zt.yaw,h.pitch=zt.pitch,zt=null,Jt.clear(),Ws.pause(),W
   else St('Jade Décor · 9 h – 19 h · Pause 12 h 30 – 13 h',2800)
   return true
  }
- if(n.kind==='office94'){office94(n.key);return true}
+ if(n.kind==='office94'){if(open165(9,schoolTime101().t))office94(n.key);else St('Agence fermée · 9 h – 18 h · Pause 12 h 30 – 13 h 30');return true}
  if(n.kind==='machine46'){vend47(n.miso);return true}
  if(n.kind==='wall45')return true;if(n.kind==='box44')return lift44(n);if(n.kind==='place44')return true;if(n.kind==='clean43')return true;if(n.kind==='paint157'||n.kind==='lamp157')return use157(n);if(n.kind==='rat39')return chase39(n.rat);if(n.kind==='press32'){
   if(n.key===local17()&&work17(h,n.key,'drop',n.stop)){
@@ -23145,10 +23153,10 @@ function residents109(key){
  }
  const homes=(h.vendorHomes165??={})[key]??=[]
  for(const [j,a] of homes.entries())if(a){if(unavailable.has(a))homes[j]=null;else unavailable.add(a)}
- for(let id=0;id<=56;id++){
+ for(let id=0;id<=57;id++){
   if(id===48)continue
-  const merchant165=id===56?8:id===55?7:id>=49?id-49:null
-  const child=id<12,k=merchant165==null?(id*5+seed)%16:[5,1,9,4,6,6,null,1,13][merchant165]
+  const merchant165=id===57?9:id===56?8:id===55?7:id>=49?id-49:null
+  const child=id<12,k=merchant165==null?(id*5+seed)%16:[5,1,9,4,6,6,null,1,13,8][merchant165]
   const i=cx+2*Math.floor(k/4)-3,j=cz+2*(k%4)-3
   const tower=cityProfile216(i,j,[i-cx,j-cz]),hall=net.goals[25+k]
   let a
@@ -23375,9 +23383,9 @@ function plan117(town,p,road,measure,ling=false){
     where={node:kin.hall}
  }
  if(p.merchant165!=null){
-  const m=p.merchant165,k=[12,7,17,11,13,null,null,6,16][m],work=m===5?stall[0]||{node:hall}:{node:goals[k]}
+  const m=p.merchant165,k=[12,7,17,11,13,null,null,6,16,10][m],work=m===5?stall[0]||{node:hall}:{node:goals[k]}
   const [open,close,lunch,resume]=hours165(m)
-  p.job=m===8?'Bibliothèque':m===7?'Jade Décor':m===5?'Dumplings':names[k];p.slot136=0
+  p.job=m===9?'Harbour Property':m===8?'Bibliothèque':m===7?'Jade Décor':m===5?'Dumplings':names[k];p.slot136=0
   const cafe=[1,4,5].includes(m)&&(m+(h.day17||0))%2===0
   if(cafe)go(store(12,m===4?-1:1),open-60,'Vers Kam Wah Café',true)
   go(work,open-15,'Vers '+p.job,true)
@@ -23718,6 +23726,7 @@ function travel109(p,t){
  return {stair121,x:a.x+f*dx,z:a.z+f*dz,y:p.child&&Math.abs(Math.abs(b.y-a.y)-1.6)<.001?Math.min(a.y,b.y)+Math.ceil((b.y>a.y?f:1-f)*9-1e-6)*1.6/9:a.y+f*(b.y-a.y),angle:Math.atan2(dir*dx,dir*dz),stride:1,phase:distance*5.35*dir,p}
 }
 function hours165(m){
+ if(m===9)return [540,1080,750,810]
  if(m===8)return [540,1140,750,780]
  if(m===7)return [540,1140,750,780]
  return [[390,1260,870,900],[600,1260,780,840],[420,1290,810,840],[360,1140,720,750],[540,1170,750,810],[660,1260,900,1020]][m]
@@ -23728,7 +23737,7 @@ function during165(m,t,end){
 }
 function open165(m,t){return during165(m,t,t+.000001)}
 function vendorLook165(id){
- const [model,index,height]=[[1,2,1.74],[0,5,1.65],[0,14,1.59],[1,16,1.69],[1,11,1.82],[1,7,1.72],[0,19,1.64],[0,8,1.62],[0,12,1.65]][id]
+ const [model,index,height]=[[1,2,1.74],[0,5,1.65],[0,14,1.59],[1,16,1.69],[1,11,1.82],[1,7,1.72],[0,19,1.64],[0,8,1.62],[0,12,1.65],[1,10,1.73]][id]
  return {id:model,index,height}
 }
 function look109(town,p){
@@ -25154,19 +25163,24 @@ function tick174(){
  if(Xe==='play'&&typeof rounds188==='function')rounds188()
  if(!h.plots172||Xe!=='play')return
  const t=schoolTime101().t,live=install174.live
- const key=district172(Math.round(h.x/8),Math.round(h.z/8))
- if(!key)return
- const town=town109?.world===h&&town109.key===key&&town109.day151===(h.day17||0)&&town109.rev174===h.revision174?town109:residents109(key)
- if(!town.routes174?.length)return
  for(const v of live?.values()||[]){
   if(v.world!==h)continue
   if(v.id===4){for(const seat of v.riders)seat.rotation.x=0}
   else{
    const open=open174(v.id,t)
    if(v.actor)v.actor.visible=open
-   v.shutter.visible=!open;if(v.gate)v.gate.visible=!open
+   v.shutter.visible=!open
+   if(v.gate){
+    const [i,j]=v.key.split(',').map(Number)
+    const inside=!h.rise216&&Math.abs(h.x-i*8)<2.68&&Math.abs(h.z-j*8)<2.68
+    v.gate.visible=!open&&!inside
+   }
   }
  }
+ const key=district172(Math.round(h.x/8),Math.round(h.z/8))
+ if(!key)return
+ const town=town109?.world===h&&town109.key===key&&town109.day151===(h.day17||0)&&town109.rev174===h.revision174?town109:residents109(key)
+ if(!town.routes174?.length)return
  if(!crowd65.state.mode)return
  for(const p of [...town.list,town.ling111]){
   if(p.id===48&&(h.family111?.key!==key||h.family111.trip164))continue
@@ -25255,7 +25269,7 @@ function office94(key,planOnly=false,decor=false){
   add('div','海港地產    /    HARBOUR PROPERTY     ·     13 AVR 1990','letter-spacing:2px;font:bold 14px monospace;color:#844424')
   btn('Construire à Hong Kong',()=>plan172(dlg,key,add,btn,menu))
   add('div','Appartements à louer','font:bold 31px Georgia;margin:8px 0;color:#153c36')
-  add('div',(Math.abs(cx+Math.floor((cz-4)/2))%2?'Mme Lee':'M. Tang')+'   ·   Wing Lok Road / Hoi Ning Street   ·   Solde '+wallet144(h).balance+' HK$','color:#473323')
+  add('div',shop121(9).name+'   ·   Wing Lok Road / Hoi Ning Street   ·   Solde '+wallet144(h).balance+' HK$','color:#473323')
   add('div',family111(mine)?'Déménager avec Ling · Le nouveau bail remplace le précédent sans remboursement.':mine?'Bail en cours · '+address15(h,mine)+' — Résiliez par téléphone dans ce logement avant de signer ici.':'Visites libres. Loyer en un seul versement, signature ici à l’agence.','margin:10px 0;color:#7c371f')
   const grid=add('div','','display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:12px')
   for(let k=1;k<8;k++){
@@ -25761,7 +25775,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r191] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r192] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -27815,7 +27829,7 @@ function directory169(){
   if(!id)continue
   const [x,z,floor,side]=id.split(',').map(Number)
   const a=flat145(x,z,floor,side),p=cityProfile216(x,z,[x-cx,z-cz])
-  const shop=['Kam Wah Café','Harbour Records','Tak Kee Grocery','Morning News','Star Photo','Dumplings',null,'Jade Décor','Bibliothèque'][m]
+  const shop=['Kam Wah Café','Harbour Records','Tak Kee Grocery','Morning News','Star Photo','Dumplings',null,'Jade Décor','Bibliothèque','Harbour Property'][m]
   lines.push(shop+' · '+p.address31+' · '+a.number)
  }
  return lines.length?'\n\nDOMICILES DES COMMERÇANTS\n'+lines.join('\n'):''
@@ -28162,7 +28176,7 @@ function nearby140(room,object,lo,hi,pad){
   return true
  }finally{ray.direction.copy(dir)}
 }
-function jr(n){if(greet111())return {kind:'ling110'};if(h.cell110)return aim110();if(h.inside145)return aim145(n);if(h.deep04)return null;const bonus=aim157()||aim39()||reward04();if(bonus)return bonus;const gift=gift319();if(gift)return gift;if(zt)return Qi.set(0,0),{kind:"rise"};let e=document.pointerLockElement!==On;e&&n&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),e||Qi.set(0,0),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),kt.updateMatrixWorld(),Hn.setFromCamera(Qi,kt);const parcel=boxAim44();if(parcel)return parcel;const hatch=crawlAction068(Hn.ray);if(hatch)return hatch;if(h.inCrawl068)return null;const property94=aim174(Hn.ray)||aim94(Hn.ray);if(property94)return property94;const bay46=aimBay46(Hn.ray);if(bay46)return bay46;const board17=aimBoard17(Hn.ray);if(board17)return board17;const plot16=aimGarden16(Hn.ray);if(plot16)return plot16;const act144=aim144(Hn.ray);if(act144)return act144;const a142=aim142(Hn.ray);if(a142)return a142;const bin624=aim624(Hn.ray);if(bin624)return bin624;const flat=apartment04(Hn.ray);if(flat)return {kind:order182(flat)?"tea182":"enter145",flat};if(door623(Hn.ray))return {kind:"locked04"};let t=J1();if(t)return t;for(let[i,r]of Tt)for(let s of r.printSlots||[]){let a=Hn.intersectObject(s,!1)[0];if(a&&!Hn.intersectObjects([...Tt.values()].filter(o=>Math.abs(o.i*8-h.x)<8&&Math.abs(o.j*8-h.z)<8).map(o=>o.mesh),!1).some(o=>o.distance<a.distance))return{id:i,r,art:s,kind:s.userData.index==null?"hangF":"takeF"}}for(let[i,r]of Tt){if(r.items.length&&Math.abs(h.x-r.i*8)<9&&Math.abs(h.z-r.j*8)<9){let d=Hn.intersectObject(r.mesh,!1)[0];for(const [lo,hi,kind] of r.items)if(kind==='tape'&&nearby140(r,r.mesh,lo,hi,.235))return {id:i,r,kind,lo,hi}
+function jr(n){if(greet111())return {kind:'ling110'};if(h.cell110)return aim110();if(h.inside145)return aim145(n);if(h.deep04)return null;const bonus=aim157()||aim39()||reward04();if(bonus)return bonus;const gift=gift319();if(gift)return gift;if(zt)return Qi.set(0,0),{kind:"rise"};let e=document.pointerLockElement!==On;e&&n&&Qi.set(n.clientX/innerWidth*2-1,1-n.clientY/innerHeight*2),e||Qi.set(0,0),kt.rotation.set(h.pitch,h.yaw,0,"YXZ"),kt.updateMatrixWorld(),Hn.setFromCamera(Qi,kt);const parcel=boxAim44();if(parcel)return parcel;const hatch=crawlAction068(Hn.ray);if(hatch)return hatch;if(h.inCrawl068)return null;const property94=aim174(Hn.ray)||aim94(Hn.ray);if(property94)return available192(property94);const bay46=aimBay46(Hn.ray);if(bay46)return bay46;const board17=aimBoard17(Hn.ray);if(board17)return board17;const plot16=aimGarden16(Hn.ray);if(plot16)return plot16;const act144=aim144(Hn.ray);if(act144)return act144;const a142=aim142(Hn.ray);if(a142)return a142;const bin624=aim624(Hn.ray);if(bin624)return bin624;const flat=apartment04(Hn.ray);if(flat)return {kind:order182(flat)?"tea182":"enter145",flat};if(door623(Hn.ray))return {kind:"locked04"};let t=J1();if(t)return t;for(let[i,r]of Tt)for(let s of r.printSlots||[]){let a=Hn.intersectObject(s,!1)[0];if(a&&!Hn.intersectObjects([...Tt.values()].filter(o=>Math.abs(o.i*8-h.x)<8&&Math.abs(o.j*8-h.z)<8).map(o=>o.mesh),!1).some(o=>o.distance<a.distance))return{id:i,r,art:s,kind:s.userData.index==null?"hangF":"takeF"}}for(let[i,r]of Tt){if(r.items.length&&Math.abs(h.x-r.i*8)<9&&Math.abs(h.z-r.j*8)<9){let d=Hn.intersectObject(r.mesh,!1)[0];for(const [lo,hi,kind] of r.items)if(kind==='tape'&&nearby140(r,r.mesh,lo,hi,.235))return {id:i,r,kind,lo,hi}
  if(d){for(let[f,m,x]of r.items)if((x!=="read"||Hf(i))&&d.face.a>=f&&d.face.a<m){if(["sit","sofa","trenchSeat","parkSeat","emptyFrame","tape"].includes(x)&&[...Tt.values()].some(y=>y!==r&&Math.abs(y.i*8-h.x)<8&&Math.abs(y.j*8-h.z)<8&&Hn.intersectObject(y.mesh,!1)[0]?.distance<d.distance))continue;return{id:i,r,kind:x,lo:f,hi:m}}}}let s=r.drawer;if(!s)continue;let a=h.x-s.x,o=h.z-s.z;if(Math.abs(a)>1.33||o<.36||o>2.78)continue;let l=Hn.intersectObject(r.mesh,!1)[0]
  const hit=s.cargo&&Hn.intersectObject(s.cargo,!1)[0]
  if(hit&&(!l||hit.distance<l.distance)||s.cargo&&nearby140(r,s.cargo,0,s.cargo.geometry.attributes.position.count,.22)){
@@ -33341,8 +33355,8 @@ function badges121(now){
 function shop121(id){
  const key=local17()||crowd65.state.city?.key||''
  return {shop:true,id:id===6?'Canyon/Harbour Mart/harbourMart':'HK/'+key+'/'+(id===5?'dumpling46':'hk144-'+id),
- name:['M. Lau','Mei','Mme Chan','Oncle Ho','Wai','M. Wong','La caissière','Mme Lam','Mme Leung'][id],
- address:['Kam Wah Café','Harbour Records','Tak Kee','Morning News','Star Photo','Dumplings','Harbour Mart','Jade Décor','Bibliothèque'][id]}
+ name:['M. Lau','Mei','Mme Chan','Oncle Ho','Wai','M. Wong','La caissière','Mme Lam','Mme Leung','M. Tang'][id],
+ address:['Kam Wah Café','Harbour Records','Tak Kee','Morning News','Star Photo','Dumplings','Harbour Mart','Jade Décor','Bibliothèque','Harbour Property'][id]}
 }
 function occupied121(r,x,z,bed){
  if(!r)return false
@@ -33544,7 +33558,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r191.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r192.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

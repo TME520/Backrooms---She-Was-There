@@ -45,3 +45,6 @@ Réutilisation des bancs, de la statue de Ling, des jeux et des poses existantes
 
 ## r190 — Bibliothèque
 Réemploi de shop144, des rayonnages en volumes groupés, du canapé Poly Haven seat98 couch et des douze volumes de volumes065 et poolBooks068.
+
+## r192 — Agence
+Réemploi du modèle masculin 10, de la façade front94 et des éléments de front165. Le rideau du guichet mesure 3,80 m de large.

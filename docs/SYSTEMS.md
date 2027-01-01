@@ -138,3 +138,6 @@ G utilise le résultat de aim145 et filtre decorMenu183 par slot190. Garder E po
 
 ## r191 — Démarrage
 F1 crée le canapé de la bibliothèque dès le premier nn(). Initialiser assets98 et cache98 avant cet appel. electron/start191.cjs vérifie cet ordre et exerce seat98 avec des doublures sur le HTML empaqueté.
+
+## r192 — Agence
+Harbour Property au (0,-4) utilise le vendeur 9, objectif 10, hours165 et front165. Son guichet extérieur ne doit jamais déclencher la protection de sortie des boutiques intérieures. available192 contrôle les invitations. Le plan de construction reste accessible depuis la carte. Tests agency192 et counters170.
