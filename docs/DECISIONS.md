@@ -70,3 +70,7 @@ La rotation locale identique des deux bras les faisait traverser le torse. La ci
 
 ### r177 • Continuité de la caméra
 Le HUD est dessiné avant la scène. Une exception récurrente entre ces deux étapes pouvait donc laisser la dernière image affichée. Utiliser le rendu direct de la même scène après restauration des objets, sans déplacement, réinitialisation de sauvegarde ou modification des réglages GPU. Ne pas substituer la scène de surface aux intérieurs et aux souterrains.
+
+## r178 · Guidage des missions
+
+Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au retour pour paiement. Animation CSS désactivée en mode mouvement réduit. Aucun nouvel asset. Test dans electron/hud178.cjs.

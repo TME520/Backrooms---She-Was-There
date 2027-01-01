@@ -91,3 +91,7 @@ pose174 appelle grip176 pour les deux sièges. Les tests de feet167.cjs mesurent
 
 ### r177 • Reprise de l’affichage à HK
 scene177 isole les mises à jour secondaires. world177 retente le rendu optimisé après cinq secondes si render123 lève une erreur. F9 bascule le rendu direct en surface ou dans les escaliers de HK. Les erreurs incluent l’étape et la minute dans Backrooms.log et le journal de stabilité. Le test render177.cjs injecte des exceptions sans exiger de GPU.
+
+## r178 · Guidage des missions
+
+Le panneau work31 affiche la porte de la cible GPS via data-door, y compris au retour pour paiement. Animation CSS désactivée en mode mouvement réduit. Aucun nouvel asset. Test dans electron/hud178.cjs.
