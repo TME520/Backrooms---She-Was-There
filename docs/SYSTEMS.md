@@ -123,3 +123,6 @@ HK137.jade185 réserve le local décoratif (-2,-2). shop144 dessine la boutique 
 
 ## r186
 Midnight184.open lance le titre gratuitement. Entrée achète le crédit, E ferme la modale. Test electron/arcade184.cjs.
+
+## r187
+Entrée ou clic sur la borne, Échap pour sortir. cue187 utilise le délai du synthétiseur Ht. Le test arcade184 vérifie le maillage et la collecte.

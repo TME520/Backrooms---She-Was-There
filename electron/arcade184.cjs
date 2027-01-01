@@ -34,7 +34,7 @@ for(const key of ['Enter','Escape'])dlg.onkeydown({type:'keydown',key,stopPropag
 assert.equal(commits,1);assert.equal(wallet.balance,0);assert(closed)
 console.log('Midnight Courier OK')
 function hit(code,repeat=false){
- dlg.onkeydown({code,key:code==='Enter'?'Enter':code.slice(3),repeat,type:'keydown',stopPropagation(){},preventDefault(){}})
+ dlg.onkeydown({code,key:code.startsWith('Key')?code.slice(3):code,repeat,type:'keydown',stopPropagation(){},preventDefault(){}})
 }
 for(const k of ['title','play','pause','empty']){
  closed=false;commits=0;wallet.balance=k==='empty'?0:2
@@ -45,5 +45,13 @@ for(const k of ['title','play','pause','empty']){
  if(k==='pause')hit('KeyP')
  const paid=k==='play'||k==='pause'
  assert.equal(commits,+paid);assert.equal(theme.playing,!paid)
- hit('KeyE');assert(closed);assert(!theme.playing)
+ hit('KeyE');assert(!closed);hit('Escape');assert(closed);assert(!theme.playing)
 }
+
+const {pos,rgb}=Midnight184.cabinet187()
+assert(pos.every(Number.isFinite)&&pos.length===rgb.length&&pos.length%9===0)
+const sounds=[],pickup=race()
+pickup.items=[{x:160,y:185,drop:true}]
+tick(pickup,.01,keys,i=>Midnight184.cue187(i,(...args)=>sounds.push(args)))
+assert.equal(sounds.length,3);assert.equal(sounds[2][4],.14)
+assert(pickup.time>75)

@@ -209,6 +209,62 @@ globalThis.Midnight184=(()=>{
    draw(c,r,board(save),'demo');return true
   }}
  }
+// Upright cabinet in metres. Cross sections run from the kickplate to the hood.
+function cabinet187(){
+ const pos=[],rgb=[],tri=(a,b,c,k)=>{
+  pos.push(...a,...b,...c)
+  for(let i=0;i<3;i++)rgb.push(...[16,8,0].map(n=>(((k>>n)&255)/255)**2.2))
+ }
+ function quad(a,b,c,d,k){tri(a,b,c,k);tri(a,c,d,k)}
+ const black=0x0d1020,steel=0x778494,aqua=0x48ffe3,red=0xff3057
+ const edge=[[0,2.56],[.09,2.56],[.14,2.50],[.75,2.50],[.88,2.24],[.98,2.24],[1.04,2.57],[1.79,2.70],[1.83,2.44],[2.07,2.44],[2.14,2.72]]
+ for(let i=1;i<edge.length;i++){
+  const [a,z]=edge[i-1],[b,Z]=edge[i]
+  const pt=(x,y,w)=>[x,y,w]
+  quad(pt(-.49,a,z),pt(.49,a,z),pt(.49,b,Z),pt(-.49,b,Z),[0,black,steel,0x20243b,black,0x542151,0x342f63,black,0x443550,black,0x392653][i])
+  for(const q of [-1,1]){
+   const x=q*.515
+   quad([x,a,z],[x,b,Z],[x,b,3.43],[x,a,3.43],i%2?0x291a48:0x231941)
+   quad([x,a,z-.005],[x,b,Z-.005],[q*.49,b,Z-.005],[q*.49,a,z-.005],i<6?red:aqua)
+   quad([q*.49,a,z],[q*.49,b,Z],[q*.49,b,3.43],[q*.49,a,3.43],0x211837)
+  }
+ }
+ for(const q of [-1,1]){
+  const x=q*.516
+  for(let i=0;i<4;i++){
+   const z=2.74+.09*i
+   quad([x,.17,z],[x,.17,z+.046],[x,1.95,z+.34],[x,1.95,z+.294],[red,0xff9360,0x7752c6,aqua][i])
+  }
+ }
+ quad([-.515,2.14,2.72],[.515,2.14,2.72],[.515,2.14,3.43],[-.515,2.14,3.43],black)
+ function plate(x,y,z,w,h,k){quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],k)}
+ plate(0,.46,2.494,.37,.48,steel);plate(0,.46,2.49,.35,.46,black)
+ for(const x of [-.073,.073]){
+  plate(x,.56,2.48,.097,.137,0xbc213e);plate(x,.578,2.47,.067,.064,0xffad55)
+  plate(x,.58,2.46,.014,.053,black);plate(x,.35,2.48,.088,.056,0x363849)
+ }
+ for(let i=0;i<6;i++)plate(0,.9+i*.011,2.236,.55,.005,black)
+ // Turned controls, with an elliptical highlight on the ball top.
+ function turn(x,y,z,rings){
+  const point=([h,r],i)=>[x+r*Math.cos(i*Math.PI/10),y+h,z+r*Math.sin(i*Math.PI/10)]
+  for(let j=1;j<rings.length;j++)for(let i=0;i<20;i++){
+   const a=rings[j-1],b=rings[j]
+   quad(point(a,i),point(b,i),point(b,i+1),point(a,i+1),i===13||i===14?b[3]||b[2]:b[2])
+  }
+ }
+ turn(.26,1,2.38,[[-.025,.09],[.023,.086,black],[.031,.022,steel],[.17,.018,steel,0xffffff]])
+ turn(.26,1.198,2.38,Array.from({length:13},(_,i)=>[-.064*Math.cos(i*Math.PI/12),.064*Math.sin(i*Math.PI/12),i<6?0x971534:i<10?red:0xff8391,i>7&&i<11?0xffdfcd:red]))
+ for(let i=0;i<3;i++)turn(-.10-.129*i,1.01,2.39,[[-.03,.06],[.018,.06,black],[.022,.048,steel],[.04,.045,[0xc5214b,0xc98b28,0x197e84][i]],[.044,0,[red,0xffd54e,aqua][i]]])
+ return {pos,rgb}
+}
+
+ function cue187(i,beep){
+  if(i===2)return beep(112,42,.065,.19)
+  // Time pickup: two bright upward sweeps and a short ringing tail.
+  beep(710,990,.13,.08)
+  beep(1230,1740,.12,.115,.066)
+  beep(2030,1990,.075,.22,.14)
+ }
  function open(save,wallet,commit,exit,beep){
   const dlg=document.createElement('dialog'),c=screen(),keys=new Set()
   let r=race(),mode="title",id="",last=0,raf,beat=0
@@ -218,11 +274,11 @@ globalThis.Midnight184=(()=>{
   dlg.append('M I D N I G H T   •   C O U R I E R',c,info)
   const theme=new Audio('assets/midnight186.mp3')
   theme.loop=true;theme.volume=.42
-  info.textContent='Entrée · Course 1 HK$     /     E · Quitter'
+  info.textContent='Entrée · Course 1 HK$     /     Échap · Quitter'
   function start(){
-   if(!(wallet.balance>=1)){info.textContent='Crédit insuffisant · E pour sortir';return}
+   if(!(wallet.balance>=1)){info.textContent='Crédit insuffisant · Échap pour sortir';return}
    theme.pause();theme.currentTime=0;wallet.balance--;commit();mode='play';id='';beat=0;r=race()
-   info.textContent='Flèches / ZQSD · Vise les colis turquoise · P pause · E quitter'
+   info.textContent='Flèches / ZQSD · Vise les colis turquoise · P pause · Échap quitter'
   }
   function pause(){keys.clear();if(mode==='play')mode='pause'}
   function key(e){
@@ -230,7 +286,7 @@ globalThis.Midnight184=(()=>{
    const dir={KeyW:'U',KeyZ:'U',KeyS:'D',KeyQ:'L',KeyA:'L',KeyD:'R',ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.code]
    if(e.type==='keyup'){keys.delete(dir);return}
    if(e.repeat)return
-   if(e.key==='Escape'||e.code==='KeyE'&&!e.shiftKey)return dlg.close()
+   if(e.key==='Escape')return dlg.close()
    if(mode==='title'){if(e.key==='Enter')start();return}
    if(mode==='name'){
     if(e.key==='Backspace')id=id.slice(0,-1)
@@ -244,13 +300,13 @@ globalThis.Midnight184=(()=>{
   function frame(now){
    let dt=last?Math.min(.1,(now-last)/1000):0;last=now
    if(mode==='play'){
-    while(dt>0){tick(r,Math.min(dt,.016),keys,i=>beep(i===1?980:112,i===1?1470:42,.065,.19));dt-=.016}
+    while(dt>0){tick(r,Math.min(dt,.016),keys,i=>cue187(i,beep));dt-=.016}
     // Original eight-step bass pulse and syncopated lead via the game's Ht synth.
     if(r.age>=beat*.15){
      const n=[0,7,12,15,5,12,19,12,3,10,15,22,10,7,14,2][beat%16]
      const f=110*2**(n/12);beep(f,f,.022,.12);beat++
     }
-    if(r.done){info.textContent="E · Quitter   /   Maj + E pour saisir la lettre E";keys.clear();mode=Math.floor(r.score)>board(save)[9][1]?'name':'end'}
+    if(r.done){info.textContent="Échap · Quitter";keys.clear();mode=Math.floor(r.score)>board(save)[9][1]?'name':'end'}
    }
    draw(c,r,board(save),mode,id);raf=requestAnimationFrame(frame)
   }
@@ -258,5 +314,5 @@ globalThis.Midnight184=(()=>{
   dlg.onclose=()=>{theme.pause();theme.removeAttribute("src");theme.load();cancelAnimationFrame(raf);window.removeEventListener('blur',pause);dlg.remove();exit()}
   window.addEventListener('blur',pause);document.body.append(dlg);dlg.showModal();theme.play().catch(()=>{});frame(performance.now())
  }
- return {board,submit,race,tick,open,demo}
+ return {cabinet187,cue187,board,submit,race,tick,open,demo}
 })()

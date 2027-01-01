@@ -102,3 +102,6 @@ Local autonome sur une façade inactive. Les identifiants des vendeurs historiqu
 
 ## r186
 Le thème est réservé à l’écran-titre interactif. La démo de la borne reste silencieuse. Rendu statique du décor mis en cache à 320 × 240.
+
+## r187
+Le téléchargement du modèle externe étant inaccessible, le meuble utilise un maillage original adapté au CRT et au palier. Entrée valide et Échap ferme, ce qui libère la lettre E pour le classement.

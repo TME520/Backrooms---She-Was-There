@@ -33,3 +33,6 @@ assets/hk137.js réutilise shop144 et ses vitrines, enseigne, panneaux et compto
 
 ## r186
 Midnight Courier • Illustration et sprites originaux en Canvas. assets/midnight186.mp3 est le thème instrumental fourni par tme520, fichier original inchangé.
+
+## r187
+Modèle original cabinet187 dans assets/midnight184.js. Maillage triangulé coloré par sommet, joystick et boutons de révolution. Écran CanvasTexture et plaques gérés par lobby97.
