@@ -126,3 +126,6 @@ Le café reste constructible sur une parcelle de 8 × 8 m, sans adresse prédéf
 
 ## r195 — Vue de rue
 room145 installe aussi interactions et collisions. Pour éviter sept appartements actifs, la vue de rue utilise des volumes statiques intégrés à la géométrie de rue. Les sièges seuls réutilisent directement seat98, sans interactions. Les habitants et changements de rideaux ne sont pas simulés depuis la rue.
+
+## r196 — Salon
+Un maillage par meuble, avec couleurs de sommets. Piano original adapté au tabouret et aux collisions existantes. Les rayonnages conservent le volume des livres et partagent une seule texture créée au premier usage.

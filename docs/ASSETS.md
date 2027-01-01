@@ -57,3 +57,9 @@ Réutilisation de seat98, round_wooden_table_01, parks173 et decor107. Piano dro
 
 ## r195 — Extérieurs de Victoria Heights
 Céramique HK de cityDraw216, dalles tile98, sièges plastic, sun et couch de seatAsset135. Aucun nouvel asset externe.
+
+## r196 — Lampadaires et piano
+Kenney, Furniture Kit, CC0 https://kenney.nl/assets/furniture-kit
+lampRoundFloor.glb via https://github.com/laanlabs/openPlan3D/blob/main/static/models/lampRoundFloor.glb
+SHA-256 50fe1b5b588edf15bfa9cc880f71a02a4fda6036350b24733d0ef4de5cc5e908
+Positions recentrées et redimensionnées à 1,91 m, deux groupes de triangles recolorés. Piano droit et atlas des reliures originaux générés en JavaScript.

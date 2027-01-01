@@ -787,8 +787,8 @@ function shop144(id,parent,X,Z,box,solid,{Mesh,Material,Plane,Texture,Box}){
     if(row===6)break
     for(let i=0;i<Math.floor((depth-.06)/.085);i++){
      const height=.24+.016*((i*13+row*3)%7),u=-.69+i*.085
-     box(side*2.034,y+.02+height/2,u,.235,height,.079,[0x923e36,0x245453,0xb48b47,0x3a4562,0x674133][(i*7+row)%5])
-     box(side*1.913,y+.083,u,.009,.012,.077,cream)
+     const spine=(i*17+row*11+(side+1)*13)%64
+     box(side*2.034,y+.02+height/2,u,.235,height,.081,0xffffff,196,side<0?0:1,[],spine)
     }
    }
   }
@@ -1089,6 +1089,31 @@ function bamboo89(Mesh,Plane,Material){
 }
 
 // Street-only geometry in apartment coordinates. Never register hits, occupants or collisions.
+function bindings196(Texture){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024
+ const g=canvas.getContext('2d')
+ const titles=['山海','詩集','歷史','香江','春秋','香港','遠方','夜色','風景','地理','詞典','文學','故鄉','花園','旅人','故宮']
+ const colors=['#712e31','#315657','#87532f','#24384f','#ab8250','#56394f','#465033','#6d4935','#d4bd93']
+ for(let i=0;i<64;i++){
+  g.save();g.translate(i%16*64,Math.floor(i/16)*256)
+  g.fillStyle=colors[(i*7+(i>>3))%colors.length];g.fillRect(0,0,64,256)
+  const light=g.createLinearGradient(0,0,64,0)
+  for(const [x,c] of [[0,'#170e09cc'],[.11,'#23180955'],[.26,'#fff7d437'],[.68,'#fff2d006'],[1,'#100803bd']])light.addColorStop(x,c)
+  g.fillStyle=light;g.fillRect(0,0,64,256)
+  for(let j=0;j<220;j++){g.fillStyle=j%2?'#ffefda19':'#00000014';g.fillRect(j*37%64,j*73%256,3,1)}
+  const ink=i%3?'#e8cb8a':'#faebcb'
+  g.fillStyle=ink
+  for(const y of i%2?[16,20,178,183,239]:[24,159,228])g.fillRect(5,y,54,2)
+  if(i%4===0){g.fillStyle='#332520';g.fillRect(7,34,50,111)}
+  g.fillStyle=ink;g.textAlign='center';g.font='bold 30px serif'
+  const title=titles[(i*11+(i>>4))%16]
+  for(let j=0;j<2;j++)g.fillText(title[j],32,76+39*j,42)
+  g.fillStyle='#ebdec2';g.fillRect(10,194,44,26)
+  g.fillStyle='#312520';g.font='bold 15px monospace';g.fillText(String(102+i*13),32,213)
+  g.restore()
+ }
+ const t=new Texture(canvas);t.colorSpace='srgb';t.anisotropy=4;t.needsUpdate=true;return t
+}
 function interior195(f,sx,sz,y,box){
  const ph=f===10,oak=0x855134,linen=0xf2dfc5,accent=f%2?0x567b74:0xb57560
  const b=(x,h,z,w,H,d,c)=>box(x*sx,y+h,z*sz,w*sx,H,d*sz,c)
@@ -1221,7 +1246,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   return new Mesh(geo,[material(key),material(3)])
  }
  const tile=1+p.style%4
- const lining=[],market=[],returnsHK=[],tile98=[],glazing195=[]
+ const lining=[],market=[],returnsHK=[],tile98=[],glazing195=[],spines196=[]
  if(towerWallNeeded()&&!cache.has('wallHK')){
   const img=new Image(),map=new Texture(img)
   map.colorSpace='srgb';map.wrapS=map.wrapT=1002;map.anisotropy=4
@@ -1282,7 +1307,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
    }
   }
  }
- function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4,inside=[]){
+ function box(x,y,z,w,h,d,col=0xffffff,id=0,front=4,inside=[],spine=0){
   // Exposed masonry, including parapets, uses the weathered 10 cm ceramic grid.
   if(id>=1&&id<=4)inside=[0,1,4,5]
   const sign=(id>=16&&id<24)||id>=52&&id<=61||id===63
@@ -1303,7 +1328,7 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   const openTop=id===64&&y+h/2===0
   for(const k of unit.index.array){
    if(openTop&&(k>>2)===2)continue
-   const target=id===195?glazing195:id===98?tile98:landingSide(k>>2)?returnsHK:photo>=0?market:inside.includes(k>>2)?lining:ix
+   const target=id===196&&(k>>2)===front?spines196:id===195?glazing195:id===98?tile98:landingSide(k>>2)?returnsHK:photo>=0?market:inside.includes(k>>2)?lining:ix
    target.push(offset+k)
   }
   const r=(col>>16)/255,g=((col>>8)&255)/255,b=(col&255)/255
@@ -1346,6 +1371,10 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
     const u=.5+(uv.getX(k)-.5)*Math.min(1,span/h)
     const v=.5+(uv.getY(k)-.5)*(image===0?1:Math.min(1,h/span))
     st.push(.007+.5*(image%2)+.486*u,.007+(image<2?.5:0)+.486*v)
+   }else if(id===196){
+    const i=spine
+    if(side===front)st.push((i%16+.05+.90*uv.getX(k))/16,(3-(i>>4)+.017+.966*uv.getY(k))/4)
+    else st.push(.05,.96)
    }else if(id===195){st.push(0,0)
    }else if(id===98){st.push((side<2?pz:px)/2.5,(side===2||side===3?pz:py)/2.5)
    }else if(landingSide(side)){
@@ -1885,8 +1914,14 @@ function cityDraw216(p,parent,solids,X,Z,{Mesh,Plane,Box,Material,Texture},mater
   g.addGroup(ix.length+lining.length+market.length+returnsHK.length+tile98.length,glazing195.length,materials.length)
   materials.push(cache.get('glass195'))
  }
+ if(spines196.length){
+  if(!cache.has('bindings196'))cache.set('bindings196',new Material({map:bindings196(Texture),vertexColors:true}))
+  g.addGroup(ix.length+lining.length+market.length+returnsHK.length+tile98.length+glazing195.length,spines196.length,materials.length)
+  materials.push(cache.get('bindings196'))
+ }
  for(const mat of materials)if(mat.onBeforeCompile!==beam217){mat.onBeforeCompile=beam217;mat.needsUpdate=true}
- g.setIndex(ix.concat(lining,market,returnsHK,tile98,glazing195))
+ const indices196=ix.concat(lining,market,returnsHK,tile98,glazing195)
+ g.setIndex(spines196.length?indices196.concat(spines196):indices196)
  if(tower)g.setAttribute('normal',new position.constructor(new Float32Array(faces04),3))
  const model=new Mesh(g,tower?materials.map(stairMat04):materials)
  if(tower){

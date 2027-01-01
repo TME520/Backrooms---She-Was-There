@@ -150,3 +150,6 @@ Le salon utilise hall97, lobby97 et vista136 à 28,72 m au-dessus de la case cen
 
 ## r195 — Victoria Heights
 Dans cityDraw216, interior195 utilise les coordonnées locales des logements. Le groupe transparent 195 termine les indices. equipment195 est enfant du modèle orienté de la tour et utilise balcony195 comme room145. Tester avec node electron/victoria195.cjs.
+
+## r196 — Salon et bibliothèque
+salon196 construit les lampes et le piano du salon dans lobby97. bindings196 produit un atlas partagé par les deux rayonnages du commerce 8. Test dans electron/salon196.cjs.
