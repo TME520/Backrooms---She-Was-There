@@ -143,3 +143,7 @@ Normaliser les noms des os CC_Base et rig dans grip176. L’atelier utilise le m
 
 ## r220 · Ling
 Le jeu et l’atelier partagent la feuille du dessin et la pose sur le transat. picture217 conserve son orientation pour la galerie.
+
+
+## r221 · Ling
+Les 40 dessins restent produits par picture217 en 640 × 440. La classe art221 conserve leur format dans le dialogue et le livre.

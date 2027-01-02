@@ -209,3 +209,7 @@ Adapter la portée au meuble et au squelette. La chaise de la maîtresse se trou
 
 ## r220 · Ling
 Sur le transat, utiliser le repère du siège pour viser les cuisses, indépendamment de la rotation du squelette allongé.
+
+
+## r221 · Ling
+Une proposition par journée, y compris après refus. Les dessins en attente restent disponibles les jours suivants. Un ingrédient brut ne valide pas un repas partagé.
