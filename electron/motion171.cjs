@@ -40,7 +40,7 @@ h.jobs17.active=null;mini319(1)
 assert(hud.nowPlaying.style.bottom.includes('19vmin'))
 `)
 console.log('r171 OK')
-const diary110=()=>({}),supplies117=()=>{},item117=()=>{},rest117=()=>{},zt=null,St=()=>{}
+const diary110=()=>({}),supplies117=()=>{},item117=()=>{},rest117=()=>{},grip176=()=>{},zt=null,St=()=>{}
 h.cell110={};h.deep04={y:-6}
 const bond148=()=>62
 r.walk171=null;r.chairs=[null,{x:-4.06,z:-12.35,angle:-1.57},null,{x:.94,z:-17.35,angle:-1.57}]
