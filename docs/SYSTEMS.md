@@ -230,3 +230,7 @@ homeDoor136 réserve 4,1 secondes avant la sortie matinale de Ling dans le logem
 
 ## r217 · Soirées de Ling
 pause203 alterne chaise et transat chaque jour. plan117 prévoit le dessin de 19 h 30 à 19 h 45. tick1414 franchit ce seuil même durant le sommeil. finishSketch217 enregistre le prochain dessin. talk110 propose le premier exemplaire en attente, friends148 montre les dessins reçus.
+
+
+## r218 · Ling assise
+pause203 échantillonne le retour en sens inverse avec une phase croissante. grip176 reçoit support218 pour les appuis. electron/ling203.cjs contrôle mains et marche.

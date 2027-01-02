@@ -131,3 +131,7 @@ farewell216 utilise le squelette Walk88, smile167 et la position locale de l’�
 
 ## r217 · Soirées de Ling
 picture217 dessine 40 illustrations originales sur Canvas. item117 en fait une feuille 3D. Les nouvelles poses de l’atelier utilisent les fonctions du jeu et les mêmes modèles.
+
+
+## r218 · Ling assise
+Walk88 partage les articulations de la balançoire et des appuis au repos. Atelier de Ling, retour depuis la chaise et mains sur la table.

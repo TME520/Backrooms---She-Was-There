@@ -51,7 +51,35 @@ async function test(){
   assert.equal(pause.name,day%2?'sun':'plastic')
   assert(!pause.v.moving)
   for(const t of [1101,1124])assert(pause203(r,a,state,t).v.moving)
+  let last,count=0
+  for(let t=1119;t<1124.99;t+=.035){
+   const v=pause203(r,a,state,t).v
+   if(!v.moving)continue
+   if(last){
+    assert(v.phase>last.phase,'cycle backwards')
+    assert((v.x-last.x)*Math.sin(v.angle)+(v.z-last.z)*Math.cos(v.angle)>-.06)
+    count++
+   }
+   last=v
+  }
+  assert(count>40)
   zt=pause.rest;assert(!pause203(r,a,state,1110));const next=pause203({...r,visit217:null},a,state,1110);assert.notEqual(next.name,pause.name);zt=null
+ }
+ const pos=n=>o.getObjectByName('rig'+n).getWorldPosition(o.position.clone())
+ for(const support218 of ['lap',.795,.7025]){
+  o.step({x:0,z:0,stride:1,angle:0,phase:0},1,1)
+  o.step({x:0,z:0,stride:0,angle:0},1,1)
+  rest117(o,true,true)
+  grip176(o,{support218})
+  for(const side of ['Left','Right']){
+   const palm=pos(side+'HandMiddle1')
+   const thigh=pos(side+'UpLeg').lerp(pos(side+'Leg'),.65)
+   const y=support218==='lap'?thigh.y+.067:support218+.017
+   console.log(side,support218,palm.y,y)
+   assert(Math.abs(palm.y-y)<.025)
+   if(support218==='lap')assert(Math.hypot(palm.x-thigh.x,palm.z-thigh.z)<.025)
+   else assert(palm.z>.30)
+  }
  }
  sun.userData.free109();o.dispose88()
 }
@@ -59,4 +87,4 @@ const s=fs.readFileSync('index.html','utf8')
 const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)))
 eval(fs.readFileSync('people88.js','utf8').replace('for(let[l,e]of ga.entries())','for(let[l,e]of [[2,"Walk"]])').replace('Gr.push({scene:i,clip:o,box:r})','Gr[2]={scene:i,clip:o,box:r}').replace('window.hk88={','window.Group=it;window.hk88={'))
 const Gn=Group
-eval(part('function flight203','function actor164')+part('function plant167','const stats137')+part('function streetStep117','function clear117')+part('function feet157','let ready109')+part('function tread121','let lamp121')+part('function pause203','function balconyLing203')+part('function path152','function cavePath151')+part('function balcony195','function equipment195')+test.toString()+';test()')
+eval(part('function flight203','function actor164')+part('function plant167','const stats137')+part('function streetStep117','function clear117')+part('function feet157','let ready109')+part('function tread121','let lamp121')+part('function pause203','function balconyLing203')+part('function path152','function cavePath151')+part('function balcony195','function equipment195')+part('function grip176','function pose174')+test.toString()+';test()')

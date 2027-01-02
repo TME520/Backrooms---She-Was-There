@@ -197,3 +197,7 @@ Masquage CSS sans altérer les états hidden, les sauvegardes ni le verrouillage
 
 ## r217 · Soirées de Ling
 Stocker les nombres de dessins terminés et acceptés et le jour du dernier dessin. Aucune image dans la sauvegarde. Réserver un siège libre avant le trajet. Multiplier le gain des pas proches par quatre avec atténuation jusqu’à 7 m.
+
+
+## r218 · Ling assise
+Cibler les cuisses en coordonnées du squelette et les plateaux en hauteur locale du meuble. Préserver les gestes actifs, notamment le dessin.
