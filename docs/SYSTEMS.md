@@ -214,3 +214,7 @@ Atelier Ling : edge211 et toe211 appellent night109 avec les nuits 0 et 4. wash2
 ## r213 · Vie de quartier
 
 queues213 construit les réservations après plan117, y compris après renouvellement. travel109 échantillonne la file et les arrêts, avoid121 coordonne les répliques. Tester electron/bench213.cjs et electron/social213.cjs.
+
+
+## r214 · Horloge et vie de quartier
+Jade Décor vend une horloge par bail (15 HK$). G sur un mur puis E maintenu. dial214 suit schoolTime101. park189 réserve une pause sur gazon à la promenade. life214 échantillonne les acteurs suivis près du joueur. Test electron/life214.cjs.

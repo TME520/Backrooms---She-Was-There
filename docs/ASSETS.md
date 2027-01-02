@@ -115,3 +115,7 @@ rail212 présente la rambarde du palier et les supports à 20°. laundry200 part
 ## r213 · Vie de quartier
 
 Morning News est dessiné sur une texture partagée par item117. paper213 place les mains avec hand136. Sur les bancs, rest117 ajuste les genoux selon la taille du modèle féminin.
+
+
+## r214 · Horloge et vie de quartier
+Cadran Canvas 256 px sur support mural art146. Pas synthétiques Ht avec bruit filtré selon les chaussures visibles. Pose assise rest117 adaptée au gazon. Paupières temporaires sur les yeux des modèles proches.
