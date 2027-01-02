@@ -53,7 +53,7 @@ jobs:
       - run: node electron/bench213.cjs
       - run: node electron/life214.cjs
       - run: node electron/farewell216.cjs
-      - run: node electron/spectator216.cjs --browser
+      - run: node electron/spectator215.cjs --browser
       - run: node electron/social213.cjs
       - run: node electron/stairs198.cjs
       - run: node --check electron/main.js
