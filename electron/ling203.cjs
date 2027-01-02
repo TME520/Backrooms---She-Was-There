@@ -47,11 +47,11 @@ async function test(){
   h.day17=day
   assert(!pause203(r,{area:65},state,1110))
   const pause=pause203(r,a,state,1110)
-  if(day===2){assert(!pause);continue}
-  assert.equal(pause.name,day?'sun':'plastic')
+  
+  assert.equal(pause.name,day%2?'sun':'plastic')
   assert(!pause.v.moving)
   for(const t of [1101,1124])assert(pause203(r,a,state,t).v.moving)
-  zt=pause.rest;assert(!pause203(r,a,state,1110));zt=null
+  zt=pause.rest;assert(!pause203(r,a,state,1110));const next=pause203({...r,visit217:null},a,state,1110);assert.notEqual(next.name,pause.name);zt=null
  }
  sun.userData.free109();o.dispose88()
 }

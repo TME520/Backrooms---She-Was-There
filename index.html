@@ -356,7 +356,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r216<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r215<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -8953,7 +8953,7 @@ function indoor151(r,a,t,state,p){
  const moving=state.move201!=null
  const [start,path]=moving?[state.move201,[space168(a).exit,...(state.toBed201?[...morning].reverse().slice(ph?3:2):table.slice(ph?3:2))]]:[[p.wake154,[edge]],[p.wake154+15,morning],[p.wake154+26,table],[p.start-10,[...exit]],[p.end,exit.reverse()],[1185,[...table].reverse()],[1198,[...morning].reverse()]].reverse().find(([s])=>s<=t)
  const at=path.at(-1),safe=path152(r,moving?"move201:"+start:start,path.map(p=>p===chair?[chair[0],chair[1]-.59]:p===edge?[edge[0],edge[1]-.48,Math.PI]:p))
- const v=route151(t,start,Math.min(!moving&&start===p.start-10?5.2:6,state.end-start),safe)
+ const v=route151(t,start,Math.min(6,state.end-start),safe)
  let kind=v.moving?'walk':at===edge?'sit':at===chair?'sit':'stand'
  if(safe.blocked||kind==='sit'&&zt&&Math.hypot(zt.x-at[0],zt.z-at[1])<.7)kind=v.moving?'walk':'stand'
  if(kind==='sit'){v.x=at[0];v.z=at[1]}
@@ -9026,9 +9026,102 @@ function midnight148(){
   change148(h.family111.key,-5);St('Ling attend toujours son repas · −5',2400)
  }
 }
+function finishSketch217(save){
+ const f=save.family111,day=save.day17||0
+ if(!f||f.trip164||f.move201?.day===day&&f.move201.start>=1170)return
+ const book=save.sketch217??={ready:0,owned:0}
+ if(book.day===day||book.ready>=40)return
+ book.day=day;book.ready++
+}
+function picture217(i){
+ const paper=document.createElement('canvas');paper.width=640;paper.height=440
+ const c=paper.getContext('2d'),scene=Math.floor(i/8),subject=i%8
+ const sky=['#b5e5f6','#f8ceb0','#95bbc9','#c9ebcb','#605588'][scene],ink='#503d45',red='#f16a56',gold='#ffcd55',blue='#528fb9',green='#60ad77',cream='#ffefd1'
+ const title=['Miel','Le ferry','Notre maison','Le tram','Un cerf-volant','Le petit chat','La jonque','Les tournesols'][subject]
+ const where=['au port','au soleil couchant','sous la pluie','près du parc','sous les étoiles'][scene]
+ paper.title=title+' '+where;paper.setAttribute('aria-label',paper.title)
+ let seed=13+i*71
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ function path(color,...v){
+  c.beginPath()
+  for(let k=0;k<v.length;k+=2)c.lineTo(v[k]+rnd()*3,v[k+1]+rnd()*3)
+  if(color){c.closePath();c.fillStyle=color;c.fill()}
+  c.stroke()
+ }
+ function dot(x,y,r,col){
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill();c.stroke()
+ }
+ c.fillStyle='#fff9e6';c.fillRect(0,0,640,440);c.lineWidth=3;c.lineJoin='round';c.strokeStyle=ink
+ path(sky,18,20,618,15,623,356,16,361)
+ dot(90+rnd()*440,scene===1?150:86,39,scene===4?cream:gold)
+ for(let j=0;j<12;j++){
+  const x=21+j*50,y=126+106*rnd()
+  if(scene===3){path(null,x+22,283,x+22,y);dot(x+22,y,31,green);continue}
+  path([blue,'#df9980','#80b1ac'][j%3],x,270,x,y,x+45,y-2,x+46,270)
+  c.fillStyle=cream
+  for(let k=y+10;k<246;k+=21)for(let l=0;l<3;l++)if(rnd()>.2)c.fillRect(x+6+l*13,k,7,11)
+ }
+ path([1,6].includes(subject)?'#76bfcd':scene===3?green:'#efc993',18,260,623,257,621,357,17,362)
+ c.save();c.translate(315,226);c.rotate((rnd()-.5)*.13)
+ if(subject===0||subject===5){
+  const fur=subject?'#f5ae69':'#bb8059'
+  for(const k of [-1,1])if(subject)path(fur,k*112,-19,k*110,-120,k*49,-74);else dot(k*86,-61,40,fur)
+  dot(0,0,109,fur);dot(-43,-9,8,ink);dot(43,-9,8,ink);dot(0,39,35,cream);dot(0,26,10,ink);path(null,-18,47,0,55,18,47)
+  if(subject)for(const k of [-1,1])for(let j=0;j<3;j++)path(null,k*53,24+j*9,k*152,j*26)
+ }else if(subject===1||subject===3||subject===2){
+  const house=subject===2
+  path(house?cream:green,-132,60,-130,-84,133,-82,134,61)
+  for(let x=-115;x<120;x+=50)for(const y of [-65,0])path(blue,x,y,x+32,y,x+33,y+37,x,y+36)
+  if(house)path(red,-152,-83,0,-165,150,-82)
+  if(subject===1)path(red,-176,49,174,49,124,102,-122,102)
+  if(subject===3){for(const x of [-85,83])dot(x,80,22,ink);path(null,0,-83,67,-171)}
+ }else if(subject===4){
+  path(null,0,23,56,75,135,96,172,68)
+  path(red,-101,-76,0,-160,106,-72,0,46);path(gold,-101,-76,0,-160,0,46);path(null,-101,-76,106,-72)
+ }else if(subject===6){
+  path(ink,-172,47,174,42,121,95,-113,95)
+  for(const k of [-1,1]){
+   path(null,k*12,55,k*12,-148)
+   path(red,k*13,-139,k*114,-85,k*132,19,k*14,19)
+   for(let j=0;j<3;j++)path(null,k*13,-91+j*39,k*112,-82+j*39)
+  }
+ }else for(const x of [-134,0,134]){
+  const y=x?-12:-82;path(null,x,110,x,y)
+  for(let j=0;j<8;j++)dot(x+41*Math.cos(j*.785),y+41*Math.sin(j*.785),22,gold)
+  dot(x,y,28,'#a56645')
+ }
+ c.restore()
+ if(scene===2||scene===4)for(let j=0;j<42;j++){
+  const x=28+rnd()*570,y=35+rnd()*(scene===2?263:82)
+  c.strokeStyle=scene===2?'#d1f4ff':cream
+  if(scene===2)path(null,x,y,x-6,y+18)
+  else{path(null,x-4,y,x+4,y);path(null,x,y-4,x,y+4)}
+ }
+ for(let j=0;j<12000;j++){c.fillStyle='rgba(255,250,220,.23)';c.fillRect(20+rnd()*600,20+rnd()*334,1+rnd()*4,1)}
+ c.font='italic 25px Georgia';c.fillStyle=ink;c.fillText(paper.title,32,404);c.fillStyle='#bd4141';c.fillText('Ling ♥ '+(i+1),500,406)
+ return paper
+}
+function pencil217(actor,time,desk){
+ if(desk?.crayon217){desk.crayon217.position.x=-.09+.047*Math.sin(time*4);desk.crayon217.position.z=-.05+.04*Math.cos(time*7)}
+ const tip=actor.localToWorld(actor.position.clone().set(-.07+.047*Math.sin(time*4),.85-actor.position.y,.55+.04*Math.cos(time*7)))
+ hand136(actor,tip,1,'pencil217',true)
+}
 function friends148(pane,add){
  pane.replaceChildren()
  add(pane,'h3','Amis · Relations connues')
+ if(h.sketch217?.owned){
+  const album=document.createElement('details'),title=document.createElement('summary')
+  title.textContent='Dessins de Ling · '+h.sketch217.owned+'/40'
+  title.style.cursor='pointer';album.append(title);pane.append(album)
+  album.ontoggle=()=>{
+   if(!album.open||album.children.length>1)return
+   for(let i=0;i<h.sketch217.owned;i++){
+    const pic=picture217(i);pic.style.cssText='width:min(46%,420px);margin:1%;cursor:zoom-in'
+    pic.onclick=()=>{pic.style.width=pic.style.width==='96%'?'min(46%,420px)':'96%'}
+    album.append(pic)
+   }
+  }
+ }
 
  const rows=Object.values(h.reputation115||{})
  if(!rows.length){add(pane,'p','Saluez quelqu’un pour faire connaissance.');return}
@@ -10162,7 +10255,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r216]',stack)
+ console.error('[r215]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10321,33 +10414,6 @@ function react154(q,town,dt,shift){
   else if(score>=56&&q.stride){shift(q,-Math.sin(q.heading154)*dt,-Math.cos(q.heading154)*dt);q.stride=0}
  }
 }
-function farewell216(o,tv,age){
- const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
- const turn=smooth(Math.min(age,4.1-age)/.55)
- const bearing=Math.atan2(tv.x-o.position.x,tv.z-o.position.z)
- o.rotation.y=.55+Math.atan2(Math.sin(bearing-.55),Math.cos(bearing-.55))*turn
- smile167(o,smooth(Math.min(age-.24,3.86-age)/.3))
- const arm=o.wave216??=['Arm','ForeArm','Hand','HandMiddle1'].map(n=>o.getObjectByName('rigRight'+n))
- const [a,b,c,d]=arm
- if(!a||!b||!c)return
- const base=o.rest216??=arm.slice(0,3).map(j=>j.quaternion.clone())
- base.forEach((q,i)=>arm[i].quaternion.copy(q))
- const u=age-.55
- if(u<=0||u>=3)return
- const f=smooth(Math.min(u,3-u)/.3),s=Math.sin(10*Math.PI*u/3)
- const parent=o.getWorldQuaternion(o.quaternion.clone()),pos=j=>j.getWorldPosition(o.position.clone())
- function point(j,k,x,y,z){
-  if(!k)return
-  const q=j.parent.getWorldQuaternion(parent.clone())
-  const desired=pos(j).set(x,y,z).normalize().applyQuaternion(parent)
-  const rot=q.clone().setFromUnitVectors(pos(k).sub(pos(j)).normalize(),desired)
-  j.quaternion.premultiply(q.clone().invert().multiply(rot).multiply(q))
- }
- point(a,b,-.82,-.42,.54)
- point(b,c,.26*s,1,.32)
- point(c,d,.53*s,1,.09)
- base.forEach((q,i)=>arm[i].quaternion.slerp(q,1-f))
-}
 function homeDoor136(r,town,p,a,ling,hall=false){
  const t=schoolTime101().t
  const extra=p.wash200?.trips
@@ -10356,12 +10422,9 @@ function homeDoor136(r,town,p,a,ling,hall=false){
   const leaving=!!trip.out136,time=(t-(leaving?trip.start:trip.end))/.8
   const reach=leaving!==hall
   const seconds=reach?time+1.9:time
-  const wave=seconds<0&&seconds>=-4.1&&ling&&leaving&&!hall&&trip.start<720&&h.inside145?.id===a.id&&family111(a)
-  if(!wave&&(seconds<0||seconds>=(reach?1.9:.8)))continue
+  if(seconds<0||seconds>=(reach?1.9:.8))continue
   if(!ready109)return false
-  const tv=wave&&r.fx40?.find(m=>m.userData.fx40==='tv145'&&!m.userData.absent44)
-  if(wave&&!tv)continue
-  const d=door136(Math.max(0,seconds),reach)
+  const d=door136(seconds,reach)
   const handle=hall?null:r.hits.find(m=>m.userData.act145==='exit145'&&Math.abs(m.position.y-1)<.01&&Math.abs(m.position.z-a.d+.142)<.01)
   if(!hall&&!handle)return false
   const target=hall?kt.position.clone().set(2.426,1.05,-.555):handle.position.clone()
@@ -10376,11 +10439,6 @@ function homeDoor136(r,town,p,a,ling,hall=false){
   o.step({x,z,angle,stride:0},.93,1)
   if(!o.userData.idle117){rest117(o);o.userData.idle117=true}
   if(o.stand167!=null)o.position.y=o.stand167
-  if(wave){farewell216(o,tv.position,seconds+4.1);return true}
-  if(o.wave216){
-   o.rest216?.forEach((q,i)=>o.wave216[i].quaternion.copy(q))
-   smile167(o,0);o.wave216=o.rest216=null
-  }
   fade136(o,d,r.scene.localToWorld(target))
   return true
  }
@@ -10530,6 +10588,7 @@ function paper213(o,q){
 function item117(r,kind,x,y,z){
  if(r.item117?.name===kind)return
  if(r.item117){
+  r.item117.sheet217?.dispose()
   r.item117.removeFromParent()
   r.item117.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
   r.item117=null
@@ -10539,7 +10598,13 @@ function item117(r,kind,x,y,z){
  function part(X,Y,Z,w,H,d,c){
   const o=new ot(new vn(w,H,d),new Ft({color:c}));o.position.set(X,Y,Z);g.add(o);return o
  }
- if(kind==='Morning News'){
+ if(kind==='Dessin'){
+  const sheet=g.sheet217=new ui(picture217((h.sketch217?.ready||0)%40));sheet.colorSpace='srgb'
+  const paper=part(0,.032,0,.36,.003,.249,0xffffff)
+  paper.material.map=sheet
+  const pencil=g.crayon217=part(-.09,.094,0,.011,.14,.011,0xe15139)
+  pencil.rotation.z=.42
+ }else if(kind==='Morning News'){
   if(!item117.paper213){
    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=512
    const ctx=canvas.getContext('2d')
@@ -10833,6 +10898,7 @@ function evening127(r,town,p,a,state,ling){
    }
   }else soles121(actor)
  }
+ if(ling&&arrival&&q.kind==='sit'&&r.item117?.crayon217&&!arrival.edge)pencil217(actor,t*1.25,r.item117)
  if(q.kind==='light'){
   if(o.prev127!==q)actor.rig136=null
   hand136(actor,r.rocker.getWorldPosition(actor.position.clone()),Math.sin(Math.PI*k))
@@ -10872,17 +10938,18 @@ function evening127(r,town,p,a,state,ling){
  }
  return true
 }
-// The free slot between homework and dinner. Skip a day after both seats.
+// Alternate daily. Reserve the free seat once, before walking to it.
 function pause203(r,a,state,t){
  if(!medium95(a)||state.label!=='Temps libre'||state.end-state.start<18)return null
- const day=h.day17||0,choice=day%3
- if(choice===2)return null
- const [name,x,z,angle,w,H,d,rest]=balcony195(false)[choice]
- const key=day+':'+state.start
- if(r.skip203===key)return null
- if(zt&&Math.hypot(zt.x-rest.x,zt.z-rest.z)<.68){
-  r.skip203=key;return null
+ const day=h.day17||0,key=day+':'+state.start,seats=balcony195(false)
+ const taken=i=>zt&&Math.hypot(zt.x-seats[i][7].x,zt.z-seats[i][7].z)<.68
+ if(r.visit217?.key!==key){
+  const preferred=day%2
+  r.visit217={key,choice:taken(preferred)?1-preferred:preferred}
  }
+ const choice=r.visit217.choice
+ if(taken(choice))return null
+ const [name,x,z,angle,w,H,d,rest]=seats[choice]
  // Plan through the open bay, retaining all other collision boxes.
  const cache=r.paths203??={}
  let path=cache[name]
@@ -11094,7 +11161,10 @@ function talk110(){
   v<=25?'Tu viens de quelle rue ? On voit la mer, chez toi ?':
   v<=40?'Salut ! Hier, j’ai entendu la pluie dans les tuyaux.':v<=55?'Tu peux rester ? J’ai peur quand la lampe s’éteint.':
   v<=70?'Tu m’as manqué. C’est long, ici, toute seule.':'Tu reviendras quand ? J’aimerais bien voir ta maison.'
+ const gift217=family&&h.sketch217?.ready>h.sketch217?.owned
  const topics=[],nodes={
+  offer217:[0,'J’ai fait un dessin pour toi. Tu le veux ?',{choices:[['Oui, merci Ling !','take217'],['Montre-le-moi plus tard','hello']]}],
+  take217:[0,'Tiens ! Tu peux le retrouver dans ton inventaire, avec tes amis.'],
   hello:[0,hello],name:[0,v< -10?'Ling.':'Ling. J’ai neuf ans. Et lui, c’est Miel. Il reconnaît les brioches à l’odeur.'],
   parents:[0,'Maman m’a dit de compter jusqu’à cent. Elle est partie chercher papa. J’ai recommencé tellement de fois…'],
   wall:[0,'Les trois petits coups ? Ça vient de derrière le mur. Des fois, je réponds. Après, ça marche de l’autre côté.'],
@@ -11164,8 +11234,9 @@ function talk110(){
 
  }
  refresh()
- talk055({id:'ling-'+key,name:'Ling',ling152:true,refresh152:refresh,title:family?'Famille':'Cave de Kam Tin',portrait:'portraits119.png',single114:true,start:'hello',return:'hello',topics,nodes,
+ talk055({id:'ling-'+key,name:'Ling',ling152:true,refresh152:refresh,title:family?'Famille':'Cave de Kam Tin',portrait:'portraits119.png',single114:true,start:gift217?'offer217':'hello',return:'hello',first217:gift217,topics,nodes,
   choose114(id){
+   if(id==='take217'&&gift217&&h.sketch217.owned<h.sketch217.ready)h.sketch217.owned++
    if(id==='welcome')return consent&&adopt111(key,home,true)?'welcome':'changed'
    if(id==='hello'&&!family&&bond148()< -60)return 'changed'
    consent=id==='adopt'&&!requirements148(key,home).length
@@ -21393,6 +21464,11 @@ function talk055(npc,journal=false){
     timer=setInterval(()=>{line.textContent=text.slice(0,++i);if(i>=text.length)finish055?.()},19)
    }else finish055()
    for(const [label,key] of choices)button(nav,label,()=>next(key,label),who.seen.includes(key))
+   if(npc.ling152&&current.key145==='take217'){
+    const pic=picture217(h.sketch217.owned-1)
+    pic.style.cssText='width:min(38vw,340px);grid-column:1/-1;justify-self:center'
+    nav.prepend(pic)
+   }
    if(npc.flat){
     const a=npc.flat
     portrait.style.backgroundSize='200% auto'
@@ -21545,7 +21621,7 @@ function talk055(npc,journal=false){
    else buttons[0]?.focus()
   }
  }
- if(history)render();else next(who.seen.length?npc.return:npc.start)
+ if(history)render();else next(npc.first217?npc.start:who.seen.length?npc.return:npc.start)
 }
 
 function tick054(dt){
@@ -24013,7 +24089,7 @@ function plan117(town,p,road,measure,ling=false){
    // Stay home on move-in day. No phantom trip back from school.
    p.job='Élève';p.wake154=405;p.start=470;p.end=first.start;p.slot136=0
    if(first.start<1175){
-    for(const [end,label] of [[720,'Installation'],[780,'Déjeuner'],[900,'Dessin'],[960,'Lecture'],[1060,'Goûter'],[1125,'Temps libre'],[1155,'Dîner'],[1185,'Télévision']]){
+    for(const [end,label] of [[720,'Installation'],[780,'Déjeuner'],[900,'Dessin'],[960,'Lecture'],[1060,'Goûter'],[1125,'Temps libre'],[1155,'Dîner'],[1170,'Télévision'],[1185,'Dessin']]){
      if(end>first.start+6)add(end,'home',label,{move201:first.start})
     }
     add(1200,'home','Toilette du soir');add(1230,'home','Lecture')
@@ -24030,7 +24106,7 @@ function plan117(town,p,road,measure,ling=false){
   go(school,495,'Vers Kam Tin',true);add(960,'school','Kam Tin Primary School')
   if(!terrace208(home,1040)&&!((h.day17||0)%2===0&&arcade188())&&!excursion174(1060,true)&&!outing189(1050,'walk'))visit([7,12,17,13][(h.day17||0)%4],1020);go(home,Math.max(1040,time+1),'Retour à la maison',true)
   add(1060,'home','Goûter');add(1100,'home','Devoirs');add(1125,'home','Temps libre');add(1155,'home','Dîner')
-  add(1185,'home','Télévision');add(1200,'home','Toilette du soir');add(1230,'home','Lecture');add(1235,'pajamas','Coucher')
+  add(1170,'home','Télévision');add(1185,'home','Dessin');add(1200,'home','Toilette du soir');add(1230,'home','Lecture');add(1235,'pajamas','Coucher')
  }else
  if(p.child){
   const day=h.day17||0,profile=p.profile154=profile154(seed,id,day),k=profile.outing
@@ -26495,6 +26571,7 @@ function tick1414(dt,wake=false){
  if((wake||center||local17()||h.plots172?.[Math.round(h.x/8)+','+Math.round(h.z/8)]||h.cell110)&&Xe==='play'){
   const clock=h.friday1414??600
   const elapsed=wake?(clock<525?525:2325):clock+dt
+  if(h.family111&&clock<1481.25&&elapsed>=1481.25&&!h.family111.trip164&&typeof finishSketch217==='function')finishSketch217(h)
   h.day17=(h.day17||0)+Math.floor(elapsed/1800)
   h.friday1414=elapsed%1800
   if(h.family111?.trip164)tick164(wake?untilSeven197(clock):dt)
@@ -26782,7 +26859,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r216] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r215] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -34541,13 +34618,13 @@ function blink214(o){
  }
 }
 function stepSound214(kind,d){
- const volume=.05*(1-d/7)**2
+ const volume=.20*(1-d/7)**1.4
  if(kind===2){Ht(0,860,170,volume*.52,.065,true);Ht(.062,2600,540,volume*.45,.055,true)}
  else if(kind===1)Ht(0,1750,155,volume,.11,true)
  else Ht(0,510,115,volume*.68,.078,true)
 }
 function life214(o,t,v,d,now){
- if(d>7||o.fade136||Xe!=='play'){t.last214=0;return}
+ if(d>=7||o.fade136||Xe!=='play'){t.last214=0;return}
  if(!t.eyes214){
   t.eyes214=[];t.shoes214=[]
   o.traverse(m=>{
@@ -34836,7 +34913,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r216.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r215.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

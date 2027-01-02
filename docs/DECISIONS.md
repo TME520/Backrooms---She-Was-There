@@ -193,3 +193,7 @@ Masquage CSS sans altérer les états hidden, les sauvegardes ni le verrouillage
 
 ## r216 · Coucou de Ling
 Échantillonner le salut sur l’horloge scolaire. Garder le départ, la prise de poignée et le fondu de porte synchronisés avec le palier.
+
+
+## r217 · Soirées de Ling
+Stocker les nombres de dessins terminés et acceptés et le jour du dernier dessin. Aucune image dans la sauvegarde. Réserver un siège libre avant le trajet. Multiplier le gain des pas proches par quatre avec atténuation jusqu’à 7 m.

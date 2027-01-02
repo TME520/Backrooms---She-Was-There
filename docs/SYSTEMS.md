@@ -226,3 +226,7 @@ F10 en jeu bascule key215. rt appelle view215 à chaque transition. Test electro
 
 ## r216 · Coucou de Ling
 homeDoor136 réserve 4,1 secondes avant la sortie matinale de Ling dans le logement du joueur présent. Deux pivots de 0,55 s encadrent le salut de trois secondes. Test electron/farewell216.cjs.
+
+
+## r217 · Soirées de Ling
+pause203 alterne chaise et transat chaque jour. plan117 prévoit le dessin de 19 h 30 à 19 h 45. tick1414 franchit ce seuil même durant le sommeil. finishSketch217 enregistre le prochain dessin. talk110 propose le premier exemplaire en attente, friends148 montre les dessins reçus.

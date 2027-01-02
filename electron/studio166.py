@@ -8,7 +8,7 @@ def span(a,b):
 def fn(a):
  return span('function '+a+'(', '\n}')+'\n}\n'
 engine=span('(()=>{var td=0,Iu=1','var Ps=new z;')
-game=''.join(fn(a) for a in 'ride174 grip176 pose174 build174 install174 path152 noBag151 route164 flight203 position164 step164 plant167 smile167 rest117 door136 hand136 cacheFade137 fade136 streetStep117 bedtime127 pupil101 sit101 teach122 feet157 night109 soles121 tread121 streets65 sample117 travel109 wash200 pose200 fabric200 pieces200 laundry200 activity117 arrival142 vendorLook165'.split())
+game=''.join(fn(a) for a in 'picture217 farewell216 item117 paper213 pencil217 blink214 ride174 grip176 pose174 build174 install174 path152 noBag151 route164 flight203 position164 step164 plant167 smile167 rest117 door136 hand136 cacheFade137 fade136 streetStep117 bedtime127 pupil101 sit101 teach122 feet157 night109 soles121 tread121 streets65 sample117 travel109 wash200 pose200 fabric200 pieces200 laundry200 activity117 arrival142 vendorLook165'.split())
 game=game.replace('Et(a.i,a.j).turn','0').replace('mat.color.setScalar(.61+.35*sun1414())','mat.color.setScalar(.96)')
 game+=span('function wash164(', '\n')+'\n'+span('function drop110(', '\n')+'\n'+span('function bed111(', '\n')+'\n'+span('function pent96(', '\n')+'\n'
 game+=span('const look111={','\n')+'\n'

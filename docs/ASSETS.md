@@ -127,3 +127,7 @@ Le canvas WebGL porte data-world215. Le grain et les effets de vision restent vi
 
 ## r216 · Coucou de Ling
 farewell216 utilise le squelette Walk88, smile167 et la position locale de l’écran tv145.
+
+
+## r217 · Soirées de Ling
+picture217 dessine 40 illustrations originales sur Canvas. item117 en fait une feuille 3D. Les nouvelles poses de l’atelier utilisent les fonctions du jeu et les mêmes modèles.
