@@ -8,7 +8,7 @@ eval(people209.replace('window.hk88={','window.Gn=it;window.hk88={').replace('of
 const src=require('fs').readFileSync('index.html','utf8')
 const f=n=>{let i=src.indexOf('function '+n+'(');return src.slice(i,src.indexOf('\n}',i)+2)}
 const h={day17:0}
-eval(['feet157','pose174','rest117'].map(f).join('\n'))
+eval(['feet157','grip176','pose174','rest117'].map(f).join('\n'))
 hk88.load().then(()=>{
 for(let index=1;index<=24;index++){const height=1.71
  const o=hk88.create({id:0,index,height}),g=new Gn();g.add(o)

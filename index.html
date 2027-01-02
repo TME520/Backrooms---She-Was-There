@@ -356,7 +356,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r218<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r219<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10256,7 +10256,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r218]',stack)
+ console.error('[r219]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10876,7 +10876,7 @@ function evening127(r,town,p,a,state,ling){
   const tv=r.fx40?.find(o=>o.userData.fx40==='tv145'&&!o.userData.absent44)
   if(tv){
    if(r.tvPose197?.base!==q)r.tvPose197={base:q,pose:{...q,angle:Math.atan2(tv.position.x-q.to[0],tv.position.z-q.to[1])}}
-   if(!ling)q=r.tvPose197.pose
+   q=r.tvPose197.pose
   }
   else r.tv197=false
  }
@@ -10912,7 +10912,7 @@ function evening127(r,town,p,a,state,ling){
 
  }
  const o=r.awake117,actor=o.children[0]
- o.position.set(x,0,z);o.rotation.y=angle
+ o.position.set(x,0,z);o.rotation.y=arrival&&!arrival.edge&&q.kind==='sit'?0:angle
  const seat=q.kind==='sit'||q.kind==='lie'||q.kind==='lower'
  if(o.tracked121)o.tracked121.height=actor.userData.look.height-(seat?.4:0)
  if(walk){
@@ -10926,10 +10926,14 @@ function evening127(r,town,p,a,state,ling){
    actor.traverse(b=>{if(b.isBone)before.push([b,b.quaternion.clone()])})
    rest117(actor,true,true)
    if(arrival&&!arrival.edge)soles121(actor);else actor.position.y+=.152
-   if(ling&&q.kind==='sit'&&arrival&&!arrival.edge){
-    if(r.tv197&&r.tvPose197)actor.getObjectByName("rigHead")?.rotateY(Math.max(-1,Math.min(1,r.tvPose197.pose.angle)))
+   if((q.kind==='sit'||q.kind==='lower')&&arrival&&!arrival.edge){
+    if(r.tv197&&r.tvPose197){
+     o.rotation.y=0
+     let head;actor.traverse(m=>{if(m.isBone&&/^(rig:?Head|CC_Base_Head)(?:_\d+)?$/.test(m.name))head=m})
+     head?.rotateY(Math.max(-1,Math.min(1,r.tvPose197.pose.angle)))
+    }
     actor.pencil217=null
-    grip176(actor,{support218:.795})
+    grip176(actor,{support218:ling?.795:.77,depth218:ling?.366:.438})
    }
    if(q.kind==='lower'){
     for(const [b,rot] of before)b.quaternion.slerp(rot,1-u)
@@ -11071,13 +11075,13 @@ function homeAwake117(r,town,p,a,state,ling){
   }else{
    o.step({x,z,stride:0,angle:(p.woman156||p.man163||p.merchant165!=null)&&label==='Toilette'?-a.side*Math.PI/2:0},.93,1);rest117(o,sit)
    if(sit&&look.id===0)soles121(o)
-   if(sit&&ling)grip176(o,{support218:.795})
+   if(sit)grip176(o,{support218:ling?.795:.77,depth218:ling?.366:.438})
   }
  }
  const o=r.awake117
  track121(o,ling?ling121():person121(town.key,p),sit?1.22:(p.child?1.35:1.75))
  const near=Math.hypot(a.x-x,a.z-z)<1.9
- if(label==='Télévision'&&sit){r.tv197=true;o.rotation.y=ling?(ph?2.34:-.36):-.35*a.side}
+ if(label==='Télévision'&&sit)r.tv197=true
  if(!sit&&near&&ling)o.rotation.y=Math.atan2(a.x-x,a.z-z)
  item117(r,sit?(meal?'meal':/Lecture|Devoirs/.test(label)?label:null):null,table[0],ling?.77:.78,table[1]+.6)
 
@@ -22767,7 +22771,7 @@ function school101(a,scene,b,hits,walls){
   m.matrix.toArray(chairs.instanceMatrix.array,16*i)
   walls.push([x,z,w,d])
  }
- chair135(0,2.89,-6.38,true)
+ chair135(0,2.89,-6.14,true)
  for(let i=0;i<count;i++){
   const x=(i%4-1.5)*1.93,z=i===12?-5.71:-4.02+Math.floor(i/4)*1.69
   desk(x,z)
@@ -23641,7 +23645,7 @@ function teach122(o,t,pause){
    else go(end,board,(n-6.22)/3.78)
   }
  }
- if(sit>0)z-=.38*sit
+ if(sit>0)z-=.14*sit
  o.sit122=sit>.5
  if(walk){streetStep117(o,{x,z,y:0,stride:1,phase,angle},.98,1);o.pose122=null;return}
  if(!o.poses122){
@@ -23651,6 +23655,7 @@ function teach122(o,t,pause){
    o.step({x,z,stride:1,phase:0,angle:0},.98,1)
    o.step({x,z,stride:0,angle:0},.98,1)
    rest117(o,s,true);soles121(o)
+   if(s)grip176(o,{support218:.8525,depth218:.49})
    return {y:o.position.y,q:bones.map(b=>b.quaternion.clone())}
   })
   o.bones122=bones
@@ -23732,7 +23737,7 @@ function tickSchool101(a,r,dt){
    pose135(p.o,false);p.o.step({x:p.x,z:p.z,phase:p.phase,stride:1,angle:Math.atan2(dx,dz)},1,1)
    if(d<.065)p.route.shift()
   }else if(!p.sitting){
-   p.o.step({x,z,stride:0,angle:Math.PI},1,1);sit101(p.o);if(i===12)grip176(p.o,{support218:.7025,depth218:.33});pose135(p.o,true);p.sitting=true
+   p.o.step({x,z,stride:0,angle:Math.PI},1,1);sit101(p.o);grip176(p.o,{support218:.7025,depth218:.33});pose135(p.o,true);p.sitting=true
   }
  }
  school121(r,a.key,dt)
@@ -26175,8 +26180,18 @@ function grip176(o,q){
   const a=pos(b)
   rotate(b,b.quaternion.clone().setFromUnitVectors(pos(tip).sub(a).normalize(),target.clone().sub(a).normalize()))
  }
+ const adult=o.userData.look?.id<2
+ if(!o.bones219){
+  const bones=o.bones219={}
+  o.traverse(m=>{if(m.isBone)bones[m.name.replace(/^CC_Base_|^rig:?/,'').replace(/_\d+$/,'')]=m})
+ }
+ function joint(side,name){
+  const prefix=adult?side[0]+'_':side
+  const alias={Arm:'Upperarm',ForeArm:'Forearm',UpLeg:'Thigh',Leg:'Calf'}
+  return o.bones219[prefix+(adult?(alias[name]||name.replace(/^Hand(.+)/,'$1').replace('Middle','Mid')):name)]
+ }
  const arms=o.grip176??=['Left','Right'].map(side=>{
-  const bone=s=>o.getObjectByName('rig'+side+s)
+  const bone=s=>joint(side,s)
   return ['Arm','ForeArm','Hand','HandMiddle1','HandIndex1','HandPinky1'].map(bone)
  })
  for(const [i,[upper,lower,hand,middle,index,pinky]] of arms.entries()){
@@ -26186,12 +26201,12 @@ function grip176(o,q){
   let grip,wrist
   if(support){
    const side=i?'Right':'Left'
-   const hip=o.getObjectByName('rig'+side+'UpLeg'),knee=o.getObjectByName('rig'+side+'Leg')
+   const hip=joint(side,'UpLeg'),knee=joint(side,'Leg')
    if(!hip||!knee)continue
    grip=pos(hip)
-   if(support==='lap')grip.lerp(pos(knee),.65).add(dir(0,.067,0))
+   if(support==='lap')grip.lerp(pos(knee),.65).add(dir(0,adult?.088:.067,0))
    else{
-    grip.lerp(pos(o.getObjectByName('rig'+(i?'Left':'Right')+'UpLeg')),.5)
+    grip.lerp(pos(joint(i?'Left':'Right','UpLeg')),.5)
     grip.add(dir(sign*(q.width218||.14),0,q.depth218||.366))
     grip.y=o.parent.getWorldPosition(v.clone()).y+support+.017
    }
@@ -26212,7 +26227,7 @@ function grip176(o,q){
    rotate(hand,hand.quaternion.clone().setFromUnitVectors(plane(pos(index).sub(pos(pinky))),plane(support?dir(-sign,0,-.13):v.set(0,1,0))))
   }
   for(const digit of ['Index','Middle','Ring','Pinky']){
-   const bone=n=>hand.getObjectByName(hand.name+digit+n)
+   const bone=n=>joint(i?'Right':'Left','Hand'+digit+n)
    const first=bone(1),second=bone(2),third=bone(3)
    if(!first||!second||!third)continue
    if(support){
@@ -26277,7 +26292,7 @@ function pose174(o,q){
   const leg=bone('Leg')
   if(leg)leg.rotateX(q.slide?-1.12:(q.swing||0)*.24)
  }
- if(q.bench189&&q.p?.id===48&&!q.paper213)grip176(o,{support218:q.terrace218?.72:'lap'})
+ if(q.bench189&&!q.paper213)grip176(o,{support218:q.terrace218?.72:'lap'})
  if(!q.slide&&!q.bench189&&!q.grass214)grip176(o,q)
  return true
 }
@@ -26932,7 +26947,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r218] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r219] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -34986,7 +35001,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r218.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r219.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

@@ -201,3 +201,7 @@ Stocker les nombres de dessins terminés et acceptés et le jour du dernier dess
 
 ## r218 · Ling assise
 Cibler les cuisses en coordonnées du squelette et les plateaux en hauteur locale du meuble. Préserver les gestes actifs, notamment le dessin.
+
+
+## r219 · Mains au repos
+Adapter la portée au meuble et au squelette. La chaise de la maîtresse se trouve à z = −6,14 m pour rendre le plateau accessible.

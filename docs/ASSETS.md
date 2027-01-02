@@ -135,3 +135,7 @@ picture217 dessine 40 illustrations originales sur Canvas. item117 en fait une f
 
 ## r218 · Ling assise
 Walk88 partage les articulations de la balançoire et des appuis au repos. Atelier de Ling, retour depuis la chaise et mains sur la table.
+
+
+## r219 · Mains au repos
+Normaliser les noms des os CC_Base et rig dans grip176. L’atelier utilise le même solveur et les hauteurs des plateaux du jeu.

@@ -234,3 +234,7 @@ pause203 alterne chaise et transat chaque jour. plan117 prévoit le dessin de 19
 
 ## r218 · Ling assise
 pause203 échantillonne le retour en sens inverse avec une phase croissante. grip176 reçoit support218 pour les appuis. electron/ling203.cjs contrôle mains et marche.
+
+
+## r219 · Mains au repos
+grip176 résout les appuis en position assise pour les deux squelettes. Test electron/hands219.cjs sur 72 profils et dix commerçants. Conserver les gestes actifs du journal et du dessin.
