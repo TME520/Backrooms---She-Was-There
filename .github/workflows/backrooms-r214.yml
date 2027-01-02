@@ -100,3 +100,4 @@ jobs:
 # Include isolated shop counter test with sign stub
 # Exercise render recovery with the optional collection stage
 # Verify the runtime revision before release
+# Recheck inactive blink paths at counters
