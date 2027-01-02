@@ -159,3 +159,7 @@ Les images 640 × 440 de picture217 alimentent la visionneuse des fosses. album2
 
 ## r224 · Petits logements et conversations
 smallWall224 lit les dimensions des murs existants. Les dialogues directs utilisent les portraits existants de Ling et des vendeurs correspondants. Les habitants sans portrait dédié restent visibles dans la scène.
+
+
+## r225 · Rencontres à Hong Kong
+portrait225 cadre le visage du modèle 3D à la demande. Les portraits existants restent utilisés pour Ling et les vendeurs correspondants. stand225 mesure la hauteur des semelles sur le squelette. Le test pose225 charge Alina, Wong et les deux variantes de Walk.

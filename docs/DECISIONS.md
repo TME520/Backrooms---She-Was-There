@@ -225,3 +225,7 @@ Sur le mur continu derrière la salle de bains, borner la largeur de la décorat
 
 ## r224 · Petits logements et conversations
 La face de pose est en coordonnées locales réelles après symétrie. Les murs historiques sans plane222 gardent leur convention de signe. Un clic vise le modèle dans un rayon de trois mètres. Les questions sociales sont des répliques, sans créer de mission ni de rendez-vous.
+
+
+## r225 · Rencontres à Hong Kong
+Les cinq seuils suivent mood115. Un engagement privé de chaque type à la fois. Les consommations au café se paient pour deux sauf invitation. Le paiement et la réputation sont validés une seule fois. Le compteur de présence s’arrête hors de portée.

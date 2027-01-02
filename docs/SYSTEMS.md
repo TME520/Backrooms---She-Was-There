@@ -258,3 +258,7 @@ Le penthouse utilise mount222 et face222 avec gap223 sur la façade d’entrée.
 
 ## r224 · Petits logements et conversations
 smallWall224 marque les surfaces sèches dans les deux orientations de flat145. Le clic passe de wo à hit224, nearby115 et talk055. Le dialogue partage identity115, encounter115 et les boutiques existantes. E garde ses fonctions spécialisées.
+
+
+## r225 · Rencontres à Hong Kong
+personal225 étend conversation224 et talk055. asked225 indexe les propositions par identité et par jour. errand225 et date225 restent sérialisables. Les trajets utilisent roads174, le réseau de rues, les créneaux de plan117 et sample123. Les missions utilisent apartment04, gardenMesh155 et la décoration du logement.
