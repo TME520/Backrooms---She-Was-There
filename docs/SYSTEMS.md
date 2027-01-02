@@ -254,3 +254,7 @@ gallery146 ajoute les dessins reçus (frame, id ling:N). Dans le 50 m², face222
 
 ## r223 · Penthouse et dessins
 Le penthouse utilise mount222 et face222 avec gap223 sur la façade d’entrée. Zf et Ys acceptent la collection de dessins avec un index de départ et conservent zoom065 et les flèches.
+
+
+## r224 · Petits logements et conversations
+smallWall224 marque les surfaces sèches dans les deux orientations de flat145. Le clic passe de wo à hit224, nearby115 et talk055. Le dialogue partage identity115, encounter115 et les boutiques existantes. E garde ses fonctions spécialisées.

@@ -155,3 +155,7 @@ picture217 génère la miniature et la texture Canvas du dessin. Le cadre de 62 
 
 ## r223 · Penthouse et dessins
 Les images 640 × 440 de picture217 alimentent la visionneuse des fosses. album223 conserve les images déjà générées en mémoire et limite les entrées aux dessins reçus dans la sauvegarde courante.
+
+
+## r224 · Petits logements et conversations
+smallWall224 lit les dimensions des murs existants. Les dialogues directs utilisent les portraits existants de Ling et des vendeurs correspondants. Les habitants sans portrait dédié restent visibles dans la scène.

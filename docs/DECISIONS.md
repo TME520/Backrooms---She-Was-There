@@ -221,3 +221,7 @@ Les faces sont décrites sur les murs construits par room145. Les cadres et horl
 
 ## r223 · Penthouse et dessins
 Sur le mur continu derrière la salle de bains, borner la largeur de la décoration au segment sec visé. Le visionnage des dessins ne consomme aucun cadre. La pose reste disponible dans le logement.
+
+
+## r224 · Petits logements et conversations
+La face de pose est en coordonnées locales réelles après symétrie. Les murs historiques sans plane222 gardent leur convention de signe. Un clic vise le modèle dans un rayon de trois mètres. Les questions sociales sont des répliques, sans créer de mission ni de rendez-vous.
