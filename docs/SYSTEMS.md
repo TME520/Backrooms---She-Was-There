@@ -250,3 +250,7 @@ sketch221 conserve offered221 et accepted221 dans sketch217 avec day17. L’ongl
 
 ## r222 · Décoration murale
 gallery146 ajoute les dessins reçus (frame, id ling:N). Dans le 50 m², face222 résout le plan visé, position222 sert à aim45 et art146. side ±1 désigne X, ±2 désigne Z, z est la position tangentielle.
+
+
+## r223 · Penthouse et dessins
+Le penthouse utilise mount222 et face222 avec gap223 sur la façade d’entrée. Zf et Ys acceptent la collection de dessins avec un index de départ et conservent zoom065 et les flèches.

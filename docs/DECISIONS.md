@@ -217,3 +217,7 @@ Une proposition par journée, y compris après refus. Les dessins en attente res
 
 ## r222 · Décoration murale
 Les faces sont décrites sur les murs construits par room145. Les cadres et horloges gardent les contrôles de aim45 et tick45. Sans plane222, conserver la position historique sur le mur latéral.
+
+
+## r223 · Penthouse et dessins
+Sur le mur continu derrière la salle de bains, borner la largeur de la décoration au segment sec visé. Le visionnage des dessins ne consomme aucun cadre. La pose reste disponible dans le logement.
