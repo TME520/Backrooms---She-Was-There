@@ -246,3 +246,7 @@ item117 oriente la feuille selon la chaise. night109 appelle grip176 avant de fi
 
 ## r221 · Ling
 sketch221 conserve offered221 et accepted221 dans sketch217 avec day17. L’onglet 7 lit owned. share221 combine consume48 et les ingrédients de recipes51 disponibles via free51.
+
+
+## r222 · Décoration murale
+gallery146 ajoute les dessins reçus (frame, id ling:N). Dans le 50 m², face222 résout le plan visé, position222 sert à aim45 et art146. side ±1 désigne X, ±2 désigne Z, z est la position tangentielle.

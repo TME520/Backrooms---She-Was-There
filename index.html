@@ -356,7 +356,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r221<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r222<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -10246,7 +10246,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r221]',stack)
+ console.error('[r222]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -26968,7 +26968,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r221] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r222] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -26999,7 +26999,36 @@ function draw146(a,r){
  }finally{Ro.autoClear=clear}
 }
 function rented15(a){if(a?.cell120)return h.cell110?care120():null;return h.lease145?.id===a.id?h.lease145:h.other145?.find(b=>b.id===a.id)}
+// Mount coordinates: z runs along the face, plane222 is its perpendicular coordinate.
+// Signed axis points into the wall. Old lateral mounts still use ±a.w.
+function face222(hit,a){
+ if(a&&(a.x< -2.08&&a.z>-.22||a.x>-.27&&a.z< -1.78))return null
+ const m=hit?.object?.userData?.mount222,n=hit?.face?.normal
+ if(!m||!n)return null
+ const cross=m.axis===2,dir=-(cross?n.z:n.x)
+ if(Math.abs(dir)!==1||m.sign&&dir!==m.sign)return null
+ const z=cross?hit.point.x:hit.point.z
+ const lo=m.balcony&&dir<0?Math.max(m.lo,-1.68):m.lo
+ if(z<lo||z>m.hi)return null
+ return {side:dir*m.axis,z,y:hit.point.y,plane222:m.center-dir*m.depth/2,lo,hi:m.hi}
+}
+function position222(art,back,pic){
+ const {side,z,y,plane222,type}=art,cross=Math.abs(side)===2,dir=Math.sign(side)
+ for(const node of [back,pic]){
+  const plane=plane222-dir*(node===back?.023:.046)
+  node.position.set(cross?z:plane,y+(node===pic&&['pool','pit','polar'].includes(type)?.025:0),cross?plane:z)
+ }
+ back.rotation.y=cross?Math.PI/2:0
+ pic.rotation.y=cross?(dir>0?Math.PI:0):-dir*Math.PI/2
+}
+function occupied222(face,w,H,obstacles){
+ const {side,z,y,plane222}=face,dir=Math.sign(side)
+ const axis=Math.abs(side)===2?'z':'x',along=axis==='z'?'x':'z'
+ const l=plane222-dir*.001,r=plane222-dir*.062
+ return obstacles.some(({min,max})=>max[axis]>Math.min(l,r)&&min[axis]<Math.max(l,r)&&max.y>y-H/2&&min.y<y+H/2&&max[along]>z-w/2&&min[along]<z+w/2)
+}
 function wallSource146(type,id){
+ if(type==="frame"&&String(id).startsWith("ling:"))return [picture217(Number(id.slice(5))),1,1,0]
  if(type==='frame')return [id<12?art611('022',ALBUM):art611('020',EXTRA),3,4,id%12]
  if(type==='poster'){
   const k=kIds061.indexOf(id)
@@ -27012,6 +27041,7 @@ function wallSource146(type,id){
 }
 function gallery146(a){
  const items=[]
+ if(!a.cell120)for(let i=0;i<Math.min(40,h.sketch217?.owned||0);i++)items.push({type:'frame',id:'ling:'+i,label:'Ling · Dessin '+(i+1)})
  for(const [type,ids,label] of [['frame',h.prints,'Cadre'],['poster',h.posters,'Affiche'],['pool',Object.values(h.poolPhotos068||{}).concat(Object.values(h.cards628||{})),'P'],['pit',h.rolls||[],'F']]){
   for(const id of new Set(ids))items.push({type,id,label:label+' '+(Number(id)+1)})
  }
@@ -27055,7 +27085,7 @@ function preview45(a,art){
   }
  }
  for(const o of r.hits){
-  if(o.userData.side146||o.userData.art146)continue
+  if((o.userData.side146||o.userData.art146)&&a.area!==50)continue
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox()
   o.updateMatrix()
   obstacles.push(o.geometry.boundingBox.clone().applyMatrix4(o.matrix))
@@ -27066,23 +27096,26 @@ function aim45(a,r,hit){
  const p=placement45
  if(!p||p.room!==r||!rented15(a)){cancel45();return null}
  const {art,nodes,obstacles}=p,[back,pic]=nodes
- const wall=a.cell120?hit:pick133(r.sides136??=r.hits.filter(o=>o.userData.side146))
+ const mid222=a.area===50&&a.large94,face=mid222&&face222(hit,a)
+ const wall=mid222?(face?hit:null):a.cell120?hit:pick133(r.sides136??=r.hits.filter(o=>o.userData.side146))
  const show=!!wall&&wall.distance<=2.25
  for(const o of nodes)o.visible=show
  const bad=reason=>{p.hold=null;return {kind:'wall45',label:reason+' · Échap pour annuler'}}
  if(!show)return bad('Visez un mur à proximité')
- const side=wall.object.userData.side146,normal=side*a.side,{y,z}=wall.point
+ const side=face?face.side:wall.object.userData.side146,normal=side*a.side,{y,z}=face||wall.point
  const {w,H,type}=art
  Object.assign(art,{side,y,z})
+ if(face){art.plane222=face.plane222;position222(art,back,pic)}else{
  back.position.set(normal*(a.w-(type==='shelf183'?.106:.023)),y,z)
  pic.position.set(normal*(a.w-(type==='shelf183'?.21:.046)),y+(['pool','pit','polar'].includes(type)?.025:0),z)
  pic.rotation.y=-normal*Math.PI/2
+ }
  let error=''
- if(y-H/2<.2||y+H/2>2.74||Math.abs(z)+w/2>a.d-.06)error='Trop près du bord'
+ if(y-H/2<.2||y+H/2>2.74||(face?z-w/2<face.lo+.025||z+w/2>face.hi-.025:Math.abs(z)+w/2>a.d-.06))error='Trop près du bord'
  else if(type==='shelf183'&&y<1.6)error='Placez l’étagère plus haut'
  else if(y<.55||y>2.56||(!a.large94&&(side===1?z>=.04:z<=1.08)))error='Zone non disponible'
- else if((rented15(a).art||[]).some(t=>(!a.cell120||t.wall===a.id)&&t.side===side&&Math.abs(z-t.z)<(w+t.w)/2+.05&&Math.abs(y-t.y)<(H+t.H)/2+.05))error='Image trop proche'
- else if(hit?.object!==wall.object||obstacles.some(({min,max})=>
+ else if((rented15(a).art||[]).some(t=>(!a.cell120||t.wall===a.id)&&t.side===side&&(!face||Math.abs((t.plane222??t.side*a.w)-face.plane222)<.01)&&Math.abs(z-t.z)<(w+t.w)/2+.05&&Math.abs(y-t.y)<(H+t.H)/2+.05))error='Image trop proche'
+ else if(face?occupied222(face,w,H,obstacles):hit?.object!==wall.object||obstacles.some(({min,max})=>
   (normal>0?max.x:-min.x)>a.w-(type==='shelf183'?.23:.062)&&max.y>y-H/2&&min.y<y+H/2&&max.z>z-w/2&&min.z<z+w/2))error='Emplacement occupé'
  else if(type==='frame'&&Ks()<1)error='Aucun cadre libre'
  const pulse=.54+.14*Math.sin(performance.now()*.005)
@@ -27090,7 +27123,7 @@ function aim45(a,r,hit){
  pic.material.color.setHex(error?0xff655c:0x98fff9);pic.material.opacity=.8
  for(const o of nodes){o.material.depthTest=!error;o.renderOrder=error?(o===pic?102:101):o===pic?92:91}
  if(error)return bad(error)
- if(p.hold&&(p.hold.side!==side||Math.hypot(y-p.hold.y,z-p.hold.z)>.08))p.hold=null
+ if(p.hold&&(p.hold.side!==side||p.hold.plane222!==art.plane222||Math.hypot(y-p.hold.y,z-p.hold.z)>.08))p.hold=null
  return {kind:'wall45',valid:true,label:'Accrocher · '+(p.hold?Math.floor(p.hold.time*50)+' %':'Maintenir 2 s')+' · Échap pour annuler'}
 }
 function tick45(dt){
@@ -27207,7 +27240,7 @@ function decorate146(a,hit,slot190=null){
   for(const {type,id,label} of items){
    const [src,c,r,k]=wallSource146(type,id)
    const b=button(label,()=>{
-    const w=type==='poster'?.75:type==='frame'?.62:.32,H=type==='poster'?1.04:type==='frame'?.47:.44
+    const w=type==='poster'?.75:type==='frame'?.62:.32,H=type==='poster'?1.04:type==='frame'?(typeof src==='string'?.47:.445):.44
     if(type==='frame'&&Ks()<1){msg.textContent='Il vous faut un cadre vide.';return}
     preview45(a,{...(a.cell120?{cell120:true,wall:a.id}:{}),type,id,w,H,side:hit.side,y:hit.y,z:hit.z})
     d.close()
@@ -27226,7 +27259,8 @@ function decorate146(a,hit,slot190=null){
     ctx.imageSmoothingQuality='high'
     ctx.drawImage(image,k%c*w,Math.floor(k/c)*h,w,h,0,0,thumb.width,thumb.height)
    }
-   image.src=src
+   if(typeof src==='string')image.src=src
+   else{thumb.width=src.width;thumb.height=src.height;thumb.getContext('2d').drawImage(src,0,0)}
    b.prepend(p)
   }
  }
@@ -27254,6 +27288,7 @@ function art146(a,b,scene,hits,selection){
    const map=new ui(canvas);map.colorSpace='srgb'
    const face=new ot(new Gt(w,H),new Ft({map}))
    face.rotation.y=-n*Math.PI/2;face.position.set(n*(a.w-.046),y,z)
+   if(art.plane222!=null)position222(art,back,face)
    back.userData.art146=face.userData.art146=art
    let last=-1
    face.onBeforeRender=()=>{
@@ -27270,9 +27305,10 @@ function art146(a,b,scene,hits,selection){
   backing.userData.art146=art
   const g=new Gt(w-(poster?.012:.06),H-(frame?.06:poster?.012:.11)),uv=g.attributes.uv
   for(let i=0;i<4;i++)uv.setXY(i,(k%c+uv.getX(i))/c,1-(Math.floor(k/c)+1-uv.getY(i))/r)
-  const texture=Nt.load(src);texture.colorSpace='srgb'
+  const texture=typeof src==='string'?Nt.load(src):new ui(src);texture.colorSpace='srgb'
   const m=new ot(g,new Ft({map:texture})),normal=side*(a.side)
   m.rotation.y=-normal*Math.PI/2;m.position.set(normal*(a.w-.046),y+(frame||poster?0:.025),z)
+  if(art.plane222!=null)position222(art,backing,m)
   m.userData.art146=art;scene.add(m);hits.push(m)
  }
 }
@@ -28112,6 +28148,7 @@ function room145(a,preparing143=false){
   const lining=.006
   const lining183=b(q*(W+lining/2),1.4,ph&&q>0?1.36:mid&&q>0?1.07:0,lining,2.8,ph&&q>0?3.46:mid&&q>0?5.5:D*2,0xffeed9,decor?.wall?-1:0)
   lining183.userData.side146=q
+  if(mid)lining183.userData.mount222={axis:1,center:q*(W+lining/2),depth:lining,sign:q,lo:q===1?-1.68:-D,hi:q===1?D:-.28}
   if(decor?.wall)lining183.material.map=pattern183(decor.wall)
   if(mid||ph)continue
   
@@ -28217,7 +28254,14 @@ function room145(a,preparing143=false){
  }else
  if(mid){
   const white=0xfffcf4,rail=0x295b54
-  function wall(x,z,w,d,t=0){b(x,1.4,z,w,2.8,d,0xffefda,t,true)}
+  function wall(x,z,w,d,t=0){
+   const mesh=b(x,1.4,z,w,2.8,d,0xffefda,t,true)
+   const cross=w>d,u=cross?x:z,len=cross?w:d
+   // Only the dry side of the tiled partitions and the inside of the envelope.
+   const sign=t===4?-1:cross&&Math.abs(z)>D?Math.sign(z):!cross&&x===-.27&&z< -1.78?1:0
+   mesh.userData.mount222={axis:cross?2:1,center:cross?z:x,depth:cross?d:w,sign,balcony:!cross&&x===-.27,
+    lo:cross&&z>D?Math.max(-2.02,u-len/2):u-len/2,hi:u+len/2}
+  }
   wall(-.715,D+.04,6.21,.08);wall(3.575,D+.04,.49,.08)
   b(2.86,2.46,D+.04,.94,.68,.08,ivory)
   wall(-2.045,-D-.04,3.55,.08)
@@ -28937,7 +28981,10 @@ function aim145(n){
    if(u.curtainKey!=null&&u.act145)return {kind:u.act145,slot190:'fabric'}
    if(u.slot190)return {kind:'decor190',slot190:u.slot190}
   }
-  if(u.side146&&hit.point.y>.55&&hit.point.y<2.56&&(a.large94||(u.side146===1?hit.point.z<.04:hit.point.z>1.08)))return {kind:'hang146',slot190:'wall',mount190:true,side:u.side146,y:hit.point.y,z:hit.point.z}
+  if(medium95(a)){
+   const face=face222(hit,a)
+   if(face&&face.y>.55&&face.y<2.56)return {kind:'hang146',slot190:'wall',mount190:true,...face}
+  }else if(u.side146&&hit.point.y>.55&&hit.point.y<2.56&&(a.large94||(u.side146===1?hit.point.z<.04:hit.point.z>1.08)))return {kind:'hang146',slot190:'wall',mount190:true,side:u.side146,y:hit.point.y,z:hit.point.z}
  }
  const kind=u.act145
  if(kind==='chair145'&&r43.awake117&&u.rest95&&Math.hypot(u.rest95.x-r43.awake117.position.x,u.rest95.z-r43.awake117.position.z)<.5)return null
@@ -35022,7 +35069,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r221.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r222.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

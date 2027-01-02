@@ -147,3 +147,7 @@ Le jeu et l’atelier partagent la feuille du dessin et la pose sur le transat. 
 
 ## r221 · Ling
 Les 40 dessins restent produits par picture217 en 640 × 440. La classe art221 conserve leur format dans le dialogue et le livre.
+
+
+## r222 · Décoration murale
+picture217 génère la miniature et la texture Canvas du dessin. Le cadre de 62 × 44,5 cm expose 56 × 38,5 cm (16:11).

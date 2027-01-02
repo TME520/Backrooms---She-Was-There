@@ -213,3 +213,7 @@ Sur le transat, utiliser le repère du siège pour viser les cuisses, indépenda
 
 ## r221 · Ling
 Une proposition par journée, y compris après refus. Les dessins en attente restent disponibles les jours suivants. Un ingrédient brut ne valide pas un repas partagé.
+
+
+## r222 · Décoration murale
+Les faces sont décrites sur les murs construits par room145. Les cadres et horloges gardent les contrôles de aim45 et tick45. Sans plane222, conserver la position historique sur le mur latéral.
