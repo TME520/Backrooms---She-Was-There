@@ -167,3 +167,7 @@ portrait225 cadre le visage du modèle 3D à la demande. Les portraits existants
 
 ### r226 · Activités
 Réutilisation des dessins picture217, de la borne Midnight Courier et des équipements existants. Aucun nouvel asset externe.
+
+
+### r227 · Portraits et reprise de marche
+Quatre planches originales IA WebP intégrées dans portraits227. Grilles 4×4, 6×6, 6×6 et 4×4. Vert réservé à la teinture des vêtements par paint227.

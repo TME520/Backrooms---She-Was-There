@@ -233,3 +233,7 @@ Les cinq seuils suivent mood115. Un engagement privé de chaque type à la fois.
 
 ### r226 · Activités
 Un seul engagement ludique à la fois, annulation libre via Amis. Pas de téléportation ni de duplication de Miel. Les sorties ne remplacent pas les cours, repas ou le coucher.
+
+
+### r227 · Portraits et reprise de marche
+Aucun portrait générique de propriétaire en secours. Le visage reste lié au résident, la couleur dépend du costume. Les variantes expressives approuvées restent disponibles.

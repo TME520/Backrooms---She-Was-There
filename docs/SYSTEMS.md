@@ -266,3 +266,7 @@ personal225 étend conversation224 et talk055. asked225 indexe les propositions 
 
 ### r226 · Activités
 games226 suit les branches game et special224. game226 garde la progression sérialisable, games226 le plafond de réputation par personne et jour. tick226 utilise les minutes du jeu et les créneaux plan117. Test via node electron/play226.cjs.
+
+
+### r227 · Portraits et reprise de marche
+profile227 sélectionne le modèle actif (y compris dans un groupe), index227 associe le résident et sa tenue. Tests faces227 et pose227. Restaurer les angles Euler complets avant le prochain pas.
