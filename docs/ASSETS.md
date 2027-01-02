@@ -139,3 +139,7 @@ Walk88 partage les articulations de la balançoire et des appuis au repos. Ateli
 
 ## r219 · Mains au repos
 Normaliser les noms des os CC_Base et rig dans grip176. L’atelier utilise le même solveur et les hauteurs des plateaux du jeu.
+
+
+## r220 · Ling
+Le jeu et l’atelier partagent la feuille du dessin et la pose sur le transat. picture217 conserve son orientation pour la galerie.

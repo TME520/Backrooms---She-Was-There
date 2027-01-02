@@ -238,3 +238,7 @@ pause203 échantillonne le retour en sens inverse avec une phase croissante. gri
 
 ## r219 · Mains au repos
 grip176 résout les appuis en position assise pour les deux squelettes. Test electron/hands219.cjs sur 72 profils et dix commerçants. Conserver les gestes actifs du journal et du dessin.
+
+
+## r220 · Ling
+item117 oriente la feuille selon la chaise. night109 appelle grip176 avant de figer les os du transat. Test electron/ling203.cjs.

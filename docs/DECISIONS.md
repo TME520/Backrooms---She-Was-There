@@ -205,3 +205,7 @@ Cibler les cuisses en coordonnées du squelette et les plateaux en hauteur local
 
 ## r219 · Mains au repos
 Adapter la portée au meuble et au squelette. La chaise de la maîtresse se trouve à z = −6,14 m pour rendre le plateau accessible.
+
+
+## r220 · Ling
+Sur le transat, utiliser le repère du siège pour viser les cuisses, indépendamment de la rotation du squelette allongé.

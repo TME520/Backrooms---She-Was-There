@@ -356,7 +356,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r219<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r220<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -9762,7 +9762,7 @@ function cave117(r,o,t,x,z,u){
  if(sitting){r.walk171={x:q.x,z:q.z,u,phase:0};r.response148=null}
  r.seated117=sitting?seat:null
  r.desk117??={scene:r.root}
- item117(r.desk117,sitting?(meal?'meal':kind==='draw'?'Dessin':kind==='book'?'Lecture':null):null,q.seat===3?0:-5,-5.23,q.seat===3?-17.35:-12.35)
+ item117(r.desk117,sitting?(meal?'meal':kind==='draw'?'Dessin':kind==='book'?'Lecture':null):null,q.seat===3?0:-5,-5.23,q.seat===3?-17.35:-12.35,seat?.angle||0)
 
 
 
@@ -10256,7 +10256,7 @@ let last137=0,beat137=0,record137=false,lost137=false
 function fault137(err){
  stats137.errors++
  const stack=String(err?.stack||err)
- console.error('[r219]',stack)
+ console.error('[r220]',stack)
  try{window.backrooms?.fault137?.(JSON.stringify({stack,x:h.x,z:h.z,floor:h.inside145?.floor,rise:h.rise216,mode:Xe,frames:traces137.slice(-24)}))}catch{}
 }
 addEventListener('error',e=>fault137(e.error||e.message))
@@ -10621,7 +10621,7 @@ function paper213(o,q){
  }
  for(const [b,rot] of o.news213.joints)b.quaternion.copy(rot)
 }
-function item117(r,kind,x,y,z){
+function item117(r,kind,x,y,z,facing220=0){
  if(r.item117?.name===kind)return
  if(r.item117){
   r.item117.sheet217?.dispose()
@@ -10637,6 +10637,7 @@ function item117(r,kind,x,y,z){
  if(kind==='Dessin'){
   const sheet=g.sheet217=new ui(picture217((h.sketch217?.ready||0)%40));sheet.colorSpace='srgb'
   const paper=part(0,.032,0,.36,.003,.249,0xffffff)
+  paper.rotation.y=Math.PI+facing220
   paper.material.map=sheet
   const pencil=g.crayon217=part(-.09,.094,0,.011,.14,.011,0xe15139)
   pencil.rotation.z=.42
@@ -24843,6 +24844,7 @@ function night109(town,p){
  if(p.sun203){
   actor.updateMatrixWorld(true)
   actor.position.add(actor.position.clone().set(0,.704,-.19).sub(pos(bones.Hips)))
+  grip176(actor,{support218:'lap',sun220:true})
  }
  const rest=spine.position.clone(),home=neck.position.clone()
  const up=actor.position.clone().set(0,1,0)
@@ -26169,7 +26171,7 @@ function grip176(o,q){
  const v=o.position.clone(),pos=b=>b.getWorldPosition(v.clone())
  const support=q.support218
  const seat=support?null:o.parent.localToWorld(v.clone().set(q.x,q.y+.337,q.z))
- const frame=support&&o.getWorldQuaternion(o.quaternion.clone())
+ const frame=support&&(q.sun220?o.quaternion.clone().identity():o.getWorldQuaternion(o.quaternion.clone()))
  const dir=(x,y,z)=>v.clone().set(x,y,z).applyQuaternion(frame)
  function rotate(b,world){
   const parent=b.parent.getWorldQuaternion(b.quaternion.clone())
@@ -26204,7 +26206,7 @@ function grip176(o,q){
    const hip=joint(side,'UpLeg'),knee=joint(side,'Leg')
    if(!hip||!knee)continue
    grip=pos(hip)
-   if(support==='lap')grip.lerp(pos(knee),.65).add(dir(0,adult?.088:.067,0))
+   if(support==='lap')grip.lerp(pos(knee),q.sun220?.30:.65).add(dir(0,adult?.088:.067,0))
    else{
     grip.lerp(pos(joint(i?'Left':'Right','UpLeg')),.5)
     grip.add(dir(sign*(q.width218||.14),0,q.depth218||.366))
@@ -26217,7 +26219,7 @@ function grip176(o,q){
   }
   const axis=wrist.clone().sub(A),d=Math.max(.001,axis.length());axis.normalize()
   const along=(a*a-b*b+d*d)/(2*d)
-  const pole=support?dir(sign*.72,-1,-.45):v.set(sign*1.45,-.6,-.85)
+  const pole=q.sun220?dir(sign*.9,-.3,-.18):support?dir(sign*.72,-1,-.45):v.set(sign*1.45,-.6,-.85)
   pole.addScaledVector(axis,-pole.dot(axis)).normalize()
   const elbow=A.clone().addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
   aim(upper,lower,elbow);aim(lower,hand,wrist);aim(hand,middle,grip)
@@ -26947,7 +26949,7 @@ function draw146(a,r){
    if(tower)tower.visible=false
    vista136(cam);Ro.autoClear=false;Ro.clearDepth();Ro.render(r.scene,kt)
   }finally{if(tower)tower.visible=visible;Ro.autoClear=clear}
-  if(a.start155!=null){console.info('[r219] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
+  if(a.start155!=null){console.info('[r220] Terrasse, première image (ms)',Math.round(performance.now()-a.start155));delete a.start155}
   return
  }
  if(a.hall97&&a.floor!==11){lobbyLight193(r,a);hallDoor136(a,r);if(Xe==="play"&&a.floor===8)guest188(a,r);Ro.render(r.scene,kt);return}
@@ -35001,7 +35003,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r219.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r220.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[

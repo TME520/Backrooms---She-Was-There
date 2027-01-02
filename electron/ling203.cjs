@@ -37,6 +37,19 @@ async function test(){
  const sun=night109(null,{look110,a:{side:1},id:48,sun203:true,pose116:0})
  sun.position.set(2.40,-.207,-2.79);sun.rotation.y=-Math.PI/2
  sun.updateMatrixWorld(true)
+ for(let frame=0;frame<=48;frame++){
+  sun.userData.breathe116(frame/10)
+  sun.updateMatrixWorld(true)
+  for(const side of ['Left','Right']){
+   const pos=n=>sun.worldToLocal(sun.getObjectByName('rig'+side+n).getWorldPosition(o.position.clone()))
+   const thigh=pos('UpLeg').lerp(pos('Leg'),.30)
+   for(const n of ['Hand','HandMiddle1','HandMiddle3','HandPinky3','HandIndex3']){
+    const point=pos(n)
+    assert(point.y-thigh.y>.038&&point.y-thigh.y<.11,[side,n,point.y-thigh.y])
+    assert(Math.abs(point.x-thigh.x)<.085&&Math.abs(point.z-thigh.z)<.11)
+   }
+  }
+ }
  for(const name of ['Hips','Head','RightFoot']){
   const b=sun.getObjectByName('rig'+name)
   const pt=b.getWorldPosition(o.position.clone());assert(Math.abs(pt.z+2.79)<.14&&pt.y>.40&&pt.y<.90&&pt.x>1.5&&pt.x<3.43)
@@ -88,3 +101,16 @@ const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)))
 eval(fs.readFileSync('people88.js','utf8').replace('for(let[l,e]of ga.entries())','for(let[l,e]of [[2,"Walk"]])').replace('Gr.push({scene:i,clip:o,box:r})','Gr[2]={scene:i,clip:o,box:r}').replace('window.hk88={','window.Group=it;window.hk88={'))
 const Gn=Group
 eval(part('function flight203','function actor164')+part('function plant167','const stats137')+part('function streetStep117','function clear117')+part('function feet157','let ready109')+part('function tread121','let lamp121')+part('function pause203','function balconyLing203')+part('function path152','function cavePath151')+part('function balcony195','function equipment195')+part('function grip176','function pose174')+test.toString()+';test()')
+
+// On the top face, the top of the unrotated sheet points along -Z.
+{
+ const picture217=()=>({}),ui=class {},vn=class {},Ft=class {},ot=class{position={set(){}};rotation={};material={}},Gn=class{position={set(){}};add(m){this.first??=m}}
+ const h={}
+ const start=s.indexOf('function item117(')
+ eval(s.slice(start,s.indexOf('\n}',start)+2))
+ for(const angle of [0,Math.PI/2,-Math.PI/2]){
+  const room={scene:{add(){}}}
+  item117(room,'Dessin',0,0,0,angle)
+  assert(-Math.cos(room.item117.first.rotation.y-angle)>.9999)
+ }
+}
