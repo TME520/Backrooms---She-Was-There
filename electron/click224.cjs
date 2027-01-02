@@ -26,3 +26,8 @@ pause224({o,cam:{position:{clone:()=>({x:1,z:0})}}})
 assert.equal(o.rotation.y,Math.PI/2)
 resume224();assert.equal(o.quaternion.restored,4);assert.equal(paused224,null)
 `)
+
+eval(part('function products224(','function sale174('))
+assert.deepEqual(products224(5),[['Bubble Tea',10]])
+assert.equal(products224(6).length,4)
+assert.equal(products224(7)[0][1],20)

@@ -21528,7 +21528,7 @@ function conversation224({role,tag,person}){
   game:[0,'Qui a deux oreilles et dort sans jamais fermer les yeux ?',{choices:[['Miel !','win'],['Je donne ma langue au chat.','answer224']]}],
   win:[0,'Oui ! Tu as deviné trop vite !'],answer224:[0,'C’est Miel !']
  }
- return {id:'click224/'+person.id,person224:person,name:person.name,title,portrait:'portraits119.png',single114:ling,merchant224:i,
+ return {id:'click224/'+person.id,person224:person,name:person.name,title,portrait:'portraits119.png',single114:ling,merchant224:i,lot224:tag.lot224,
   start:'start224',return:'start224',topics,nodes,
   choose114(key){
    if(key==='hello'&&encounter115(h,person,[],5))mt()
@@ -21557,9 +21557,10 @@ function talk055(npc,journal=false,entry224=null){
  }
  function next(key,label){
   const seller=npc.merchant224
-  if(key==='special224'&&seller!=null&&(seller===6||open165(seller,schoolTime101().t))){
+  if(key==='special224'&&seller!=null&&(seller===10?!!h.plots172?.[npc.lot224]:seller===6||open165(seller,schoolTime101().t))){
    clearInterval(timer);finish055=null;p.close();mt()
-   menu224(seller);return
+   if(seller===10)till174(npc.lot224,true);else menu224(seller)
+   return
   }
   if(npc.choose114)key=npc.choose114(key)
   current=visit(key,label);current.key145=key
@@ -25973,13 +25974,16 @@ function visit174(town,p,where,time,end,play,road,measure,back208=null){
   }
  }
 }
+function products224(id){
+ return id===7?[['Café et pâtisserie',20]]:id===5?[['Bubble Tea',10]]:[['T-shirt',40],['Short',50],['Pantalon',80],['Pull',100]]
+}
 function sale174(lot,p,q,t){
  const day=h.day17||0,id=lot.id
  if(id<5||!open174(id,t)||t<q.start+1||t>=q.end)return
  if(lot.day174!==day){lot.day174=day;lot.receipts174={}}
  const ticket=p.id+'-'+q.start.toFixed(4)
  if(lot.receipts174[ticket])return
- const [name,price]=id===7?['Café et pâtisserie',20]:id===5?['Bubble Tea',10]:[['T-shirt',40],['Short',50],['Pantalon',80],['Pull',100]][(p.id+day+Math.floor(q.start))%4]
+ const items=products224(id),[name,price]=items[(p.id+day+Math.floor(q.start))%items.length]
  lot.receipts174[ticket]=true
  lot.units=(lot.units||0)+1;lot.gross=(lot.gross||0)+price
  lot.due=(lot.due||0)+price*7/10;lot.staff=(lot.staff||0)+price*3/10
@@ -26037,14 +26041,16 @@ function aim174({origin:o,direction:d}){
  if(r>0&&r<2.65&&Math.abs(o.x+r*d.x-i*8)<1.67&&Math.abs(o.y+r*d.y-1.25)<1.05)
   return {kind:'cash174',key}
 }
-function till174(key){
+function till174(key,show224=false){
  const lot=h.plots172[key],id=lot.id
  if(!open174(id,schoolTime101().t)){St('Fermé · '+(id===7?'7 h – 22 h':id===5?'9 h – 21 h':'9 h – 19 h'),2600);return}
  const dlg=document.createElement('dialog')
  dlg.style.cssText='padding:26px;background:#fff2d5;color:#153c36;border:5px double #805137;font:18px Georgia'
  const add=(tag,s)=>{const e=document.createElement(tag);e.textContent=s;dlg.append(e);return e}
  if(id===5)teaButton182(counter182(lot.district,key),(label,act)=>{add('button',label).onclick=()=>{act();dlg.close()}})
- add('h2',lots172[id][0]);add('p','« Bonjour ! Voici les comptes de la boutique. »')
+ add('h2',lots172[id][0])
+ if(show224)for(const [item,price] of products224(id))add('p',item+' · '+price+' HK$')
+ add('p','« Bonjour ! Voici les comptes de la boutique. »')
  add('p',(lot.units||0)+' ventes · '+(lot.gross||0)+' HK$ de recettes')
  add('p','Ma part (30 %) · '+(lot.staff||0)+' HK$')
  const pay=add('button','Retirer ma part (70 %) · '+(lot.due||0)+' HK$')
@@ -26213,6 +26219,9 @@ function install174(parent,p,X,Z){
   o.position.set(X,0,Z+z-1);o.visible=open174(id,schoolTime101().t)
   const anchor=part('anchor',0,0,z-1,0x444444,.01,.01,.01)
   anchor.add(o);o.position.set(0,0,0)
+  const lot=h.plots172?.[key]
+  if(lot)track121(o,{id:'HK/'+lot.district+'/shop-'+key,shop:true,merchant224:10,lot224:key,
+   name:id===5?'Mme Yip':id===6?'M. Fung':'M. Chow',address:lots172[id][0]},o.userData.look.height)
  }).catch(err=>console.error('Vendeur HK',err))
 }
 function drop174(parent){
@@ -27121,8 +27130,8 @@ function rented15(a){if(a?.cell120)return h.cell110?care120():null;return h.leas
 // Mount coordinates: z runs along the face, plane222 is its perpendicular coordinate.
 // Signed axis points into the wall. Old lateral mounts still use ±a.w.
 function face222(hit,a){
- if(a&&!a.large94&&a.side*a.x<.05&&a.z<-.78)return null
- if(a&&a.large94&&(a.area===65?(a.x> -4.4&&a.x< -.22&&a.z>.61||a.x>3&&a.z<-.37):(a.x< -2.08&&a.z>-.22||a.x>-.27&&a.z< -1.78)))return null
+ if(a&&a.w===1.1&&!a.large94&&a.side*a.x<.05&&a.z<-.78)return null
+ if(a&&(a.large94||a.w!==1.1)&&(a.area===65?(a.x> -4.4&&a.x< -.22&&a.z>.61||a.x>3&&a.z<-.37):(a.x< -2.08&&a.z>-.22||a.x>-.27&&a.z< -1.78)))return null
  const m=hit?.object?.userData?.mount222,n=hit?.face?.normal
  if(!m||!n)return null
  const cross=m.axis===2,dir=-(cross?n.z:n.x)

@@ -114,3 +114,5 @@ jobs:
 # Hand placement is measured on Walk88 in ling203, isolated from motion171.
 
 # Include sketch and food helpers in the isolated dialogue test.
+
+# Check mirrored rooms alongside legacy 50 m² bounds and constructed stalls.
