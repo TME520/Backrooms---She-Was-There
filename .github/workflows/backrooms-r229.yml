@@ -64,7 +64,7 @@ jobs:
       - run: node electron/play226.cjs
       - run: node electron/faces227.cjs
       - run: node electron/pose227.cjs
-      - run: node electron/paper229.cjs
+      - run: node electron/paper228.cjs
       - run: node electron/pose225.cjs
       - run: node electron/spectator215.cjs --browser
       - run: node electron/social213.cjs
