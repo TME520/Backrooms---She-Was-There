@@ -218,3 +218,7 @@ queues213 construit les réservations après plan117, y compris après renouvell
 
 ## r214 · Horloge et vie de quartier
 Jade Décor vend une horloge par bail (15 HK$). G sur un mur puis E maintenu. dial214 suit schoolTime101. park189 réserve une pause sur gazon à la promenade. life214 échantillonne les acteurs suivis près du joueur. Test electron/life214.cjs.
+
+
+## r215 · Mode Spectateur
+F10 en jeu bascule key215. rt appelle view215 à chaque transition. Test electron/spectator215.cjs.

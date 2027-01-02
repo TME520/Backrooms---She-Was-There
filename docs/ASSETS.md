@@ -119,3 +119,7 @@ Morning News est dessiné sur une texture partagée par item117. paper213 place 
 
 ## r214 · Horloge et vie de quartier
 Cadran Canvas 256 px sur support mural art146. Pas synthétiques Ht avec bruit filtré selon les chaussures visibles. Pose assise rest117 adaptée au gazon. Paupières temporaires sur les yeux des modèles proches.
+
+
+## r215 · Mode Spectateur
+Le canvas WebGL porte data-world215. Le grain et les effets de vision restent visibles. Les calques HUD sont des enfants de body, y compris le canvas des badges.

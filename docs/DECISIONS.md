@@ -185,3 +185,7 @@ Calculer les places et rencontres à partir des agendas de tout le quartier ind�
 
 ## r214 · Horloge et vie de quartier
 Conserver les restrictions des autres articles pour les grands appartements. Utiliser le bail et preview45 pour préserver les cadres. Limiter les sons à 7 m, les clignements à 4 m et rétablir les matériaux en fin de trame.
+
+
+## r215 · Mode Spectateur
+Masquage CSS sans altérer les états hidden, les sauvegardes ni le verrouillage de la souris. Suspendre dans les menus et réinitialiser au titre.
