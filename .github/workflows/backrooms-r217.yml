@@ -53,6 +53,7 @@ jobs:
       - run: node electron/bench213.cjs
       - run: node electron/life214.cjs
       - run: node electron/farewell216.cjs
+      - run: grep -q "v0.6.14 · r217" index.html
       - run: node electron/draw217.cjs
       - run: node electron/spectator215.cjs --browser
       - run: node electron/social213.cjs
