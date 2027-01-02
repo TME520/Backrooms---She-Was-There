@@ -356,7 +356,7 @@ function ready611(){
  <div class="cover210">
  <button id="story210">Nouvelle partie</button>
  <button id="resume210" hidden>Continuer</button>
- <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r225<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
+ <button id="menu611">Options</button><button id="studio166">Atelier 3D · F7</button><button id="update125" hidden>Mise à jour</button><div id="status125" role="status" style="flex-basis:100%;text-align:center;color:#ffebbf;font:16px Georgia"></div><div class="ed210">香港　·　Hong Kong 1990　 /　 v0.6.14 · r226<br><span style="display:inline-block;margin-top:7px;color:#ffe3a1">F11 · Plein écran</span><br><span id="gpu128" style="display:inline-block;max-width:90vw;overflow-wrap:anywhere;margin-top:6px"></span></div>
  </div>
 </section>
 <dialog id="viewer166" style="margin:auto;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#121c1f;border:0;overflow:hidden">
@@ -9113,6 +9113,11 @@ function pencil217(actor,time,desk){
 }
 function friends148(pane,add){
  pane.replaceChildren()
+ if(h.game226){
+  add(pane,'h3','Activité en cours')
+  add(pane,'p',guide226(h.game226))
+  add(pane,'button','Annuler sans pénalité').onclick=()=>{delete h.game226;mt();inventory40(5)}
+ }
  if(h.date225){
   const d=h.date225
   add(pane,'h3','Rendez-vous')
@@ -11290,6 +11295,9 @@ function talk110(){
       id==='invite'&&requirements148(key,home).length)topics.splice(i,1)
   }
   topics.sort((a,b)=>priority(a[1])-priority(b[1]))
+  const gameIndex=topics.findIndex(v=>v[1]==='game')
+  if(gameIndex>=0)topics.splice(gameIndex,1)
+  topics.splice(1,0,['Jouer ?','game'])
 
 
 
@@ -21273,6 +21281,7 @@ function recommend190(){
   b.style.cssText='margin:22px 10px 0 0;background:#50283b;color:#fff5de;padding:10px 18px'
   b.textContent=label;b.onclick=()=>d.close(value);d.append(b)
  }
+ if(h.game226?.k==='pen'&&!h.game226.ready)choice('Cahier et crayons · 5 HK$','pens226')
  if(next)choice('Lire','read')
  const catalogue=new Map()
  for(const [label,books] of series207()){
@@ -21292,6 +21301,11 @@ function recommend190(){
  d.onclose=()=>{
   d.remove()
   const selected=d.returnValue==='read'?next:catalogue.get(d.returnValue)
+  if(d.returnValue==='pens226'&&h.game226?.k==='pen'&&!h.game226.ready){
+   const w=wallet144(h)
+   if(w.balance>=5){w.balance-=5;h.game226.ready=true;mt()}else St('Solde insuffisant',2000)
+  }
+  if(selected&&h.game226?.k==='book'&&h.game226.title===selected.title){h.game226.ready=true;mt()}
   if(selected){book065=selected;spread065=0;rt('tome065');paintBook065()}
   else rt('play')
  }
@@ -21972,11 +21986,203 @@ function click224(event){
  if(!npc.single114&&!(npc.merchant224!=null&&npc.merchant224<=6)){
   try{npc.portrait=portrait225(target.o)}catch(err){console.warn('Portrait HK',err);npc.portrait=HK137.owners145;npc.fallback225=true}
  }
- personal225(npc,target)
+ npc.role226=target.role;personal225(npc,target)
  talk055(npc)
  return true
 }
+
+// r226. Activities attach to real agenda slots; only serializable progress enters the save.
+function reward226(save,p,k,amount){
+ const day=save.day17||0,all=save.games226??={}
+ const row=all[p.id]?.day===day?all[p.id]:(all[p.id]={day,total:0,done:[]})
+ if(row.done.includes(k))return 0
+ row.done.push(k)
+ const gain=Math.max(0,Math.min(amount,10-row.total,100-(save.reputation115?.[p.id]?.score||0)))
+ if(gain){row.total+=gain;opinion115(save,p,gain,'play226/'+k)}
+ return gain
+}
+function grade226(v){return [-60,-20,21,41,61,81].filter(x=>v>=x).length}
+function clock226(t){return [Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(' h ')}
+function slot226(q){
+ if(q.arcade188)return 'arcade'
+ if(q.site174?.id===4)return q.site174.seat===2?'slide':'swing'
+ if(q.park189?.id===0)return 'cloud'
+ if(q.site174?.id===7||q.label==='Kam Wah Café')return 'snack'
+}
+function guide226(a){
+ if(a.day!==(h.day17||0))return ''
+ const left=Math.ceil(a.end-schoolTime101().t)
+ return a.p.name+' · '+a.name+' · '+(a.ready?'Revenir voir '+a.p.name:a.hint+(a.until?' · avant '+clock226(a.until):left>0?' · '+left+' min':''))
+}
+function finish226(a){
+ if(a!==h.game226||a.day!==(h.day17||0))return ''
+ const n=reward226(h,a.p,a.k,a.gain)
+ delete h.game226;mt()
+ return 'Bravo ! '+a.name+(n?' · Réputation +'+n:' · Déjà récompensé ou plafond atteint.')
+}
+function tick226(){
+ const a=h.game226,t=schoolTime101().t
+ if(a.day!==(h.day17||0)||a.until&&t>=a.until&&!(a.joined&&a.end<=a.until&&t-a.until<.2)){
+  delete h.game226;St('Activité terminée · À une prochaine fois !',2600);return
+ }
+ if(a.k==='hunt'&&a.step===a.points.length){St(finish226(a),3500);return}
+ if(a.task){
+  if(a.k==='escort'&&t>=942&&!h.inside145&&!h.deep04){
+   const town=residents109(a.p.city),pupil=town.list.find(v=>v.id===a.student)
+   const q=pupil&&travel109(pupil,t)
+   if(q&&Math.hypot(h.x-q.x,h.z-q.z)<6){
+    if(t<985){a.met=true;a.hint='Accompagner '+a.p.name+' à la bibliothèque'}
+    if(a.met&&Math.hypot(h.x-a.x,h.z-a.z)<5&&Math.hypot(q.x-a.x,q.z-a.z)<3)St(finish226(a),3500)
+   }
+  }
+  if(a.k==='lost'||a.k==='hunt'){
+   const goal=a.points[a.step]
+   if(goal&&!h.inside145&&!h.deep04&&Math.hypot(h.x-goal.x,h.z-goal.z)<3.5){
+    a.step++
+    a.hint=a.points[a.step]?.name||'Retrouver '+a.p.name
+    St(a.hint,3300);mt()
+   }
+  }
+  return
+ }
+ if(t<a.start)return
+ if(a.out){
+  const near=a.k==='arcade'?!!h.inside145?.hall97&&!!local145?.guest188&&local145.guest188.name==='Ling':
+    !h.inside145&&!h.deep04&&Math.hypot(h.x-a.x,h.z-a.z)<6
+  if(near&&!a.joined){a.joined=true;a.hint='Reste avec Ling';mt()}
+  if(!near||!a.joined){a.last=t;return}
+  a.spent=(a.spent||0)+Math.max(0,Math.min(.25,t-(a.last??t)));a.last=t
+  if(a.spent<a.duration-.2)return
+  a.end=t
+ }
+ if(t>=a.end)St(finish226(a),3500)
+}
+function games226(npc,p,ling){
+ const id=p.id,day=h.day17||0,t=schoolTime101().t,level=grade226(h.reputation115?.[id]?.score||0)
+ const n=npc.nodes,prior=npc.choose114,root=ling?'game':'special224',actions=new Map()
+ const home=!!h.inside145,cave=!!h.cell110,family=h.family111
+ const seed=Math.floor(roll225(id,1)*10000),fav=['le calcul','le français','la géographie','le dessin'][seed%4]
+ const say=(s,opts)=>{n.play226=[0,s,opts?{choices:opts}:{}];return 'play226'}
+ function choice(label,fn){
+  const k='act226_'+actions.size
+  actions.set(k,fn);n[k]=[0,label];return [label,k]
+ }
+ const back=['Retour',root]
+ function prize(k,gain,line){
+  const v=reward226(h,p,k,gain)
+  return say(line+(v?' · Réputation +'+v:''),[back])
+ }
+ function start(k,name,gain,duration,hint,extra={}){
+  if(h.game226)return say(guide226(h.game226))
+  const a=h.game226={p:{...p},day,k,name,gain,start:t,end:t+duration,duration,hint,...extra}
+  return say(guide226(a)+' · Suivi dans Amis.')
+ }
+ const subjects=[
+ [['7 + 8 ?',15,14,16],['6 × 4 ?',24,26,22],['36 ÷ 3 ?',12,9,11]],
+ [['Un mot sans faute ?','Accueil','Acceuil','Aqueil'],['Lequel est correct ?','Bibliothèque','Bibliotèque','Bibliothéque'],['Les enfants…','jouent','joues','joue']],
+ [['Quel port sépare Kowloon de l’île de Hong Kong ?','Victoria Harbour','Aberdeen','Macau'],['Quel transport traverse le port ?','Star Ferry','Peak Tram','Rickshaw'],['Quelle monnaie utilise-t-on ici ?','Dollar de Hong Kong','Yen','Livre']]
+ ]
+ function quiz(i,j=0){
+  const [q,right,...wrong]=subjects[i][j]
+  wrong.splice((seed+j+day)%3,0,right)
+  return say(q,wrong.map(x=>choice(String(x),()=>x!==right?say('On réessaie ?',[choice('Oui',()=>quiz(i,j)),back]):j===2?prize('quiz'+i,3,'Trois bonnes réponses !'):quiz(i,j+1))))
+ }
+ function school(){
+  const opts=[choice('Ta matière préférée ?',()=>prize('subject',1,'Moi, c’est '+fav+' ! '+['Je compte les fenêtres du tram.','Je joue avec les rimes.','Je dessine des cartes de Kowloon.','Je dessine les enseignes de la rue.'][seed%4]))]
+  if(level>=3)for(const [i,label] of ['Calcul mental','Orthographe','Hong Kong'].entries())opts.push(choice(label,()=>quiz(i)))
+  if(level>=4){
+   const schoolTown=p.city?residents109(p.city):null,student=schoolTown?.list.find(v=>v.id===Number(id.split('resident-')[1]))
+   if(student&&t<930&&student.agenda.some(q=>q.kind==='school'&&q.end<=973)&&!h.game226){
+    opts.push(choice('À la bibliothèque après les cours ?',()=>{
+     const goal=schoolTown.net.goals[16]
+     h.library226={key:p.city,day,id:student.id}
+     schoolTown.renew151()
+     return start('escort','À la bibliothèque',5,0,'Rendez-vous à la sortie de l’école · 16 h',{task:true,until:1025,x:goal.x,z:goal.z,student:student.id})
+    }))
+   }
+   const book=series207().flatMap(([,list])=>list)[(day+seed)%6]
+   if(book)opts.push(choice('Un livre à trouver ?',()=>start('book','Lecture',5,0,'Bibliothèque · Lire « '+book.title+' » puis revenir',{task:true,title:book.title})))
+   opts.push(choice('Des fournitures ?',()=>start('pen','Cahier et crayons',5,0,'Bibliothèque · Acheter le lot (5 HK$) puis revenir',{task:true})))
+  }
+  const town=p.city?residents109(p.city):town109
+  if(level>=5){
+   opts.push(choice('Montre-moi ta rédaction',()=>prize('essay',5,['Le tram a deux étages. En haut je vois la mer. En bas je vois les gens qui attendent.','Hier, maman a étendu les draps. Pendant une heure, notre balcon était un voilier.'][seed%2])))
+   if(town?.net.school103)opts.push(choice('Tu as perdu quelque chose ?',()=>start('lost','Plumier perdu',8,0,'Devant l’école',{task:true,step:0,points:[{x:town.net.school103.x,z:town.net.school103.z}]})))
+  }
+  if(level===6&&roll225(id,day)<.28)opts.push(choice('Un secret ?',()=>prize('secret',5,['Une fille en robe rouge venait toujours sur ce banc.','Derrière le mur de l’école, il y a des pas. Pourtant, il n’y a rien derrière.','Cathy ? Je croyais que vous la connaissiez déjà.'][(seed+day)%3])))
+  return say(['','','Ça dépend des matières !','Vous m’aidez à réviser ?','Vous connaissez la bibliothèque ?','Vous voulez lire ma rédaction ?','Je peux vous raconter quelque chose ?'][level],opts)
+ }
+
+ const agenda=ling&&family&&!family.trip164?residents109(family.key).ling111.agenda:[]
+ const visits=agenda.filter(q=>slot226(q)&&q.end-Math.max(t,q.start)>=(q.arcade188?5:slot226(q)==='snack'?20:15))
+ const labels={slide:'Toboggan',swing:'Balançoire',arcade:'Midnight Courier',cloud:'Observer les nuages',snack:'Goûter'}
+ const invites={slide:'On peut rester cinq minutes ?',swing:'Tu me regardes faire de la balançoire ?',arcade:'Je suis sûre que je peux battre ton score !',cloud:'On va regarder les nuages ?',snack:'On prend un goûter ensemble ?'}
+ const intro=family&&level>=4&&ling&&!family.trip164&&t>=960&&t<1230&&!h.game226&&h.invited226!==day&&
+ (visits.length&&level>=5?invites[slot226(visits[0])]:t>=1200?'Tu me lis une histoire ?':t>=1170?'On dessine quelque chose ensemble ?':t>=1100?'Tu crois qu’on peut voir les étoiles d’ici ?':'Tu veux jouer avec moi ?')
+ if(intro&&!npc.first217){
+  n[npc.start]=[0,intro,{choices:[['Oui, on joue !','game'],['Une autre fois','later226']]}];n.later226=[0,'D’accord !'];h.invited226=day
+ }
+ function play(){
+  const opts=[],here=home||cave
+  const current=agenda.find(q=>q.start<=t&&t<q.end)
+  const until=cave?caveNow151(t)[0]:current?.end??1440
+  if(cave&&['sleep','wash','meal','bed'].includes(caveNow151(t)[2])||family&&(family.trip164||!current||['sleep','pajamas'].includes(current.kind)||/Toilette|Dîner|Déjeuner|Petit-déjeuner/.test(current.label)))return say('Un peu plus tard ?')
+  const timed=(k,name,gain,len,line)=>until<t+len?say('Je dois bientôt y aller. On essaie plus tard ?',[back]):start(k,name,gain,len,line)
+  const rps=['Pierre','Feuille','Ciseaux'],hand=Math.floor(Math.random()*3)
+  opts.push(choice('Pierre-feuille-ciseaux',()=>say('Un, deux, trois…',rps.map((v,i)=>choice(v,()=>timed('rps','Pierre-feuille-ciseaux',2,5,rps[hand]+' ! '+['Égalité !','Tu gagnes !','J’ai gagné !'][(i-hand+3)%3]))))))
+  const [q,right,no]=[['Deux oreilles et je dors les yeux ouverts.','Miel','Une horloge'],['Je cours sans jambes et chante sous les ponts.','La rivière','La lune'],['Mes aiguilles ne cousent rien.','L’horloge','Le ciel']][day%3]
+  function guess(question,ans,other,k,name,len,gain){
+   const list=[choice(ans,()=>timed(k,name,gain,len,'Oui ! Tu as trouvé !')),choice(other,()=>say('Presque !',[back]))]
+   return say(question,Math.random()<.5?list:list.reverse())
+  }
+  opts.push(choice('Devinettes',()=>guess(q,right,no,'riddle','Devinettes',5,2)))
+  if(level>=3&&here){
+   const seq=['Grue','Lune','Miel'].sort(()=>Math.random()-.5)
+   opts.push(choice('Jeu de mémoire',()=>say(seq.join(' · '),[choice('Prêt !',()=>guess('Le deuxième mot ?',seq[1],seq[0],'memo','Mémoire',10,3))])))
+   opts.push(choice('Dessiner ensemble',()=>say('Je dessine le port. Tu ajoutes quoi ?',['Un bateau','La lune','Les néons'].map((x,i)=>choice(x,()=>{
+    const a=timed('art','Dessin à deux',4,20,'Je termine le ciel !')
+    if(h.game226?.k==='art'){h.game226.art=i;n.play226[2]={art:i}}
+    return a
+   })))))
+  }
+  if(level>=4&&here){
+   opts.push(choice('Où est Miel ?',()=>guess('Je cache Miel en pensée. Il sent la lessive et se repose sous ma tête.','Sous l’oreiller','Dans le placard','bear','Retrouver Miel',10,4)))
+   opts.push(choice('Lire une histoire',()=>say('Un tram sans passagers s’arrêta devant la mer. À bord, un chat attendait…', ['Le dernier ferry','Le premier rayon du jour'].map((x,i)=>choice(x,()=>timed('story','Lecture à deux',4,15,i?'À l’aube, ses moustaches devinrent des fils d’or.':'Le ferry accosta. Mille chats en descendirent.'))))))
+   if(level>=5&&home&&t>=1100&&t<1125)opts.push(choice('Observer les étoiles',()=>timed('stars','Les premières étoiles',6,20,'Regarde vers le balcon !')))
+  }
+  if(level>=5&&family){
+   for(const q of visits){
+    const k=slot226(q),len=k==='snack'?20:k==='arcade'?5:15,begin=Math.max(t,q.start)
+    if(q.end-begin<len)continue
+    const where=k==='arcade'?'Victoria Heights · 8e':q.label
+    opts.push(choice(labels[k]+' · '+clock226(begin),()=>start(k,labels[k],k==='cloud'?4:5,len,where+' · '+clock226(begin),{out:true,x:q.x,z:q.z,start:begin,end:begin+len,until:q.end})))
+   }
+   if(level===6&&!home&&t>=960&&t+30<=1100){
+    const town=residents109(family.key),points=[town.net.school103,town.net.goals[12],town.net.arcade188].filter(Boolean).map(({x,z},i)=>({x,z,name:['École','Kam Wah Café','Victoria Heights'][i]}))
+    opts.push(choice('Chasse au trésor',()=>start('hunt','Chasse au trésor',8,30,points[0].name,{task:true,points,step:0,until:t+30})))
+   }
+  }
+  return say(['','','À quoi ?','D’accord ! Mais je commence !','On peut jouer avec Miel ?','On fait quoi ensemble ?','Oui ! J’ai une idée !'][level],opts)
+ }
+ npc.choose114=k=>{
+  if(actions.has(k))return actions.get(k)()
+  if(k!==root)return prior?prior(k):k
+  const a=h.game226
+  if(a){
+   if(a.p.id===id&&a.task&&(a.ready||a.points&&a.step===a.points.length))return say(finish226(a))
+   return say(guide226(a),[choice('Annuler cette activité',()=>{delete h.game226;return say('Une autre fois !')})])
+  }
+  if(level<2)return say(ling?['Non…','Pas maintenant.'][level]:['Laissez-moi tranquille…','Bof.'][level])
+  if(!ling&&(!break151(t)||t>=765&&t<795||t<460||t>=1185||t>=1125&&t<1155))return say('Je ne peux pas maintenant.')
+  if(ling&&family&&t>=470&&t<960&&(!break151(t)||t>=765&&t<795))return say('On joue après l’école ?')
+  return ling?play():school()
+ }
+}
+
 function talk055(npc,journal=false,entry224=null){
+ if(!journal&&(npc.ling152||npc.person224&&['ling','child'].includes(npc.role226))){
+  games226(npc,npc.person224||identity115(h,npc,local17()),npc.single114===true)
+ }
  const p=panel055,find=s=>p.querySelector(s),portrait=find('aside'),head=find('header'),line=find('p'),nav=find('nav'),foot=find('footer')
  const {visit,trade,data,who}=engine055(h,npc)
  let reputation=false,current,timer,history=journal,facts=false,homes=false,work31=false
@@ -22061,6 +22267,10 @@ function talk055(npc,journal=false,entry224=null){
     showFace121(portrait,current.key145==='cathy'?2:current.key145==='hello'?1:0)
     portrait.style.backgroundSize='400% 200%'
     portrait.style.backgroundPosition=(i%4)*100/3+'% '+Math.floor(i/4)*100+'%'
+   }
+   if(current.key145==='play226'&&npc.nodes.play226[2]?.art!=null){
+    const art=picture217(3+npc.nodes.play226[2].art)
+    art.style.cssText='width:min(100%,30dvh);grid-column:1/-1;justify-self:center';nav.prepend(art)
    }
    if(npc.ling152&&current.key145==='take217'){
     const pic=picture217(h.sketch217.owned-1)
@@ -24710,7 +24920,8 @@ function plan117(town,p,road,measure,ling=false){
   add(405,'sleep','Sommeil');add(420,'home','Réveil');add(435,'home','Toilette');add(460,'home','Petit-déjeuner');add(470,'home','Préparation')
   const school={node:net.school103,tail:[[9.8,5],[6,4.45],[1.1,2.05]].map(([x,z])=>({x:cx*8-27-z,z:cz*8-32+x,y:.035}))}
   go(school,495,'Vers Kam Tin',true);add(960,'school','Kam Tin Primary School')
-  if(!terrace208(home,1040)&&!((h.day17||0)%2===0&&arcade188())&&!excursion174(1060,true)&&!outing189(1050,'walk'))visit([7,12,17,13][(h.day17||0)%4],1020);go(home,Math.max(1040,time+1),'Retour à la maison',true)
+  const cycle226=(h.day17||0)%12
+  if(!(cycle226===3&&outing189(1050,'walk'))&&!terrace208(home,1040)&&!(cycle226===9&&(visit(12,1030),true))&&!((h.day17||0)%2===0&&arcade188())&&!excursion174(1060,true)&&!outing189(1050,'walk'))visit([7,12,17,13][(h.day17||0)%4],1020);go(home,Math.max(1040,time+1),'Retour à la maison',true)
   add(1060,'home','Goûter');add(1100,'home','Devoirs');add(1125,'home','Temps libre');add(1155,'home','Dîner')
   add(1170,'home','Télévision');add(1185,'home','Dessin');add(1200,'home','Toilette du soir');add(1230,'home','Lecture');add(1235,'pajamas','Coucher')
  }else
@@ -24727,7 +24938,9 @@ function plan117(town,p,road,measure,ling=false){
   go(school,495,'Vers Kam Tin',true)
   add(k===0?1010:k===-2?960:960+(profile.group?0:offset),'school','Kam Tin Primary School')
   const paired=profile.group?(id%2?.48:-.48):slot
-  if(k!==-2&&k!==0&&id===((h.day17||0)>>1)%12&&((h.day17||0)%2===1||!h.family111)&&arcade188()){p.preference='Midnight Courier'}else if(k!==-2&&(terrace208(home,1050+offset)||excursion174(1065,true)||outing189(1050,'walk')||excursion174(1020,false))){
+  if(h.library226?.day===day&&h.library226.key===town.key&&h.library226.id===id){
+   go(store(16,paired),1010,'Vers la bibliothèque');stop(1025,'Bibliothèque')
+  }else if(k!==-2&&k!==0&&id===((h.day17||0)>>1)%12&&((h.day17||0)%2===1||!h.family111)&&arcade188()){p.preference='Midnight Courier'}else if(k!==-2&&(terrace208(home,1050+offset)||excursion174(1065,true)||outing189(1050,'walk')||excursion174(1020,false))){
    p.preference=agenda.at(-1).label
   }else if(k>0){
    const action={12:'Goûter au Kam Wah Café',17:'Biscuits à Tak Kee',7:'Pochettes de K7 à Harbour Records',11:'Magazines à Morning News',13:'Vitrine de Star Photo'}[k]
@@ -26396,7 +26609,7 @@ function visit174(town,p,where,time,end,play,road,measure,back208=null){
   const booked=site.booked??=[]
   const options=play?[0,1,2]:[0,1,2]
   for(let j=0;j<3;j++){
-   const seat=options[(hash+j)%3]
+   const seat=options[((play&&p.id===48?day:hash)+j)%3]
    if(play&&p.id!==48&&day%3===1&&seat===(day+1)%3&&town.list.some(v=>v.escort156))continue
    if(play&&p.id!==48&&h.family111?.key===town.key&&seat===day%3)continue
    if(lot.id===7&&seat===0&&time<960&&end>900&&day%2===1&&p.merchant165!==5)continue
@@ -29834,6 +30047,7 @@ function route31(targets,district=h.jobs17.active.key){
 }
 let memo31
 function pickup1430(){
+ if(h.game226&&!h.noGuide31&&!h.jobs17?.active){const a=h.game226,v=a.points?.[a.step]||a;if(Number.isFinite(v.x)&&Number.isFinite(v.z))return {x:v.x,z:v.z,distance:Math.hypot(v.x-h.x,v.z-h.z),label:a.name,address:guide226(a)}}
  if(h.date225||h.errand225){const personal=guide225();if(personal)return personal}
  const job=h.jobs17?.active
  if(!job||h.noGuide31)return
@@ -35701,7 +35915,7 @@ const diag131=(()=>{
   const row=[Vs(),h.x,h.z,w,H,cap130,times.length,fps,low,ms,cpu,gpuMs,samples,calls,tris,shown,total,anim,coll,aim,submit,build,peak,...calls134,...Object.values(perf135),place136,flat?.floor??Math.round((h.rise216||0)/3.2),flat?.side||0,flat?.x||0,flat?.z||0,h.yaw||0,Xe==="play"?1:0,over136,count,...Array.from(counters136,n=>n/count),...resources137(),...Object.values(perf139),Math.max(0,bytes139)/1048576,budget139,...Object.values(metrics141)]
   if(t-logged>=1000&&window.backrooms?.diag131){
    logged=t;trace146()
-   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r225.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
+   window.backrooms.diag131(row.map(v=>v===null?null:+v.toFixed(3))).then(ok=>csv=ok?'CSV · ~/Backrooms/diagnostic-r226.csv':'CSV · écriture impossible',()=>csv='CSV · erreur')
   }
   const f=v=>v.toFixed(2).padStart(6)
   el.textContent=[
@@ -35967,6 +36181,7 @@ function pu(n){
  }finally{while(lids214.length){const [m,mat]=lids214.pop();m.material=mat}requestAnimationFrame(pu)}
 }
 function frame131(n){
+ if(h.game226&&Xe==='play')tick226()
  if(h.date225)tick225()
  if(paused224){
   if(Xe==='dialogue'&&panel055.open&&paused224.o.parent){

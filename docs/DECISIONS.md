@@ -229,3 +229,7 @@ La face de pose est en coordonnées locales réelles après symétrie. Les murs 
 
 ## r225 · Rencontres à Hong Kong
 Les cinq seuils suivent mood115. Un engagement privé de chaque type à la fois. Les consommations au café se paient pour deux sauf invitation. Le paiement et la réputation sont validés une seule fois. Le compteur de présence s’arrête hors de portée.
+
+
+### r226 · Activités
+Un seul engagement ludique à la fois, annulation libre via Amis. Pas de téléportation ni de duplication de Miel. Les sorties ne remplacent pas les cours, repas ou le coucher.

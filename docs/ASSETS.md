@@ -163,3 +163,7 @@ smallWall224 lit les dimensions des murs existants. Les dialogues directs utilis
 
 ## r225 · Rencontres à Hong Kong
 portrait225 cadre le visage du modèle 3D à la demande. Les portraits existants restent utilisés pour Ling et les vendeurs correspondants. stand225 mesure la hauteur des semelles sur le squelette. Le test pose225 charge Alina, Wong et les deux variantes de Walk.
+
+
+### r226 · Activités
+Réutilisation des dessins picture217, de la borne Midnight Courier et des équipements existants. Aucun nouvel asset externe.

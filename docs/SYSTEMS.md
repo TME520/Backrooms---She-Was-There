@@ -262,3 +262,7 @@ smallWall224 marque les surfaces sèches dans les deux orientations de flat145. 
 
 ## r225 · Rencontres à Hong Kong
 personal225 étend conversation224 et talk055. asked225 indexe les propositions par identité et par jour. errand225 et date225 restent sérialisables. Les trajets utilisent roads174, le réseau de rues, les créneaux de plan117 et sample123. Les missions utilisent apartment04, gardenMesh155 et la décoration du logement.
+
+
+### r226 · Activités
+games226 suit les branches game et special224. game226 garde la progression sérialisable, games226 le plafond de réputation par personne et jour. tick226 utilise les minutes du jeu et les créneaux plan117. Test via node electron/play226.cjs.
