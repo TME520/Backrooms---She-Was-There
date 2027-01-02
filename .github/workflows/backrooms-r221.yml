@@ -109,3 +109,5 @@ jobs:
 # Recheck inactive blink paths at counters
 
 # Hand placement is measured on Walk88 in ling203, isolated from motion171.
+
+# Include sketch and food helpers in the isolated dialogue test.

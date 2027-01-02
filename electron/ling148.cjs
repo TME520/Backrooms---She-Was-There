@@ -5,7 +5,7 @@ function part(from,to){
  if(start<0||end<=start)throw Error(from)
  return source.slice(start,end)
 }
-const rules=part('bond148','diary110')+source.match(/function diary110\([^]*?\n\}/)[0]+part('identity115','median115')+part('begin164','bed111')+part('talk110','cityMove216')+part('engine055','talk055')
+const rules=part('bond148','diary110')+source.match(/function diary110\([^]*?\n\}/)[0]+part('identity115','median115')+part('begin164','bed111')+part('sketch221','cityMove216')+part('engine055','talk055')
 const tests=require('node:fs').readFileSync(__filename,'utf8').split('// Fixtures below.\n')[1]
 require('node:vm').runInNewContext(rules+'\n'+tests,{require,console})
 process.exit(0)
