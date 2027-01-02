@@ -237,3 +237,6 @@ Un seul engagement ludique à la fois, annulation libre via Amis. Pas de télép
 
 ### r227 · Portraits et reprise de marche
 Aucun portrait générique de propriétaire en secours. Le visage reste lié au résident, la couleur dépend du costume. Les variantes expressives approuvées restent disponibles.
+
+### r229 · Emploi chez les commerçants
+Priorité au salaire exigible. Une seconde offre de Mme Chan reste dans les choix du dialogue. Les tâches suspendues restent accessibles par Inventaire → Jobs.

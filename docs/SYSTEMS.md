@@ -270,3 +270,6 @@ games226 suit les branches game et special224. game226 garde la progression sér
 
 ### r227 · Portraits et reprise de marche
 profile227 sélectionne le modèle actif (y compris dans un groupe), index227 associe le résident et sa tenue. Tests faces227 et pose227. Restaurer les angles Euler complets avant le prochain pas.
+
+### r229 · Emploi chez les commerçants
+employer229 et run229 partagent les opérations work17, veg34, notices159 et handover182 entre les dialogues du comptoir et ceux des habitants. Voir electron/employer229.cjs.

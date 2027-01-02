@@ -171,3 +171,6 @@ Réutilisation des dessins picture217, de la borne Midnight Courier et des équi
 
 ### r227 · Portraits et reprise de marche
 Quatre planches originales IA WebP intégrées dans portraits227. Grilles 4×4, 6×6, 6×6 et 4×4. Vert réservé à la teinture des vêtements par paint227.
+
+### r229 · Emploi chez les commerçants
+Le bouton central réutilise la grille river06 et le style depart06 du dialogue existant.
