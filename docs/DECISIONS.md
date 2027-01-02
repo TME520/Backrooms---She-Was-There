@@ -189,3 +189,7 @@ Conserver les restrictions des autres articles pour les grands appartements. Uti
 
 ## r215 · Mode Spectateur
 Masquage CSS sans altérer les états hidden, les sauvegardes ni le verrouillage de la souris. Suspendre dans les menus et réinitialiser au titre.
+
+
+## r216 · Coucou de Ling
+Échantillonner le salut sur l’horloge scolaire. Garder le départ, la prise de poignée et le fondu de porte synchronisés avec le palier.

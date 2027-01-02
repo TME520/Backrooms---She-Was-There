@@ -123,3 +123,7 @@ Cadran Canvas 256 px sur support mural art146. Pas synthétiques Ht avec bruit f
 
 ## r215 · Mode Spectateur
 Le canvas WebGL porte data-world215. Le grain et les effets de vision restent visibles. Les calques HUD sont des enfants de body, y compris le canvas des badges.
+
+
+## r216 · Coucou de Ling
+farewell216 utilise le squelette Walk88, smile167 et la position locale de l’écran tv145.

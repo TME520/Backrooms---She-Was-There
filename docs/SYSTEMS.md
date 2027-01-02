@@ -222,3 +222,7 @@ Jade Décor vend une horloge par bail (15 HK$). G sur un mur puis E maintenu. di
 
 ## r215 · Mode Spectateur
 F10 en jeu bascule key215. rt appelle view215 à chaque transition. Test electron/spectator215.cjs.
+
+
+## r216 · Coucou de Ling
+homeDoor136 réserve 4,1 secondes avant la sortie matinale de Ling dans le logement du joueur présent. Deux pivots de 0,55 s encadrent le salut de trois secondes. Test electron/farewell216.cjs.
